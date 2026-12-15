@@ -5,7 +5,7 @@
 (function () {
 // ============================================================ constants & data
 const SAVE_VER = 4, COLS = 9, ROWS = 12, STEP = 1 / 60, DAY_MS = 86400000;
-const APP_VERSION = '4.0.0', BACKUP_SLOTS = 5, BACKUP_MIN_GAP = 10 * 60000;
+const APP_VERSION = '4.1.0', BACKUP_SLOTS = 5, BACKUP_MIN_GAP = 10 * 60000;
 const SRS_DAYS = [1, 3, 7, 14], MASTER_DAYS = 30;
 const DPR = Math.min(2, window.devicePixelRatio || 1);
 const CHARGE_CAP = 20, CHARGE_MAX_T = 5, OD_BASE = 5;
@@ -2027,6 +2027,7 @@ window.__TD = {
   boss: () => G && G.boss ? { hp: G.boss.hp, maxHp: G.boss.maxHp, phase: G.boss.phase, shield: G.boss.shield ?? G.boss.bossShield, immune: G.boss.immune } : null,
   spawnBoss: () => spawnBoss(), fx: () => ({ high: FXQ.high, autoLow: FXQ.autoLow, parts: parts.filter(p=>p.active).length, fx: fxPool.filter(p=>p.active).length }),
   focusPool: () => focusPool().map((q) => q.id), pick: (v) => modalHandler && modalHandler(v), unlock: (k) => unlockInfo(k), audio: () => ({ ctx: !!ac, state: ac && ac.state, music: musicTheme }),
+  puzzle: (k) => { const z = puzzleFor(k); const o = Object.assign({}, z); delete o.m; return o; }, puzzleStart: () => startPuzzle(),
   backups: () => BACKUPS.map((b) => ({ slot: b.slot, t: b.t, reason: b.reason, summary: b.summary })),
   backupNow: () => maybeBackup(JSON.stringify(P), true, 'manual'),
   screen: (s) => showScreen(s), od: () => triggerOD(1), dump: () => enemies.filter((e) => e.active).map((e) => [e.type, +e.hp.toFixed(0), +e.maxHp.toFixed(0), +e.dist.toFixed(2), e.blockedBy ? e.blockedBy.type : '-', e.frozen, e.stun, +e.speed.toFixed(2), e.slowP, e.uid, +e.coldT.toFixed(1), +e.burnT.toFixed(1)]), weekly: () => weeklyTheme().id, enemies: () => enemies.filter((e) => e.active).length,
@@ -3379,6 +3380,443 @@ function drawFlyUps(ctx) {
   }
   ctx.globalAlpha = 1;
 }
+
+
+// ============================================================ v4.1: daily puzzle, chiptune music, test mode, vivid heroes
+// ---------- daily puzzle mission ----------
+function puzzleRng(key) {
+  const s = 'puzzle|' + key;
+  let hsh = 2166136261; for (const c of s) { hsh ^= c.charCodeAt(0); hsh = Math.imul(hsh, 16777619); }
+  const rnd = mulberry(hsh >>> 0); for (let w = 0; w < 4; w++) rnd(); return rnd;
+}
+const PUZZLE_POOLS = [
+  ['rapid', 'splash', 'slow'], ['rapid', 'tesla', 'freeze'], ['splash', 'tesla', 'mine'], ['rapid', 'fire', 'tank'],
+  ['splash', 'slow', 'fire'], ['tesla', 'freeze', 'fire'], ['rapid', 'splash', 'mine'], ['rapid', 'slow', 'tesla'],
+  ['splash', 'tank', 'freeze'], ['rapid', 'splash', 'tesla'],
+];
+const PUZZLE_TWISTS = {
+  fast:   { name: 'Fast enemies', desc: 'Enemies move 30% faster' },
+  armor:  { name: 'Armored wave', desc: 'Every enemy gets +2 armor' },
+  nosell: { name: 'No selling', desc: 'Towers and traps cannot be sold' },
+  bosshp: { name: 'Tough boss', desc: 'Boss has +50% HP' },
+};
+const PUZZLE_XP = 100;
+function puzzleFor(key) {
+  key = key || dayKey();
+  const rnd = puzzleRng(key), pick = (a) => a[(rnd() * a.length) | 0];
+  const th = pick(THEMES);
+  const src = pick(th.missions.filter((m) => m.day >= 3 && m.day <= 6));
+  const day = 4 + ((rnd() * 2) | 0), waves = 8;
+  const pool = pick(PUZZLE_POOLS).slice();
+  const budget = 420;
+  const forced = {}; for (const [k] of D20_TOGGLES) forced[k] = rnd() < 0.5;
+  if (!forced.d20Hit) { forced.critChart = false; forced.doubleKill = false; forced.fumbles = false; }
+  const tw = Object.keys(PUZZLE_TWISTS), twists = [tw.splice((rnd() * tw.length) | 0, 1)[0]];
+  if (rnd() < 0.5) twists.push(tw.splice((rnd() * tw.length) | 0, 1)[0]);
+  const m = Object.assign({}, src, { day, waves, boss: true, finale: false, puzzleDay: key, name: 'Daily Puzzle: ' + src.name });
+  return { key, theme: th.id, mapId: src.id, mapName: src.name, themeName: th.name, day, waves, pool, budget, forced, twists, m };
+}
+function puzzleState() {
+  const D = dailyState();
+  if (!D.puzzle) D.puzzle = { clearedDay: null, streak: 0, best: 0, tries: 0, triesDay: null, total: 0 };
+  return D.puzzle;
+}
+function puzzleStreakNow() { const S = puzzleState(); if (!S.clearedDay) return 0; const gap = dayNum(dayKey()) - dayNum(S.clearedDay); return gap <= 1 ? S.streak : 0; }
+function puzzleRulesHtml(pz) {
+  const tw = pz.twists.map((k) => '<span class="badge" style="margin:2px 3px 0 0;display:inline-block;border-color:#ff9f43;color:#ff9f43">' + esc(PUZZLE_TWISTS[k].name) + '</span>').join('');
+  return '<div style="font-size:12px;margin-top:4px">Map: <b>' + esc(pz.themeName) + ' \u00b7 ' + esc(pz.mapName) + '</b> \u00b7 ' + pz.waves + ' waves, boss on wave ' + pz.waves + '</div>' +
+    '<div style="font-size:12px">Budget: <b>' + pz.budget + ' coins</b> to start (kills and wave clears still pay)</div>' +
+    '<div style="font-size:12px">Allowed: <b>' + pz.pool.map((k) => { const bt = THEME_BY_ID[pz.theme]; return esc(bt && bt.build && bt.build[k] ? bt.build[k].name : k); }).join(', ') + '</b></div>' +
+    '<div style="font-size:12px;margin-top:2px">Twists: ' + tw + '</div>' + forcedText(pz.forced);
+}
+function puzzleCardHtml() {
+  const pz = puzzleFor(dayKey()), S = puzzleState(), done = S.clearedDay === dayKey();
+  return '<div class="card puzzlecard" id="puzzleCard" style="border-color:#ff9f43;margin-top:10px"><div class="row"><div class="grow"><b>\u{1F9E9} Daily Puzzle \u00b7 ' + esc(pz.key) + '</b> ' +
+    (done ? '<span class="badge" style="background:#124d33;color:#9dffc4">cleared</span>' : '') +
+    '<div class="muted" style="font-size:12px">Puzzle streak: ' + puzzleStreakNow() + ' day' + (puzzleStreakNow() === 1 ? '' : 's') + ' \u00b7 best ' + (S.best || 0) + '</div></div>' +
+    '<button class="' + (done ? '' : 'gold') + '" data-a="puzzle">' + (done ? 'Replay' : 'Start') + '</button></div>' +
+    puzzleRulesHtml(pz) +
+    '<div class="muted" style="font-size:12px;margin-top:4px">First clear today: +' + PUZZLE_XP + ' XP + Rare card. Retries allowed. Rules are fixed for the day.</div></div>';
+}
+let PENDING_PUZZLE = null;
+function startPuzzle(snap) {
+  const pz = snap && snap.puzzle ? puzzleFor(snap.puzzle) : puzzleFor(dayKey());
+  PENDING_PUZZLE = pz;
+  const S = puzzleState(); if (!snap) { if (S.triesDay !== pz.key) { S.triesDay = pz.key; S.tries = 0; } S.tries++; }
+  startMission(pz.m, snap || null, 'def');
+}
+const _startMission41 = startMission;
+startMission = function (m, snap, side) {
+  let pz = PENDING_PUZZLE; PENDING_PUZZLE = null;
+  if (!pz && snap && snap.puzzle) pz = puzzleFor(snap.puzzle);
+  if (!pz && m && m.puzzleDay) pz = puzzleFor(m.puzzleDay);   // restart / replay
+  if (pz) { m = pz.m; PENDING_FORCED = null; }
+  _startMission41(m, snap, side);
+  if (pz && G) {
+    G.puzzle = pz; G.forced = Object.assign({}, pz.forced); G.forcedQuest = 'puzzle';
+    if (!snap) G.coins = pz.budget;
+    G.dirtyUi = true; rebuildActions(); updateHud(true);
+    toast('Daily Puzzle: ' + pz.twists.map((k) => PUZZLE_TWISTS[k].name).join(' + '), '#ff9f43');
+  }
+};
+const _takeSnapshot41 = takeSnapshot;
+takeSnapshot = function () { _takeSnapshot41(); if (P.snapshot && G && G.puzzle) P.snapshot.puzzle = G.puzzle.key; };
+// allowed pool (puzzle units ignore level locks so the puzzle is fair at any level)
+const _unlockInfo41 = unlockInfo;
+unlockInfo = function (k) { if (G && G.puzzle && G.state !== 'done' && G.puzzle.pool.includes(k)) return { ok: true, text: '' }; return _unlockInfo41(k); };
+const _tryBuild41 = tryBuild;
+tryBuild = function (type, c, r) {
+  if (G && G.puzzle && !G.puzzle.pool.includes(type)) { toast('Not in today\u2019s puzzle pool', '#ff5d7a'); return false; }
+  return _tryBuild41(type, c, r);
+};
+const _canPlace41 = canPlace;
+canPlace = function (type, c, r) { if (G && G.puzzle && !G.puzzle.pool.includes(type)) return 'Not in today\u2019s puzzle pool'; return _canPlace41(type, c, r); };
+const _sellTower41 = sellTower;
+sellTower = function (t) { if (G && G.puzzle && G.puzzle.twists.includes('nosell')) { toast('No selling in today\u2019s puzzle', '#ff5d7a'); return; } return _sellTower41(t); };
+const _rebuildActions41 = rebuildActions;
+rebuildActions = function () {
+  _rebuildActions41();
+  if (G && G.puzzle && !G.atk && !G.selTower) actionsEl.querySelectorAll('[data-k]').forEach((b) => { if (!G.puzzle.pool.includes(b.dataset.k)) { b.classList.add('locked'); b.style.opacity = 0.3; } });
+};
+// twists on spawns
+const _spawnEnemy41 = spawnEnemy;
+spawnEnemy = function (type, elite, dist) {
+  const e = _spawnEnemy41(type, elite, dist);
+  if (e && G && G.puzzle && !G.atk) {
+    if (G.puzzle.twists.includes('fast')) e.speed *= 1.3;
+    if (G.puzzle.twists.includes('armor')) e.armor = (e.armor || 0) + 2;
+  }
+  return e;
+};
+const _spawnBoss41 = spawnBoss;
+spawnBoss = function () {
+  const e = _spawnBoss41();
+  if (e && G && G.puzzle && G.puzzle.twists.includes('bosshp')) { e.maxHp = e.hp = e.maxHp * 1.5; }
+  return e;
+};
+// puzzle end: separate from campaign records
+function endPuzzle(won) {
+  const pz = G.puzzle, S = puzzleState(), tested = !!(G.tested || P.settings.testMode);
+  G.state = 'done'; P.snapshot = null; updateBanner();
+  pendingCards.length = 0;
+  let xp = 0, cards = [], firstToday = false;
+  if (won && !tested && S.clearedDay !== pz.key) {
+    firstToday = true;
+    S.streak = S.clearedDay && dayNum(pz.key) - dayNum(S.clearedDay) === 1 ? (S.streak || 0) + 1 : 1;
+    S.best = Math.max(S.best || 0, S.streak); S.clearedDay = pz.key; S.total = (S.total || 0) + 1;
+    xp = PUZZLE_XP; gainXp(xp); cards = grantCards(1, pz.theme, 'def', 'daily puzzle', 'rare');
+  } else if (!won && !tested) { xp = 5 * G.wave; gainXp(xp); }
+  sfx(won ? 'win' : 'lose');
+  saveNow();
+  const again = () => { closeModal(); PENDING_PUZZLE = puzzleFor(pz.key); startMission(pz.m, null, 'def'); };
+  openModal('<h3>' + (won ? '\u{1F9E9} Daily Puzzle solved!' : 'Puzzle not solved') + '</h3><div class="muted">' + esc(pz.key) + ' \u00b7 ' + esc(pz.themeName) + ' \u00b7 ' + esc(pz.mapName) + '</div>' +
+    (won ? '' : '<p class="muted">You cleared ' + G.wave + ' of ' + G.waveN + ' waves. Retry as often as you like.</p>') +
+    '<div class="kv"><span>Puzzle XP' + (firstToday ? ' (first clear today)' : '') + '</span><b>+' + xp + '</b></div>' +
+    (tested ? '<div class="muted" style="color:#ff9f43">TEST MODE: no XP, cards or streak recorded.</div>' : '') +
+    (won && !firstToday && !tested ? '<div class="muted">Today\u2019s puzzle reward was already claimed.</div>' : '') +
+    cards.map(cardResultHtml).join('') +
+    '<div class="kv"><span>Puzzle streak</span><b>' + puzzleStreakNow() + ' day(s)</b></div>' +
+    '<div class="btns">' + (won ? '' : '<button class="pri" data-a="modalbtn" data-v="retry">Retry</button>') + '<button data-a="modalbtn" data-v="menu">Menu</button></div>',
+  (v) => { if (v === 'retry') again(); else { quitToMenu(); showScreen('quests'); } });
+  paintHeroCanvases(modalCard);
+}
+const _endMission41 = endMission;
+endMission = function (won) { if (G && G.puzzle) { endPuzzle(won); G.forced = null; return; } return _endMission41(won); };
+const _showResults41 = showResults;
+// continue button: resume a saved puzzle run with its own rules
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-a="puzzle"]'); if (b) { startPuzzle(); return; }
+  const c = ev.target.closest('[data-a="continue"]');
+  if (c && P.snapshot && P.snapshot.puzzle) { ev.stopImmediatePropagation(); ev.preventDefault(); const s = P.snapshot; startPuzzle(s); }
+}, true);
+const _showScreen41 = showScreen;
+showScreen = function (s) {
+  _showScreen41(s);
+  if (s === 'quests') { const h2 = screenEl.querySelector('h2'); const d = document.createElement('div'); d.innerHTML = puzzleCardHtml(); const card = d.firstChild; if (h2) h2.before(card); else screenEl.appendChild(card); }
+  if (s === 'home') {
+    const grid = screenEl.querySelector('.grid2');
+    if (grid && !screenEl.querySelector('#puzzleCard')) { const d = document.createElement('div'); d.innerHTML = puzzleCardHtml(); grid.before(d.firstChild); }
+    const snap = P.snapshot; if (snap && snap.puzzle) { const cb = screenEl.querySelector('[data-a="continue"]'); if (cb) cb.textContent = 'Resume Daily Puzzle ' + snap.puzzle + ' \u00b7 wave ' + (snap.wave + 1); }
+  }
+};
+
+// ---------- test / god mode ----------
+const testOn = () => !!P.settings.testMode;
+const _unlockInfoT = unlockInfo;
+unlockInfo = function (k) { if (testOn()) return { ok: true, text: '' }; return _unlockInfoT(k); };
+const _gainXpT = gainXp;
+gainXp = function (n) { if (TEST_BLOCK_XP || (G && (G.tested || testOn()))) return; return _gainXpT(n); };
+let TEST_BLOCK_XP = false;
+const _questEventT = questEvent;
+questEvent = function (e, a) { if (G && (G.tested || testOn())) return; return _questEventT(e, a); };
+const _startMissionT = startMission;
+startMission = function () { _startMissionT.apply(this, arguments); if (G) G.tested = testOn(); };
+function markTested() { if (G && testOn()) G.tested = true; }
+function testBadge() {
+  let b = document.getElementById('testBadge');
+  const show = testOn() && G && screenEl.hidden;
+  if (!show) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('div'); b.id = 'testBadge'; b.textContent = 'TEST MODE'; b.style.cssText = 'position:fixed;top:calc(env(safe-area-inset-top,0px) + 44px);left:50%;transform:translateX(-50%);z-index:40;background:#ff9f43;color:#1a0f00;font-weight:900;font-size:11px;padding:2px 8px;border-radius:8px;pointer-events:none;letter-spacing:1px'; document.body.appendChild(b); }
+}
+setInterval(testBadge, 500);
+function testPanelHtml() {
+  const on = testOn();
+  let h = '<div class="set" id="testPanel"><div class="lbl">God Mode / Test Mode</div>' + seg('testMode', [['false', 'Off'], ['true', 'On']]) +
+    '<div class="hint">Unlocks every tower, trap and super weapon. No XP, quest progress, mission records or puzzle streak while on.</div>';
+  if (on && G && G.state !== 'done') {
+    const tb = (a, l, extra) => '<button data-a="test" data-v="' + a + '"' + (extra || '') + '>' + l + '</button>';
+    h += '<div class="btns" style="flex-wrap:wrap">' + tb('coins', '+1000 coins') + tb('lives', '+10 lives') + tb('max', 'Max selected tower') + tb('skip', 'Skip wave') + tb('boss', 'Jump to boss wave') + tb('spawnboss', 'Spawn boss') + tb('ult', 'Fill ultimate') + '</div>' +
+      '<div class="row" style="margin-top:6px;gap:6px"><span style="font-size:12px">Jump to wave</span><input id="testWave" type="number" min="1" max="' + G.waveN + '" value="' + Math.min(G.waveN, G.wave + 1) + '" style="width:56px">' + tb('jumpw', 'Go') +
+      '<span style="font-size:12px">Day</span><input id="testDay" type="number" min="1" max="12" value="' + G.day + '" style="width:48px">' + tb('jumpd', 'Set') + '</div>';
+  }
+  return h + '</div>';
+}
+const _settingsV4T = settingsV4Html;
+settingsV4Html = function () { return _settingsV4T() + testPanelHtml(); };
+const _showPauseT = showPause;
+showPause = function () { _showPauseT(); modalCard.insertAdjacentHTML('beforeend', testPanelHtml()); };
+function clearField() { for (const e of enemies) if (e.active) e.active = false; G.boss = null; G.spawnQ = []; G.qi = 0; }
+function jumpWave(n) {
+  n = Math.max(1, Math.min(G.waveN, n | 0));
+  clearField(); G.wave = n - 1; G.state = 'gap'; G.timer = 3; G.paused = false; closeModal();
+  updateBanner(); updateHud(true); rebuildActions();
+}
+document.addEventListener('click', (ev) => {
+  const sb = ev.target.closest('[data-a="set"][data-k="testMode"]');
+  if (sb) { setTimeout(() => { if (G && testOn()) G.tested = true; testBadge(); if (G && G.paused) showPause(); rebuildActions(); }, 0); return; }
+  const b = ev.target.closest('[data-a="test"]'); if (!b || !G) return;
+  G.tested = true;
+  const v = b.dataset.v;
+  if (v === 'coins') G.coins += 1000;
+  else if (v === 'lives') G.lives += 10;
+  else if (v === 'max') { const t = G.selTower; if (t) { while (t.tier < 2) { const c = G.coins; G.coins += 1e6; upgradeTower(t); G.coins = c; } } else toast('Select a tower first', '#ff5d7a'); }
+  else if (v === 'skip') jumpWave(G.wave + 2 > G.waveN ? G.waveN : G.wave + 2);
+  else if (v === 'boss') jumpWave(G.waveN);
+  else if (v === 'jumpw') { const i = document.getElementById('testWave'); jumpWave(i ? +i.value : 1); }
+  else if (v === 'jumpd') { const i = document.getElementById('testDay'); const d = Math.max(1, Math.min(12, +(i && i.value) || G.day)); if (G.m.puzzleDay || G.puzzle) G.m = Object.assign({}, G.m); G.day = d; G.m.day = d; toast('Day scaling set to ' + d, '#ff9f43'); }
+  else if (v === 'spawnboss') { if (G.state !== 'wave') startWave(); spawnBoss(); G.paused = false; closeModal(); }
+  else if (v === 'ult') { G.ult = 100; G.ultReady = true; G.ultUsed = false; toast('ULTIMATE READY', '#ffd24a'); }
+  G.dirtyUi = true; updateHud(true); refreshActionStates();
+});
+// test runs leave the save clean: no records, stars, mastery or cards
+const _endMissionT = endMission;
+endMission = function (won) {
+  if (!(G && (G.tested || testOn()))) return _endMissionT(won);
+  const puzzle = !!G.puzzle;
+  const keep = { missions: JSON.stringify(P.missions), atk: JSON.stringify(P.atkMissions), mastery: JSON.stringify(P.mastery || {}), stats2: JSON.stringify(P.stats2), cards: JSON.stringify(P.cards), level: P.level, xp: P.xp, totalXp: P.totalXp, picks: P.pendingPicks, runs: P.runs, pity: P.pity, goals: JSON.stringify(P.goals || {}), sets: JSON.stringify(P.sets || {}) };
+  TEST_BLOCK_XP = true;
+  G.tested = true;
+  _endMissionT(won);
+  TEST_BLOCK_XP = false;
+  P.missions = JSON.parse(keep.missions); P.atkMissions = JSON.parse(keep.atk); P.mastery = JSON.parse(keep.mastery); P.stats2 = JSON.parse(keep.stats2); P.cards = JSON.parse(keep.cards);
+  P.level = keep.level; P.xp = keep.xp; P.totalXp = keep.totalXp; P.pendingPicks = keep.picks; P.runs = keep.runs; P.pity = keep.pity; P.goals = JSON.parse(keep.goals); P.sets = JSON.parse(keep.sets);
+  if (R) { R.cards = []; R.xp = 0; R.chestXp = 0; }
+  saveNow();
+  if (!puzzle) { const h = document.createElement('div'); h.className = 'muted'; h.style.color = '#ff9f43'; h.textContent = 'TEST MODE: no XP, records, cards or quest progress saved.'; modalCard.insertBefore(h, modalCard.querySelector('.btns')); }
+};
+
+// ---------- chiptune sequencer (original melodies; style homage only) ----------
+const TRACKS = {
+  // home: gentle heroic adventure feel, C major, A A B B
+  home: { bpm: 112, duty: [0.5, 0.25],
+    leadA: 'E5 . G5 A5 G5 . E5 . D5 . E5 G5 E5 . D5 .  C5 . E5 G5 A5 . G5 . E5 . D5 . C5 . . .  F5 . A5 C6 A5 . F5 . E5 . G5 B5 G5 . E5 .  D5 E5 F5 G5 A5 . B5 . C6 . . . G5 . . .',
+    leadB: 'G5 . C6 . B5 C6 D6 . C6 . G5 . E5 . G5 .  A5 . C6 . B5 A5 G5 . F5 . G5 . A5 . . .  F5 . A5 . C6 . A5 . G5 . B5 . D6 . B5 .  C6 B5 A5 G5 F5 . D5 . E5 . . . . . . .',
+    bassA: 'C3 . G3 . C3 . G3 .  C3 . G3 . C3 . G3 .  F2 . C3 . F2 . C3 .  G2 . D3 . G2 . D3 .',
+    bassB: 'C3 . E3 . G3 . E3 .  F2 . A2 . C3 . A2 .  G2 . B2 . D3 . B2 .  C3 . G2 . C3 . . .',
+    arpA: 'C5 E5 G5 E5  C5 E5 G5 E5  F4 A4 C5 A4  G4 B4 D5 B4',
+    arpB: 'E5 G5 C6 G5  F5 A5 C6 A5  G5 B5 D6 B5  E5 G5 C6 G5',
+    drum: 'k . h . s . h h k . h . s . h .' },
+  // waves: bouncy arcade, F major / D minor, swung 8ths feel via short notes
+  wave: { bpm: 150, duty: [0.25, 0.125],
+    leadA: 'F5 . A5 . C6 A5 . F5 G5 . A5 . F5 . . .  D5 . F5 . A5 F5 . D5 E5 . F5 . D5 . . .  Bb4 . D5 . F5 D5 . Bb4 C5 . D5 . Bb4 . . .  C5 D5 E5 F5 G5 . E5 . F5 . . . C5 . . .',
+    leadB: 'A5 . . G5 A5 . C6 . A5 . G5 . F5 . G5 .  A5 . . G5 A5 . D6 . C6 . A5 . G5 . . .  Bb5 . . A5 Bb5 . D6 . C6 . Bb5 . A5 . G5 .  F5 G5 A5 Bb5 C6 . A5 . G5 . E5 . F5 . . .',
+    bassA: 'F2 . F3 . C3 . F3 .  D2 . D3 . A2 . D3 .  Bb1 . Bb2 . F2 . Bb2 .  C2 . C3 . G2 . C3 .',
+    bassB: 'F2 . C3 . F2 . C3 .  D2 . A2 . D2 . A2 .  Bb1 . F2 . Bb1 . F2 .  C2 . G2 . C2 . C3 .',
+    arpA: 'F4 A4 C5 A4  D4 F4 A4 F4  Bb3 D4 F4 D4  C4 E4 G4 E4',
+    arpB: 'C5 F5 A5 F5  A4 D5 F5 D5  D5 F5 Bb5 F5  E5 G5 C6 G5',
+    drum: 'k . h s . h k . k . h s . h s h' },
+  // boss: driving minor, D minor
+  boss: { bpm: 168, duty: [0.125, 0.25],
+    leadA: 'D5 D5 . F5 A5 . F5 . E5 . D5 . C#5 . E5 .  D5 D5 . F5 A5 . D6 . C6 . A5 . Bb5 . A5 .  G5 . Bb5 . D6 . Bb5 . A5 . G5 . F5 . E5 .  F5 . E5 . D5 . C#5 . D5 . . . A4 . . .',
+    leadB: 'A5 . A5 Bb5 A5 . F5 . G5 . G5 A5 G5 . E5 .  F5 . F5 G5 F5 . D5 . E5 . C#5 . E5 . G5 .  Bb5 . A5 . G5 . F5 . E5 . F5 . G5 . A5 .  Bb5 A5 G5 F5 E5 . C#5 . D5 . . . . . . .',
+    bassA: 'D2 D2 D3 D2 D2 D2 D3 D2  D2 D2 D3 D2 C#2 C#2 C#3 C#2  G1 G1 G2 G1 G1 G1 G2 G1  A1 A1 A2 A1 A1 A2 C#3 E3',
+    bassB: 'D2 D3 D2 D3 F2 F3 F2 F3  Bb1 Bb2 Bb1 Bb2 D2 D3 D2 D3  G1 G2 G1 G2 Bb1 Bb2 Bb1 Bb2  A1 A2 A1 A2 C#2 C#3 E3 C#3',
+    arpA: 'D4 F4 A4 F4  C#4 E4 A4 E4  D4 G4 Bb4 G4  C#4 E4 A4 E4',
+    arpB: 'A4 D5 F5 D5  Bb4 D5 F5 D5  G4 Bb4 D5 Bb4  A4 C#5 E5 C#5',
+    drum: 'k . h s k k h s k . h s k k s s' },
+};
+const JINGLES = {
+  win:  { bpm: 140, lead: 'C5 E5 G5 C6 . G5 C6 . E6 . . . . . . .', bass: 'C3 . . . G2 . . . C3 . . . . . . .', drum: 'k . . s . . k s . . . . . . . .' },
+  lose: { bpm: 100, lead: 'G4 . Eb4 . C4 . . . Bb3 . . . G3 . . .', bass: 'C3 . . . Ab2 . . . G2 . . . . . . .', drum: 'k . . . s . . . k . . . . . . .' },
+};
+const NN = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+function tokMidi(t) { if (!t || t === '.') return 0; const m = /^([A-G])([#b]?)(-?\d)$/.exec(t); if (!m) return 0; return 12 * (+m[3] + 1) + NN[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0); }
+const SEQ_CACHE = {};
+function seqOf(str) { if (!SEQ_CACHE[str]) SEQ_CACHE[str] = str.trim().split(/\s+/).map(tokMidi); return SEQ_CACHE[str]; }
+function drumOf(str) { return str.trim().split(/\s+/); }
+let PW = {};
+function pulseWave(duty) {
+  if (PW[duty]) return PW[duty];
+  const n = 40, re = new Float32Array(n), im = new Float32Array(n);
+  for (let k = 1; k < n; k++) re[k] = (2 / (k * Math.PI)) * Math.sin(Math.PI * k * duty);
+  return (PW[duty] = ac.createPeriodicWave(re, im));
+}
+function chipNote(midi, t, d, duty, vol, slide) {
+  const o = ac.createOscillator(), g = ac.createGain();
+  if (duty === 'tri') o.type = 'triangle'; else if (duty === 'sq') o.type = 'square'; else o.setPeriodicWave(pulseWave(duty));
+  o.frequency.setValueAtTime(mtof(midi), t); if (slide) o.frequency.exponentialRampToValueAtTime(mtof(slide), t + d);
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.006); g.gain.setValueAtTime(vol, t + d * 0.6); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  o.connect(g).connect(musicG); o.start(t); o.stop(t + d + 0.03);
+}
+function chipDrum(kind, t) {
+  if (kind === 'k') { chipNote(48, t, 0.11, 'tri', 0.55, 26); return; }
+  const src = ac.createBufferSource(); src.buffer = noiseBuf; const f = ac.createBiquadFilter(), g = ac.createGain();
+  const d = kind === 's' ? 0.13 : 0.035;
+  f.type = kind === 's' ? 'bandpass' : 'highpass'; f.frequency.value = kind === 's' ? 1800 : 7000;
+  g.gain.setValueAtTime(kind === 's' ? 0.22 : 0.07, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  src.connect(f).connect(g).connect(musicG); src.start(t); src.stop(t + d + 0.02);
+}
+let CHIP = { track: null, step: 0, next: 0, jing: null, jingStep: 0, jingNext: 0 };
+function wantTrack() {
+  if (!G || !screenEl.hidden) return 'home';
+  if (G.state === 'done') return 'home';
+  if ((G.boss && G.boss.active) || (G.wave + 1 >= G.waveN && G.state === 'wave')) return 'boss';
+  return 'wave';
+}
+function playSeqStep(T, step, t, spb, total) {
+  const len = seqOf(T.leadA).length;            // 64 steps = 4 bars
+  const bar = Math.floor(step / 16) % 4, inB = Math.floor(step / len) % 2 === 1;
+  const s = step % len;
+  const lead = seqOf(inB ? T.leadB : T.leadA), bass = seqOf(inB ? T.bassB : T.bassA), arp = seqOf(inB ? T.arpB : T.arpA);
+  const duty = T.duty[inB ? 1 : 0];
+  // lead: hold a note until the next one ('.' = sustain unless the previous was a rest marker)
+  const n = lead[s];
+  if (n) { let hold = 1; while (hold < 4 && s + hold < len && !lead[s + hold]) hold++; chipNote(n, t, spb * hold * 0.9, duty, 0.11); }
+  const b = bass[step % bass.length ? step % bass.length : 0];
+  if (b) chipNote(b, t, spb * 0.85, 'tri', 0.28);
+  const a = arp[(bar * 4 + (step % 4)) % arp.length ? (bar * 4 + (step % 4)) % arp.length : 0];
+  if (a && step % 2 === 1) chipNote(a, t, spb * 0.8, 0.125, 0.035);
+  const dr = drumOf(T.drum), dk = dr[step % dr.length];
+  if (dk !== '.') chipDrum(dk, t);
+}
+musicTick = function () {
+  if (!ac || !musicTheme) return;
+  const audible = !P.settings.mute && (P.settings.volMusic ?? 45) > 0;
+  if (CHIP.jing) {
+    const J = JINGLES[CHIP.jing], spb = 60 / J.bpm / 4, lead = seqOf(J.lead), bass = seqOf(J.bass), dr = drumOf(J.drum);
+    while (CHIP.jingNext < ac.currentTime + 0.25 && CHIP.jingStep < lead.length) {
+      const s = CHIP.jingStep, t = CHIP.jingNext;
+      if (audible) { if (lead[s]) chipNote(lead[s], t, spb * 1.8, 0.5, 0.12); if (bass[s]) chipNote(bass[s], t, spb * 2.5, 'tri', 0.28); if (dr[s] !== '.') chipDrum(dr[s], t); }
+      CHIP.jingNext += spb; CHIP.jingStep++;
+    }
+    if (CHIP.jingStep >= lead.length && ac.currentTime > CHIP.jingNext) { CHIP.jing = null; CHIP.next = ac.currentTime + 0.05; }
+    return;
+  }
+  const want = wantTrack();
+  if (want !== CHIP.track) { CHIP.track = want; CHIP.step = 0; }
+  musicTheme = want;
+  const T = TRACKS[want], spb = 60 / T.bpm / 4, total = seqOf(T.leadA).length * 2;
+  if (CHIP.next < ac.currentTime - 1) CHIP.next = ac.currentTime + 0.05;
+  while (CHIP.next < ac.currentTime + 0.25) {
+    if (audible) playSeqStep(T, CHIP.step % total, CHIP.next, spb, total);
+    CHIP.next += spb; CHIP.step = (CHIP.step + 1) % total;
+  }
+};
+function playJingle(k) { if (!ac) return; CHIP.jing = k; CHIP.jingStep = 0; CHIP.jingNext = ac.currentTime + 0.05; }
+const _sfx41 = sfx;
+sfx = function (k) { _sfx41(k); if ((k === 'win' || k === 'lose') && ac && !P.settings.mute) { try { playJingle(k); } catch (e) { /* ignore */ } } };
+startMusic = function () {
+  musicTheme = wantTrack();
+  if (!ac) return;
+  if (!musicTimer) { CHIP.next = ac.currentTime + 0.1; musicTimer = setInterval(musicTick, 60); }
+};
+
+// ---------- vivid heroes: portraits, idle bob, aura, battlefield badge ----------
+const HERO_LOOK = {
+  headset: { hat: 'headset', acc: '#34d1ff' }, cap: { hat: 'cap', acc: '#a3ff5c' }, visor: { hat: 'visor', acc: '#c084fc' },
+  shield: { hat: 'helm', acc: '#ffd24a' }, crown: { hat: 'crown', acc: '#ff5d7a' }, cross: { hat: 'medic', acc: '#ff5d5d' },
+  star: { hat: 'star', acc: '#ffd24a' }, ghost: { hat: 'hood', acc: '#d8c8ff' }, hook: { hat: 'bandana', acc: '#ff9f43' },
+  wrench: { hat: 'goggles', acc: '#8ad1ff' }, bat: { hat: 'mohawk', acc: '#a9743f' }, cleaver: { hat: 'mask', acc: '#d9dde8' }, pompom: { hat: 'bow', acc: '#ff8ac0' },
+};
+drawHeroArt = function (x, s, h, locked) {
+  if (!h) return;
+  const th = THEME_BY_ID[h.theme], rc = { common: '#b9c3e6', rare: '#4aa8ff', epic: '#c084fc', legendary: '#ffd24a' }[h.rarity];
+  const look = HERO_LOOK[h.art.gear] || { hat: 'cap', acc: '#ffffff' };
+  const body = locked ? '#2a3358' : h.art.body, ol = locked ? '#1a2140' : '#0a0e1f';
+  const skin = locked ? '#3a446e' : (h.theme === 'zo' && h.side === 'atk') ? '#8fd36a' : '#ffd2ad';
+  const acc = locked ? '#3a446e' : look.acc;
+  rr(x, 1, 1, s - 2, s - 2, s * 0.14);
+  const g = x.createRadialGradient(s * 0.5, s * 0.4, s * 0.05, s * 0.5, s * 0.5, s * 0.75); g.addColorStop(0, locked ? '#1c2447' : th.palette.tileA); g.addColorStop(1, th.palette.bg2); x.fillStyle = g; x.fill();
+  x.lineWidth = Math.max(2, s * 0.045); x.strokeStyle = rc; x.stroke();
+  const cx = s / 2, hy = s * 0.43, hr = s * 0.2, lw = Math.max(1.5, s * 0.03);
+  x.lineJoin = 'round'; x.lineCap = 'round';
+  // aura for epic/legendary
+  if (!locked && (h.rarity === 'legendary' || h.rarity === 'epic')) { x.save(); x.globalAlpha = 0.35; x.strokeStyle = rc; x.lineWidth = s * 0.02; for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5; x.beginPath(); x.moveTo(cx + Math.cos(a) * s * 0.3, hy + Math.sin(a) * s * 0.3); x.lineTo(cx + Math.cos(a) * s * 0.44, hy + Math.sin(a) * s * 0.44); x.stroke(); } x.restore(); }
+  // body / shoulders with outline
+  x.beginPath(); x.moveTo(s * 0.16, s * 0.95); x.quadraticCurveTo(s * 0.18, s * 0.62, cx, s * 0.62); x.quadraticCurveTo(s * 0.82, s * 0.62, s * 0.84, s * 0.95); x.closePath();
+  x.fillStyle = body; x.fill(); x.lineWidth = lw; x.strokeStyle = ol; x.stroke();
+  // cape / collar accent
+  x.fillStyle = acc; x.beginPath(); x.moveTo(s * 0.36, s * 0.64); x.lineTo(cx, s * 0.8); x.lineTo(s * 0.64, s * 0.64); x.closePath(); x.fill();
+  // head
+  x.beginPath(); x.arc(cx, hy, hr, 0, 7); x.fillStyle = skin; x.fill(); x.lineWidth = lw; x.strokeStyle = ol; x.stroke();
+  // eyes (big, bright)
+  if (!locked) {
+    for (const dx of [-0.38, 0.38]) { x.fillStyle = '#ffffff'; x.beginPath(); x.ellipse(cx + hr * dx, hy + hr * 0.02, hr * 0.24, hr * 0.3, 0, 0, 7); x.fill(); x.strokeStyle = ol; x.lineWidth = lw * 0.6; x.stroke(); x.fillStyle = h.side === 'atk' ? '#ff2d55' : '#1a2a6c'; x.beginPath(); x.arc(cx + hr * dx + hr * 0.04, hy + hr * 0.06, hr * 0.13, 0, 7); x.fill(); }
+    x.strokeStyle = ol; x.lineWidth = lw * 0.8; x.beginPath();
+    if (h.side === 'atk') { x.moveTo(cx - hr * 0.35, hy + hr * 0.55); x.lineTo(cx + hr * 0.35, hy + hr * 0.42); } else { x.arc(cx, hy + hr * 0.22, hr * 0.38, 0.15 * Math.PI, 0.85 * Math.PI); }
+    x.stroke();
+  }
+  // silhouette headgear
+  x.fillStyle = body; x.strokeStyle = ol; x.lineWidth = lw;
+  const top = hy - hr;
+  switch (look.hat) {
+    case 'headset': x.strokeStyle = acc; x.lineWidth = s * 0.045; x.beginPath(); x.arc(cx, hy, hr * 1.12, Math.PI, 2 * Math.PI); x.stroke(); x.fillStyle = acc; x.fillRect(cx - hr * 1.3, hy - hr * 0.25, s * 0.06, s * 0.1); x.fillRect(cx + hr * 1.08, hy - hr * 0.25, s * 0.06, s * 0.1); x.beginPath(); x.moveTo(cx + hr * 1.15, hy + hr * 0.3); x.quadraticCurveTo(cx + hr * 0.9, hy + hr * 0.8, cx + hr * 0.3, hy + hr * 0.75); x.stroke(); break;
+    case 'cap': case 'bandana': x.beginPath(); x.arc(cx, hy - hr * 0.15, hr * 1.05, Math.PI, 2 * Math.PI); x.fill(); x.stroke(); x.fillStyle = acc; x.fillRect(cx - hr * 0.1, hy - hr * 0.32, hr * 1.6, hr * 0.2); if (look.hat === 'bandana') { x.beginPath(); x.moveTo(cx - hr, hy - hr * 0.4); x.lineTo(cx - hr * 1.6, hy - hr * 0.1); x.lineTo(cx - hr * 1.3, hy - hr * 0.7); x.closePath(); x.fill(); } break;
+    case 'visor': case 'goggles': x.fillStyle = acc; rr(x, cx - hr * 0.95, hy - hr * (look.hat === 'goggles' ? 0.75 : 0.3), hr * 1.9, hr * 0.45, hr * 0.18); x.fill(); x.stroke(); if (look.hat === 'goggles') { x.fillStyle = body; x.beginPath(); x.arc(cx, hy - hr * 0.2, hr * 1.02, Math.PI, 2 * Math.PI); x.fill(); } break;
+    case 'helm': x.fillStyle = acc; x.beginPath(); x.arc(cx, hy - hr * 0.1, hr * 1.1, Math.PI, 2 * Math.PI); x.fill(); x.stroke(); x.fillRect(cx - hr * 0.12, top - hr * 0.9, hr * 0.24, hr * 0.9); x.fillStyle = '#ff5d7a'; x.beginPath(); x.moveTo(cx, top - hr * 0.9); x.quadraticCurveTo(cx + hr * 1.1, top - hr * 1.3, cx + hr * 0.9, top - hr * 0.2); x.lineTo(cx, top - hr * 0.5); x.fill();
+      x.fillStyle = acc; x.beginPath(); x.moveTo(cx, s * 0.72); x.lineTo(cx - s * 0.1, s * 0.77); x.lineTo(cx, s * 0.92); x.lineTo(cx + s * 0.1, s * 0.77); x.closePath(); x.fill(); x.stroke(); break;
+    case 'crown': x.fillStyle = '#ffd24a'; x.beginPath(); x.moveTo(cx - hr * 1.05, hy - hr * 0.55); x.lineTo(cx - hr * 0.75, hy - hr * 1.55); x.lineTo(cx - hr * 0.3, hy - hr * 0.8); x.lineTo(cx, hy - hr * 1.8); x.lineTo(cx + hr * 0.3, hy - hr * 0.8); x.lineTo(cx + hr * 0.75, hy - hr * 1.55); x.lineTo(cx + hr * 1.05, hy - hr * 0.55); x.closePath(); x.fill(); x.stroke(); break;
+    case 'hood': x.fillStyle = body; x.beginPath(); x.arc(cx, hy - hr * 0.05, hr * 1.3, Math.PI * 0.9, Math.PI * 2.1); x.lineTo(cx + hr * 1.1, hy + hr * 0.9); x.lineTo(cx - hr * 1.1, hy + hr * 0.9); x.closePath(); x.fill(); x.stroke();
+      x.fillStyle = skin; x.beginPath(); x.arc(cx, hy + hr * 0.1, hr * 0.85, 0, 7); x.fill();
+      if (!locked) { x.fillStyle = '#ff2d55'; for (const dx of [-0.32, 0.32]) { x.beginPath(); x.arc(cx + hr * dx, hy + hr * 0.05, hr * 0.14, 0, 7); x.fill(); } } break;
+    case 'mohawk': x.fillStyle = acc; x.beginPath(); x.moveTo(cx - hr * 0.25, hy - hr * 0.8); x.lineTo(cx - hr * 0.1, top - hr * 0.9); x.lineTo(cx + hr * 0.15, hy - hr * 0.9); x.lineTo(cx + hr * 0.3, top - hr * 0.6); x.lineTo(cx + hr * 0.3, hy - hr * 0.7); x.closePath(); x.fill(); x.stroke();
+      x.strokeStyle = '#c68a4a'; x.lineWidth = s * 0.06; x.beginPath(); x.moveTo(s * 0.78, s * 0.95); x.lineTo(s * 0.95, s * 0.55); x.stroke(); break;
+    case 'mask': x.fillStyle = '#2b2f45'; x.fillRect(cx - hr * 0.95, hy - hr * 0.25, hr * 1.9, hr * 0.4); x.fillStyle = '#d9dde8'; x.fillRect(s * 0.76, s * 0.66, s * 0.18, s * 0.13); x.fillStyle = '#6b4a2a'; x.fillRect(s * 0.72, s * 0.78, s * 0.05, s * 0.15); break;
+    case 'bow': x.fillStyle = acc; for (const dx of [-1, 1]) { x.beginPath(); x.moveTo(cx + hr * 0.3 * dx, top + hr * 0.2); x.lineTo(cx + hr * 1.2 * dx, top - hr * 0.5); x.lineTo(cx + hr * 1.1 * dx, top + hr * 0.6); x.closePath(); x.fill(); x.stroke(); } x.beginPath(); x.arc(cx + hr * 0.3, top + hr * 0.2, hr * 0.22, 0, 7); x.fill(); break;
+    case 'medic': x.fillStyle = '#ffffff'; x.beginPath(); x.arc(cx, hy - hr * 0.2, hr * 1.02, Math.PI, 2 * Math.PI); x.fill(); x.stroke(); x.fillStyle = acc; x.fillRect(cx - s * 0.025, top - hr * 0.05, s * 0.05, s * 0.12); x.fillRect(cx - s * 0.06, top + hr * 0.2, s * 0.12, s * 0.05);
+      x.fillRect(cx - s * 0.03, s * 0.78, s * 0.06, s * 0.15); x.fillRect(cx - s * 0.075, s * 0.825, s * 0.15, s * 0.06); break;
+    case 'star': x.fillStyle = body; x.beginPath(); x.moveTo(cx - hr * 1.05, hy - hr * 0.3); x.lineTo(cx, top - hr * 1.1); x.lineTo(cx + hr * 1.05, hy - hr * 0.3); x.closePath(); x.fill(); x.stroke(); x.fillStyle = acc; poly(x, cx, top - hr * 0.25, s * 0.06, 5, -Math.PI / 2); x.fill(); break;
+  }
+};
+// idle bob for portraits
+const heroStyle = document.createElement('style');
+heroStyle.textContent = 'canvas[data-hero]{animation:herobob 1.8s ease-in-out infinite;transform-origin:50% 90%}@keyframes herobob{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-3%) scaleY(1.02)}}.herochip canvas[data-hero]{animation-duration:1.4s}';
+document.head.appendChild(heroStyle);
+// battlefield hero badge (bottom-left of the board) with aura when ultimate is ready or firing
+const _render41 = render;
+render = function () {
+  _render41();
+  if (!G) return;
+  const h = heroOf(); if (!h) return;
+  const s = tile * 1.5, x0 = tile * 0.15, y0 = boardH - s - tile * 0.15;
+  const ready = !G.atk && G.ultReady && !G.ultUsed, firing = G.ultFlash > 0 || G.od > 0;
+  const t = performance.now() / 1000;
+  ctx.save();
+  if (ready || firing) {
+    const pulse = 0.5 + 0.5 * Math.sin(t * (firing ? 14 : 6));
+    ctx.globalCompositeOperation = 'lighter';
+    const grd = ctx.createRadialGradient(x0 + s / 2, y0 + s / 2, s * 0.2, x0 + s / 2, y0 + s / 2, s * (0.75 + 0.15 * pulse));
+    grd.addColorStop(0, firing ? 'rgba(255,240,170,0.75)' : 'rgba(255,210,74,' + (0.35 + 0.35 * pulse) + ')'); grd.addColorStop(1, 'rgba(255,210,74,0)');
+    ctx.fillStyle = grd; ctx.beginPath(); ctx.arc(x0 + s / 2, y0 + s / 2, s, 0, 7); ctx.fill();
+    ctx.strokeStyle = firing ? '#ffffff' : '#ffd24a'; ctx.lineWidth = 2;
+    for (let i = 0; i < 8; i++) { const a = t * 2 + i * Math.PI / 4; ctx.beginPath(); ctx.moveTo(x0 + s / 2 + Math.cos(a) * s * 0.55, y0 + s / 2 + Math.sin(a) * s * 0.55); ctx.lineTo(x0 + s / 2 + Math.cos(a) * s * (0.7 + 0.1 * pulse), y0 + s / 2 + Math.sin(a) * s * (0.7 + 0.1 * pulse)); ctx.stroke(); }
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  const bob = Math.sin(t * 3.2) * s * 0.03;
+  ctx.translate(x0, y0 + bob); ctx.globalAlpha = 0.95;
+  drawHeroArt(ctx, s, h, false);
+  ctx.restore();
+};
 
 async function boot() {
   await loadSave();
