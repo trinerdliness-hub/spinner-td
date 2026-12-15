@@ -1,4 +1,4 @@
-# Spinner TD v3.0.0
+# Spinner TD v4.0.0
 
 Ad-free, offline PWA tower defense with collectible hero cards, rotating weekly themes, and play on either side (Hero = defend, Zombie = attack). Plain HTML5 Canvas 2D, no libraries, no build step.
 
@@ -11,6 +11,15 @@ Ad-free, offline PWA tower defense with collectible hero cards, rotating weekly 
 6. Updates: a new service worker waits; the app shows "Update available, tap to reload", which sends skipWaiting and reloads. Settings shows the version and a Check for updates button. Cache: spinner-td-v3.
 7. Study questions stay optional (study breaks, revive, double chest, practice).
 
+## What's new in v4
+1. Graphics and sound: particles, glow, enemy walk/hit/death effects, procedural theme backgrounds, synthesized sound effects and music, volume sliders, and a Graphics Low/High setting that drops to Low if frames stay slow.
+2. New defenses: Tesla Coil, Freeze, Fire and Mine traps, super weapons (Orbital Strike, EMP, Airstrike) and a hero ultimate. Attacker side gains a slow-immune unit, a trap-disarming unit and one super ability.
+3. 12 missions per theme on both sides, with bosses on missions 4, 8 and 12. Difficulty: Relaxed, Normal, Veteran.
+4. Daily quests (3 per day, banked up to 3 days), a login streak that pauses instead of resetting, mastery stars, and modifier quests that force d20 rules for one run.
+5. d20 combat: hit rolls, crit chart on natural 20, fumble chart on natural 1, per-tier attacks per round. Seven toggles in Settings and under "Dice rules" in the pause menu.
+6. Study focus settings (exams, topics, Weak areas only). "General" questions appear only in plain Mixed or when picked.
+7. questions.json has 315 questions. Save version 4; v3 saves migrate and a pre-migration copy is kept. Cache: spinner-td-v4.
+
 ## Run locally
     cd /workspace/game/app && python3 -m http.server 8000
 Open http://localhost:8000 (service workers need https or localhost).
@@ -19,9 +28,11 @@ Open http://localhost:8000 (service workers need https or localhost).
 1. index.html: layout, styles, HUD/panel/modals, update banner, file input
 2. themes.js: theme data (Network Defense, Zombie Outbreak)
 3. game.js: engine, sim, attacker mode, heroes/cards/goals, rendering, UI, storage/backups, updates, questions + spaced repetition
-4. questions.json: 120 questions
+4. questions.json: 315 questions
 5. sw.js: offline cache + update flow (bump CACHE name on release)
 6. manifest.webmanifest, icons/icon-192.png, icons/icon-512.png
 
 ## Tests (headless Chrome via Playwright, venv at ../testenv)
-    ../testenv/bin/python ../tests/v3.py http://localhost:8765/   # v3 checks: modes, binder, migration, save round trips, update banner
+    ../testenv/bin/python ../tests/v4.py http://localhost:8765/    # v4 checks
+    ../testenv/bin/python ../tests/d20.py http://localhost:8765/   # d20 combat
+    ../testenv/bin/python ../tests/mod.py http://localhost:8765/   # modifier quests

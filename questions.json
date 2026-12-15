@@ -1,5 +1,5 @@
 {
-  "source": "Built from Pi's study sheets: 01_Network_Plus_N10-009_Study_Guide.md, 03_CompTIA_A_Plus_Refresher_Guide.md, 00_NetCom_Assessment_20min_Warmup.md. Objective codes are domain estimates pending Resume & Career Coach review.",
+  "source": "Built from Pi's study sheets: 01_Network_Plus_N10-009_Study_Guide.md, 03_CompTIA_A_Plus_Refresher_Guide.md, 00_NetCom_Assessment_20min_Warmup.md. Objective codes are domain estimates pending Resume & Career Coach review. v4 adds 195 questions from the same sheets.",
   "questions": [
     {
       "id": "N10-009-1.1-0001",
@@ -18,7 +18,8 @@
       "difficulty": 1,
       "tags": [
         "nd1"
-      ]
+      ],
+      "domain": "Networking concepts"
     },
     {
       "id": "N10-009-1.1-0002",
@@ -37,7 +38,8 @@
       "difficulty": 1,
       "tags": [
         "nd1"
-      ]
+      ],
+      "domain": "Networking concepts"
     },
     {
       "id": "N10-009-1.1-0003",
@@ -56,7 +58,8 @@
       "difficulty": 1,
       "tags": [
         "nd1"
-      ]
+      ],
+      "domain": "Networking concepts"
     },
     {
       "id": "N10-009-1.1-0004",
@@ -75,7 +78,8 @@
       "difficulty": 1,
       "tags": [
         "nd1"
-      ]
+      ],
+      "domain": "Networking concepts"
     },
     {
       "id": "N10-009-1.1-0005",
@@ -94,7 +98,8 @@
       "difficulty": 1,
       "tags": [
         "nd1"
-      ]
+      ],
+      "domain": "Networking concepts"
     },
     {
       "id": "N10-009-1.1-0006",
@@ -113,7 +118,8 @@
       "difficulty": 1,
       "tags": [
         "nd1"
-      ]
+      ],
+      "domain": "Networking concepts"
     },
     {
       "id": "N10-009-1.1-0007",
@@ -132,7 +138,8 @@
       "difficulty": 1,
       "tags": [
         "nd1"
-      ]
+      ],
+      "domain": "Networking concepts"
     },
     {
       "id": "N10-009-1.1-0008",
@@ -151,7 +158,8 @@
       "difficulty": 2,
       "tags": [
         "nd1"
-      ]
+      ],
+      "domain": "Networking concepts"
     },
     {
       "id": "N10-009-1.1-0009",
@@ -170,7 +178,8 @@
       "difficulty": 2,
       "tags": [
         "nd1"
-      ]
+      ],
+      "domain": "Networking concepts"
     },
     {
       "id": "N10-009-1.1-0010",
@@ -189,7 +198,8 @@
       "difficulty": 2,
       "tags": [
         "nd1"
-      ]
+      ],
+      "domain": "Networking concepts"
     },
     {
       "id": "N10-009-1.4-0011",
@@ -208,7 +218,8 @@
       "difficulty": 1,
       "tags": [
         "nd1"
-      ]
+      ],
+      "domain": "Networking concepts"
     },
     {
       "id": "N10-009-1.4-0012",
@@ -227,7 +238,8 @@
       "difficulty": 1,
       "tags": [
         "nd1"
-      ]
+      ],
+      "domain": "Networking concepts"
     },
     {
       "id": "N10-009-1.4-0013",
@@ -246,7 +258,8 @@
       "difficulty": 1,
       "tags": [
         "nd1"
-      ]
+      ],
+      "domain": "Networking concepts"
     },
     {
       "id": "N10-009-1.4-0014",
@@ -265,7 +278,8 @@
       "difficulty": 2,
       "tags": [
         "nd1"
-      ]
+      ],
+      "domain": "Networking concepts"
     },
     {
       "id": "N10-009-1.4-0015",
@@ -284,7 +298,8 @@
       "difficulty": 1,
       "tags": [
         "nd1"
-      ]
+      ],
+      "domain": "Networking concepts"
     },
     {
       "id": "N10-009-1.4-0016",
@@ -303,7 +318,8 @@
       "difficulty": 2,
       "tags": [
         "nd1"
-      ]
+      ],
+      "domain": "Networking concepts"
     },
     {
       "id": "N10-009-1.4-0017",
@@ -322,7 +338,8 @@
       "difficulty": 1,
       "tags": [
         "nd1"
-      ]
+      ],
+      "domain": "Networking concepts"
     },
     {
       "id": "N10-009-1.4-0018",
@@ -341,7 +358,8 @@
       "difficulty": 2,
       "tags": [
         "nd1"
-      ]
+      ],
+      "domain": "Networking concepts"
     },
     {
       "id": "N10-009-1.4-0019",
@@ -360,7 +378,8 @@
       "difficulty": 2,
       "tags": [
         "nd2"
-      ]
+      ],
+      "domain": "Networking concepts"
     },
     {
       "id": "N10-009-1.4-0020",
@@ -379,7 +398,8 @@
       "difficulty": 1,
       "tags": [
         "nd1"
-      ]
+      ],
+      "domain": "Networking concepts"
     },
     {
       "id": "N10-009-1.4-0021",
@@ -398,7 +418,8 @@
       "difficulty": 1,
       "tags": [
         "nd1"
-      ]
+      ],
+      "domain": "Networking concepts"
     },
     {
       "id": "N10-009-1.4-0022",
@@ -417,7 +438,8 @@
       "difficulty": 2,
       "tags": [
         "nd3"
-      ]
+      ],
+      "domain": "Networking concepts"
     },
     {
       "id": "N10-009-1.5-0023",
@@ -436,7 +458,8 @@
       "difficulty": 1,
       "tags": [
         "nd2"
-      ]
+      ],
+      "domain": "Networking concepts"
     },
     {
       "id": "N10-009-1.5-0024",
@@ -455,7 +478,8 @@
       "difficulty": 1,
       "tags": [
         "nd2"
-      ]
+      ],
+      "domain": "Networking concepts"
     },
     {
       "id": "N10-009-1.5-0025",
@@ -474,7 +498,8 @@
       "difficulty": 1,
       "tags": [
         "nd2"
-      ]
+      ],
+      "domain": "Networking concepts"
     },
     {
       "id": "N10-009-1.5-0026",
@@ -493,7 +518,8 @@
       "difficulty": 1,
       "tags": [
         "nd2"
-      ]
+      ],
+      "domain": "Networking concepts"
     },
     {
       "id": "N10-009-1.5-0027",
@@ -512,7 +538,8 @@
       "difficulty": 1,
       "tags": [
         "nd2"
-      ]
+      ],
+      "domain": "Networking concepts"
     },
     {
       "id": "N10-009-1.5-0028",
@@ -531,7 +558,8 @@
       "difficulty": 1,
       "tags": [
         "nd2"
-      ]
+      ],
+      "domain": "Networking concepts"
     },
     {
       "id": "N10-009-1.5-0029",
@@ -550,7 +578,8 @@
       "difficulty": 2,
       "tags": [
         "nd2"
-      ]
+      ],
+      "domain": "Networking concepts"
     },
     {
       "id": "N10-009-1.5-0030",
@@ -569,7 +598,8 @@
       "difficulty": 1,
       "tags": [
         "nd2"
-      ]
+      ],
+      "domain": "Networking concepts"
     },
     {
       "id": "N10-009-1.5-0031",
@@ -588,7 +618,8 @@
       "difficulty": 2,
       "tags": [
         "nd2"
-      ]
+      ],
+      "domain": "Networking concepts"
     },
     {
       "id": "N10-009-1.5-0032",
@@ -607,7 +638,8 @@
       "difficulty": 2,
       "tags": [
         "nd2"
-      ]
+      ],
+      "domain": "Networking concepts"
     },
     {
       "id": "N10-009-1.5-0033",
@@ -626,7 +658,8 @@
       "difficulty": 1,
       "tags": [
         "nd2"
-      ]
+      ],
+      "domain": "Networking concepts"
     },
     {
       "id": "N10-009-1.5-0034",
@@ -645,7 +678,8 @@
       "difficulty": 2,
       "tags": [
         "nd2"
-      ]
+      ],
+      "domain": "Networking concepts"
     },
     {
       "id": "N10-009-1.7-0035",
@@ -664,7 +698,8 @@
       "difficulty": 1,
       "tags": [
         "nd1"
-      ]
+      ],
+      "domain": "Networking concepts"
     },
     {
       "id": "N10-009-1.7-0036",
@@ -683,7 +718,8 @@
       "difficulty": 2,
       "tags": [
         "nd1"
-      ]
+      ],
+      "domain": "Networking concepts"
     },
     {
       "id": "N10-009-1.7-0037",
@@ -702,7 +738,8 @@
       "difficulty": 1,
       "tags": [
         "nd1"
-      ]
+      ],
+      "domain": "Networking concepts"
     },
     {
       "id": "N10-009-1.7-0038",
@@ -721,7 +758,8 @@
       "difficulty": 2,
       "tags": [
         "nd1"
-      ]
+      ],
+      "domain": "Networking concepts"
     },
     {
       "id": "N10-009-1.7-0039",
@@ -740,7 +778,8 @@
       "difficulty": 2,
       "tags": [
         "nd1"
-      ]
+      ],
+      "domain": "Networking concepts"
     },
     {
       "id": "N10-009-1.7-0040",
@@ -759,7 +798,8 @@
       "difficulty": 2,
       "tags": [
         "nd1"
-      ]
+      ],
+      "domain": "Networking concepts"
     },
     {
       "id": "N10-009-1.7-0041",
@@ -778,7 +818,8 @@
       "difficulty": 2,
       "tags": [
         "nd1"
-      ]
+      ],
+      "domain": "Networking concepts"
     },
     {
       "id": "N10-009-1.7-0042",
@@ -797,7 +838,8 @@
       "difficulty": 3,
       "tags": [
         "nd1"
-      ]
+      ],
+      "domain": "Networking concepts"
     },
     {
       "id": "N10-009-1.7-0043",
@@ -816,7 +858,8 @@
       "difficulty": 1,
       "tags": [
         "nd2"
-      ]
+      ],
+      "domain": "Networking concepts"
     },
     {
       "id": "N10-009-1.7-0044",
@@ -835,7 +878,8 @@
       "difficulty": 1,
       "tags": [
         "nd1"
-      ]
+      ],
+      "domain": "Networking concepts"
     },
     {
       "id": "N10-009-2.2-0045",
@@ -854,7 +898,8 @@
       "difficulty": 1,
       "tags": [
         "nd2"
-      ]
+      ],
+      "domain": "Network implementation"
     },
     {
       "id": "N10-009-2.2-0046",
@@ -873,7 +918,8 @@
       "difficulty": 1,
       "tags": [
         "nd2"
-      ]
+      ],
+      "domain": "Network implementation"
     },
     {
       "id": "N10-009-2.2-0047",
@@ -892,7 +938,8 @@
       "difficulty": 1,
       "tags": [
         "nd2"
-      ]
+      ],
+      "domain": "Network implementation"
     },
     {
       "id": "N10-009-2.2-0048",
@@ -911,7 +958,8 @@
       "difficulty": 2,
       "tags": [
         "nd2"
-      ]
+      ],
+      "domain": "Network implementation"
     },
     {
       "id": "N10-009-2.2-0049",
@@ -930,7 +978,8 @@
       "difficulty": 1,
       "tags": [
         "nd2"
-      ]
+      ],
+      "domain": "Network implementation"
     },
     {
       "id": "N10-009-2.2-0050",
@@ -949,7 +998,8 @@
       "difficulty": 2,
       "tags": [
         "nd2"
-      ]
+      ],
+      "domain": "Network implementation"
     },
     {
       "id": "N10-009-2.2-0051",
@@ -968,7 +1018,8 @@
       "difficulty": 2,
       "tags": [
         "nd2"
-      ]
+      ],
+      "domain": "Network implementation"
     },
     {
       "id": "N10-009-2.3-0052",
@@ -987,7 +1038,8 @@
       "difficulty": 1,
       "tags": [
         "nd2"
-      ]
+      ],
+      "domain": "Network implementation"
     },
     {
       "id": "N10-009-2.3-0053",
@@ -1006,7 +1058,8 @@
       "difficulty": 1,
       "tags": [
         "nd2"
-      ]
+      ],
+      "domain": "Network implementation"
     },
     {
       "id": "N10-009-2.3-0054",
@@ -1025,7 +1078,8 @@
       "difficulty": 1,
       "tags": [
         "nd2"
-      ]
+      ],
+      "domain": "Network implementation"
     },
     {
       "id": "N10-009-1.6-0055",
@@ -1044,7 +1098,8 @@
       "difficulty": 1,
       "tags": [
         "nd1"
-      ]
+      ],
+      "domain": "Networking concepts"
     },
     {
       "id": "N10-009-1.6-0056",
@@ -1063,7 +1118,8 @@
       "difficulty": 1,
       "tags": [
         "nd1"
-      ]
+      ],
+      "domain": "Networking concepts"
     },
     {
       "id": "N10-009-1.6-0057",
@@ -1082,7 +1138,8 @@
       "difficulty": 1,
       "tags": [
         "nd1"
-      ]
+      ],
+      "domain": "Networking concepts"
     },
     {
       "id": "N10-009-1.6-0058",
@@ -1101,7 +1158,8 @@
       "difficulty": 2,
       "tags": [
         "nd1"
-      ]
+      ],
+      "domain": "Networking concepts"
     },
     {
       "id": "N10-009-1.6-0059",
@@ -1120,7 +1178,8 @@
       "difficulty": 2,
       "tags": [
         "nd2"
-      ]
+      ],
+      "domain": "Networking concepts"
     },
     {
       "id": "N10-009-1.6-0060",
@@ -1139,7 +1198,8 @@
       "difficulty": 2,
       "tags": [
         "nd2"
-      ]
+      ],
+      "domain": "Networking concepts"
     },
     {
       "id": "N10-009-1.6-0061",
@@ -1158,7 +1218,8 @@
       "difficulty": 2,
       "tags": [
         "nd3"
-      ]
+      ],
+      "domain": "Networking concepts"
     },
     {
       "id": "N10-009-5.2-0062",
@@ -1177,7 +1238,8 @@
       "difficulty": 2,
       "tags": [
         "nd2"
-      ]
+      ],
+      "domain": "Network troubleshooting"
     },
     {
       "id": "N10-009-5.3-0063",
@@ -1196,7 +1258,8 @@
       "difficulty": 1,
       "tags": [
         "nd1"
-      ]
+      ],
+      "domain": "Network troubleshooting"
     },
     {
       "id": "N10-009-5.1-0064",
@@ -1215,7 +1278,8 @@
       "difficulty": 1,
       "tags": [
         "nd3"
-      ]
+      ],
+      "domain": "Network troubleshooting"
     },
     {
       "id": "N10-009-5.1-0065",
@@ -1234,7 +1298,8 @@
       "difficulty": 2,
       "tags": [
         "nd3"
-      ]
+      ],
+      "domain": "Network troubleshooting"
     },
     {
       "id": "N10-009-5.5-0066",
@@ -1253,7 +1318,8 @@
       "difficulty": 1,
       "tags": [
         "nd1"
-      ]
+      ],
+      "domain": "Network troubleshooting"
     },
     {
       "id": "N10-009-5.5-0067",
@@ -1272,7 +1338,8 @@
       "difficulty": 1,
       "tags": [
         "nd1"
-      ]
+      ],
+      "domain": "Network troubleshooting"
     },
     {
       "id": "N10-009-5.5-0068",
@@ -1291,7 +1358,8 @@
       "difficulty": 1,
       "tags": [
         "nd3"
-      ]
+      ],
+      "domain": "Network troubleshooting"
     },
     {
       "id": "N10-009-5.4-0069",
@@ -1310,7 +1378,8 @@
       "difficulty": 2,
       "tags": [
         "nd3"
-      ]
+      ],
+      "domain": "Network troubleshooting"
     },
     {
       "id": "N10-009-1.7-0070",
@@ -1329,13 +1398,14 @@
       "difficulty": 3,
       "tags": [
         "nd1"
-      ]
+      ],
+      "domain": "Networking concepts"
     },
     {
       "id": "220-1201-3.1-0001",
       "exam": "A+",
       "examCode": "220-1201",
-      "objective": "3.1",
+      "objective": "3.2",
       "question": "What is the data rate of USB 2.0?",
       "choices": [
         "5 Gbps",
@@ -1348,13 +1418,14 @@
       "difficulty": 1,
       "tags": [
         "nd2"
-      ]
+      ],
+      "domain": "Hardware"
     },
     {
       "id": "220-1201-3.1-0002",
       "exam": "A+",
       "examCode": "220-1201",
-      "objective": "3.1",
+      "objective": "3.2",
       "question": "What data rate do Thunderbolt 3 and 4 support?",
       "choices": [
         "10 Gbps",
@@ -1367,13 +1438,14 @@
       "difficulty": 1,
       "tags": [
         "nd2"
-      ]
+      ],
+      "domain": "Hardware"
     },
     {
       "id": "220-1201-3.1-0003",
       "exam": "A+",
       "examCode": "220-1201",
-      "objective": "3.1",
+      "objective": "3.2",
       "question": "A USB-C dock will not drive two monitors or charge the laptop, even though the plug fits. Why is this possible?",
       "choices": [
         "USB-C never supports video",
@@ -1386,13 +1458,14 @@
       "difficulty": 1,
       "tags": [
         "nd2"
-      ]
+      ],
+      "domain": "Hardware"
     },
     {
       "id": "220-1201-3.1-0004",
       "exam": "A+",
       "examCode": "220-1201",
-      "objective": "3.1",
+      "objective": "3.2",
       "question": "Which video connector is analog only?",
       "choices": [
         "HDMI",
@@ -1405,7 +1478,8 @@
       "difficulty": 1,
       "tags": [
         "nd1"
-      ]
+      ],
+      "domain": "Hardware"
     },
     {
       "id": "220-1201-3.4-0005",
@@ -1424,7 +1498,8 @@
       "difficulty": 1,
       "tags": [
         "nd3"
-      ]
+      ],
+      "domain": "Hardware"
     },
     {
       "id": "220-1201-3.3-0006",
@@ -1443,7 +1518,8 @@
       "difficulty": 2,
       "tags": [
         "nd3"
-      ]
+      ],
+      "domain": "Hardware"
     },
     {
       "id": "220-1201-3.3-0007",
@@ -1462,7 +1538,8 @@
       "difficulty": 1,
       "tags": [
         "nd3"
-      ]
+      ],
+      "domain": "Hardware"
     },
     {
       "id": "220-1201-3.3-0008",
@@ -1481,7 +1558,8 @@
       "difficulty": 1,
       "tags": [
         "nd3"
-      ]
+      ],
+      "domain": "Hardware"
     },
     {
       "id": "220-1201-3.3-0009",
@@ -1500,7 +1578,8 @@
       "difficulty": 1,
       "tags": [
         "nd3"
-      ]
+      ],
+      "domain": "Hardware"
     },
     {
       "id": "220-1201-3.4-0010",
@@ -1519,7 +1598,8 @@
       "difficulty": 1,
       "tags": [
         "nd3"
-      ]
+      ],
+      "domain": "Hardware"
     },
     {
       "id": "220-1201-3.4-0011",
@@ -1538,7 +1618,8 @@
       "difficulty": 1,
       "tags": [
         "nd3"
-      ]
+      ],
+      "domain": "Hardware"
     },
     {
       "id": "220-1201-3.4-0012",
@@ -1557,7 +1638,8 @@
       "difficulty": 2,
       "tags": [
         "nd3"
-      ]
+      ],
+      "domain": "Hardware"
     },
     {
       "id": "220-1201-3.4-0013",
@@ -1576,7 +1658,8 @@
       "difficulty": 2,
       "tags": [
         "nd3"
-      ]
+      ],
+      "domain": "Hardware"
     },
     {
       "id": "220-1201-3.4-0014",
@@ -1595,7 +1678,8 @@
       "difficulty": 2,
       "tags": [
         "nd3"
-      ]
+      ],
+      "domain": "Hardware"
     },
     {
       "id": "220-1201-3.4-0015",
@@ -1614,7 +1698,8 @@
       "difficulty": 1,
       "tags": [
         "nd3"
-      ]
+      ],
+      "domain": "Hardware"
     },
     {
       "id": "220-1201-5.6-0016",
@@ -1633,7 +1718,8 @@
       "difficulty": 2,
       "tags": [
         "nd3"
-      ]
+      ],
+      "domain": "Hardware & network troubleshooting"
     },
     {
       "id": "220-1201-5.6-0017",
@@ -1652,7 +1738,8 @@
       "difficulty": 2,
       "tags": [
         "nd3"
-      ]
+      ],
+      "domain": "Hardware & network troubleshooting"
     },
     {
       "id": "220-1201-5.6-0018",
@@ -1671,7 +1758,8 @@
       "difficulty": 1,
       "tags": [
         "nd3"
-      ]
+      ],
+      "domain": "Hardware & network troubleshooting"
     },
     {
       "id": "220-1201-4.1-0019",
@@ -1690,7 +1778,8 @@
       "difficulty": 1,
       "tags": [
         "nd3"
-      ]
+      ],
+      "domain": "Virtualization & cloud"
     },
     {
       "id": "220-1201-4.1-0020",
@@ -1709,7 +1798,8 @@
       "difficulty": 1,
       "tags": [
         "nd3"
-      ]
+      ],
+      "domain": "Virtualization & cloud"
     },
     {
       "id": "220-1201-4.2-0021",
@@ -1728,7 +1818,8 @@
       "difficulty": 1,
       "tags": [
         "nd3"
-      ]
+      ],
+      "domain": "Virtualization & cloud"
     },
     {
       "id": "220-1201-4.2-0022",
@@ -1747,7 +1838,8 @@
       "difficulty": 1,
       "tags": [
         "nd3"
-      ]
+      ],
+      "domain": "Virtualization & cloud"
     },
     {
       "id": "220-1201-4.2-0023",
@@ -1766,7 +1858,8 @@
       "difficulty": 2,
       "tags": [
         "nd3"
-      ]
+      ],
+      "domain": "Virtualization & cloud"
     },
     {
       "id": "220-1202-1.1-0001",
@@ -1785,7 +1878,8 @@
       "difficulty": 1,
       "tags": [
         "nd1"
-      ]
+      ],
+      "domain": "Operating systems"
     },
     {
       "id": "220-1202-1.9-0002",
@@ -1804,7 +1898,8 @@
       "difficulty": 1,
       "tags": [
         "nd1"
-      ]
+      ],
+      "domain": "Operating systems"
     },
     {
       "id": "220-1202-1.9-0003",
@@ -1823,7 +1918,8 @@
       "difficulty": 1,
       "tags": [
         "nd3"
-      ]
+      ],
+      "domain": "Operating systems"
     },
     {
       "id": "220-1202-1.9-0004",
@@ -1842,7 +1938,8 @@
       "difficulty": 1,
       "tags": [
         "nd3"
-      ]
+      ],
+      "domain": "Operating systems"
     },
     {
       "id": "220-1202-2.1-0005",
@@ -1861,7 +1958,8 @@
       "difficulty": 2,
       "tags": [
         "nd3"
-      ]
+      ],
+      "domain": "Security"
     },
     {
       "id": "220-1202-2.1-0006",
@@ -1880,7 +1978,8 @@
       "difficulty": 2,
       "tags": [
         "nd3"
-      ]
+      ],
+      "domain": "Security"
     },
     {
       "id": "220-1202-1.1-0007",
@@ -1899,7 +1998,8 @@
       "difficulty": 2,
       "tags": [
         "nd3"
-      ]
+      ],
+      "domain": "Operating systems"
     },
     {
       "id": "220-1202-1.1-0008",
@@ -1918,7 +2018,8 @@
       "difficulty": 2,
       "tags": [
         "nd3"
-      ]
+      ],
+      "domain": "Operating systems"
     },
     {
       "id": "220-1202-1.6-0009",
@@ -1937,7 +2038,8 @@
       "difficulty": 1,
       "tags": [
         "nd3"
-      ]
+      ],
+      "domain": "Operating systems"
     },
     {
       "id": "220-1202-1.6-0010",
@@ -1956,7 +2058,8 @@
       "difficulty": 1,
       "tags": [
         "nd3"
-      ]
+      ],
+      "domain": "Operating systems"
     },
     {
       "id": "220-1202-1.3-0011",
@@ -1975,7 +2078,8 @@
       "difficulty": 1,
       "tags": [
         "nd3"
-      ]
+      ],
+      "domain": "Operating systems"
     },
     {
       "id": "220-1202-1.6-0012",
@@ -1994,7 +2098,8 @@
       "difficulty": 1,
       "tags": [
         "nd3"
-      ]
+      ],
+      "domain": "Operating systems"
     },
     {
       "id": "220-1202-2.4-0013",
@@ -2013,7 +2118,8 @@
       "difficulty": 1,
       "tags": [
         "nd3"
-      ]
+      ],
+      "domain": "Security"
     },
     {
       "id": "220-1202-2.4-0014",
@@ -2032,7 +2138,8 @@
       "difficulty": 1,
       "tags": [
         "nd3"
-      ]
+      ],
+      "domain": "Security"
     },
     {
       "id": "220-1202-2.4-0015",
@@ -2051,7 +2158,8 @@
       "difficulty": 1,
       "tags": [
         "nd3"
-      ]
+      ],
+      "domain": "Security"
     },
     {
       "id": "220-1202-2.5-0016",
@@ -2070,7 +2178,8 @@
       "difficulty": 2,
       "tags": [
         "nd3"
-      ]
+      ],
+      "domain": "Security"
     },
     {
       "id": "220-1202-2.5-0017",
@@ -2089,7 +2198,8 @@
       "difficulty": 1,
       "tags": [
         "nd3"
-      ]
+      ],
+      "domain": "Security"
     },
     {
       "id": "220-1202-2.1-0018",
@@ -2108,7 +2218,8 @@
       "difficulty": 1,
       "tags": [
         "nd3"
-      ]
+      ],
+      "domain": "Security"
     },
     {
       "id": "220-1202-2.6-0019",
@@ -2127,7 +2238,8 @@
       "difficulty": 2,
       "tags": [
         "nd3"
-      ]
+      ],
+      "domain": "Security"
     },
     {
       "id": "220-1202-2.6-0020",
@@ -2146,7 +2258,8 @@
       "difficulty": 1,
       "tags": [
         "nd3"
-      ]
+      ],
+      "domain": "Security"
     },
     {
       "id": "220-1202-2.6-0021",
@@ -2165,7 +2278,8 @@
       "difficulty": 2,
       "tags": [
         "nd3"
-      ]
+      ],
+      "domain": "Security"
     },
     {
       "id": "220-1202-1.1-0022",
@@ -2184,7 +2298,8 @@
       "difficulty": 1,
       "tags": [
         "nd3"
-      ]
+      ],
+      "domain": "Operating systems"
     },
     {
       "id": "220-1202-1.1-0023",
@@ -2203,7 +2318,8 @@
       "difficulty": 2,
       "tags": [
         "nd3"
-      ]
+      ],
+      "domain": "Operating systems"
     },
     {
       "id": "220-1201-3.2-0024",
@@ -2222,13 +2338,14 @@
       "difficulty": 1,
       "tags": [
         "nd1"
-      ]
+      ],
+      "domain": "Hardware"
     },
     {
       "id": "220-1201-3.1-0025",
       "exam": "A+",
       "examCode": "220-1201",
-      "objective": "3.1",
+      "objective": "3.2",
       "question": "Which connector is used for a standard wired Ethernet cable?",
       "choices": [
         "RJ11",
@@ -2241,7 +2358,8 @@
       "difficulty": 1,
       "tags": [
         "nd2"
-      ]
+      ],
+      "domain": "Hardware"
     },
     {
       "id": "220-1201-2.1-0026",
@@ -2260,7 +2378,8 @@
       "difficulty": 2,
       "tags": [
         "nd2"
-      ]
+      ],
+      "domain": "Networking"
     },
     {
       "id": "220-1201-2.1-0027",
@@ -2279,7 +2398,3908 @@
       "difficulty": 1,
       "tags": [
         "nd1"
-      ]
+      ],
+      "domain": "Networking"
+    },
+    {
+      "id": "N10-009-1.1-0071",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.1",
+      "question": "Which OSI layer is responsible for moving bits as electrical signals, light, or radio waves?",
+      "choices": [
+        "Layer 1 (Physical)",
+        "Layer 2 (Data Link)",
+        "Layer 3 (Network)",
+        "Layer 4 (Transport)"
+      ],
+      "answerIndex": 0,
+      "explanation": "Layer 1 (Physical) moves bits over cables, fiber, or radio. Cables, ports, and transceivers live here.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "OSI & TCP/IP models"
+    },
+    {
+      "id": "N10-009-1.1-0072",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.1",
+      "question": "A remote desktop session keeps dropping. Which OSI layer deals with starting, maintaining, and ending that conversation?",
+      "choices": [
+        "Layer 2 (Data Link)",
+        "Layer 6 (Presentation)",
+        "Layer 5 (Session)",
+        "Layer 1 (Physical)"
+      ],
+      "answerIndex": 2,
+      "explanation": "Layer 5 (Session) starts, maintains, and ends sessions such as a remote desktop session.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "OSI & TCP/IP models"
+    },
+    {
+      "id": "N10-009-1.1-0073",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.1",
+      "question": "In the TCP/IP model, which layer corresponds to OSI Layer 3?",
+      "choices": [
+        "Network Access (Link)",
+        "Transport",
+        "Internet",
+        "Application"
+      ],
+      "answerIndex": 2,
+      "explanation": "The TCP/IP Internet layer covers OSI Layer 3 (IP, ICMP, routing). Network Access covers OSI 1-2, Transport covers 4, and Application covers 5-7.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "OSI & TCP/IP models"
+    },
+    {
+      "id": "N10-009-1.1-0074",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.1",
+      "question": "Which data unit is created at Layer 4 when TCP adds its header?",
+      "choices": [
+        "Packet",
+        "Frame",
+        "Bits",
+        "Segment"
+      ],
+      "answerIndex": 3,
+      "explanation": "TCP produces a segment (UDP produces a datagram) at Layer 4. Layer 3 makes a packet, Layer 2 a frame, and Layer 1 puts bits on the wire.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "OSI & TCP/IP models"
+    },
+    {
+      "id": "N10-009-1.1-0075",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.1",
+      "question": "A server NIC sends a frame to its top-of-rack switch, and the destination is on another subnet. What happens next?",
+      "choices": [
+        "The switch changes the destination IP address",
+        "The NIC sends the frame directly to the remote server's MAC",
+        "The frame is dropped because switches cannot forward to routers",
+        "The switch forwards the frame to the default gateway, and a router rewrites the Layer 2 header and forwards the packet"
+      ],
+      "answerIndex": 3,
+      "explanation": "Within the VLAN the frame goes to the default gateway. A router or Layer 3 switch then rewrites the Layer 2 header and forwards the packet at Layer 3.",
+      "difficulty": 3,
+      "tags": [
+        "v4"
+      ],
+      "domain": "OSI & TCP/IP models"
+    },
+    {
+      "id": "N10-009-1.1-0076",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.1",
+      "question": "Which mnemonic lists the OSI layers from Layer 7 down to Layer 1?",
+      "choices": [
+        "All People Seem To Need Data Processing",
+        "Please Do Not Throw Sausage Pizza Away",
+        "Don't Some People Fear Birthdays",
+        "Both ends the same"
+      ],
+      "answerIndex": 0,
+      "explanation": "'All People Seem To Need Data Processing' runs 7 to 1. 'Please Do Not Throw Sausage Pizza Away' runs 1 to 7, and 'Don't Some People Fear Birthdays' is the encapsulation order.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "OSI & TCP/IP models"
+    },
+    {
+      "id": "N10-009-1.1-0077",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.1",
+      "question": "Which protocols are examples of Layer 7 (Application) protocols?",
+      "choices": [
+        "HTTP and DNS",
+        "TCP and UDP",
+        "IP and ICMP",
+        "Ethernet and Wi-Fi"
+      ],
+      "answerIndex": 0,
+      "explanation": "HTTP and DNS are application-layer protocols. TCP/UDP are Layer 4, IP is Layer 3, and Ethernet is Layer 1/2.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "OSI & TCP/IP models"
+    },
+    {
+      "id": "N10-009-1.4-0078",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.4",
+      "question": "Which port does unencrypted HTTP web traffic use?",
+      "choices": [
+        "443",
+        "22",
+        "80",
+        "25"
+      ],
+      "answerIndex": 2,
+      "explanation": "HTTP uses TCP port 80 and is not encrypted. HTTPS uses 443.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Ports & protocols"
+    },
+    {
+      "id": "N10-009-1.4-0079",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.4",
+      "question": "Which port does HTTPS (encrypted web) use?",
+      "choices": [
+        "80",
+        "443",
+        "110",
+        "53"
+      ],
+      "answerIndex": 1,
+      "explanation": "HTTPS uses TCP port 443. Port 80 is plain HTTP.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Ports & protocols"
+    },
+    {
+      "id": "N10-009-1.4-0080",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.4",
+      "question": "Which port does Telnet use, and why is it discouraged?",
+      "choices": [
+        "22, because it is encrypted",
+        "23, because it is unencrypted",
+        "21, because it transfers files",
+        "25, because it sends mail"
+      ],
+      "answerIndex": 1,
+      "explanation": "Telnet uses TCP 23 and sends everything unencrypted. SSH on port 22 replaced it.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Ports & protocols"
+    },
+    {
+      "id": "N10-009-1.4-0081",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.4",
+      "question": "FTP uses which two TCP ports?",
+      "choices": [
+        "67 and 68",
+        "161 and 162",
+        "20 and 21",
+        "80 and 443"
+      ],
+      "answerIndex": 2,
+      "explanation": "FTP uses TCP 21 for control and TCP 20 for data.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Ports & protocols"
+    },
+    {
+      "id": "N10-009-1.4-0082",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.4",
+      "question": "Which port is used by mail servers to send email to each other?",
+      "choices": [
+        "25",
+        "587",
+        "143",
+        "110"
+      ],
+      "answerIndex": 0,
+      "explanation": "SMTP on TCP 25 is server-to-server mail. Port 587 is for mail clients submitting mail.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Ports & protocols"
+    },
+    {
+      "id": "N10-009-1.4-0083",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.4",
+      "question": "A mail client submits outgoing mail, often with TLS. Which port is typically used?",
+      "choices": [
+        "25",
+        "143",
+        "587",
+        "53"
+      ],
+      "answerIndex": 2,
+      "explanation": "Port 587 is SMTP submission for mail clients. Port 25 is server-to-server.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Ports & protocols"
+    },
+    {
+      "id": "N10-009-1.4-0084",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.4",
+      "question": "Which protocol lets a mail client read email while keeping it stored on the server?",
+      "choices": [
+        "POP3",
+        "IMAP",
+        "SMTP",
+        "SNMP"
+      ],
+      "answerIndex": 1,
+      "explanation": "IMAP (TCP 143) keeps mail on the server. POP3 (110) traditionally downloads and may delete it.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Ports & protocols"
+    },
+    {
+      "id": "N10-009-1.4-0085",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.4",
+      "question": "Which port does a DHCP server listen on?",
+      "choices": [
+        "67",
+        "68",
+        "53",
+        "69"
+      ],
+      "answerIndex": 0,
+      "explanation": "The DHCP server uses UDP 67 and the client uses UDP 68.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Ports & protocols"
+    },
+    {
+      "id": "N10-009-1.4-0086",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.4",
+      "question": "Which port is used for SNMP queries to monitored devices?",
+      "choices": [
+        "162",
+        "514",
+        "123",
+        "161"
+      ],
+      "answerIndex": 3,
+      "explanation": "SNMP queries use UDP 161; traps go to UDP 162.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Ports & protocols"
+    },
+    {
+      "id": "N10-009-1.4-0087",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.4",
+      "question": "Devices send their log messages to a central collector. Which protocol and port is commonly used?",
+      "choices": [
+        "SNMP, UDP 161",
+        "NTP, UDP 123",
+        "Syslog, UDP 514",
+        "LDAP, TCP 389"
+      ],
+      "answerIndex": 2,
+      "explanation": "Syslog commonly uses UDP 514 to send device logs to a collector.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Ports & protocols"
+    },
+    {
+      "id": "N10-009-1.4-0088",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.4",
+      "question": "Which port does LDAP use for directory lookups?",
+      "choices": [
+        "636",
+        "389",
+        "445",
+        "3389"
+      ],
+      "answerIndex": 1,
+      "explanation": "LDAP uses TCP 389. The encrypted version, LDAPS, uses 636.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Ports & protocols"
+    },
+    {
+      "id": "N10-009-1.4-0089",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.4",
+      "question": "Which port is used by LDAPS, the encrypted form of LDAP?",
+      "choices": [
+        "636",
+        "389",
+        "443",
+        "22"
+      ],
+      "answerIndex": 0,
+      "explanation": "LDAPS uses 636; plain LDAP uses 389.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Ports & protocols"
+    },
+    {
+      "id": "N10-009-1.4-0090",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.4",
+      "question": "Which port is associated with SIP call setup?",
+      "choices": [
+        "1433",
+        "179",
+        "5060",
+        "514"
+      ],
+      "answerIndex": 2,
+      "explanation": "SIP uses 5060 (5061 is often the TLS version). 1433 is Microsoft SQL Server.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Ports & protocols"
+    },
+    {
+      "id": "N10-009-1.4-0091",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.4",
+      "question": "DNS uses TCP as well as UDP. For what is DNS over TCP used?",
+      "choices": [
+        "Zone transfers and large answers",
+        "All normal client queries",
+        "DHCP leases",
+        "Time synchronization"
+      ],
+      "answerIndex": 0,
+      "explanation": "DNS queries normally use UDP 53; TCP 53 is used for zone transfers and large answers.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Ports & protocols"
+    },
+    {
+      "id": "N10-009-1.4-0092",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.4",
+      "question": "Which port does SFTP use, since it runs over SSH?",
+      "choices": [
+        "21",
+        "69",
+        "23",
+        "22"
+      ],
+      "answerIndex": 3,
+      "explanation": "SFTP runs over SSH on TCP 22. FTP uses 20/21 and TFTP uses UDP 69.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Ports & protocols"
+    },
+    {
+      "id": "N10-009-1.5-0093",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.5",
+      "question": "Cat6 can carry 10 Gbps over copper up to about what distance?",
+      "choices": [
+        "55 m",
+        "100 m",
+        "30 m",
+        "300 m"
+      ],
+      "answerIndex": 0,
+      "explanation": "Cat6 does 10 Gbps only to about 55 m. Cat6a does 10 Gbps to the full 100 m.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Cabling & physical layer"
+    },
+    {
+      "id": "N10-009-1.5-0094",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.5",
+      "question": "What is the standard maximum length of a copper Ethernet permanent link plus patch cords?",
+      "choices": [
+        "55 m",
+        "30 m",
+        "100 m",
+        "500 m"
+      ],
+      "answerIndex": 2,
+      "explanation": "Copper Ethernet is designed around 100 m total; the permanent link is often max 90 m plus patch cords.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Cabling & physical layer"
+    },
+    {
+      "id": "N10-009-1.5-0095",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.5",
+      "question": "Shielded twisted pair (STP) must be installed with what extra care?",
+      "choices": [
+        "It must be run only outdoors",
+        "It cannot be used with PoE",
+        "It must use T568A at both ends",
+        "The shield must be grounded correctly"
+      ],
+      "answerIndex": 3,
+      "explanation": "A shield that is not grounded correctly can make noise worse.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Cabling & physical layer"
+    },
+    {
+      "id": "N10-009-1.5-0096",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.5",
+      "question": "Which cable type is meant for outdoor underground runs?",
+      "choices": [
+        "Plenum",
+        "Direct-burial",
+        "Riser",
+        "Patch cord"
+      ],
+      "answerIndex": 1,
+      "explanation": "Direct-burial cable is designed for outdoor underground runs.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Cabling & physical layer"
+    },
+    {
+      "id": "N10-009-1.5-0097",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.5",
+      "question": "A camera is powered over the same copper cable that carries its data. What technology is this?",
+      "choices": [
+        "STP",
+        "PoE",
+        "MPLS",
+        "NAT"
+      ],
+      "answerIndex": 1,
+      "explanation": "PoE (Power over Ethernet) powers cameras, access points, and phones over the data cable.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Cabling & physical layer"
+    },
+    {
+      "id": "N10-009-1.5-0098",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.5",
+      "question": "In T568B, what color is pin 1?",
+      "choices": [
+        "White/Green",
+        "Blue",
+        "White/Orange",
+        "Orange"
+      ],
+      "answerIndex": 2,
+      "explanation": "T568B pin 1 is White/Orange. In T568A pin 1 is White/Green.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Cabling & physical layer"
+    },
+    {
+      "id": "N10-009-1.5-0099",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.5",
+      "question": "Which pins stay the same in both T568A and T568B?",
+      "choices": [
+        "Pins 1, 2, 3, and 6",
+        "Pins 1 and 8 only",
+        "All eight pins",
+        "Pins 4, 5, 7, and 8"
+      ],
+      "answerIndex": 3,
+      "explanation": "The blue pair (4, 5) and brown pair (7, 8) stay put; the orange and green pairs (1, 2, 3, 6) swap.",
+      "difficulty": 3,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Cabling & physical layer"
+    },
+    {
+      "id": "N10-009-1.5-0100",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.5",
+      "question": "A cable has the same wiring standard on both ends. What kind of cable is it?",
+      "choices": [
+        "Crossover",
+        "Straight-through",
+        "Rollover console",
+        "Fiber jumper"
+      ],
+      "answerIndex": 1,
+      "explanation": "Same standard on both ends is straight-through, used from host to switch.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Cabling & physical layer"
+    },
+    {
+      "id": "N10-009-1.5-0101",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.5",
+      "question": "Which multimode fiber grades are typically aqua in jacket color?",
+      "choices": [
+        "OM3 and OM4",
+        "OS2",
+        "OM1 only",
+        "Single-mode"
+      ],
+      "answerIndex": 0,
+      "explanation": "OM3/OM4 laser-optimized multimode is typically aqua. OS2 single-mode is yellow; orange is typical of older multimode.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Cabling & physical layer"
+    },
+    {
+      "id": "N10-009-1.5-0102",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.5",
+      "question": "Which fiber connector is the square 'stick and click' type?",
+      "choices": [
+        "LC",
+        "ST",
+        "SC",
+        "MPO"
+      ],
+      "answerIndex": 2,
+      "explanation": "SC is the square push-pull connector. LC is the small common data-center connector, and ST is the older twist-on bayonet.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Cabling & physical layer"
+    },
+    {
+      "id": "N10-009-1.5-0103",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.5",
+      "question": "Which multi-fiber connector is used for high-density 40/100/400 Gig trunks?",
+      "choices": [
+        "MPO/MTP",
+        "RJ45",
+        "BNC",
+        "DB9"
+      ],
+      "answerIndex": 0,
+      "explanation": "MPO/MTP is a multi-fiber ribbon connector used for high-density trunks.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Cabling & physical layer"
+    },
+    {
+      "id": "N10-009-1.5-0104",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.5",
+      "question": "A fiber link fails. What is a very common cause that should be checked before replacing parts?",
+      "choices": [
+        "A wrong subnet mask",
+        "An expired DHCP lease",
+        "Dirt on the fiber end-face",
+        "A DNS failure"
+      ],
+      "answerIndex": 2,
+      "explanation": "Fiber problems are often dirt. Inspect and clean before replacing.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Cabling & physical layer"
+    },
+    {
+      "id": "N10-009-1.5-0105",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.5",
+      "question": "Which transceiver family is commonly used for 40 and 100 Gbps links?",
+      "choices": [
+        "SFP",
+        "RJ11",
+        "QSFP",
+        "LC"
+      ],
+      "answerIndex": 2,
+      "explanation": "QSFP modules are the wider modules for 40/100 Gbps (QSFP28 for 100, QSFP-DD for 400). SFP/SFP+/SFP28 are 1/10/25 Gbps.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Cabling & physical layer"
+    },
+    {
+      "id": "N10-009-1.5-0106",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.5",
+      "question": "A QSFP 100 Gbps port is split into four 25 Gbps links. What is this called?",
+      "choices": [
+        "Bonding",
+        "Trunking",
+        "Crossover",
+        "Breakout"
+      ],
+      "answerIndex": 3,
+      "explanation": "A QSFP can often break out into several lesser links, for example 100 Gig to four 25 Gig.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Cabling & physical layer"
+    },
+    {
+      "id": "N10-009-1.5-0107",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.5",
+      "question": "Where should a 90-meter horizontal cable run terminate instead of directly on a switch port?",
+      "choices": [
+        "A modem",
+        "A fiber transceiver",
+        "A patch panel",
+        "A DHCP relay"
+      ],
+      "answerIndex": 2,
+      "explanation": "Patch panels terminate horizontal cable so switch ports are not punched directly to long runs.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Cabling & physical layer"
+    },
+    {
+      "id": "N10-009-1.5-0108",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.5",
+      "question": "What does MDF stand for in building cabling?",
+      "choices": [
+        "Medium-density fiber",
+        "Main distribution frame",
+        "Managed data firewall",
+        "Multimode distribution feed"
+      ],
+      "answerIndex": 1,
+      "explanation": "MDF is the main distribution frame, often the main equipment room. IDF is an intermediate closet on a floor.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Cabling & physical layer"
+    },
+    {
+      "id": "N10-009-1.5-0109",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.5",
+      "question": "Which tool uses visible light to find breaks in fiber?",
+      "choices": [
+        "Toner probe",
+        "Visual fault locator",
+        "Wi-Fi analyzer",
+        "Cable certifier for copper only"
+      ],
+      "answerIndex": 1,
+      "explanation": "A visual fault locator shines light through fiber to reveal breaks or bends.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Cabling & physical layer"
+    },
+    {
+      "id": "N10-009-1.7-0110",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.7",
+      "question": "Which address range is APIPA?",
+      "choices": [
+        "127.0.0.0/8",
+        "169.254.0.0/16",
+        "192.168.0.0/16",
+        "10.0.0.0/8"
+      ],
+      "answerIndex": 1,
+      "explanation": "APIPA is 169.254.0.0/16, self-assigned by a Windows host that could not get a DHCP lease.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "IP addressing & subnetting"
+    },
+    {
+      "id": "N10-009-1.7-0111",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.7",
+      "question": "Which private range covers 10.0.0.0 through 10.255.255.255?",
+      "choices": [
+        "10.0.0.0/16",
+        "10.0.0.0/8",
+        "10.0.0.0/24",
+        "172.16.0.0/12"
+      ],
+      "answerIndex": 1,
+      "explanation": "RFC 1918 private ranges are 10.0.0.0/8, 172.16.0.0/12, and 192.168.0.0/16.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "IP addressing & subnetting"
+    },
+    {
+      "id": "N10-009-1.7-0112",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.7",
+      "question": "What is the default mask of a Class B network?",
+      "choices": [
+        "255.0.0.0",
+        "255.255.255.0",
+        "255.255.0.0",
+        "255.255.255.252"
+      ],
+      "answerIndex": 2,
+      "explanation": "Class B (first octet 128-191) has default mask /16, 255.255.0.0.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "IP addressing & subnetting"
+    },
+    {
+      "id": "N10-009-1.7-0113",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.7",
+      "question": "Which first-octet range belongs to Class C?",
+      "choices": [
+        "1-126",
+        "192-223",
+        "128-191",
+        "224-239"
+      ],
+      "answerIndex": 1,
+      "explanation": "Class C is 192-223. Class A is 1-126 (127 is loopback), B is 128-191, and D (multicast) is 224-239.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "IP addressing & subnetting"
+    },
+    {
+      "id": "N10-009-1.7-0114",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.7",
+      "question": "What is the limited broadcast address?",
+      "choices": [
+        "0.0.0.0",
+        "255.255.255.255",
+        "127.0.0.1",
+        "169.254.255.255"
+      ],
+      "answerIndex": 1,
+      "explanation": "255.255.255.255 is the limited broadcast. 0.0.0.0 means default or 'any', and 127.0.0.1 is loopback.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "IP addressing & subnetting"
+    },
+    {
+      "id": "N10-009-1.7-0115",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.7",
+      "question": "How many usable host addresses are in a /29 subnet?",
+      "choices": [
+        "8",
+        "6",
+        "14",
+        "2"
+      ],
+      "answerIndex": 1,
+      "explanation": "/29 has 3 host bits: 2^3 - 2 = 6 usable.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "IP addressing & subnetting"
+    },
+    {
+      "id": "N10-009-1.7-0116",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.7",
+      "question": "How many usable host addresses are in a /24 subnet?",
+      "choices": [
+        "254",
+        "256",
+        "255",
+        "128"
+      ],
+      "answerIndex": 0,
+      "explanation": "/24 has 8 host bits: 2^8 - 2 = 254 usable.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "IP addressing & subnetting"
+    },
+    {
+      "id": "N10-009-1.7-0117",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.7",
+      "question": "What is the block size of a /27 in the last octet?",
+      "choices": [
+        "16",
+        "64",
+        "8",
+        "32"
+      ],
+      "answerIndex": 3,
+      "explanation": "/27 leaves 5 bits in the octet: 2^5 = 32, mask 255.255.255.224.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "IP addressing & subnetting"
+    },
+    {
+      "id": "N10-009-1.7-0118",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.7",
+      "question": "What is the network address of 192.168.10.70/26?",
+      "choices": [
+        "192.168.10.64",
+        "192.168.10.0",
+        "192.168.10.70",
+        "192.168.10.128"
+      ],
+      "answerIndex": 0,
+      "explanation": "/26 blocks are 64 wide: 0, 64, 128, 192. 70 is in the 64 block.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "IP addressing & subnetting"
+    },
+    {
+      "id": "N10-009-1.7-0119",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.7",
+      "question": "What is the broadcast address of 10.0.5.20/28?",
+      "choices": [
+        "10.0.5.15",
+        "10.0.5.32",
+        "10.0.5.255",
+        "10.0.5.31"
+      ],
+      "answerIndex": 3,
+      "explanation": "/28 blocks are 16 wide; 20 is in 16-31, so the broadcast is 10.0.5.31.",
+      "difficulty": 3,
+      "tags": [
+        "v4"
+      ],
+      "domain": "IP addressing & subnetting"
+    },
+    {
+      "id": "N10-009-1.7-0120",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.7",
+      "question": "You split 10.32.8.0/24 into four equal subnets. What prefix does each subnet get?",
+      "choices": [
+        "/25",
+        "/27",
+        "/26",
+        "/28"
+      ],
+      "answerIndex": 2,
+      "explanation": "Splitting into 4 borrows 2 bits: /24 + 2 = /26, with blocks of 64.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "IP addressing & subnetting"
+    },
+    {
+      "id": "N10-009-1.7-0121",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.7",
+      "question": "Which prefix is classically used for a point-to-point link with exactly two usable addresses?",
+      "choices": [
+        "/29",
+        "/28",
+        "/30",
+        "/24"
+      ],
+      "answerIndex": 2,
+      "explanation": "/30 has 2 host bits: 2^2 - 2 = 2 usable addresses.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "IP addressing & subnetting"
+    },
+    {
+      "id": "N10-009-1.7-0122",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.7",
+      "question": "Why are two addresses subtracted when counting usable hosts in a subnet?",
+      "choices": [
+        "Two addresses are reserved for the gateway",
+        "Two addresses are used by DHCP",
+        "The network address and the broadcast address cannot be assigned to hosts",
+        "It accounts for the subnet mask"
+      ],
+      "answerIndex": 2,
+      "explanation": "The first address in the block is the network address and the last is the broadcast; neither is assigned to a host.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "IP addressing & subnetting"
+    },
+    {
+      "id": "N10-009-1.7-0123",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.7",
+      "question": "Two devices can talk directly without a router only when what is true?",
+      "choices": [
+        "They have the same MAC address",
+        "They use different default gateways",
+        "They are in the same subnet",
+        "They are on different VLANs"
+      ],
+      "answerIndex": 2,
+      "explanation": "Hosts talk directly only if they are in the same subnet after the mask is applied.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "IP addressing & subnetting"
+    },
+    {
+      "id": "N10-009-1.6-0124",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "2.1",
+      "question": "A host that wants to reach a destination outside its local network sends traffic to which device?",
+      "choices": [
+        "The DNS server",
+        "Its default gateway",
+        "The DHCP server",
+        "The nearest printer"
+      ],
+      "answerIndex": 1,
+      "explanation": "The default gateway is the door to other networks. A wrong gateway means local works but other networks do not.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Network services (DNS, DHCP, routing)"
+    },
+    {
+      "id": "N10-009-1.6-0125",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "2.1",
+      "question": "Which routing type requires an administrator to type the route in by hand?",
+      "choices": [
+        "Static routing",
+        "Dynamic routing",
+        "OSPF",
+        "BGP"
+      ],
+      "answerIndex": 0,
+      "explanation": "Static routes are typed in manually, fine for small or stable paths.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Network services (DNS, DHCP, routing)"
+    },
+    {
+      "id": "N10-009-1.6-0126",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "2.1",
+      "question": "Which interior routing protocol is a common link-state choice inside one organization?",
+      "choices": [
+        "BGP",
+        "OSPF",
+        "DNS",
+        "STP"
+      ],
+      "answerIndex": 1,
+      "explanation": "OSPF is a common interior link-state protocol. BGP is the exterior protocol between autonomous systems.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Network services (DNS, DHCP, routing)"
+    },
+    {
+      "id": "N10-009-1.6-0127",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "2.1",
+      "question": "Which interior routing protocol is associated with Cisco?",
+      "choices": [
+        "BGP",
+        "EIGRP",
+        "RIP only on Linux",
+        "ARP"
+      ],
+      "answerIndex": 1,
+      "explanation": "EIGRP is a Cisco interior protocol worth recognizing.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Network services (DNS, DHCP, routing)"
+    },
+    {
+      "id": "N10-009-1.6-0128",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "3.4",
+      "question": "Which DNS record maps a name to an IPv4 address?",
+      "choices": [
+        "AAAA",
+        "CNAME",
+        "MX",
+        "A"
+      ],
+      "answerIndex": 3,
+      "explanation": "An A record maps a name to IPv4; AAAA maps to IPv6.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Network services (DNS, DHCP, routing)"
+    },
+    {
+      "id": "N10-009-1.6-0129",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "3.4",
+      "question": "Which DNS record makes one name an alias for another name?",
+      "choices": [
+        "A",
+        "CNAME",
+        "PTR",
+        "NS"
+      ],
+      "answerIndex": 1,
+      "explanation": "A CNAME maps an alias to another name.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Network services (DNS, DHCP, routing)"
+    },
+    {
+      "id": "N10-009-1.6-0130",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "3.4",
+      "question": "Which DNS record identifies the name server for a zone?",
+      "choices": [
+        "MX",
+        "TXT",
+        "NS",
+        "A"
+      ],
+      "answerIndex": 2,
+      "explanation": "NS records name the authoritative name servers for a zone.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Network services (DNS, DHCP, routing)"
+    },
+    {
+      "id": "N10-009-1.6-0131",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "3.4",
+      "question": "Which DNS record holds text, often used for verification or email security?",
+      "choices": [
+        "PTR",
+        "CNAME",
+        "TXT",
+        "AAAA"
+      ],
+      "answerIndex": 2,
+      "explanation": "TXT records hold text and are often used for verification and email security.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Network services (DNS, DHCP, routing)"
+    },
+    {
+      "id": "N10-009-1.6-0132",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "3.4",
+      "question": "What does a DHCP server provide to a client besides an IP address?",
+      "choices": [
+        "A MAC address",
+        "A VLAN ID",
+        "Subnet mask, default gateway, and DNS servers",
+        "A routing protocol"
+      ],
+      "answerIndex": 2,
+      "explanation": "DHCP hands out the host config pack: IP, mask, gateway, and DNS.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Network services (DNS, DHCP, routing)"
+    },
+    {
+      "id": "N10-009-1.6-0133",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "3.4",
+      "question": "In DORA, what does the client send first?",
+      "choices": [
+        "Discover (broadcast)",
+        "Offer",
+        "Request",
+        "Acknowledge"
+      ],
+      "answerIndex": 0,
+      "explanation": "DORA: Discover, Offer, Request, Acknowledge. The client starts with a broadcast Discover.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Network services (DNS, DHCP, routing)"
+    },
+    {
+      "id": "N10-009-1.6-0134",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "3.4",
+      "question": "What lets one DHCP server serve clients on many VLANs across a router?",
+      "choices": [
+        "A crossover cable",
+        "A DHCP relay (IP helper)",
+        "A DNS CNAME",
+        "PortFast"
+      ],
+      "answerIndex": 1,
+      "explanation": "A DHCP relay (IP helper) forwards DHCP broadcasts across routers.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Network services (DNS, DHCP, routing)"
+    },
+    {
+      "id": "N10-009-1.6-0135",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "2.1",
+      "question": "Which NAT type maps a public IP and port inward to a private server?",
+      "choices": [
+        "PAT overload",
+        "SNAT only",
+        "DNAT (port forwarding)",
+        "APIPA"
+      ],
+      "answerIndex": 2,
+      "explanation": "DNAT / port forwarding maps a public IP:port to an internal private server.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Network services (DNS, DHCP, routing)"
+    },
+    {
+      "id": "N10-009-1.6-0136",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "2.1",
+      "question": "Is NAT a substitute for a firewall?",
+      "choices": [
+        "Yes, NAT filters all traffic by rule",
+        "Yes, NAT encrypts traffic",
+        "No, but it does hide inside addresses",
+        "No, NAT exposes inside addresses"
+      ],
+      "answerIndex": 2,
+      "explanation": "NAT is not a substitute for a firewall, though it hides inside addresses.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Network services (DNS, DHCP, routing)"
+    },
+    {
+      "id": "N10-009-2.2-0137",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "2.2",
+      "question": "Which type of switch can also route between VLANs?",
+      "choices": [
+        "Unmanaged hub",
+        "Wireless repeater",
+        "Modem",
+        "Layer 3 switch"
+      ],
+      "answerIndex": 3,
+      "explanation": "A Layer 3 switch can route between VLANs, a common data-center design.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Switching, VLANs & STP"
+    },
+    {
+      "id": "N10-009-2.2-0138",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "2.2",
+      "question": "Which kinds of frames does a switch flood within a VLAN?",
+      "choices": [
+        "Only frames with known destination MACs",
+        "Only TCP frames",
+        "Only frames from the root bridge",
+        "Unknown unicast, broadcast, and multicast"
+      ],
+      "answerIndex": 3,
+      "explanation": "Unknown unicast, broadcast, and multicast are flooded within the VLAN.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Switching, VLANs & STP"
+    },
+    {
+      "id": "N10-009-2.2-0139",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "2.2",
+      "question": "Which switch port type carries one VLAN for a host, usually untagged?",
+      "choices": [
+        "Trunk port",
+        "Console port",
+        "Uplink trunk only",
+        "Access port"
+      ],
+      "answerIndex": 3,
+      "explanation": "An access port carries one VLAN, and the frame on the wire is usually untagged.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Switching, VLANs & STP"
+    },
+    {
+      "id": "N10-009-2.2-0140",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "2.2",
+      "question": "On a trunk, what is the one VLAN that is sent untagged?",
+      "choices": [
+        "Default gateway",
+        "Management VRF",
+        "Voice VLAN only",
+        "Native VLAN"
+      ],
+      "answerIndex": 3,
+      "explanation": "One VLAN on a trunk is the native (untagged) VLAN, and both sides must agree on it.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Switching, VLANs & STP"
+    },
+    {
+      "id": "N10-009-2.2-0141",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "2.2",
+      "question": "What is the valid range of VLAN IDs?",
+      "choices": [
+        "1-4094",
+        "0-255",
+        "1-1024",
+        "1-65535"
+      ],
+      "answerIndex": 0,
+      "explanation": "VLAN IDs run from 1 to 4094. VLAN 1 is the default.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Switching, VLANs & STP"
+    },
+    {
+      "id": "N10-009-2.2-0142",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "2.2",
+      "question": "Why are VLANs used?",
+      "choices": [
+        "To separate traffic such as storage, management, and production, keep broadcasts small, and apply different security policies",
+        "To increase cable length beyond 100 m",
+        "To encrypt all traffic",
+        "To replace IP addressing"
+      ],
+      "answerIndex": 0,
+      "explanation": "VLANs separate traffic types, limit broadcast domains, and allow different security policies.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Switching, VLANs & STP"
+    },
+    {
+      "id": "N10-009-2.2-0143",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "2.2",
+      "question": "Which port does each non-root switch pick as its best path toward the STP root bridge?",
+      "choices": [
+        "Designated port",
+        "Root port",
+        "Access port",
+        "Console port"
+      ],
+      "answerIndex": 1,
+      "explanation": "Each non-root switch picks a root port, the best path toward the root. Each segment picks a designated port.",
+      "difficulty": 3,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Switching, VLANs & STP"
+    },
+    {
+      "id": "N10-009-2.2-0144",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "2.2",
+      "question": "Which spanning tree version converges much faster than classic STP?",
+      "choices": [
+        "STP 802.1D only",
+        "RSTP (802.1w)",
+        "802.1Q",
+        "OSPF"
+      ],
+      "answerIndex": 1,
+      "explanation": "RSTP (802.1w, Rapid Spanning Tree) converges much faster; classic STP takes tens of seconds.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Switching, VLANs & STP"
+    },
+    {
+      "id": "N10-009-2.2-0145",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "2.2",
+      "question": "What happens to a blocked STP port if the active path fails?",
+      "choices": [
+        "It can come forward and carry traffic",
+        "It stays blocked forever",
+        "It becomes a trunk automatically",
+        "It is disabled by the administrator"
+      ],
+      "answerIndex": 0,
+      "explanation": "A blocked port is a backup path; if the active path fails it can come forward.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Switching, VLANs & STP"
+    },
+    {
+      "id": "N10-009-2.3-0146",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "2.3",
+      "question": "What is the BSSID of a wireless network?",
+      "choices": [
+        "The network name",
+        "A shared name across several APs",
+        "The Wi-Fi password",
+        "The access point's MAC address"
+      ],
+      "answerIndex": 3,
+      "explanation": "BSSID is the AP's MAC. SSID is the network name; ESSID is a name shared across several APs.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Wireless"
+    },
+    {
+      "id": "N10-009-2.3-0147",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "2.3",
+      "question": "Which wireless band generally offers more room, shorter range, and cleaner, faster connections than 2.4 GHz?",
+      "choices": [
+        "900 MHz",
+        "5 GHz",
+        "2.4 GHz only",
+        "AM radio"
+      ],
+      "answerIndex": 1,
+      "explanation": "5 GHz has more room and shorter range and is generally faster and cleaner than 2.4 GHz.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Wireless"
+    },
+    {
+      "id": "N10-009-2.3-0148",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "2.3",
+      "question": "Which wireless security protocol is ancient and broken?",
+      "choices": [
+        "WPA3",
+        "WEP",
+        "WPA2-Enterprise",
+        "802.1X"
+      ],
+      "answerIndex": 1,
+      "explanation": "WEP is ancient and broken. WPA3 is the current preferred choice; WPA2 is still common.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Wireless"
+    },
+    {
+      "id": "N10-009-2.3-0149",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "2.3",
+      "question": "For company wireless, which setup is preferred over a shared password?",
+      "choices": [
+        "WPA2/WPA3-Enterprise (802.1X)",
+        "WEP",
+        "Open network",
+        "Ad hoc mode"
+      ],
+      "answerIndex": 0,
+      "explanation": "Enterprise mode uses 802.1X instead of a shared password.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Wireless"
+    },
+    {
+      "id": "N10-009-2.3-0150",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "2.3",
+      "question": "Wireless devices talking directly to each other without an access point is which mode?",
+      "choices": [
+        "Ad hoc",
+        "Infrastructure",
+        "Trunk",
+        "Mesh backhaul only"
+      ],
+      "answerIndex": 0,
+      "explanation": "Ad hoc is peer-to-peer without an AP; infrastructure mode with an AP is normal.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Wireless"
+    },
+    {
+      "id": "N10-009-5.1-0151",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "5.1",
+      "question": "After identifying the problem, what is the next step in the Network+ troubleshooting methodology?",
+      "choices": [
+        "Implement the solution",
+        "Document findings",
+        "Establish a theory of probable cause",
+        "Verify full system functionality"
+      ],
+      "answerIndex": 2,
+      "explanation": "The order is: identify, establish a theory, test the theory, plan, implement or escalate, verify, document.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Troubleshooting methodology"
+    },
+    {
+      "id": "N10-009-5.1-0152",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "5.1",
+      "question": "In the Network+ methodology, what should you identify when you establish a plan of action?",
+      "choices": [
+        "The root bridge",
+        "The DHCP lease time",
+        "The cable category",
+        "Potential effects of the change"
+      ],
+      "answerIndex": 3,
+      "explanation": "Network+ puts 'identify potential effects' into the plan of action step.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Troubleshooting methodology"
+    },
+    {
+      "id": "N10-009-5.1-0153",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "5.1",
+      "question": "If testing a theory does not confirm the cause, what should you do?",
+      "choices": [
+        "Implement the fix anyway",
+        "Skip to documentation",
+        "Replace the switch",
+        "Make a new theory or escalate"
+      ],
+      "answerIndex": 3,
+      "explanation": "If the theory is not confirmed, establish a new theory or escalate.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Troubleshooting methodology"
+    },
+    {
+      "id": "N10-009-5.1-0154",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "5.1",
+      "question": "What is the last step of the Network+ troubleshooting methodology?",
+      "choices": [
+        "Document findings, actions, outcomes, and lessons learned",
+        "Verify full system functionality",
+        "Implement the solution",
+        "Identify the problem"
+      ],
+      "answerIndex": 0,
+      "explanation": "Documentation, including lessons learned, is the final step.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Troubleshooting methodology"
+    },
+    {
+      "id": "N10-009-5.1-0155",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "5.1",
+      "question": "Starting at Layer 1 and working up when a link is down is called which approach?",
+      "choices": [
+        "Top-to-bottom",
+        "Divide and conquer only",
+        "Random",
+        "Bottom-to-top"
+      ],
+      "answerIndex": 3,
+      "explanation": "Starting at Layer 1 (cable, optic, port light) and moving up is bottom-to-top.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Troubleshooting methodology"
+    },
+    {
+      "id": "N10-009-5.5-0156",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "5.5",
+      "question": "Which Linux command shows the path a packet takes, hop by hop?",
+      "choices": [
+        "traceroute",
+        "tracert",
+        "ipconfig",
+        "nslookup"
+      ],
+      "answerIndex": 0,
+      "explanation": "Linux uses traceroute; Windows uses tracert.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Troubleshooting tools"
+    },
+    {
+      "id": "N10-009-5.5-0157",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "5.5",
+      "question": "Which Windows commands recycle a DHCP lease?",
+      "choices": [
+        "ipconfig /all only",
+        "arp -a",
+        "netstat -ano",
+        "ipconfig /release and ipconfig /renew"
+      ],
+      "answerIndex": 3,
+      "explanation": "ipconfig /release and /renew release and request a DHCP lease again.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Troubleshooting tools"
+    },
+    {
+      "id": "N10-009-5.5-0158",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "5.5",
+      "question": "Which commands show active connections or listening ports on a host?",
+      "choices": [
+        "ping",
+        "dig",
+        "netstat, or ss on Linux",
+        "df"
+      ],
+      "answerIndex": 2,
+      "explanation": "netstat -ano (Windows) and ss -tulpn or netstat -tulpn (Linux) show connections and listeners.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Troubleshooting tools"
+    },
+    {
+      "id": "N10-009-5.5-0159",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "5.5",
+      "question": "Which commands show IP-to-MAC mappings?",
+      "choices": [
+        "ping",
+        "tracert",
+        "arp -a, or ip neigh on Linux",
+        "chmod"
+      ],
+      "answerIndex": 2,
+      "explanation": "arp -a and Linux ip neigh show the IP-to-MAC table. Duplicate IPs often show as flapping MACs.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Troubleshooting tools"
+    },
+    {
+      "id": "N10-009-5.5-0160",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "5.5",
+      "question": "Which tool locates the far end of a cable by sending a tone?",
+      "choices": [
+        "Toner probe",
+        "Protocol analyzer",
+        "Visual fault locator",
+        "Speed tester"
+      ],
+      "answerIndex": 0,
+      "explanation": "A toner and probe are used to trace and locate cables.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Troubleshooting tools"
+    },
+    {
+      "id": "N10-009-5.5-0161",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "5.5",
+      "question": "On a switch, which command shows a port's status and error counters?",
+      "choices": [
+        "show vlan",
+        "show arp",
+        "show interface",
+        "show ip route"
+      ],
+      "answerIndex": 2,
+      "explanation": "show interface shows port status and counters such as errors and drops.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Troubleshooting tools"
+    },
+    {
+      "id": "N10-009-5.2-0162",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "5.2",
+      "question": "A port has no link light. Which is a likely cause?",
+      "choices": [
+        "A wrong DNS server",
+        "An expired certificate",
+        "A bad or unseated cable or optic",
+        "A full DHCP scope"
+      ],
+      "answerIndex": 2,
+      "explanation": "No link light points to Layer 1: cable, optic, disabled port, or dead NIC/SFP.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Common network faults"
+    },
+    {
+      "id": "N10-009-5.2-0163",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "5.2",
+      "question": "A link is up but shows errors, runts, and drops. Which is a likely cause?",
+      "choices": [
+        "A missing MX record",
+        "A wrong SSID",
+        "An expired DHCP lease",
+        "Duplex mismatch, bad cable, or dirty fiber"
+      ],
+      "answerIndex": 3,
+      "explanation": "Errors on an up link suggest duplex mismatch, bad cable, dirty fiber, or a failing SFP.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Common network faults"
+    },
+    {
+      "id": "N10-009-5.3-0164",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "5.3",
+      "question": "A host gets an IP and can ping its gateway, but names do not resolve. What is the likely problem?",
+      "choices": [
+        "DNS",
+        "The cable",
+        "DHCP",
+        "PoE budget"
+      ],
+      "answerIndex": 0,
+      "explanation": "If IPs work but names do not, DNS is the problem.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Common network faults"
+    },
+    {
+      "id": "N10-009-5.4-0165",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "5.4",
+      "question": "Two hosts on the same switch cannot talk. Which is a possible cause?",
+      "choices": [
+        "They have different screen resolutions",
+        "Their clocks are out of sync by one second",
+        "They use different browsers",
+        "They are in different VLANs or an STP port is blocking"
+      ],
+      "answerIndex": 3,
+      "explanation": "Wrong VLANs, access/trunk mismatch, STP blocking, ACLs, or different subnets can stop two hosts on one switch from talking.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Common network faults"
+    },
+    {
+      "id": "N10-009-5.2-0166",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "5.2",
+      "question": "A fiber link has TX and RX swapped. What is a common fix?",
+      "choices": [
+        "Swap the two fiber strands",
+        "Change the subnet mask",
+        "Renew the DHCP lease",
+        "Flush DNS"
+      ],
+      "answerIndex": 0,
+      "explanation": "A crossed fiber jumper can be fixed by swapping the two strands.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Common network faults"
+    },
+    {
+      "id": "N10-009-5.2-0167",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "5.2",
+      "question": "An intermittent connection is reported. What should be checked first?",
+      "choices": [
+        "Reinstall the operating system",
+        "Replace the router",
+        "The physical connection: reseat the patch cable or check the crimp",
+        "Change the DNS servers"
+      ],
+      "answerIndex": 2,
+      "explanation": "Intermittent faults are often physical: loose patch, bad crimp, failing optic. Start at Layer 1.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Common network faults"
+    },
+    {
+      "id": "220-1201-3.1-0028",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "3.2",
+      "question": "What is the data rate of USB 3.2 Gen 2?",
+      "choices": [
+        "5 Gbps",
+        "20 Gbps",
+        "10 Gbps",
+        "40 Gbps"
+      ],
+      "answerIndex": 2,
+      "explanation": "USB 3.2 Gen 2 runs at 10 Gbps. Gen 1 is 5 Gbps, Gen 2x2 is 20 Gbps, and USB4 is 40 Gbps.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Cables & connectors"
+    },
+    {
+      "id": "220-1201-3.1-0029",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "3.2",
+      "question": "What is the data rate of USB 3.0 (USB 3.2 Gen 1)?",
+      "choices": [
+        "480 Mbps",
+        "5 Gbps",
+        "10 Gbps",
+        "40 Gbps"
+      ],
+      "answerIndex": 1,
+      "explanation": "USB 3.0 / 3.2 Gen 1 runs at 5 Gbps.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Cables & connectors"
+    },
+    {
+      "id": "220-1201-3.1-0030",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "3.2",
+      "question": "What is the data rate of USB 3.2 Gen 2x2?",
+      "choices": [
+        "10 Gbps",
+        "5 Gbps",
+        "40 Gbps",
+        "20 Gbps"
+      ],
+      "answerIndex": 3,
+      "explanation": "Gen 2x2 uses two 10 Gbps lanes for 20 Gbps.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Cables & connectors"
+    },
+    {
+      "id": "220-1201-3.1-0031",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "3.2",
+      "question": "What is the typical maximum USB 2.0 cable length in exam terms?",
+      "choices": [
+        "About 3 m",
+        "About 100 m",
+        "About 1 m",
+        "About 5 m"
+      ],
+      "answerIndex": 3,
+      "explanation": "USB 2.0 is about 5 m; USB 3.x is about 3 m, after which a hub or active cable is used.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Cables & connectors"
+    },
+    {
+      "id": "220-1201-3.1-0032",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "3.2",
+      "question": "Which USB connector is small and was common on older phones and cameras?",
+      "choices": [
+        "DB9",
+        "RJ11",
+        "Mini-USB or micro-USB",
+        "Molex"
+      ],
+      "answerIndex": 2,
+      "explanation": "Mini-USB and micro-USB are smaller USB connector types listed in the objectives.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Cables & connectors"
+    },
+    {
+      "id": "220-1201-3.1-0033",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "3.2",
+      "question": "Which connector is used for coax cable, such as cable TV or cable internet?",
+      "choices": [
+        "RJ45",
+        "F-type",
+        "RJ11",
+        "DB9"
+      ],
+      "answerIndex": 1,
+      "explanation": "F-type connectors are used on coax. RJ11 is phone, RJ45 is Ethernet.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Cables & connectors"
+    },
+    {
+      "id": "220-1201-3.1-0034",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "3.2",
+      "question": "Which legacy connector is a 9-pin serial port?",
+      "choices": [
+        "Molex",
+        "RJ45",
+        "VGA",
+        "DB9"
+      ],
+      "answerIndex": 3,
+      "explanation": "DB9 is the serial connector. VGA is a 15-pin analog video connector.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Cables & connectors"
+    },
+    {
+      "id": "220-1201-3.1-0035",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "3.2",
+      "question": "Which legacy power connector was used for older drives and fans?",
+      "choices": [
+        "SATA data",
+        "Lightning",
+        "F-type",
+        "Molex"
+      ],
+      "answerIndex": 3,
+      "explanation": "Molex is the legacy 4-pin drive and fan power connector.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Cables & connectors"
+    },
+    {
+      "id": "220-1201-3.1-0036",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "3.2",
+      "question": "Which statement about DVI is correct?",
+      "choices": [
+        "It can be digital, analog, or both (DVI-D, DVI-A, DVI-I)",
+        "It is analog only",
+        "It always carries audio",
+        "It is only used on phones"
+      ],
+      "answerIndex": 0,
+      "explanation": "DVI comes in digital (DVI-D), analog (DVI-A), and combined (DVI-I) forms. VGA is analog only; HDMI and DisplayPort carry digital video and audio.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Cables & connectors"
+    },
+    {
+      "id": "220-1201-3.1-0037",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "3.2",
+      "question": "Which statement about Thunderbolt is correct?",
+      "choices": [
+        "It can carry data, video, and power over a capable USB-C port and cable",
+        "Any USB-C port supports Thunderbolt",
+        "It is analog only",
+        "It is limited to 480 Mbps"
+      ],
+      "answerIndex": 0,
+      "explanation": "Thunderbolt 3/4 runs at 40 Gbps and can carry data, video, and power, but only if the port and cable are Thunderbolt.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Cables & connectors"
+    },
+    {
+      "id": "220-1201-3.3-0038",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "3.5",
+      "question": "Which PCIe lane widths are common?",
+      "choices": [
+        "x1, x4, x8, x16",
+        "x2, x3, x5",
+        "x10, x20",
+        "x32, x64 only"
+      ],
+      "answerIndex": 0,
+      "explanation": "PCIe lanes come as x1, x4, x8, and x16; more lanes means more bandwidth.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Motherboards, PCIe & RAM"
+    },
+    {
+      "id": "220-1201-3.3-0039",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "3.5",
+      "question": "How does bandwidth change with each new PCIe generation?",
+      "choices": [
+        "It halves",
+        "It roughly doubles per lane",
+        "It stays the same",
+        "It triples exactly"
+      ],
+      "answerIndex": 1,
+      "explanation": "Each PCIe generation roughly doubles the per-lane rate.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Motherboards, PCIe & RAM"
+    },
+    {
+      "id": "220-1201-3.3-0040",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "3.5",
+      "question": "Can a short PCIe card often be installed in a longer slot?",
+      "choices": [
+        "No, cards only fit slots of the same length",
+        "Yes, a short card often fits a longer slot, but a long card will not fit a short slot",
+        "Yes, and long cards also fit short slots",
+        "Only with an adapter cable"
+      ],
+      "answerIndex": 1,
+      "explanation": "The physical slot can be longer than the electrical wiring, so short cards often fit longer slots.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Motherboards, PCIe & RAM"
+    },
+    {
+      "id": "220-1201-3.3-0041",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "3.5",
+      "question": "An M.2 drive is installed but not detected. What should you check?",
+      "choices": [
+        "The monitor cable",
+        "The DHCP lease",
+        "Whether it is NVMe or SATA and whether the slot and keying support it",
+        "The printer driver"
+      ],
+      "answerIndex": 2,
+      "explanation": "M.2 NVMe uses PCIe; SATA M.2 is different. The slot and keying matter, so check the board legend.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Motherboards, PCIe & RAM"
+    },
+    {
+      "id": "220-1201-3.3-0042",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "3.3",
+      "question": "Which RAM form factor is used in desktops and servers?",
+      "choices": [
+        "SODIMM",
+        "DIMM",
+        "M.2",
+        "U.2"
+      ],
+      "answerIndex": 1,
+      "explanation": "DIMM is the desktop/server size; SODIMM is for laptops and small form factor PCs.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Motherboards, PCIe & RAM"
+    },
+    {
+      "id": "220-1201-3.3-0043",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "3.3",
+      "question": "Where should a matched pair of RAM sticks be installed for dual channel?",
+      "choices": [
+        "In the slots the motherboard manual identifies as a channel",
+        "In any two slots",
+        "In the slots closest to the PSU",
+        "In slots of different colors always"
+      ],
+      "answerIndex": 0,
+      "explanation": "Follow the manual for channel slots. Matching colors is common but not a universal standard.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Motherboards, PCIe & RAM"
+    },
+    {
+      "id": "220-1201-3.3-0044",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "3.3",
+      "question": "Besides the RAM itself, what must support ECC for it to work?",
+      "choices": [
+        "The power supply",
+        "The monitor",
+        "The network card",
+        "The CPU and motherboard"
+      ],
+      "answerIndex": 3,
+      "explanation": "ECC needs support from the CPU and board. Servers often require it.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Motherboards, PCIe & RAM"
+    },
+    {
+      "id": "220-1201-3.3-0045",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "3.3",
+      "question": "RAM sticks of different speeds are mixed. At what speed will the kit run?",
+      "choices": [
+        "The fastest stick's speed",
+        "Half the slowest speed",
+        "It will not boot",
+        "The fastest speed all parts support, often the slowest stick's settings"
+      ],
+      "answerIndex": 3,
+      "explanation": "Mixed sticks often fall back to the slowest common settings.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Motherboards, PCIe & RAM"
+    },
+    {
+      "id": "220-1201-3.4-0046",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "3.4",
+      "question": "What is the minimum number of drives for RAID 6?",
+      "choices": [
+        "2",
+        "3",
+        "5",
+        "4"
+      ],
+      "answerIndex": 3,
+      "explanation": "RAID 6 needs at least 4 drives and survives 2 failures.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Storage & RAID"
+    },
+    {
+      "id": "220-1201-3.4-0047",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "3.4",
+      "question": "What is the minimum number of drives for RAID 10?",
+      "choices": [
+        "2",
+        "4",
+        "3",
+        "6"
+      ],
+      "answerIndex": 1,
+      "explanation": "RAID 10 (striped mirrors) needs at least 4 drives.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Storage & RAID"
+    },
+    {
+      "id": "220-1201-3.4-0048",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "3.4",
+      "question": "How much of the total drive space is usable in RAID 1 with two equal drives?",
+      "choices": [
+        "All",
+        "Two thirds",
+        "Half",
+        "A quarter"
+      ],
+      "answerIndex": 2,
+      "explanation": "RAID 1 mirrors, so usable space is half.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Storage & RAID"
+    },
+    {
+      "id": "220-1201-3.4-0049",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "3.4",
+      "question": "In RAID 5 with equal drives, how much space is used for parity?",
+      "choices": [
+        "Two drives' worth",
+        "Half",
+        "None",
+        "One drive's worth"
+      ],
+      "answerIndex": 3,
+      "explanation": "RAID 5 stripes with one parity, so usable space is all but one disk.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Storage & RAID"
+    },
+    {
+      "id": "220-1201-3.4-0050",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "3.4",
+      "question": "Which storage interface is common in enterprise disks and backplanes?",
+      "choices": [
+        "SAS",
+        "USB 2.0",
+        "VGA",
+        "RJ11"
+      ],
+      "answerIndex": 0,
+      "explanation": "SAS is used for enterprise disks and backplanes.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Storage & RAID"
+    },
+    {
+      "id": "220-1201-3.4-0051",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "3.4",
+      "question": "How many pins do SATA data and SATA power connectors have?",
+      "choices": [
+        "7 data, 15 power",
+        "15 data, 7 power",
+        "4 data, 4 power",
+        "8 data, 8 power"
+      ],
+      "answerIndex": 0,
+      "explanation": "SATA data is 7-pin and SATA power is 15-pin.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Storage & RAID"
+    },
+    {
+      "id": "220-1201-3.4-0052",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "3.4",
+      "question": "What does S.M.A.R.T. provide?",
+      "choices": [
+        "A RAID level",
+        "The drive's own health report",
+        "A backup schedule",
+        "A file system"
+      ],
+      "answerIndex": 1,
+      "explanation": "S.M.A.R.T. is the drive's self-reported health data.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Storage & RAID"
+    },
+    {
+      "id": "220-1201-3.4-0053",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "3.4",
+      "question": "Which M.2 length is common for NVMe SSDs?",
+      "choices": [
+        "3.5-inch",
+        "2280",
+        "2.5-inch",
+        "1844"
+      ],
+      "answerIndex": 1,
+      "explanation": "M.2 lengths include 2242, 2260, and 2280.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Storage & RAID"
+    },
+    {
+      "id": "220-1201-5.6-0054",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "5.6",
+      "question": "A printer jams or misfeeds multiple pages. What is a likely cause?",
+      "choices": [
+        "A corrupted driver",
+        "Worn pickup rollers or the wrong paper type",
+        "Low toner",
+        "A wrong IP address"
+      ],
+      "answerIndex": 1,
+      "explanation": "Jams and misfeeds point to the paper path, worn pickup rollers, paper type, or tray guides.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Printers"
+    },
+    {
+      "id": "220-1201-5.6-0055",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "5.6",
+      "question": "Prints come out faded. What is a likely cause?",
+      "choices": [
+        "A stuck print queue",
+        "A wrong orientation setting",
+        "A network permission",
+        "Low toner or ink, economy mode, or drum/fuser wear"
+      ],
+      "answerIndex": 3,
+      "explanation": "Faded prints suggest low toner/ink, economy mode, or worn drum/fuser.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Printers"
+    },
+    {
+      "id": "220-1201-5.6-0056",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "5.6",
+      "question": "Pages show speckles or dots. What is a likely cause?",
+      "choices": [
+        "Leaking toner or a dirty drum",
+        "A wrong driver language",
+        "An empty paper tray",
+        "A bad network cable"
+      ],
+      "answerIndex": 0,
+      "explanation": "Speckling points to leaking toner or a dirty corona/drum.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Printers"
+    },
+    {
+      "id": "220-1201-5.6-0057",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "5.6",
+      "question": "A printer produces a faint copy of the previous page image (ghosting). What is a likely cause?",
+      "choices": [
+        "The spooler is stopped",
+        "The drum or fuser is not releasing the previous image cleanly",
+        "The paper is too thick only",
+        "The driver is missing"
+      ],
+      "answerIndex": 1,
+      "explanation": "Double or echo images (ghosting) happen when the drum or fuser does not release the previous image cleanly.",
+      "difficulty": 3,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Printers"
+    },
+    {
+      "id": "220-1201-5.6-0058",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "5.6",
+      "question": "A printer grinds while printing. What kind of problem is this most likely?",
+      "choices": [
+        "A driver mismatch",
+        "A wrong IP address",
+        "Low ink",
+        "Mechanical: gears, a hidden jam, or a finishing unit"
+      ],
+      "answerIndex": 3,
+      "explanation": "Grinding is mechanical: gears, a jam, or a finisher such as a stapler.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Printers"
+    },
+    {
+      "id": "220-1201-5.6-0059",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "5.6",
+      "question": "After checking supplies and the paper path, what should you try when stuck jobs are in the queue?",
+      "choices": [
+        "Replace the fuser first",
+        "Format the PC",
+        "Change the screen resolution",
+        "Cancel stuck jobs and restart the Print Spooler, then print a test page"
+      ],
+      "answerIndex": 3,
+      "explanation": "A calm order: physical supplies and path, cancel stuck jobs / restart spooler, test page, then driver.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Printers"
+    },
+    {
+      "id": "220-1201-5.6-0060",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "5.6",
+      "question": "How should spilled toner be cleaned up?",
+      "choices": [
+        "With an approved toner vacuum or wipe",
+        "With a regular shop vacuum",
+        "By blowing it away with compressed air toward your face",
+        "With water"
+      ],
+      "answerIndex": 0,
+      "explanation": "Toner is a fine powder; use the approved vacuum or wipe.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Printers"
+    },
+    {
+      "id": "220-1201-4.1-0061",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "4.1",
+      "question": "Which is an example of a Type 2 hypervisor?",
+      "choices": [
+        "ESXi",
+        "A bare-metal server hypervisor",
+        "The CPU firmware only",
+        "VirtualBox"
+      ],
+      "answerIndex": 3,
+      "explanation": "Type 2 hypervisors such as VirtualBox and VMware Workstation run on top of a desktop OS. ESXi is Type 1.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Virtualization & cloud"
+    },
+    {
+      "id": "220-1201-4.1-0062",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "4.1",
+      "question": "What is the guest in virtualization?",
+      "choices": [
+        "The physical hardware underneath",
+        "The hypervisor",
+        "The virtual machine",
+        "The cloud provider"
+      ],
+      "answerIndex": 2,
+      "explanation": "The VM is the guest; the host is the machine or hypervisor underneath.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Virtualization & cloud"
+    },
+    {
+      "id": "220-1201-4.1-0063",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "4.1",
+      "question": "What is sandboxing used for?",
+      "choices": [
+        "Increasing monitor resolution",
+        "Isolating something risky, such as malware analysis, from the real host",
+        "Speeding up printing",
+        "Assigning IP addresses"
+      ],
+      "answerIndex": 1,
+      "explanation": "Sandboxing uses a VM or container to isolate risky activity from the real host.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Virtualization & cloud"
+    },
+    {
+      "id": "220-1201-4.2-0064",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "4.2",
+      "question": "You use a platform for a database or app and do not manage the operating system. Which cloud model is this?",
+      "choices": [
+        "IaaS",
+        "SaaS",
+        "PaaS",
+        "On-premises"
+      ],
+      "answerIndex": 2,
+      "explanation": "PaaS gives you a platform; you do not manage the OS. IaaS means you manage the OS; SaaS is just using an app.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Virtualization & cloud"
+    },
+    {
+      "id": "220-1201-4.2-0065",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "4.2",
+      "question": "Which term describes the ability of a system to be grown, as opposed to automatically growing and shrinking with demand?",
+      "choices": [
+        "Elasticity",
+        "Sandboxing",
+        "Snapshot",
+        "Scalability"
+      ],
+      "answerIndex": 3,
+      "explanation": "Scalability is the ability to grow; elasticity is automatically growing or shrinking with demand.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Virtualization & cloud"
+    },
+    {
+      "id": "220-1201-4.2-0066",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "4.2",
+      "question": "A cloud used by several organizations with shared concerns is called which deployment model?",
+      "choices": [
+        "Community cloud",
+        "Private cloud",
+        "Public cloud only",
+        "Hybrid only"
+      ],
+      "answerIndex": 0,
+      "explanation": "Private, public, community, and hybrid are the usual deployment models.",
+      "difficulty": 3,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Virtualization & cloud"
+    },
+    {
+      "id": "220-1201-2.1-0067",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "2.1",
+      "question": "A network link runs at 100 Mbps. About how many MBps is that for file copies?",
+      "choices": [
+        "100 MBps",
+        "800 MBps",
+        "12.5 MBps",
+        "8 MBps"
+      ],
+      "answerIndex": 2,
+      "explanation": "Divide megabits by 8 to get megabytes: 100 / 8 = 12.5 MBps.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "General"
+    },
+    {
+      "id": "220-1201-2.1-0068",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "2.1",
+      "question": "How many bits are in one byte?",
+      "choices": [
+        "4",
+        "16",
+        "1024",
+        "8"
+      ],
+      "answerIndex": 3,
+      "explanation": "A byte is 8 bits.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "General"
+    },
+    {
+      "id": "220-1201-2.1-0069",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "2.1",
+      "question": "What is binary 00001010 in decimal?",
+      "choices": [
+        "8",
+        "12",
+        "10",
+        "20"
+      ],
+      "answerIndex": 2,
+      "explanation": "Place values 8 and 2 are set: 8 + 2 = 10.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "General"
+    },
+    {
+      "id": "220-1201-2.1-0070",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "2.1",
+      "question": "What is 0x1F in decimal?",
+      "choices": [
+        "15",
+        "31",
+        "16",
+        "30"
+      ],
+      "answerIndex": 1,
+      "explanation": "0x1F = 16 + 15 = 31.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "General"
+    },
+    {
+      "id": "220-1202-1.1-0024",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "1.9",
+      "question": "Which Linux option makes ls show hidden (dot) files?",
+      "choices": [
+        "ls -l",
+        "ls -h",
+        "ls -a",
+        "ls -r only"
+      ],
+      "answerIndex": 2,
+      "explanation": "ls -a shows hidden files; ls -l gives a long listing.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Linux commands & files"
+    },
+    {
+      "id": "220-1202-1.1-0025",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "1.9",
+      "question": "Which Linux command moves or renames a file?",
+      "choices": [
+        "cp",
+        "mv",
+        "rm",
+        "cat"
+      ],
+      "answerIndex": 1,
+      "explanation": "mv moves or renames; cp copies; rm deletes.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Linux commands & files"
+    },
+    {
+      "id": "220-1202-1.1-0026",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "1.9",
+      "question": "Which Linux command prints the contents of a file to the screen?",
+      "choices": [
+        "pwd",
+        "cd",
+        "cat",
+        "man"
+      ],
+      "answerIndex": 2,
+      "explanation": "cat prints a file to the screen.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Linux commands & files"
+    },
+    {
+      "id": "220-1202-1.1-0027",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "1.9",
+      "question": "Which Linux command shows the manual page for a command?",
+      "choices": [
+        "grep",
+        "man",
+        "find",
+        "top"
+      ],
+      "answerIndex": 1,
+      "explanation": "man shows manual pages, e.g. man chmod.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Linux commands & files"
+    },
+    {
+      "id": "220-1202-1.1-0028",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "1.9",
+      "question": "Which cd command takes you to your home directory?",
+      "choices": [
+        "cd ..",
+        "cd /",
+        "cd ~",
+        "cd ."
+      ],
+      "answerIndex": 2,
+      "explanation": "cd ~ or plain cd goes home; cd .. goes up one level.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Linux commands & files"
+    },
+    {
+      "id": "220-1202-1.1-0029",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "1.9",
+      "question": "Which Linux file holds static name-to-IP mappings?",
+      "choices": [
+        "/etc/resolv.conf",
+        "/etc/fstab",
+        "/etc/passwd",
+        "/etc/hosts"
+      ],
+      "answerIndex": 3,
+      "explanation": "/etc/hosts holds static name-to-IP entries; /etc/resolv.conf lists DNS resolvers.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Linux commands & files"
+    },
+    {
+      "id": "220-1202-1.1-0030",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "1.9",
+      "question": "Which Linux file lists the DNS resolvers the system uses?",
+      "choices": [
+        "/etc/hosts",
+        "/etc/shadow",
+        "/etc/fstab",
+        "/etc/resolv.conf"
+      ],
+      "answerIndex": 3,
+      "explanation": "/etc/resolv.conf lists DNS resolvers.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Linux commands & files"
+    },
+    {
+      "id": "220-1202-1.1-0031",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "1.9",
+      "question": "Which Linux file lists user accounts (not password hashes)?",
+      "choices": [
+        "/etc/shadow",
+        "/etc/hosts",
+        "/etc/fstab",
+        "/etc/passwd"
+      ],
+      "answerIndex": 3,
+      "explanation": "/etc/passwd lists accounts; /etc/shadow holds the password hashes.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Linux commands & files"
+    },
+    {
+      "id": "220-1202-1.1-0032",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "1.9",
+      "question": "Which component starts the Linux kernel at boot?",
+      "choices": [
+        "The bootloader (such as GRUB)",
+        "systemd",
+        "The package manager",
+        "nano"
+      ],
+      "answerIndex": 0,
+      "explanation": "The bootloader (GRUB and similar) starts the kernel; systemd is the usual service manager afterward.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Linux commands & files"
+    },
+    {
+      "id": "220-1202-1.1-0033",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "1.9",
+      "question": "Which package manager is used on Debian and Ubuntu?",
+      "choices": [
+        "dnf",
+        "apt",
+        "rpm only on Windows",
+        "brew on servers only"
+      ],
+      "answerIndex": 1,
+      "explanation": "apt is used on Debian/Ubuntu; dnf is used on the Fedora/RHEL family.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Linux commands & files"
+    },
+    {
+      "id": "220-1202-1.1-0034",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "1.9",
+      "question": "Which package manager is used on the Fedora/RHEL family?",
+      "choices": [
+        "apt",
+        "pacman on Debian",
+        "sfc",
+        "dnf"
+      ],
+      "answerIndex": 3,
+      "explanation": "dnf is the Fedora/RHEL family package manager.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Linux commands & files"
+    },
+    {
+      "id": "220-1202-1.1-0035",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "1.9",
+      "question": "Which friendly text editor is listed in the A+ Linux objectives?",
+      "choices": [
+        "regedit",
+        "notepad",
+        "nano",
+        "diskpart"
+      ],
+      "answerIndex": 2,
+      "explanation": "nano is the friendly editor listed in the objectives.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Linux commands & files"
+    },
+    {
+      "id": "220-1202-1.1-0036",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "1.1",
+      "question": "Which file system is common on flash drives and camera cards and supports files larger than 4 GB?",
+      "choices": [
+        "FAT32",
+        "ext4",
+        "exFAT",
+        "NTFS only on Linux"
+      ],
+      "answerIndex": 2,
+      "explanation": "exFAT is common on flash drives and camera cards and handles large files. FAT32 is limited to 4 GB files.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "File systems"
+    },
+    {
+      "id": "220-1202-1.1-0037",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "1.1",
+      "question": "Which file system is a common Linux default?",
+      "choices": [
+        "ext4",
+        "NTFS",
+        "FAT32",
+        "exFAT"
+      ],
+      "answerIndex": 0,
+      "explanation": "ext4 is a common Linux default; NTFS is the modern Windows default.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "File systems"
+    },
+    {
+      "id": "220-1202-1.9-0038",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "1.9",
+      "question": "Which Linux command finds files by name?",
+      "choices": [
+        "grep",
+        "ps",
+        "du",
+        "find"
+      ],
+      "answerIndex": 3,
+      "explanation": "find locates files by name or attributes, e.g. find /etc -name \"*.conf\". grep searches text inside files.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Linux commands & files"
+    },
+    {
+      "id": "220-1202-1.9-0039",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "1.9",
+      "question": "Which Linux command lists running processes as a snapshot?",
+      "choices": [
+        "df",
+        "mount",
+        "curl",
+        "ps"
+      ],
+      "answerIndex": 3,
+      "explanation": "ps lists processes; ps aux is a common full snapshot. top is the live view.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Linux commands & files"
+    },
+    {
+      "id": "220-1202-1.9-0040",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "1.9",
+      "question": "Which Linux command shows disk usage of a folder?",
+      "choices": [
+        "du",
+        "df",
+        "free only",
+        "ls only"
+      ],
+      "answerIndex": 0,
+      "explanation": "du shows usage of a folder (du -sh *); df shows free space on filesystems.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Linux commands & files"
+    },
+    {
+      "id": "220-1202-1.9-0041",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "1.9",
+      "question": "Which Linux command checks a filesystem, usually while it is unmounted?",
+      "choices": [
+        "mount",
+        "chmod",
+        "top",
+        "fsck"
+      ],
+      "answerIndex": 3,
+      "explanation": "fsck checks a filesystem, usually on an unmounted volume.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Linux commands & files"
+    },
+    {
+      "id": "220-1202-1.9-0042",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "1.9",
+      "question": "Which command makes an HTTP or API request from the Linux command line?",
+      "choices": [
+        "dig",
+        "curl",
+        "ping",
+        "pwd"
+      ],
+      "answerIndex": 1,
+      "explanation": "curl makes HTTP/API requests or fetches a URL.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Linux commands & files"
+    },
+    {
+      "id": "220-1202-1.9-0043",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "1.9",
+      "question": "Which Linux command performs a DNS lookup?",
+      "choices": [
+        "dig",
+        "df",
+        "du",
+        "chmod"
+      ],
+      "answerIndex": 0,
+      "explanation": "dig (or nslookup) performs DNS lookups.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Linux commands & files"
+    },
+    {
+      "id": "220-1202-2.1-0044",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "2.1",
+      "question": "Which command changes the owner of a file?",
+      "choices": [
+        "chmod",
+        "su",
+        "chown",
+        "grep"
+      ],
+      "answerIndex": 2,
+      "explanation": "chown changes owner (and maybe group); chmod changes permissions.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Linux permissions & accounts"
+    },
+    {
+      "id": "220-1202-2.1-0045",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "2.1",
+      "question": "Which command is the usual way to run one command with root privileges without switching to the root account?",
+      "choices": [
+        "sudo",
+        "chmod",
+        "ls",
+        "man"
+      ],
+      "answerIndex": 0,
+      "explanation": "sudo runs one command as root; su switches user.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Linux permissions & accounts"
+    },
+    {
+      "id": "220-1202-2.1-0046",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "2.1",
+      "question": "In chmod numeric permissions, what value does execute (x) have?",
+      "choices": [
+        "2",
+        "4",
+        "7",
+        "1"
+      ],
+      "answerIndex": 3,
+      "explanation": "r=4, w=2, x=1.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Linux permissions & accounts"
+    },
+    {
+      "id": "220-1202-2.1-0047",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "2.1",
+      "question": "What does chmod 644 mean for the file owner?",
+      "choices": [
+        "Read only",
+        "Read, write, and execute",
+        "No access",
+        "Read and write"
+      ],
+      "answerIndex": 3,
+      "explanation": "644 is rw-r--r--: the owner can read and write.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Linux permissions & accounts"
+    },
+    {
+      "id": "220-1202-2.1-0048",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "2.1",
+      "question": "What does 'least privilege' hardening recommend?",
+      "choices": [
+        "Give users and programs only the access they need",
+        "Give everyone administrator rights",
+        "Disable all passwords",
+        "Share one admin account"
+      ],
+      "answerIndex": 0,
+      "explanation": "Least privilege means giving only the access needed.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Linux permissions & accounts"
+    },
+    {
+      "id": "220-1202-1.6-0049",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "1.4",
+      "question": "Which Windows tool is used to create partitions and assign drive letters?",
+      "choices": [
+        "Disk Management (diskmgmt.msc)",
+        "Device Manager",
+        "Event Viewer",
+        "Task Scheduler"
+      ],
+      "answerIndex": 0,
+      "explanation": "Disk Management handles partitions, new disks, and drive letters.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Windows tools & commands"
+    },
+    {
+      "id": "220-1202-1.6-0050",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "1.4",
+      "question": "Which Windows tool schedules jobs to run automatically?",
+      "choices": [
+        "Event Viewer",
+        "Services",
+        "Registry Editor",
+        "Task Scheduler (taskschd.msc)"
+      ],
+      "answerIndex": 3,
+      "explanation": "Task Scheduler runs scheduled jobs.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Windows tools & commands"
+    },
+    {
+      "id": "220-1202-1.6-0051",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "1.4",
+      "question": "Which Windows tool manages local accounts and is not available on Home editions?",
+      "choices": [
+        "Task Manager",
+        "Disk Cleanup",
+        "Local Users and Groups (lusrmgr.msc)",
+        "System Information"
+      ],
+      "answerIndex": 2,
+      "explanation": "Local Users and Groups (lusrmgr.msc) is not on Home editions.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Windows tools & commands"
+    },
+    {
+      "id": "220-1202-1.6-0052",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "1.4",
+      "question": "Which Windows tool edits Group Policy on Pro/Enterprise editions?",
+      "choices": [
+        "Certificate Manager",
+        "Performance Monitor",
+        "Group Policy Editor (gpedit.msc)",
+        "Resource Monitor"
+      ],
+      "answerIndex": 2,
+      "explanation": "gpedit.msc opens the Group Policy Editor.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Windows tools & commands"
+    },
+    {
+      "id": "220-1202-1.6-0053",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "1.4",
+      "question": "Which Windows tool shows performance counters?",
+      "choices": [
+        "Performance Monitor (perfmon.msc)",
+        "Device Manager",
+        "Disk Management",
+        "Certificate Manager"
+      ],
+      "answerIndex": 0,
+      "explanation": "Performance Monitor shows counters.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Windows tools & commands"
+    },
+    {
+      "id": "220-1202-1.6-0054",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "1.4",
+      "question": "Which tool gives a finer live view of CPU, memory, disk, and network than Task Manager?",
+      "choices": [
+        "Registry Editor",
+        "Disk Cleanup",
+        "System Configuration",
+        "Resource Monitor (resmon.exe)"
+      ],
+      "answerIndex": 3,
+      "explanation": "Resource Monitor gives a finer live view than Task Manager.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Windows tools & commands"
+    },
+    {
+      "id": "220-1202-1.6-0055",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "1.4",
+      "question": "Which tool shows a hardware and software inventory of a Windows PC?",
+      "choices": [
+        "Task Scheduler",
+        "System Information (msinfo32.exe)",
+        "Event Viewer",
+        "Disk Management"
+      ],
+      "answerIndex": 1,
+      "explanation": "msinfo32 shows system inventory.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Windows tools & commands"
+    },
+    {
+      "id": "220-1202-1.6-0056",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "1.4",
+      "question": "Which Windows tool configures boot and startup options for troubleshooting?",
+      "choices": [
+        "Certificate Manager",
+        "Print Spooler",
+        "Disk Cleanup",
+        "System Configuration (msconfig)"
+      ],
+      "answerIndex": 3,
+      "explanation": "msconfig handles boot and startup troubleshooting.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Windows tools & commands"
+    },
+    {
+      "id": "220-1202-1.6-0057",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "1.4",
+      "question": "Which command shows the installed Windows version?",
+      "choices": [
+        "winver",
+        "whoami",
+        "hostname",
+        "gpresult"
+      ],
+      "answerIndex": 0,
+      "explanation": "winver shows the Windows version.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Windows tools & commands"
+    },
+    {
+      "id": "220-1202-1.3-0058",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "1.5",
+      "question": "Which command applies Group Policy updates immediately?",
+      "choices": [
+        "gpresult",
+        "sfc",
+        "gpupdate",
+        "chkdsk"
+      ],
+      "answerIndex": 2,
+      "explanation": "gpupdate applies policy; gpresult shows the resulting policy.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Windows tools & commands"
+    },
+    {
+      "id": "220-1202-1.3-0059",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "1.5",
+      "question": "Which command checks a disk for file system errors?",
+      "choices": [
+        "chkdsk",
+        "format",
+        "diskpart",
+        "robocopy"
+      ],
+      "answerIndex": 0,
+      "explanation": "chkdsk checks a disk for file system errors. format prepares a volume and diskpart manages disks and partitions.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Windows tools & commands"
+    },
+    {
+      "id": "220-1202-1.3-0060",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "1.5",
+      "question": "Which command clears the local DNS resolver cache?",
+      "choices": [
+        "ipconfig /renew",
+        "ipconfig /all",
+        "netstat",
+        "ipconfig /flushdns"
+      ],
+      "answerIndex": 3,
+      "explanation": "ipconfig /flushdns clears the DNS cache.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Windows tools & commands"
+    },
+    {
+      "id": "220-1202-1.3-0061",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "1.5",
+      "question": "Which command shows which user is currently logged on?",
+      "choices": [
+        "hostname",
+        "whoami",
+        "winver",
+        "dir"
+      ],
+      "answerIndex": 1,
+      "explanation": "whoami shows the current user.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Windows tools & commands"
+    },
+    {
+      "id": "220-1202-1.3-0062",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "1.5",
+      "question": "Which command copies files and folders robustly, including large sets?",
+      "choices": [
+        "robocopy",
+        "md",
+        "rmdir",
+        "pathping"
+      ],
+      "answerIndex": 0,
+      "explanation": "robocopy is the robust copy tool.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Windows tools & commands"
+    },
+    {
+      "id": "220-1202-1.3-0063",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "1.5",
+      "question": "Which command maps a network share to a drive letter?",
+      "choices": [
+        "net user",
+        "netstat",
+        "nslookup",
+        "net use"
+      ],
+      "answerIndex": 3,
+      "explanation": "net use maps network shares; net user manages user accounts.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Windows tools & commands"
+    },
+    {
+      "id": "220-1202-2.4-0064",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "2.4",
+      "question": "Which malware hides deep in the system to conceal itself and other malware?",
+      "choices": [
+        "Adware",
+        "Rootkit",
+        "Worm",
+        "Ransomware"
+      ],
+      "answerIndex": 1,
+      "explanation": "A rootkit hides deep in the system.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Security & malware"
+    },
+    {
+      "id": "220-1202-2.4-0065",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "2.4",
+      "question": "Which malware records what you type?",
+      "choices": [
+        "Cryptominer",
+        "Keylogger",
+        "Adware",
+        "Boot-sector virus"
+      ],
+      "answerIndex": 1,
+      "explanation": "A keylogger records keystrokes.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Security & malware"
+    },
+    {
+      "id": "220-1202-2.4-0066",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "2.4",
+      "question": "Which malware uses your computer's resources to mine cryptocurrency?",
+      "choices": [
+        "Spyware",
+        "Cryptominer",
+        "Ransomware",
+        "Trojan"
+      ],
+      "answerIndex": 1,
+      "explanation": "A cryptominer uses system resources to mine cryptocurrency.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Security & malware"
+    },
+    {
+      "id": "220-1202-2.4-0067",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "2.4",
+      "question": "Which malware infects files?",
+      "choices": [
+        "Worm",
+        "Virus",
+        "Rootkit",
+        "Adware"
+      ],
+      "answerIndex": 1,
+      "explanation": "A virus infects files; a worm spreads on its own across a network.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Security & malware"
+    },
+    {
+      "id": "220-1202-2.5-0068",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "2.5",
+      "question": "A phishing email targets a senior executive. What is this called?",
+      "choices": [
+        "Vishing",
+        "Whaling",
+        "Smishing",
+        "Tailgating"
+      ],
+      "answerIndex": 1,
+      "explanation": "Whaling targets executives. Vishing is voice, smishing is text.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Security & malware"
+    },
+    {
+      "id": "220-1202-2.5-0069",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "2.5",
+      "question": "A phishing attack arrives by text message. What is this called?",
+      "choices": [
+        "Vishing",
+        "Whaling",
+        "Smishing",
+        "Shoulder surfing"
+      ],
+      "answerIndex": 2,
+      "explanation": "Smishing is phishing by SMS/text.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Security & malware"
+    },
+    {
+      "id": "220-1202-2.5-0070",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "2.5",
+      "question": "Someone searches trash for sensitive documents. What is this called?",
+      "choices": [
+        "Dumpster diving",
+        "Tailgating",
+        "Shoulder surfing",
+        "Impersonation"
+      ],
+      "answerIndex": 0,
+      "explanation": "Dumpster diving is searching trash for information.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Security & malware"
+    },
+    {
+      "id": "220-1202-2.5-0071",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "2.5",
+      "question": "Someone watches over your shoulder to see your password. What is this called?",
+      "choices": [
+        "Dumpster diving",
+        "Vishing",
+        "Tailgating",
+        "Shoulder surfing"
+      ],
+      "answerIndex": 3,
+      "explanation": "Shoulder surfing is watching someone enter information.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Security & malware"
+    },
+    {
+      "id": "220-1202-2.1-0072",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "2.7",
+      "question": "Which practice locks an account after several failed login attempts?",
+      "choices": [
+        "Account lockout",
+        "Screen timeout",
+        "Guest account",
+        "Least privilege only"
+      ],
+      "answerIndex": 0,
+      "explanation": "Lockout after failed tries is a hardening practice.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Security & malware"
+    },
+    {
+      "id": "220-1202-2.1-0073",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "2.1",
+      "question": "Which router security step is recommended for a SOHO network?",
+      "choices": [
+        "Keep the default admin password",
+        "Use WEP",
+        "Change the default router password",
+        "Disable the firewall"
+      ],
+      "answerIndex": 2,
+      "explanation": "Changing default router passwords and using WPA3 if possible are recommended SOHO steps.",
+      "difficulty": 1,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Security & malware"
+    },
+    {
+      "id": "220-1202-2.6-0074",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "2.6",
+      "question": "In the malware removal process, what comes right after investigating and verifying symptoms?",
+      "choices": [
+        "Disable System Restore",
+        "Educate the end user",
+        "Schedule scans",
+        "Quarantine the infected system"
+      ],
+      "answerIndex": 3,
+      "explanation": "Step 2 is quarantine: disconnect the infected system from the network.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Malware removal"
+    },
+    {
+      "id": "220-1202-2.6-0075",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "2.6",
+      "question": "After quarantining an infected Windows Home system, what is the next step?",
+      "choices": [
+        "Remediate the system",
+        "Disable System Restore",
+        "Enable System Restore",
+        "Educate the end user"
+      ],
+      "answerIndex": 1,
+      "explanation": "Step 3 is to disable System Restore in Windows Home before remediation.",
+      "difficulty": 3,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Malware removal"
+    },
+    {
+      "id": "220-1202-2.6-0076",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "2.6",
+      "question": "Which step comes after remediating infected systems?",
+      "choices": [
+        "Quarantine the system",
+        "Disable System Restore",
+        "Educate the end user",
+        "Update anti-malware software"
+      ],
+      "answerIndex": 3,
+      "explanation": "Step 5, update anti-malware software, follows remediation (step 4).",
+      "difficulty": 3,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Malware removal"
+    },
+    {
+      "id": "220-1202-2.6-0077",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "2.6",
+      "question": "When is reimaging or reinstalling used in malware removal?",
+      "choices": [
+        "As the very first step",
+        "Only after educating the user",
+        "Never; it is not an official step",
+        "If remediation and scanning are not enough, for example with a stubborn rootkit or ransomware"
+      ],
+      "answerIndex": 3,
+      "explanation": "Reimage/reinstall is step 7, a valid official step when needed.",
+      "difficulty": 2,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Malware removal"
+    },
+    {
+      "id": "220-1202-2.6-0078",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "2.6",
+      "question": "Which step comes right before educating the end user?",
+      "choices": [
+        "Quarantine the system",
+        "Enable System Restore and create a restore point in Windows Home",
+        "Disable System Restore",
+        "Investigate symptoms"
+      ],
+      "answerIndex": 1,
+      "explanation": "Step 9 re-enables System Restore and creates a restore point; step 10 educates the user.",
+      "difficulty": 3,
+      "tags": [
+        "v4"
+      ],
+      "domain": "Malware removal"
     }
   ]
 }

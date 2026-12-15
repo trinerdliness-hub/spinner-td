@@ -1,4 +1,4 @@
-/* Spinner TD v3 theme packs. A theme is pure data: names, palette, unit/enemy skins,
+/* Spinner TD v4 theme packs (12 missions, bosses on 4/8/12, build skins, perk/card words). A theme is pure data: names, palette, unit/enemy skins,
    hero cards for both sides, set rewards, and a 7-mission list.
    Unit archetypes: rapid, splash, slow (cold), tank.  Enemy archetypes: basic, fast, heavy. */
 'use strict';
@@ -21,6 +21,23 @@ window.THEMES = [
       fast:  { name: 'Port Scanner', color: '#a3ff5c', shape: 'dart' },
       heavy: { name: 'Trojan', color: '#c084fc', shape: 'block', drops: 'basic' },
     },
+    build: {
+      tesla: { name: 'Surge Protector', short: 'Surge', color: '#7cf4ff', info: 'Chain lightning jumps between intruders.' },
+      freeze: { name: 'Cryo Coolant', short: 'Cryo', color: '#b9f3ff', info: 'On the path. Slows, then freezes, then recharges.' },
+      fire: { name: 'Hot Aisle Vent', short: 'Vent', color: '#ff7a3d', info: 'On the path. Burns intruders over time.' },
+      mine: { name: 'Kill Switch', short: 'Switch', color: '#ffd24a', info: 'On the path. One burst of damage, then rearms.' },
+    },
+    atkUnits: { ghost: { name: 'VPN Tunnel', short: 'VPN' }, sapper: { name: 'Logic Bomb', short: 'Logic' } },
+    superName: { orbital: 'Satellite Strike', emp: 'EMP Pulse', air: 'Packet Storm' },
+    atkSuper: 'DDoS Surge',
+    bosses: {
+      4: { name: 'Rogue AP Swarm', mech: 'shield', shieldType: 'energy', immune: 'fire', immuneLabel: 'heat-shielded: vents do nothing', tele: 'Signal Spike', cadence: 14 },
+      8: { name: 'Botnet C2 Core', mech: 'summon', shieldType: 'armor', immune: 'tesla', immuneLabel: 'grounded: Surge jumps do nothing', tele: 'Botnet Call', cadence: 12 },
+      12: { name: 'The Rootkit Sovereign', mech: 'finale', shieldType: 'energy', immune: 'cold', immuneLabel: 'kernel-hardened: cold does nothing', tele: 'Kernel Panic', cadence: 11 },
+    },
+    words: { overclock: 'Overclock', redund: 'Redundancy', queue: 'Deep Queue', failover: 'Failover' },
+    cards: { dmg: 'Hardened Rules', slowdur: 'Deep Buffers', honey: 'Reinforced Blockers', bounty: 'Bug Bounty' },
+    bg: 'circuit', music: 'nd',
     missionWord: 'the network',
     heroes: [
       // defenders
@@ -63,10 +80,15 @@ window.THEMES = [
       { id: 'nd1', day: 1, name: 'Home LAN', waves: 8, path: [[2, -1], [2, 7], [6, 7], [6, 11]], blocked: [], blurb: 'A straight cable run. Worms are spreading.' },
       { id: 'nd2', day: 2, name: 'Switch Closet', waves: 10, path: [[1, -1], [1, 2], [7, 2], [7, 5], [1, 5], [1, 8], [7, 8], [7, 11]], blocked: [], blurb: 'S-curve through the racks. Fast port scanners.' },
       { id: 'nd3', day: 3, name: 'Firewall Perimeter', waves: 12, path: [[4, -1], [4, 2], [1, 2], [1, 6], [7, 6], [7, 9], [4, 9], [4, 11]], blocked: [[3, 4], [4, 4], [5, 4]], blurb: 'Trojans arrive armored. Mind the DMZ gap.' },
-      { id: 'nd4', day: 4, name: 'Wireless Floor', waves: 12, path: [[6, -1], [6, 3], [2, 3], [2, 8], [7, 8], [7, 11]], blocked: [[4, 5], [4, 6]], blurb: 'Two rogue access points crowd the halls.' },
+      { id: 'nd4', day: 4, name: 'Wireless Floor', waves: 12, boss: true, path: [[6, -1], [6, 3], [2, 3], [2, 8], [7, 8], [7, 11]], blocked: [[4, 5], [4, 6]], blurb: 'Two rogue access points crowd the halls.' },
       { id: 'nd5', day: 5, name: 'Mail Gateway', waves: 13, path: [[1, -1], [1, 4], [4, 4], [4, 1], [7, 1], [7, 9], [3, 9], [3, 11]], blocked: [], blurb: 'Phishing season. Everything looks urgent.' },
       { id: 'nd6', day: 6, name: 'Data Center', waves: 14, path: [[7, -1], [7, 2], [1, 2], [1, 5], [7, 5], [7, 8], [1, 8], [1, 11]], blocked: [[4, 10]], blurb: 'Cold aisles, hot traffic, angry swarms.' },
       { id: 'nd7', day: 7, name: 'Botnet C2 Server', waves: 15, boss: true, path: [[4, -1], [4, 2], [1, 2], [1, 6], [7, 6], [7, 3], [7, 9], [4, 9], [4, 11]], blocked: [[4, 4], [3, 4]], blurb: 'Cut the head off the botnet. It has several heads.' },
+      { id: 'nd8', day: 8, name: 'VoIP Core', waves: 15, boss: true, path: [[7, -1], [7, 3], [3, 3], [3, 6], [8, 6], [8, 9], [2, 9], [2, 11]], blocked: [[5, 1], [6, 1], [1, 11]], blurb: 'Call quality was fine until the callers started biting.' },
+      { id: 'nd9', day: 9, name: 'Backup Vault', waves: 16, path: [[1, -1], [1, 2], [5, 2], [5, 5], [2, 5], [2, 8], [6, 8], [6, 11]], blocked: [[8, 1], [8, 4], [0, 10]], blurb: 'The last good backup is in here. Guard it.' },
+      { id: 'nd10', day: 10, name: 'Edge Router', waves: 16, path: [[4, -1], [4, 1], [8, 1], [8, 4], [1, 4], [1, 7], [8, 7], [8, 10], [4, 10], [4, 11]], blocked: [[4, 5], [4, 6]], blurb: 'Everything leaving the building goes through here.' },
+      { id: 'nd11', day: 11, name: 'Cloud Uplink', waves: 17, path: [[2, -1], [2, 3], [6, 3], [6, 1], [8, 1], [8, 8], [3, 8], [3, 5], [0, 5], [0, 9], [5, 9], [5, 11]], blocked: [[4, 7]], blurb: 'Somebody left the uplink wide open. Again.' },
+      { id: 'nd12', day: 12, name: 'The Rootkit Sovereign', waves: 18, boss: true, finale: true, path: [[4, -1], [4, 2], [1, 2], [1, 5], [7, 5], [7, 2], [7, 8], [2, 8], [2, 11]], blocked: [[4, 3], [4, 4], [5, 6]], blurb: 'It owns the kernel. Evict it.' },
     ],
   },
   // ============================================================ Zombie Outbreak
@@ -87,6 +109,23 @@ window.THEMES = [
       fast:  { name: 'Runner', color: '#e0d36a', shape: 'runner' },
       heavy: { name: 'Tank Zombie', color: '#7a8f5a', shape: 'brute', drops: 'fast' },
     },
+    build: {
+      tesla: { name: 'Jury-Rigged Generator', short: 'Generator', color: '#9fe8ff', info: 'Chain lightning jumps between zombies.' },
+      freeze: { name: 'Liquid Nitrogen Trap', short: 'Nitrogen', color: '#c8f6ff', info: 'On the path. Slows, then freezes, then recharges.' },
+      fire: { name: 'Burn Barrel', short: 'Barrel', color: '#ff7a3d', info: 'On the path. Burns zombies over time.' },
+      mine: { name: 'Nail Mine', short: 'Nails', color: '#ffd24a', info: 'On the path. One burst of damage, then rearms.' },
+    },
+    atkUnits: { ghost: { name: 'Wraith', short: 'Wraith' }, sapper: { name: 'Grave Robber', short: 'Robber' } },
+    superName: { orbital: 'Airdrop Strike', emp: 'EMP Blast', air: 'Strafing Run' },
+    atkSuper: 'Moon Howl',
+    bosses: {
+      4: { name: 'The Surgeon', mech: 'shield', shieldType: 'energy', immune: 'fire', immuneLabel: 'fireproof scrubs: Burn Barrels do nothing', tele: 'Scalpel Sweep', cadence: 14 },
+      8: { name: 'Coach Grr', mech: 'summon', shieldType: 'armor', immune: 'tesla', immuneLabel: 'rubber soles: generator zaps do nothing', tele: 'Whistle Blast', cadence: 12 },
+      12: { name: 'Patient Zero Prime', mech: 'finale', shieldType: 'energy', immune: 'cold', immuneLabel: 'feverish: nitrogen does nothing', tele: 'Outbreak Wave', cadence: 11 },
+    },
+    words: { overclock: 'Adrenaline', redund: 'Extra Rations', queue: 'Sticky Tar', failover: 'Last Stand' },
+    cards: { dmg: 'Sharpened Nails', slowdur: 'Thick Tar', honey: 'Reinforced Bags', bounty: 'Scavenger' },
+    bg: 'night', music: 'zo',
     missionWord: 'the shelter',
     heroes: [
       { id: 'zo_d_scout', side: 'def', name: 'Scout Riley', rarity: 'common', art: { body: '#9be15d', gear: 'cap' },
@@ -127,10 +166,15 @@ window.THEMES = [
       { id: 'zo1', day: 1, name: 'Cul-de-Sac', waves: 8, path: [[6, -1], [6, 6], [2, 6], [2, 11]], blocked: [], blurb: 'Quiet street. Less quiet neighbors.' },
       { id: 'zo2', day: 2, name: 'Strip Mall', waves: 10, path: [[7, -1], [7, 2], [1, 2], [1, 5], [7, 5], [7, 8], [1, 8], [1, 11]], blocked: [], blurb: 'Runners sprint past the food court.' },
       { id: 'zo3', day: 3, name: 'Highway Pileup', waves: 12, path: [[3, -1], [3, 3], [7, 3], [7, 7], [1, 7], [1, 11]], blocked: [[5, 5], [4, 5], [3, 5]], blurb: 'Wrecked cars block the shoulder. Tank zombies arrive.' },
-      { id: 'zo4', day: 4, name: 'Hospital Wing', waves: 12, path: [[1, -1], [1, 3], [6, 3], [6, 6], [2, 6], [2, 9], [7, 9], [7, 11]], blocked: [[4, 1]], blurb: 'The night shift never clocked out.' },
+      { id: 'zo4', day: 4, name: 'Hospital Wing', waves: 12, boss: true, path: [[1, -1], [1, 3], [6, 3], [6, 6], [2, 6], [2, 9], [7, 9], [7, 11]], blocked: [[4, 1]], blurb: 'The night shift never clocked out.' },
       { id: 'zo5', day: 5, name: 'Graveyard Shift', waves: 13, path: [[4, -1], [4, 3], [1, 3], [1, 7], [7, 7], [7, 4], [7, 11]], blocked: [[3, 5], [4, 5]], blurb: 'Turns out the graveyard had a night shift too.' },
       { id: 'zo6', day: 6, name: 'Downtown', waves: 14, path: [[2, -1], [2, 2], [6, 2], [6, 5], [2, 5], [2, 8], [6, 8], [6, 11]], blocked: [], blurb: 'Rush hour, forever.' },
       { id: 'zo7', day: 7, name: 'The Horde', waves: 15, boss: true, path: [[5, -1], [5, 2], [1, 2], [1, 6], [7, 6], [7, 9], [3, 9], [3, 11]], blocked: [[3, 4], [4, 4]], blurb: 'Every zombie in the county RSVP\u2019d.' },
+      { id: 'zo8', day: 8, name: 'School Gym', waves: 15, boss: true, path: [[1, -1], [1, 4], [7, 4], [7, 7], [2, 7], [2, 10], [6, 10], [6, 11]], blocked: [[4, 1], [5, 1]], blurb: 'Dodgeball is back, and nobody is dodging.' },
+      { id: 'zo9', day: 9, name: 'Subway Tunnels', waves: 16, path: [[8, -1], [8, 2], [2, 2], [2, 5], [6, 5], [6, 8], [1, 8], [1, 11]], blocked: [[4, 10], [5, 10]], blurb: 'Last train left a long time ago.' },
+      { id: 'zo10', day: 10, name: 'Farm Silo', waves: 16, path: [[5, -1], [5, 3], [1, 3], [1, 6], [5, 6], [5, 9], [8, 9], [8, 11]], blocked: [[3, 1], [7, 5]], blurb: 'The cows are fine. The farmers are not.' },
+      { id: 'zo11', day: 11, name: 'Radio Tower', waves: 17, path: [[3, -1], [3, 2], [7, 2], [7, 5], [3, 5], [3, 8], [7, 8], [7, 11]], blocked: [[0, 6], [0, 7], [8, 4]], blurb: 'The broadcast says help is coming. It is not.' },
+      { id: 'zo12', day: 12, name: 'Patient Zero Prime', waves: 18, boss: true, finale: true, path: [[6, -1], [6, 2], [2, 2], [2, 5], [7, 5], [7, 8], [1, 8], [1, 11]], blocked: [[4, 3], [4, 4], [4, 10]], blurb: 'Where it all started. End it here.' },
     ],
   },
 ];
