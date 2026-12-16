@@ -5,7 +5,7 @@
 (function () {
 // ============================================================ constants & data
 const SAVE_VER = 4, COLS = 9, ROWS = 12, STEP = 1 / 60, DAY_MS = 86400000;
-const APP_VERSION = '4.1.0', BACKUP_SLOTS = 5, BACKUP_MIN_GAP = 10 * 60000;
+const APP_VERSION = '4.2.0', BACKUP_SLOTS = 5, BACKUP_MIN_GAP = 10 * 60000;
 const SRS_DAYS = [1, 3, 7, 14], MASTER_DAYS = 30;
 const DPR = Math.min(2, window.devicePixelRatio || 1);
 const CHARGE_CAP = 20, CHARGE_MAX_T = 5, OD_BASE = 5;
@@ -646,7 +646,7 @@ function takeSnapshot() {
   if (!G) return;
   P.snapshot = { mid: G.m.id, theme: TH.id, side: G.atk ? 'atk' : 'def', tier: G.tier, armorStripped: G.armorStripped, buffs: G.buffs, wave: G.wave, coins: G.coins, lives: G.lives, startLives: G.startLives, livesLost: G.livesLost, cards: G.cards,
     failoverUsed: G.failoverUsed, reviveUsed: G.reviveUsed, charge: G.charge,
-    towers: G.towers.map((t) => ({ type: t.type, c: t.c, r: t.r, tier: t.tier, mode: t.mode, invested: t.invested })), v4: typeof snapshotV4 === 'function' ? snapshotV4() : null };
+    towers: G.towers.map((t) => ({ type: t.type, c: t.c, r: t.r, tier: t.tier, mode: t.mode, invested: t.invested, branch: t.branch || null })), v4: typeof snapshotV4 === 'function' ? snapshotV4() : null };
 }
 
 function buildWave(day0, w, N) {
@@ -733,12 +733,13 @@ function canPlace(type, c, r) {
 }
 function placeTower(type, c, r, free, from) {
   const t = { type, c, r, x: c + 0.5, y: r + 0.5, tier: from ? from.tier : 0, cd: 0, mode: from ? from.mode : 0, invested: from ? from.invested : costOf(type, 0),
-    angle: -Math.PI / 2, pop: 0.3, flash: 0, dead: 0, hp: 0, maxHp: 0, pd: 0, cap: 0, blockCount: 0 };
+    angle: -Math.PI / 2, pop: 0.3, flash: 0, dead: 0, hp: 0, maxHp: 0, pd: 0, cap: 0, blockCount: 0, branch: from && from.branch && BRANCH_BY_ID[from.branch] ? from.branch : null };
   if (!free) G.coins -= t.invested;
   if (type === 'tank') { t.maxHp = t.hp = tankMaxHp(t.tier); t.pd = distOnPath(t.x, t.y); t.cap = UNITS.tank.block[t.tier]; }
   if (NEW_DEF.includes(type)) { t.maxHp = t.hp = 80 + 30 * G.day; t.pd = distOnPath(t.x, t.y); t.arm = 0; t.armed = true; t.cool = 0; t.charge = 0; if (!free && !G.atk) questEvent('built', type); }
   else { t.maxHp = t.hp = 60 + 25 * G.day; }
   t.locked = 0; t.destroyed = false;
+  if (t.branch) applyBranchStats(t);
   G.towers.push(t); G.occ.set(c + ',' + r, t);
   if (!free) { burst(t.x, t.y, uSkin(type).color, 10, 2.2); ring(t.x, t.y, 0.6, uSkin(type).color); vib(12); sfx('place'); }
   return t;
@@ -903,6 +904,7 @@ function update(dt) {
     const bt = e.blockedBy;
     if (bt) {
       bt.hp -= e.atk * dt;
+      if (bt.branch === 'thorns') { hurt(e, e.atk * dt * BRANCH_BY_ID.thorns.reflect * dmgMul(), true, 'kinetic'); if (!e.active) continue; }
       hurt(e, UNITS.tank.dps[bt.tier] * dmgMul() * (G.atk ? 0.85 : 1) * dt, true, 'kinetic');
       if (bt.hp <= 0 && bt.dead <= 0) tankDown(bt);
       continue;
@@ -928,7 +930,7 @@ function update(dt) {
       const tgt = s.target, ok = tgt.active && tgt.uid === s.tuid;
       if (ok) { s.tx = tgt.x; s.ty = tgt.y; }
       const dx = s.tx - s.x, dy = s.ty - s.y, d = Math.hypot(dx, dy), stp = s.speed * dt;
-      if (d <= stp + 0.12) { s.active = false; if (ok) { const rr = s.src ? d20Attack(s.src, enemyArmor(tgt), tgt.x, tgt.y, tgt.boss) : { hit: true, mul: 1 }; if (!rr.hit) d20MissFx(tgt.x, tgt.y); else { hurt(tgt, s.dmg * (rr.mul || 1), false, s.dtype); d20Apply(tgt, rr); } sparks(s.tx, s.ty, s.color, 3); if (FXQ.high) sparkLine(s.x, s.y, s.tx, s.ty, s.color); } }
+      if (d <= stp + 0.12) { s.active = false; if (ok) { const rr = s.src ? d20Attack(s.src, enemyArmor(tgt), tgt.x, tgt.y, tgt.boss) : { hit: true, mul: 1 }; if (!rr.hit) d20MissFx(tgt.x, tgt.y); else { hurt(tgt, s.dmg * (rr.mul || 1), !!s.pierce, s.dtype); d20Apply(tgt, rr); } sparks(s.tx, s.ty, s.color, 3); if (FXQ.high) sparkLine(s.x, s.y, s.tx, s.ty, s.color); } }
       else { s.x += dx / d * stp; s.y += dy / d * stp; }
     } else {
       s.t += dt;
@@ -938,7 +940,7 @@ function update(dt) {
         const pt = s.target && s.target.active && s.target.uid === s.tuid ? s.target : null;
         const rs = s.src ? d20Attack(s.src, pt ? enemyArmor(pt) : 2, s.tx, s.ty, !!(pt && pt.boss)) : { hit: true, mul: 1 };
         if (!rs.hit) d20MissFx(s.tx, s.ty);
-        else for (let j = 0; j < enemies.length; j++) { const e = enemies[j]; if (!e.active) continue; const dx = e.x - s.tx, dy = e.y - s.ty; if (dx * dx + dy * dy <= r2) { hurt(e, s.dmg * (rs.mul || 1), false, s.dtype || 'fire'); d20Apply(e, rs); } }
+        else for (let j = 0; j < enemies.length; j++) { const e = enemies[j]; if (!e.active) continue; const dx = e.x - s.tx, dy = e.y - s.ty; if (dx * dx + dy * dy <= r2) { hurt(e, s.dmg * (rs.mul || 1), !!s.pierce, s.dtype || 'fire'); d20Apply(e, rs); } }
         ring(s.tx, s.ty, s.radius, s.color); sparks(s.tx, s.ty, s.color, 8);
       }
     }
@@ -1275,7 +1277,7 @@ function render() {
     ctx.fillStyle = 'rgba(255,255,255,.10)'; ctx.fillRect(c * T + 1, r * T + 1, T - 2, T - 2);
     ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 1.5; ctx.strokeRect(c * T + 1.5, r * T + 1.5, T - 3, T - 3);
     let rng = 0, col = '#fff';
-    if (t && t.type !== 'tank') { const ru = UNITS[t.type] || V4_UNITS[t.type]; rng = (ru && ru.range ? ru.range[t.tier] : 0.9) * rangeMul(); col = uSkin(t.type).color; }
+    if (t && t.type !== 'tank') { const ru = UNITS[t.type] || V4_UNITS[t.type]; rng = (t.branch && BRANCH_BY_ID[t.branch].range ? BRANCH_BY_ID[t.branch].range : (ru && ru.range ? ru.range[t.tier] : 0.9)) * rangeMul(); col = uSkin(t.type).color; }
     else if (!t && G.armed && G.armed !== 'tank') { const ru = UNITS[G.armed] || V4_UNITS[G.armed]; rng = (ru && ru.range ? ru.range[0] : 0.9) * rangeMul(); col = uSkin(G.armed).color; }
     if (rng) { ctx.beginPath(); ctx.arc((c + 0.5) * T, (r + 0.5) * T, rng * T, 0, 7); ctx.fillStyle = 'rgba(255,255,255,.05)'; ctx.fill(); ctx.strokeStyle = col; ctx.globalAlpha = 0.6; ctx.setLineDash([5, 5]); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1; }
   }
@@ -1302,6 +1304,7 @@ function render() {
       else if (t.hp < t.maxHp) bar(cx, cy - T * 0.5, T * 0.7, t.hp / t.maxHp, '#ff9f43');
     }
     if (t.locked > 0) { ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 2; ctx.setLineDash([3, 3]); ctx.strokeRect(cx - T * 0.42, cy - T * 0.42, T * 0.84, T * 0.84); ctx.setLineDash([]); }
+    if (t.branch) drawBranchLook(t, cx, cy, T);
     if (t.type === 'tank') {
       if (t.dead > 0) { ctx.strokeStyle = '#f7b733'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy, T * 0.36, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - t.dead / 10)); ctx.stroke();
         ctx.fillStyle = '#fff'; ctx.font = 'bold ' + Math.round(T * 0.3) + 'px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(Math.ceil(t.dead), cx, cy); }
@@ -1328,7 +1331,7 @@ function render() {
   for (let i = 0; i < shots.length; i++) {
     const s = shots[i]; if (!s.active) continue;
     if (s.k === 0) { const g = glowDot(s.color, Math.round(T * 0.32)); ctx.drawImage(g.c, s.x * T - g.size / 2, s.y * T - g.size / 2, g.size, g.size); }
-    else { const f = s.t / s.T, h = Math.sin(f * Math.PI) * 0.7 * T; const g = glowDot(s.color, Math.round(T * 0.5));
+    else { const f = s.t / s.T, h = Math.sin(f * Math.PI) * (s.arc || 0.7) * T; const g = glowDot(s.color, Math.round(T * (s.big || 0.5)));
       ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.arc(s.x * T, s.y * T, T * 0.1, 0, 7); ctx.fill();
       ctx.drawImage(g.c, s.x * T - g.size / 2, s.y * T - h - g.size / 2, g.size, g.size); }
   }
@@ -1350,7 +1353,7 @@ function render() {
   // overdrive / breach vignettes
   if (odOn) { ctx.strokeStyle = 'rgba(255,210,74,' + (0.25 + 0.2 * Math.sin(G.t * 10)) + ')'; ctx.lineWidth = 6; ctx.strokeRect(3, 3, boardW - 6, boardH - 6); }
   if (G.flash > 0) { ctx.strokeStyle = 'rgba(255,93,122,' + (G.flash / 0.4) * 0.8 + ')'; ctx.lineWidth = 10; ctx.strokeRect(5, 5, boardW - 10, boardH - 10); }
-  drawV4Overlay(); drawFlyUps(ctx);
+  drawV4Overlay(); drawBranchFx(); drawFlyUps(ctx);
   if (P.settings.fps) { ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(boardW - 54, boardH - 22, 52, 20); ctx.fillStyle = '#5dff9b'; ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'right'; ctx.fillText(G.fps + ' fps', boardW - 6, boardH - 11); }
 }
 function bar(cx, y, w, f, col) { ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(cx - w / 2 - 1, y - 1, w + 2, 5); ctx.fillStyle = col; ctx.fillRect(cx - w / 2, y, w * Math.max(0, f), 3); }
@@ -1620,7 +1623,7 @@ function showCardPick() {
     if (id === 'coins') G.coins += 80;
     if (id === 'abudget') G.coins += 60;
     if (id === 'heal') G.lives += 3;
-    if (id === 'honey') for (const t of G.towers) if (t.type === 'tank') { const f = t.maxHp ? t.hp / t.maxHp : 1; t.maxHp = tankMaxHp(t.tier); if (!t.dead) t.hp = t.maxHp * f; }
+    if (id === 'honey') for (const t of G.towers) if (t.type === 'tank') { const f = t.maxHp ? t.hp / t.maxHp : 1; t.maxHp = tankMaxHp(t.tier); if (!t.dead) t.hp = t.maxHp * f; if (t.branch) applyBranchStats(t, f); }
     closeModal(); takeSnapshot(); toast(pool.concat(CARDS, ATK_CARDS).find((c) => c.id === id).name, '#5dff9b'); G.dirtyUi = true;
   });
 }
@@ -2285,7 +2288,7 @@ function fireSuper(k, x, y) {
 }
 
 // ---------- ultimate ----------
-function addUlt(n) { if (!G || G.atk || P.level < UNLOCK_LVL.ult || G.ultUsed) return; G.ult = Math.min(100, G.ult + n); if (G.ult >= 100 && !G.ultReady) { G.ultReady = true; toast('ULTIMATE READY', '#ffd24a'); sfx('ultready'); } G.dirtyUi = true; }
+function addUlt(n) { if (!G || G.atk || (P.level < UNLOCK_LVL.ult && !testOn()) || G.ultUsed) return; G.ult = Math.min(100, G.ult + n); if (G.ult >= 100 && !G.ultReady) { G.ultReady = true; toast('ULTIMATE READY', '#ffd24a'); sfx('ultready'); } G.dirtyUi = true; }
 function fireUlt() {
   if (!G || !G.ultReady || G.ultUsed) return;
   G.ultUsed = true; G.ultReady = false; G.ult = 0; G.ultFlash = 1.2;
@@ -2953,7 +2956,7 @@ function v4BarHtml() {
     const un = unlockInfo(k), cd = Math.ceil(G.supers[k] || 0);
     h += '<button class="sbtn' + (G.aimSuper === k ? ' armed' : '') + (!un.ok || G.superCharges <= 0 || cd > 0 ? ' dis' : '') + '" data-a="super" data-k="' + k + '">' + esc(superName(k)) + '<small>' + (!un.ok ? '\u{1F512} Lv ' + UNLOCK_LVL[k] : cd > 0 ? cd + 's' : SUPER[k].desc.split(':')[0]) + '</small></button>';
   }
-  if (P.level >= UNLOCK_LVL.ult) h += '<button class="sbtn ult' + (G.ultReady && !G.ultUsed ? ' ready' : '') + (G.ultUsed ? ' dis' : '') + '" data-a="ult">ULT<small>' + (G.ultUsed ? 'used' : Math.floor(G.ult) + '%') + '</small></button>';
+  if (P.level >= UNLOCK_LVL.ult || testOn()) h += '<button class="sbtn ult' + (G.ultReady && !G.ultUsed ? ' ready' : '') + (G.ultUsed ? ' dis' : '') + '" data-a="ult">ULT<small>' + (G.ultUsed ? 'used' : Math.floor(G.ult) + '%') + '</small></button>';
   h += '<button class="sbtn" data-a="statstog">Stats<small>' + (showStats() ? 'on' : 'off') + '</small></button>';
   return h;
 }
@@ -3466,17 +3469,17 @@ const _unlockInfo41 = unlockInfo;
 unlockInfo = function (k) { if (G && G.puzzle && G.state !== 'done' && G.puzzle.pool.includes(k)) return { ok: true, text: '' }; return _unlockInfo41(k); };
 const _tryBuild41 = tryBuild;
 tryBuild = function (type, c, r) {
-  if (G && G.puzzle && !G.puzzle.pool.includes(type)) { toast('Not in today\u2019s puzzle pool', '#ff5d7a'); return false; }
+  if (G && G.puzzle && !testOn() && !G.puzzle.pool.includes(type)) { toast('Not in today\u2019s puzzle pool', '#ff5d7a'); return false; }
   return _tryBuild41(type, c, r);
 };
 const _canPlace41 = canPlace;
-canPlace = function (type, c, r) { if (G && G.puzzle && !G.puzzle.pool.includes(type)) return 'Not in today\u2019s puzzle pool'; return _canPlace41(type, c, r); };
+canPlace = function (type, c, r) { if (G && G.puzzle && !testOn() && !G.puzzle.pool.includes(type)) return 'Not in today\u2019s puzzle pool'; return _canPlace41(type, c, r); };
 const _sellTower41 = sellTower;
 sellTower = function (t) { if (G && G.puzzle && G.puzzle.twists.includes('nosell')) { toast('No selling in today\u2019s puzzle', '#ff5d7a'); return; } return _sellTower41(t); };
 const _rebuildActions41 = rebuildActions;
 rebuildActions = function () {
   _rebuildActions41();
-  if (G && G.puzzle && !G.atk && !G.selTower) actionsEl.querySelectorAll('[data-k]').forEach((b) => { if (!G.puzzle.pool.includes(b.dataset.k)) { b.classList.add('locked'); b.style.opacity = 0.3; } });
+  if (G && G.puzzle && !testOn() && !G.atk && !G.selTower) actionsEl.querySelectorAll('[data-k]').forEach((b) => { if (!G.puzzle.pool.includes(b.dataset.k)) { b.classList.add('locked'); b.style.opacity = 0.3; } });
 };
 // twists on spawns
 const _spawnEnemy41 = spawnEnemy;
@@ -3817,6 +3820,435 @@ render = function () {
   drawHeroArt(ctx, s, h, false);
   ctx.restore();
 };
+
+
+// ============================================================ v4.2: build tray grid, T4 specialization branches
+// ---------- build tray: 2 rows x 4 columns so every unit (Tesla + traps) is visible without swiping ----------
+let lastWrapH = -1;
+function trayGroups() {
+  const a = actionsEl;
+  if (!a.classList.contains('tray')) { a.classList.remove('grp'); return; }
+  if (G && G.atk) { a.classList.remove('grp'); return; }
+  a.classList.add('grp');
+  // spinner sits in column 5 spanning both rows
+  const sw = document.getElementById('spinWrap'); if (sw) sw.classList.add('trayspin');
+}
+const _rebuildActions42 = rebuildActions;
+rebuildActions = function () {
+  actionsEl.classList.remove('bpick');
+  _rebuildActions42();
+  if (!G) return;
+  if (G.atk || G.selTower) { const sw = document.getElementById('spinWrap'); if (sw) sw.classList.remove('trayspin'); }
+  trayGroups();
+  // the tray is now two rows: re-fit the board if the panel height changed (otherwise the canvas can overlap the panel)
+  if (!G.atk && !G.selTower) branchTrayInfo();
+  if (!G.atk && G.selTower) branchPanel();
+  // panel height can change with the tray rows or the branch picker: re-fit the board so the canvas never overlaps the panel
+  if (wrap.clientHeight !== lastWrapH) { lastWrapH = wrap.clientHeight; layout(); if (G) bakeBg(); }
+};
+function branchTrayInfo() {
+  if (!G.armed && !G.sel) infoEl.innerHTML = 'Tap a tile, then a unit. Towers go beside the path, traps on it.';
+}
+
+// ---------- branches ----------
+const BRANCHES = {
+  rapid: [
+    { id: 'mg', tip: 'Very fast, low dmg', name: 'Machine Gun', short: 'M.Gun', dmg: 5.5, rate: 11, range: 2.8, spread: 0.16, color: '#9ffcff', desc: 'Very high fire rate, low damage per shot, slight spread' },
+    { id: 'cannon', tip: 'Slow, big, pierces, splash', name: 'Cannon', short: 'Cannon', dmg: 58, rate: 0.62, range: 3.1, radius: 0.72, pierce: true, color: '#ffd24a', desc: 'Slow, big armor-piercing hits with small splash' },
+  ],
+  splash: [
+    { id: 'mortar', tip: 'Long range, big area', name: 'Mortar', short: 'Mortar', dmg: 64, rate: 0.48, range: 4.8, radius: 1.95, color: '#ffb35c', desc: 'Long range, big area damage' },
+    { id: 'napalm', tip: 'Burning ground patches', name: 'Napalm', short: 'Napalm', dmg: 16, rate: 0.7, range: 3.1, patchR: 1.1, patchT: 3.8, burn: 15, color: '#ff5a2a', desc: 'Lobs napalm that leaves a burning patch on the ground' },
+  ],
+  slow: [
+    { id: 'cryo', tip: 'Freezes, shatter bonus', name: 'Cryo', short: 'Cryo', slow: 0.5, cold: 7, rate: 1.1, range: 2.6, freeze: 0.32, freezeT: 1.3, shatter: 30, color: '#b9f3ff', desc: '32% chance per pulse to freeze solid; frozen targets take a shatter hit' },
+    { id: 'gravity', tip: 'Pulls enemies back', name: 'Gravity Well', short: 'Gravity', slow: 0.35, cold: 4, rate: 0.8, range: 2.7, pull: 1.1, color: '#c084fc', desc: 'Pulls enemies back along the path, about 0.9 tiles per pulse (bosses resist)' },
+  ],
+  tank: [
+    { id: 'fortress', tip: 'Huge HP, blocks 6', name: 'Fortress', short: 'Fortress', hpMul: 1.9, block: 6, dps: 12, color: '#f7b733', desc: 'Huge HP, blocks up to 6 enemies' },
+    { id: 'thorns', tip: 'Reflects 60% damage', name: 'Thorns', short: 'Thorns', hpMul: 1.15, block: 4, dps: 10, reflect: 0.6, color: '#ff7ad9', desc: 'Reflects 60% of the damage blocked enemies deal' },
+  ],
+  tesla: [
+    { id: 'storm', tip: 'Chains to 8 targets', name: 'Storm Coil', short: 'Storm', dmg: 17, rate: 1.15, range: 3.1, chain: 8, chainR: 2.2, stun: 0.3, color: '#7cf4ff', desc: 'Chains to up to 8 targets' },
+    { id: 'rail', tip: 'Piercing line shot', name: 'Rail Gun', short: 'Rail', dmg: 85, rate: 0.32, range: 7.0, width: 0.45, color: '#ffffff', desc: 'Slow charge, long piercing line shot that hits everything in the line, ignores armor' },
+  ],
+  freeze: [{ id: 'deepfreeze', tip: 'Bigger, longer freeze', name: 'Deep Freeze', short: 'Deep', slow: 0.65, slowDur: 3.6, freeze: 2.4, cd: 4.5, radius: 1.2, color: '#b9f3ff', desc: 'Bigger radius, longer freeze' }],
+  fire: [{ id: 'inferno', tip: 'Hotter burn, spreads', name: 'Inferno', short: 'Inferno', burn: 18, dur: 5, cd: 3.6, radius: 1.25, spread: 1.8, color: '#ff7a3d', desc: 'Hotter, longer burn that spreads further' }],
+  mine: [{ id: 'cluster', tip: 'Blast + 3 bomblets', name: 'Cluster Mine', short: 'Cluster', dmg: 120, radius: 1.35, cd: 5.5, sub: 3, subR: 1.3, subF: 0.35, color: '#ffd24a', desc: 'Big blast plus 3 bomblets around it' }],
+};
+const BRANCH_BY_ID = {};
+for (const k in BRANCHES) for (const b of BRANCHES[k]) { b.type = k; BRANCH_BY_ID[b.id] = b; }
+const branchOf = (t) => (t && t.branch && BRANCH_BY_ID[t.branch]) || null;
+const branchCost = (t) => Math.round(costOf(t.type, 2) * 1.5);
+function applyBranchStats(t, frac) {
+  const b = branchOf(t); if (!b || t.type !== 'tank') return;
+  const f = frac != null ? frac : (t.maxHp ? t.hp / t.maxHp : 1);
+  t.maxHp = tankMaxHp(t.tier) * b.hpMul; if (!t.dead) t.hp = t.maxHp * f;
+  t.cap = b.block;
+}
+function canBranch(t) { return !!t && !G.atk && t.tier >= 2 && !t.branch && !!BRANCHES[t.type]; }
+function chooseBranch(t, id) {
+  if (!t || !G) return false;
+  const b = BRANCH_BY_ID[id];
+  if (!b || b.type !== t.type) return false;
+  if (G.atk) return false;
+  if (t.tier < 2) { toast('Reach T3 first to specialize', '#ff5d7a'); return false; }
+  if (t.branch) { toast('Already specialized: ' + branchOf(t).name, '#ff5d7a'); return false; }
+  const cst = branchCost(t);
+  if (G.coins < cst) { toast('Need ' + cst + ' coins', '#ff5d7a'); return false; }
+  G.coins -= cst; t.invested += cst; t.branch = id; t.pop = 0.3;
+  applyBranchStats(t);
+  burst(t.x, t.y, b.color, 18, 3); ring(t.x, t.y, 1.0, b.color); vib(25); sfx('branch');
+  toast(uName(t.type) + ' specialized: ' + b.name, b.color);
+  G.dirtyUi = true;
+  return true;
+}
+function branchPanel() {
+  const t = G.selTower; if (!t) return;
+  const b = branchOf(t);
+  if (b) {
+    infoEl.innerHTML = '<b>' + esc(b.name) + '</b> <span class="muted">(' + esc(uName(t.type)) + ' T4)</span> \u00b7 ' + towerStats(t);
+    const up = document.getElementById('aUpg'); if (up) up.innerHTML = 'MAX<span class="sub">' + esc(b.short) + '</span>';
+    return;
+  }
+  if (!canBranch(t)) return;
+  const list = BRANCHES[t.type], cst = branchCost(t);
+  const tgt = t.type === 'tank' ? '' : (t.type === 'slow' || NEW_DEF.includes(t.type)) ? ''
+    : '<button class="ub" data-a="mode">Target<span class="cost">' + TARGET_MODES[t.mode] + '</span></button>';
+  actionsEl.classList.remove('tray'); actionsEl.classList.add('bpick');
+  actionsEl.innerHTML = list.map((x) => '<button class="ub big brb' + (G.coins < cst ? ' dis' : '') + '" data-a="branch" data-k="' + x.id + '" title="' + esc(x.desc) + '" style="border-color:' + x.color + '"><canvas width="' + 34 * DPR + '" height="' + 34 * DPR + '" data-bicon="' + x.id + '"></canvas>' + '<span>' + esc(x.name) + '<span class="bdesc">' + esc(x.tip || x.desc) + '</span></span><span class="cost">' + cst + '</span></button>').join('') +
+    tgt + '<button class="ub" data-a="sell">Sell<span class="cost">+' + Math.floor(t.invested * 0.7) + '</span></button>' +
+    '<button class="ub" data-a="desel">Close<span class="sub">\u2715</span></button>';
+  actionsEl.querySelectorAll('canvas[data-bicon]').forEach((c) => { const x = c.getContext('2d'); x.scale(DPR, DPR); drawBranchIcon(x, 34, BRANCH_BY_ID[c.dataset.bicon]); });
+  const one = list.length === 1;
+  infoEl.innerHTML = '<b>' + esc(uName(t.type)) + ' T3</b> \u00b7 ' + (one ? 'Tap the upgrade to see its stats' : 'Pick one path (permanent)');
+}
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-a="branch"]'); if (!b || !G) return;
+  unlockAudio();
+  if (chooseBranch(G.selTower, b.dataset.k)) { rebuildActions(); updateHud(true); }
+});
+// God Mode: max goes to T3 and shows the branch choice
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-a="test"][data-v="max"]'); if (!b || !G) return;
+  setTimeout(() => { const t = G.selTower; if (t && canBranch(t)) { G.coins = Math.max(G.coins, branchCost(t)); toast('T3 reached: pick a specialization below', '#ff9f43'); } rebuildActions(); }, 0);
+});
+const _testPanelHtml42 = testPanelHtml;
+testPanelHtml = function () { return _testPanelHtml42().replace('>Max selected tower<', '>Max tower to T3 + branch<'); };
+
+// ---------- stats ----------
+function branchStats(t) {
+  const b = branchOf(t), dm = dmgMul();
+  switch (b.id) {
+    case 'mg': case 'cannon': case 'mortar': return Math.round(b.dmg * dm) + ' dmg \u00b7 ' + b.rate + '/s' + (b.radius ? ' \u00b7 radius ' + b.radius : '') + (b.pierce ? ' \u00b7 ignores armor' : '') + ' \u00b7 range ' + b.range;
+    case 'napalm': return Math.round(b.dmg * dm) + ' hit \u00b7 patch ' + Math.round(b.burn * dm) + ' dps for ' + b.patchT + ' s \u00b7 range ' + b.range;
+    case 'cryo': return Math.round(b.slow * 100) + '% slow \u00b7 ' + Math.round(b.cold * dm) + ' cold dps \u00b7 ' + Math.round(b.freeze * 100) + '% freeze ' + b.freezeT + ' s \u00b7 shatter +' + Math.round(b.shatter * dm);
+    case 'gravity': return Math.round(b.slow * 100) + '% slow \u00b7 pulls back ' + b.pull + ' tiles per pulse \u00b7 range ' + b.range;
+    case 'fortress': case 'thorns': return Math.ceil(t.hp) + '/' + Math.round(t.maxHp) + ' HP \u00b7 blocks ' + b.block + (b.reflect ? ' \u00b7 reflects ' + Math.round(b.reflect * 100) + '%' : '');
+    case 'storm': return Math.round(b.dmg * b.rate * dm) + ' dps to first target \u00b7 jumps ' + b.chain + ' \u00b7 range ' + b.range + ' \u00b7 ' + Math.round(b.stun * 100) + '% stun';
+    case 'rail': return Math.round(b.dmg * dm) + ' line dmg \u00b7 every ' + (1 / b.rate).toFixed(1) + ' s \u00b7 range ' + b.range + ' \u00b7 ignores armor';
+    case 'deepfreeze': return Math.round(b.slow * 100) + '% slow for ' + b.slowDur + ' s \u00b7 freeze ' + b.freeze + ' s \u00b7 radius ' + b.radius + ' \u00b7 recharges ' + b.cd + ' s';
+    case 'inferno': return Math.round(b.burn * dm) + ' burn dps for ' + b.dur + ' s \u00b7 spreads ' + b.spread + ' tiles \u00b7 recharges ' + b.cd + ' s';
+    case 'cluster': return Math.round(b.dmg * dm) + ' burst + ' + b.sub + ' bomblets \u00d7 ' + Math.round(b.dmg * b.subF * dm) + ' \u00b7 radius ' + b.radius + ' \u00b7 rearms ' + b.cd + ' s';
+  }
+  return b.desc;
+}
+const _towerStats42 = towerStats;
+towerStats = function (t) {
+  const b = branchOf(t);
+  if (!b) return _towerStats42(t);
+  if (!showStats()) return b.desc;
+  let s = branchStats(t);
+  if (d20On('d20Hit')) {
+    if (TRAPS.includes(t.type) || t.type === 'slow' || t.type === 'tank') s += ' \u00b7 auto-hit (no d20 roll)';
+    else {
+      const th = d20ToHit(t.tier, G ? (G.cards.dmg || 0) : 0);
+      s += ' \u00b7 toHit +' + th + ' \u00b7 Hit ' + Math.round(hitChance(th, 0) * 100) + '% vs Basic, ' + Math.round(hitChance(th, 4) * 100) + '% vs Heavy \u00b7 Attacks/round: ' + D20.attacksLabel[Math.min(t.tier, 2)];
+    }
+  }
+  return s;
+};
+
+// ---------- behavior ----------
+function rollCrit(d) { if (!G.atk && Math.random() < 0.03 * pr('crit')) d *= 2; return d; }
+function branchShot(t, e, dmg, o) {
+  const s = alloc(shots); if (!s) return;
+  s.active = true; s.src = t; s.target = e; s.tuid = e.uid; s.dmg = dmg; s.x = t.x + Math.cos(t.angle) * 0.35; s.y = t.y + Math.sin(t.angle) * 0.35;
+  s.tx = e.x; s.ty = e.y; s.pierce = false; s.arc = 0; s.big = 0; s.napalm = null;
+  Object.assign(s, o);
+}
+const _fire42 = fire;
+fire = function (t, e, dmg) { const n0 = shots.length; _fire42(t, e, dmg); for (const s of shots) if (s.active && s.src === t) { s.pierce = false; s.arc = 0; s.big = 0; s.napalm = null; } };
+function d20HitOne(t, e, dmg, pierce, dtype) {
+  const rr = d20Attack(t, enemyArmor(e), e.x, e.y, e.boss);
+  if (!rr.hit) { d20MissFx(e.x, e.y); return false; }
+  hurt(e, dmg * (rr.mul || 1), pierce, dtype); d20Apply(e, rr); return true;
+}
+const _updTower42 = updTower;
+updTower = function (t, dt) {
+  const b = branchOf(t);
+  if (!b || t.type === 'tank') return _updTower42(t, dt);
+  if (t.pop > 0) t.pop -= dt; if (t.flash > 0) t.flash -= dt;
+  if (t.destroyed) { t.dead -= dt; if (t.dead <= 0) { t.destroyed = false; t.dead = 0; t.hp = t.maxHp; t.pop = 0.3; ring(t.x, t.y, 0.7, '#ffffff'); } return; }
+  if (t.locked > 0) { t.locked -= dt; return; }
+  t.cd -= dt * rateMul();
+  if (t.cd > 0) return;
+  const range = b.range * rangeMul();
+  if (t.type === 'slow') {
+    const list = enemiesNear(t.x, t.y, range, []);
+    if (!list.length) { t.cd = 0; return; }
+    t.cd = 1 / b.rate; t.flash = 0.15;
+    for (const e of list) {
+      if (!e.slowImmune) {
+        const elite = (e.elite || e.boss) ? 0.6 : 1;
+        const p = Math.min(0.75, b.slow * (1 + 0.05 * pr('queue'))) * elite;
+        if (p >= e.slowP) e.slowP = p;
+        e.slowT = Math.max(e.slowT, 1.6 * (1 + 0.3 * (G.cards.slowdur || 0)));
+      }
+      e.coldD = Math.max(e.coldD, b.cold * dmgMul()); e.coldT = 2;
+      if (b.id === 'cryo') {
+        if (e.frozen > 0) { // shatter bonus on already-frozen targets
+          hurt(e, b.shatter * 0.25 * dmgMul(), true, 'cold');
+        } else if (!e.slowImmune && Math.random() < b.freeze * ((e.elite || e.boss) ? 0.5 : 1)) {
+          e.frozen = Math.max(e.frozen, b.freezeT * (e.boss ? 0.4 : 1)); e.frozenMark = 3;
+          hurt(e, b.shatter * dmgMul(), true, 'cold');
+          if (e.active) floatText(e.x, e.y - 0.4, 'FROZEN', '#b9f3ff');
+          sparks(e.x, e.y, '#e8fbff', 4);
+        }
+      } else if (b.id === 'gravity' && !e.boss || b.id === 'gravity' && e.boss) {
+        const pull = b.pull * (e.boss ? 0.3 : (e.elite ? 0.6 : 1));
+        if (e.blockedBy) e.blockedBy = null;
+        e.dist = Math.max(0, e.dist - pull); pathPos(e.dist, e);
+      }
+    }
+    if (b.id === 'gravity') { G.wells = G.wells || []; G.wells.push({ x: t.x, y: t.y, r: range, life: 0.45 }); sfx('gravity'); }
+    else { ring(t.x, t.y, range, 'rgba(185,243,255,0.7)'); sfx('cryo'); }
+    return;
+  }
+  const e = pickTarget(t, range);
+  if (!e) { t.cd = 0; return; }
+  t.angle = Math.atan2(e.y - t.y, e.x - t.x); t.cd = 1 / b.rate; t.flash = 0.06;
+  const dmg = rollCrit(b.dmg * dmgMul() * (G.atk ? 0.85 : 1));
+  if (b.id === 'mg') {
+    branchShot(t, e, dmg, { k: 0, speed: 16, color: b.color });
+    sfx('mg');
+  } else if (b.id === 'cannon') {
+    branchShot(t, e, dmg, { k: 1, sx: t.x, sy: t.y, t: 0, T: 0.3, radius: b.radius * (1 + 0.2 * (G.cards.radius || 0)), color: b.color, pierce: true, dtype: 'blast', arc: 0.25, big: 0.55 });
+    sfx('cannon');
+  } else if (b.id === 'mortar') {
+    branchShot(t, e, dmg, { k: 1, sx: t.x, sy: t.y, t: 0, T: 0.75, radius: b.radius * (1 + 0.2 * (G.cards.radius || 0)), color: b.color, dtype: 'blast', arc: 1.8, big: 0.62 });
+    sfx('mortar');
+  } else if (b.id === 'napalm') {
+    branchShot(t, e, dmg, { k: 1, sx: t.x, sy: t.y, t: 0, T: 0.55, radius: 0.6, color: b.color, dtype: 'fire', arc: 1.1, big: 0.55, napalm: { r: b.patchR, life: b.patchT, dps: b.burn * dmgMul() } });
+    sfx('fire');
+  }
+};
+// machine gun spread: jitter the aim point a little (visual + slight miss chance on small targets is avoided by keeping homing)
+const _updNewDef42 = updNewDef;
+updNewDef = function (t, dt) {
+  const b = branchOf(t);
+  if (!b) return _updNewDef42(t, dt);
+  if (t.disarmed > 0) { t.disarmed -= dt; return; }
+  if (t.type === 'tesla') {
+    if (t.locked > 0) { t.locked -= dt; return; }
+    t.cd -= dt * rateMul();
+    if (b.id === 'rail') { t.charge = Math.max(0, 1 - Math.max(0, t.cd) * b.rate * rateMul()); if (t.cd > 0) return; }
+    else if (t.cd > 0) return;
+    const range = b.range * rangeMul();
+    const first = pickTarget(t, range); if (!first) { t.cd = 0; return; }
+    t.cd = 1 / b.rate; t.flash = 0.12;
+    if (b.id === 'storm') {
+      const hit = [first]; let cur = first;
+      while (hit.length < b.chain) {
+        let best = null, bd = b.chainR * b.chainR;
+        for (let k = 0; k < enemies.length; k++) { const e = enemies[k]; if (!e.active || hit.includes(e) || e.y < -0.2) continue; const dx = e.x - cur.x, dy = e.y - cur.y, d2 = dx * dx + dy * dy; if (d2 < bd) { bd = d2; best = e; } }
+        if (!best) break; hit.push(best); cur = best;
+      }
+      let px = t.x, py = t.y; const base = b.dmg * dmgMul();
+      hit.forEach((e, n) => {
+        let d = base * Math.pow(0.85, n);
+        if (e.frozen > 0 || e.slowT > 0) d *= 1.3;
+        addArc(px, py, e.x, e.y); px = e.x; py = e.y;
+        if (!d20HitOne(t, e, d, false, 'tesla')) return;
+        if (e.active && b.stun && Math.random() < b.stun) tryStun(e, 0.7);
+      });
+      G.maxChain = Math.max(G.maxChain, hit.length);
+      if (hit.length >= 5) questEvent('chain5');
+      sfx('zap');
+      return;
+    }
+    // rail gun: line from the tower through the target, extended to full range; hits everything within width
+    const ang = Math.atan2(first.y - t.y, first.x - t.x); t.angle = ang;
+    const L = range + 0.5, ux = Math.cos(ang), uy = Math.sin(ang);
+    const ex = t.x + ux * L, ey = t.y + uy * L;
+    const rr = d20Attack(t, enemyArmor(first), first.x, first.y, first.boss);
+    let n = 0;
+    G.beams = G.beams || [];
+    G.beams.push({ x1: t.x, y1: t.y, x2: ex, y2: ey, life: 0.28, max: 0.28, miss: !rr.hit });
+    if (rr.hit) {
+      for (let k = 0; k < enemies.length; k++) {
+        const e = enemies[k]; if (!e.active || e.y < -0.2) continue;
+        const px = e.x - t.x, py = e.y - t.y, proj = px * ux + py * uy;
+        if (proj < -0.2 || proj > L) continue;
+        const perp = Math.abs(px * uy - py * ux);
+        if (perp > b.width + (e.r || 0.27)) continue;
+        hurt(e, b.dmg * dmgMul() * (rr.mul || 1), true, 'tesla'); n++;
+        if (e.active) d20Apply(e, rr);
+      }
+    } else d20MissFx(first.x, first.y);
+    t.lastRailHits = n; t.charge = 0;
+    sfx('rail');
+    return;
+  }
+  // trap branches
+  if (!t.armed) { t.cool -= dt; if (t.cool <= 0) { t.armed = true; ring(t.x, t.y, 0.5, uSkin(t.type).color); } return; }
+  const list = enemiesNear(t.x, t.y, b.radius, []);
+  if (!list.length) return;
+  t.armed = false; t.cool = b.cd; t.flash = 0.2;
+  questEvent('trap', t.type);
+  if (b.id === 'deepfreeze') {
+    for (const e of list) {
+      if (e.slowImmune) continue;
+      const res = (e.boss || e.elite) ? 0.5 : 1;
+      e.slowP = Math.max(e.slowP, b.slow * res); e.slowT = Math.max(e.slowT, b.slowDur);
+      e.frozen = Math.max(e.frozen, b.freeze * (e.boss ? 0.35 : e.elite ? 0.6 : 1)); e.frozenMark = 3;
+      sparks(e.x, e.y, '#c8f6ff', 4);
+    }
+    ring(t.x, t.y, b.radius + 0.3, '#c8f6ff'); sfx('freeze');
+  } else if (b.id === 'inferno') {
+    const burnList = list.slice();
+    for (const e of list) for (let k = 0; k < enemies.length; k++) { const o = enemies[k]; if (o.active && !burnList.includes(o) && Math.hypot(o.x - e.x, o.y - e.y) <= b.spread) burnList.push(o); }
+    for (const e of burnList) {
+      e.burnT = Math.max(e.burnT, b.dur); e.burnD = Math.max(e.burnD, b.burn * dmgMul());
+      if (e.frozenMark > 0 || e.frozen > 0) {
+        const bonus = e.maxHp * (e.boss ? 0.015 : 0.08) + 48;
+        hurt(e, bonus, true, 'blast'); G.shatters++;
+        if (e.active !== false) floatText(e.x, e.y - 0.4, 'SHATTER!', '#b9f3ff');
+        e.frozenMark = 0; questEvent('shatter'); comboPop();
+      }
+      sparks(e.x, e.y, '#ff9f43', 5);
+    }
+    addPatch(t.x, t.y, b.radius, 2.5, b.burn * 0.5 * dmgMul());
+    ring(t.x, t.y, b.radius + 0.3, '#ff7a3d'); sfx('fire');
+  } else if (b.id === 'cluster') {
+    for (const e of list) hurt(e, b.dmg * dmgMul(), false, 'blast');
+    ring(t.x, t.y, b.radius + 0.4, '#ffd24a'); burst(t.x, t.y, '#ffd24a', 18, 3.5);
+    for (let q = 0; q < b.sub; q++) {
+      const a = q * 2.094 + Math.random(), sx = t.x + Math.cos(a) * b.subR, sy = t.y + Math.sin(a) * b.subR;
+      for (const e of enemiesNear(sx, sy, 0.75, [])) hurt(e, b.dmg * b.subF * dmgMul(), false, 'blast');
+      ring(sx, sy, 0.8, '#ffb35c'); burst(sx, sy, '#ffb35c', 6, 2.5);
+    }
+    G.shake = Math.max(G.shake, 0.22); sfx('explode');
+  }
+};
+// napalm patches on the ground
+function addPatch(x, y, r, life, dps) { G.patches = G.patches || []; if (G.patches.length > 30) G.patches.shift(); G.patches.push({ x, y, r, life, max: life, dps }); }
+// hook the shot landing for napalm: wrap ring()? simpler: detect in updateV4 by watching shots that carry napalm and just landed.
+const napWatch = [];
+const _updateV442 = updateV4;
+updateV4 = function (dt) {
+  // record active napalm shots before the step, then see which went inactive
+  _updateV442(dt);
+  // shots land later in the same step than this hook, so pick up landed napalm shells here (this step or the next)
+  for (const s of shots) if (s.napalm && (s.napalmPend || !s.active)) {
+    if (s.active) { s.napalmPend = false; continue; }
+    addPatch(s.tx, s.ty, s.napalm.r, s.napalm.life, s.napalm.dps); ring(s.tx, s.ty, s.napalm.r, '#ff5a2a'); s.napalm = null; s.napalmPend = false; }
+  if (G.patches) for (let i = G.patches.length - 1; i >= 0; i--) {
+    const p = G.patches[i]; p.life -= dt; if (p.life <= 0) { G.patches.splice(i, 1); continue; }
+    for (const e of enemiesNear(p.x, p.y, p.r, [])) hurt(e, p.dps * dt, true, 'fire');
+  }
+  if (G.beams) for (let i = G.beams.length - 1; i >= 0; i--) { G.beams[i].life -= dt; if (G.beams[i].life <= 0) G.beams.splice(i, 1); }
+  if (G.wells) for (let i = G.wells.length - 1; i >= 0; i--) { G.wells[i].life -= dt; if (G.wells[i].life <= 0) G.wells.splice(i, 1); }
+};
+
+// ---------- looks ----------
+function drawBranchLook(t, cx, cy, T) {
+  const b = branchOf(t); if (!b) return;
+  const x = ctx;
+  x.save();
+  x.strokeStyle = b.color; x.fillStyle = b.color; x.lineWidth = Math.max(2, T * 0.06);
+  // gold T4 ring
+  x.globalAlpha = 0.9; x.beginPath(); x.arc(cx, cy, T * 0.47, 0, 7); x.strokeStyle = '#ffd24a'; x.lineWidth = Math.max(1.5, T * 0.04); x.stroke();
+  x.strokeStyle = b.color; x.lineWidth = Math.max(2, T * 0.06);
+  const a = t.angle || 0, dx = Math.cos(a), dy = Math.sin(a);
+  switch (b.id) {
+    case 'mg': // twin barrels
+      for (const o of [-0.07, 0.07]) { x.beginPath(); x.moveTo(cx - dy * o * T, cy + dx * o * T); x.lineTo(cx - dy * o * T + dx * T * 0.46, cy + dx * o * T + dy * T * 0.46); x.stroke(); }
+      break;
+    case 'cannon': // thick short barrel + muzzle
+      x.lineWidth = Math.max(4, T * 0.16); x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + dx * T * 0.36, cy + dy * T * 0.36); x.stroke();
+      x.fillStyle = '#3a2a08'; x.beginPath(); x.arc(cx + dx * T * 0.38, cy + dy * T * 0.38, T * 0.1, 0, 7); x.fill();
+      break;
+    case 'mortar': // tall tube pointing up-ish
+      x.lineWidth = Math.max(4, T * 0.14); x.beginPath(); x.moveTo(cx, cy + T * 0.1); x.lineTo(cx + dx * T * 0.2, cy - T * 0.42); x.stroke();
+      break;
+    case 'napalm': // flame
+      x.fillStyle = '#ff5a2a'; x.beginPath(); x.moveTo(cx, cy - T * 0.42); x.quadraticCurveTo(cx + T * 0.2, cy - T * 0.2, cx, cy - T * 0.05); x.quadraticCurveTo(cx - T * 0.2, cy - T * 0.2, cx, cy - T * 0.42); x.fill();
+      break;
+    case 'cryo': // crystal
+      x.strokeStyle = '#e8fbff'; x.beginPath(); for (let q = 0; q < 6; q++) { const an = q * Math.PI / 3; x.moveTo(cx, cy); x.lineTo(cx + Math.cos(an) * T * 0.3, cy + Math.sin(an) * T * 0.3); } x.stroke();
+      break;
+    case 'gravity': { // swirling ring
+      x.strokeStyle = '#c084fc'; x.setLineDash([T * 0.12, T * 0.08]); x.beginPath(); x.arc(cx, cy, T * 0.34, G.t * 2, G.t * 2 + 6); x.stroke(); x.setLineDash([]);
+      break; }
+    case 'fortress': // battlements
+      for (let q = 0; q < 4; q++) { const an = q * Math.PI / 2 + Math.PI / 4; x.fillRect(cx + Math.cos(an) * T * 0.36 - T * 0.07, cy + Math.sin(an) * T * 0.36 - T * 0.07, T * 0.14, T * 0.14); }
+      break;
+    case 'thorns': // spikes
+      for (let q = 0; q < 8; q++) { const an = q * Math.PI / 4; x.beginPath(); x.moveTo(cx + Math.cos(an) * T * 0.3, cy + Math.sin(an) * T * 0.3); x.lineTo(cx + Math.cos(an) * T * 0.5, cy + Math.sin(an) * T * 0.5); x.stroke(); }
+      break;
+    case 'storm': // triple coil
+      for (let q = 0; q < 3; q++) { x.beginPath(); x.arc(cx, cy - T * 0.1, T * (0.14 + q * 0.09), 0, 7); x.stroke(); }
+      break;
+    case 'rail': // long rail barrel
+      x.lineWidth = Math.max(3, T * 0.09); x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + dx * T * 0.62, cy + dy * T * 0.62); x.stroke();
+      x.fillStyle = 'rgba(255,255,255,' + (0.3 + 0.6 * (t.charge || 0)) + ')'; x.beginPath(); x.arc(cx, cy, T * 0.12, 0, 7); x.fill();
+      break;
+    default: // trap upgrades: corner chevrons
+      x.beginPath(); x.moveTo(cx - T * 0.4, cy - T * 0.25); x.lineTo(cx - T * 0.4, cy - T * 0.4); x.lineTo(cx - T * 0.25, cy - T * 0.4); x.stroke();
+      x.beginPath(); x.moveTo(cx + T * 0.4, cy + T * 0.25); x.lineTo(cx + T * 0.4, cy + T * 0.4); x.lineTo(cx + T * 0.25, cy + T * 0.4); x.stroke();
+  }
+  x.restore();
+}
+function drawBranchIcon(x, s, b) {
+  drawTower(x, s, b.type, 2);
+  x.save(); x.strokeStyle = '#ffd24a'; x.lineWidth = 2; x.beginPath(); x.arc(s / 2, s / 2, s * 0.47, 0, 7); x.stroke(); x.restore();
+}
+function drawBranchFx() {
+  if (!G) return;
+  const T = tile;
+  if (G.patches && G.patches.length) {
+    for (const p of G.patches) {
+      const al = Math.min(1, p.life / 0.8);
+      ctx.fillStyle = 'rgba(255,80,30,' + (0.28 * al) + ')'; ctx.beginPath(); ctx.arc(p.x * T, p.y * T, p.r * T, 0, 7); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,170,60,' + (0.7 * al) + ')'; ctx.lineWidth = 2; ctx.stroke();
+      if (FXQ.high) for (let q = 0; q < 3; q++) { const an = G.t * 3 + q * 2.1 + p.x; const g = glowDot('#ffb347', Math.round(T * 0.3)); ctx.globalAlpha = 0.6 * al; ctx.drawImage(g.c, (p.x + Math.cos(an) * p.r * 0.5) * T - g.size / 2, (p.y + Math.sin(an) * p.r * 0.5) * T - g.size / 2 - Math.abs(Math.sin(G.t * 6 + q)) * T * 0.15, g.size, g.size); ctx.globalAlpha = 1; }
+    }
+  }
+  if (G.wells && G.wells.length) {
+    for (const w of G.wells) { const f = 1 - w.life / 0.45; ctx.strokeStyle = 'rgba(192,132,252,' + (1 - f) + ')'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(w.x * T, w.y * T, w.r * T * (1 - f * 0.8), 0, 7); ctx.stroke(); }
+  }
+  if (G.beams && G.beams.length) {
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (const bm of G.beams) {
+      const al = bm.life / bm.max;
+      ctx.strokeStyle = (bm.miss ? 'rgba(140,150,190,' : 'rgba(120,230,255,') + (0.55 * al) + ')'; ctx.lineWidth = T * 0.32 * al + 2; ctx.beginPath(); ctx.moveTo(bm.x1 * T, bm.y1 * T); ctx.lineTo(bm.x2 * T, bm.y2 * T); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,' + al + ')'; ctx.lineWidth = Math.max(2, T * 0.07); ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+// SFX variants
+Object.assign(SFX4, {
+  mg: () => tone(1200, 0.03, 'square', 0.03, 800),
+  cannon: () => { noise(0.25, 0.3, 1200, 'lowpass', 0, 150); tone(120, 0.22, 'sine', 0.18, 50); },
+  mortar: () => { tone(300, 0.3, 'sine', 0.06, 900); setTimeout(() => { if (ac) { noise(0.35, 0.3, 1500, 'lowpass', 0, 120); tone(80, 0.3, 'sine', 0.2, 35); } }, 700); },
+  cryo: () => { tone(2200, 0.18, 'sine', 0.05, 3200); noise(0.2, 0.08, 6000, 'highpass'); },
+  gravity: () => { tone(90, 0.4, 'sawtooth', 0.08, 40); tone(180, 0.4, 'sine', 0.05, 70); },
+  rail: () => { tone(200, 0.25, 'sawtooth', 0.12, 2400); noise(0.25, 0.2, 4000, 'highpass'); tone(60, 0.3, 'sine', 0.18, 30); },
+  branch: () => { [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, 0.16, 'square', 0.07, null, i * 0.06)); },
+});
+Object.assign(window.__TD, { spawnEnemy: (type, dist, elite) => spawnEnemy(type, !!elite, dist), branches: BRANCHES, branch: (c, r, id) => { const t = G && G.occ.get(c + ',' + r); return t ? chooseBranch(t, id) : false; }, branchCost: (c, r) => { const t = G && G.occ.get(c + ',' + r); return t ? branchCost(t) : null; } });
 
 async function boot() {
   await loadSave();

@@ -250,9 +250,26 @@ summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
 input[type=range]{height:44px}
 #screen{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 .d20pause summary{font-weight:800;color:#c084fc}
-#toast{position:fixed;top:auto;bottom:calc(190px + env(safe-area-inset-bottom));font-size:18px;z-index:6}
+#toast{position:fixed;top:auto;bottom:calc(262px + env(safe-area-inset-bottom));font-size:18px;z-index:6}
 body:has(#screen:not([hidden])) #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
 #modalCard .pausefoot{position:sticky;bottom:-18px;margin:10px -18px -18px;padding:10px 18px 14px;background:var(--panel);border-top:1px solid var(--line)}
+/* v4.2: build tray shows every unit in a 2x4 grid (no hidden horizontal swipe); branch picker */
+#row:has(#actions.grp){display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+#actions.tray.grp{display:grid;grid-template-columns:repeat(4,1fr);gap:4px 5px;overflow:visible;grid-column:1 / span 4}
+#actions.tray.grp .ub{flex:none;min-width:44px;min-height:52px;padding:2px 1px;font-size:10.5px}
+#actions.tray.grp .ub canvas{width:26px;height:26px}
+#actions.tray.grp .ub .cost{font-size:12px}
+#actions.tray.grp .traylbl{font-size:9.5px;font-weight:900;letter-spacing:1px;text-transform:uppercase;color:var(--dim);line-height:1;padding:1px 2px 0;align-self:end}
+#actions.tray.grp .traylbl.lt{grid-column:1 / span 4}
+#actions.tray.grp .traylbl.lp{grid-column:2 / span 3}
+#spinWrap.trayspin{grid-column:5;grid-row:1 / span 4}
+#actions.bpick{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}
+#actions.bpick .ub{min-height:48px;flex-direction:row;gap:6px;font-size:12px}
+#actions.bpick .ub canvas{width:28px;height:28px}
+.bdesc{display:block;font-size:9.5px;color:var(--dim);font-weight:600;line-height:1.1;margin-top:1px}
+#actions.bpick .brb{text-align:left}
+#actions.bpick .ub{flex-wrap:nowrap}
+#actions.bpick .brb{background:linear-gradient(180deg,#1d2c63,#14204a)}
 </style>
 </head>
 <body>
