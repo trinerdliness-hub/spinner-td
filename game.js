@@ -5,7 +5,7 @@
 (function () {
 // ============================================================ constants & data
 const SAVE_VER = 4, COLS = 9, ROWS = 12, STEP = 1 / 60, DAY_MS = 86400000;
-const APP_VERSION = '4.2.0', BACKUP_SLOTS = 5, BACKUP_MIN_GAP = 10 * 60000;
+const APP_VERSION = '4.3.0', BACKUP_SLOTS = 5, BACKUP_MIN_GAP = 10 * 60000;
 const SRS_DAYS = [1, 3, 7, 14], MASTER_DAYS = 30;
 const DPR = Math.min(2, window.devicePixelRatio || 1);
 const CHARGE_CAP = 20, CHARGE_MAX_T = 5, OD_BASE = 5;
@@ -3879,7 +3879,7 @@ const BRANCHES = {
 const BRANCH_BY_ID = {};
 for (const k in BRANCHES) for (const b of BRANCHES[k]) { b.type = k; BRANCH_BY_ID[b.id] = b; }
 const branchOf = (t) => (t && t.branch && BRANCH_BY_ID[t.branch]) || null;
-const branchCost = (t) => Math.round(costOf(t.type, 2) * 1.5);
+const branchCost = (t) => Math.round(costOf(t.type, 2) * 1.2);   // v4.3: -20% (AI/players rarely banked 1.5x)
 function applyBranchStats(t, frac) {
   const b = branchOf(t); if (!b || t.type !== 'tank') return;
   const f = frac != null ? frac : (t.maxHp ? t.hp / t.maxHp : 1);
@@ -4249,6 +4249,257 @@ Object.assign(SFX4, {
   branch: () => { [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, 0.16, 'square', 0.07, null, i * 0.06)); },
 });
 Object.assign(window.__TD, { spawnEnemy: (type, dist, elite) => spawnEnemy(type, !!elite, dist), branches: BRANCHES, branch: (c, r, id) => { const t = G && G.occ.get(c + ',' + r); return t ? chooseBranch(t, id) : false; }, branchCost: (c, r) => { const t = G && G.occ.get(c + ',' + r); return t ? branchCost(t) : null; } });
+
+
+// ============================================================ v4.3: attacker T4 branches, Endless Waves, Study Blitz
+// ---------- attacker branches ----------
+const ATK_BRANCHES = {
+  basic: [
+    { id: 'swarm', name: 'Swarm', tip: 'Cost -35%, speed +20%, HP -20%', hp: 0.8, spd: 1.2, atk: 1, cost: 0.65, color: '#7dff7a' },
+    { id: 'brute', name: 'Brute', tip: 'HP +60%, hits +40%, speed -15%', hp: 1.6, spd: 0.85, atk: 1.4, color: '#ff6b6b' },
+  ],
+  fast: [
+    { id: 'blitzer', name: 'Blitzer', tip: 'Speed +40%, HP +10%', hp: 1.1, spd: 1.4, atk: 1, color: '#ffe14a' },
+    { id: 'saboteur', name: 'Saboteur', tip: 'Double damage to defenses', hp: 1.1, spd: 1, atk: 2, color: '#ff9f43' },
+  ],
+  heavy: [
+    { id: 'juggernaut', name: 'Juggernaut', tip: 'HP +70%, armor +3', hp: 1.7, spd: 0.95, atk: 1.1, armor: 3, color: '#b0b8ff' },
+    { id: 'medic', name: 'Field Medic', tip: 'Heals nearby allies 4% HP/s', hp: 1.2, spd: 1, atk: 0.9, heal: 0.04, color: '#5dffb0' },
+  ],
+};
+const ATK_BR_BY_ID = {};
+for (const k in ATK_BRANCHES) for (const b of ATK_BRANCHES[k]) { b.type = k; ATK_BR_BY_ID[b.id] = b; }
+const atkBr = (type) => (G && G.atk && G.atkBranch && G.atkBranch[type] && ATK_BR_BY_ID[G.atkBranch[type]]) || null;
+const atkBranchCost = (type) => Math.round(ATK_UPG[type][1] * 1.2);
+const _applyAtkTier43 = applyAtkTier;
+applyAtkTier = function (e) {
+  _applyAtkTier43(e);
+  const b = atkBr(e.type);
+  if (b) { e.maxHp *= b.hp; e.speed *= b.spd; e.atk *= b.atk; e.atkBranch = b.id; } else e.atkBranch = null;
+};
+const _atkCost43 = atkCost;
+atkCost = function (type) { const b = atkBr(type); const c = _atkCost43(type); return b && b.cost ? Math.max(1, Math.round(c * b.cost)) : c; };
+function chooseAtkBranch(type, id) {
+  if (!G || !G.atk) return false;
+  const b = ATK_BR_BY_ID[id]; if (!b || b.type !== type) return false;
+  G.atkBranch = G.atkBranch || {};
+  if (G.tier[type] < 2) { toast('Reach T3 first to specialize', '#ff5d7a'); return false; }
+  if (G.atkBranch[type]) { toast('Already specialized', '#ff5d7a'); return false; }
+  const c = atkBranchCost(type);
+  if (G.coins < c) { toast('Need ' + c + ' ' + currency(), '#ff5d7a'); return false; }
+  G.coins -= c; G.atkBranch[type] = id;
+  for (const e of enemies) if (e.active && e.type === type && e.side === 'atk') { const f = e.hp / e.maxHp; applyAtkTier(e); e.hp = e.maxHp * f; }
+  toast(eName(type) + ' specialized: ' + b.name, b.color); vib(25); sfx('branch'); G.dirtyUi = true;
+  return true;
+}
+const _rebuildActions43 = rebuildActions;
+rebuildActions = function () {
+  _rebuildActions43();
+  if (!G || !G.atk) return;
+  actionsEl.classList.add('grp');
+  const sw = document.getElementById('spinWrap'); if (sw) sw.classList.add('trayspin');
+  const sel = G.selType || 'basic';
+  const list = ATK_BRANCHES[sel]; if (!list) return;
+  const cur = atkBr(sel), up = document.getElementById('aAtkUpg');
+  if (cur) { if (up) up.innerHTML = eName(sel).split(' ')[0] + '<span class="sub" style="color:' + cur.color + '">' + esc(cur.name) + '</span>'; infoEl.innerHTML = '<b style="color:' + cur.color + '">' + esc(cur.name) + '</b> (' + esc(eName(sel)) + ' T4) \u00b7 ' + esc(cur.tip); return; }
+  if (G.tier[sel] < 2) return;
+  const c = atkBranchCost(sel);
+  actionsEl.insertAdjacentHTML('beforeend', list.map((b) => '<button class="ub brb' + (G.coins < c ? ' dis' : '') + '" data-a="atkbranch" data-t="' + sel + '" data-k="' + b.id + '" style="border-color:' + b.color + '"><span style="color:' + b.color + '">' + esc(b.name) + '</span><span class="sub">' + esc(b.tip) + '</span><span class="cost">' + c + '</span></button>').join(''));
+  infoEl.innerHTML = '<b>' + esc(eName(sel)) + ' T3</b> \u00b7 Pick one path (permanent, applies to every ' + esc(eName(sel)) + ')';
+};
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-a="atkbranch"]'); if (!b || !G) return;
+  unlockAudio(); if (chooseAtkBranch(b.dataset.t, b.dataset.k)) { rebuildActions(); updateHud(true); }
+});
+// save + restore
+const _takeSnapshot43 = takeSnapshot;
+takeSnapshot = function () { _takeSnapshot43(); if (P.snapshot && G) { if (G.m.endless) { P.snapshot = null; return; } P.snapshot.atkBranch = G.atkBranch || {}; } };
+// AI defender (raid mode) specializes its T3 towers from day 6
+function aiBranchTowers() {
+  if (!G || !G.atk || G.day < 7) return;
+  let left = Math.floor((G.day - 5) / 2) - G.towers.filter((t) => t.branch).length;   // day 7-8: 1, day 9-10: 2, day 11-12: 3
+  for (const t of G.towers) if (left > 0 && t.tier >= 2 && !t.branch && BRANCHES[t.type] && !TRAPS.includes(t.type) && Math.random() < 0.5 && left--) { const l = BRANCHES[t.type]; t.branch = l[Math.floor(Math.random() * l.length)].id; applyBranchStats(t); }
+}
+const _aiBuild43 = aiBuild;
+aiBuild = function () { _aiBuild43.apply(this, arguments); aiBranchTowers(); };
+// medic heal + branch tint
+const _updateV443 = updateV4;
+updateV4 = function (dt) {
+  _updateV443(dt);
+  if (!G.atk) return;
+  for (let i = 0; i < enemies.length; i++) {
+    const m = enemies[i]; if (!m.active || m.atkBranch !== 'medic') continue;
+    for (let k = 0; k < enemies.length; k++) { const e = enemies[k]; if (!e.active || e.side !== 'atk' || e.hp >= e.maxHp) continue; if (Math.abs(e.x - m.x) < 1.5 && Math.abs(e.y - m.y) < 1.5) e.hp = Math.min(e.maxHp, e.hp + e.maxHp * 0.04 * dt); }
+  }
+};
+const _drawBranchFx43 = drawBranchFx;
+drawBranchFx = function () {
+  _drawBranchFx43();
+  if (!G || !G.atk) return;
+  const T = tile;
+  for (let i = 0; i < enemies.length; i++) {
+    const e = enemies[i]; if (!e.active || !e.atkBranch) continue;
+    const b = ATK_BR_BY_ID[e.atkBranch]; ctx.strokeStyle = b.color; ctx.lineWidth = 2.5; ctx.globalAlpha = 0.85;
+    ctx.beginPath(); ctx.arc(e.x * T, e.y * T, (e.r || 0.27) * T + 3, 0, 7); ctx.stroke(); ctx.globalAlpha = 1;
+  }
+};
+
+// ---------- Endless Waves ----------
+let ENDLESS_M = null;
+function startEndless() {
+  const wt = weeklyTheme(), base = wt.missions[Math.min(5, wt.missions.length - 1)];
+  ENDLESS_M = Object.assign({}, base, { id: 'endless', name: 'Endless Waves', blurb: 'Waves never stop.', waves: 999, endless: true, boss: false, day: Math.min(base.day, 6), endlessTheme: wt.id });
+  startFromMenu(ENDLESS_M, 'def');
+}
+const _startMission43 = startMission;
+startMission = function (m, snap, side) {
+  _startMission43.apply(this, arguments);
+  if (!G) return;
+  G.atkBranch = (snap && snap.atkBranch) || {};
+  G.endBoost = 1;
+  if (m && m.endless) {
+    const wt = THEME_BY_ID[m.endlessTheme] || weeklyTheme();
+    if (wt !== TH) { TH = wt; G.th = TH; spriteCache.clear(); applyThemeChrome(); bakeBg(); rebuildActions(); }
+    updateHud(true);
+  }
+};
+const _buildWave43 = buildWave;
+buildWave = function (day0, w, N) {
+  let q = _buildWave43(day0, w, N);
+  if (!(G && G.m.endless)) return q;
+  let boost = 1;
+  if (q.length > 100) { const k = q.length / 100, out = []; for (let i = 0; i < 100; i++) out.push(q[Math.floor(i * k)]); boost = k; q = out; }
+  if (w % 10 === 0) { q.push({ t: 2, type: 'boss', elite: false, boss: true }); q.sort((a, b) => a.t - b.t); }
+  q.boost = boost;
+  return q;
+};
+const _startWave43 = startWave;
+startWave = function () { _startWave43(); if (G && G.m.endless && G.spawnQ) G.endBoost = G.spawnQ.boost || 1; };
+const _spawnEnemy43 = spawnEnemy;
+spawnEnemy = function (type, elite, dist) {
+  const e = _spawnEnemy43(type, elite, dist);
+  if (!e || !G) return e;
+  if (G.atk) { const b = atkBr(type); if (b && b.armor) e.armor += b.armor; return e; }
+  if (G.m.endless) {
+    const bo = G.endBoost || 1;
+    e.maxHp *= bo; e.hp = e.maxHp;
+    e.armor = Math.min(e.armor || 0, 6);              // cap so d20 to-hit (max +8 vs 8+armor) never goes hopeless
+    e.reward = Math.round((e.reward || 0) * bo * (1 + 0.02 * G.wave));
+  }
+  return e;
+};
+const _spawnBoss43 = spawnBoss;
+spawnBoss = function () {
+  const e = _spawnBoss43();
+  if (e && G && G.m.endless) { e.maxHp *= 1 + 0.12 * G.wave; e.hp = e.maxHp; e.armor = Math.min(e.armor, 8); e.reward = Math.round(e.reward * (1 + 0.05 * G.wave)); }
+  return e;
+};
+const _waveCleared43 = waveCleared;
+waveCleared = function () {
+  _waveCleared43();
+  if (G && G.m.endless && !G.atk && !(G.tested || testOn())) {
+    if (G.wave > (P.endlessBest || 0)) { const first = !P.endlessBest; P.endlessBest = G.wave; if (!first && !G.endRecToast) { G.endRecToast = true; toast('New Endless record!', '#ffd24a'); } saveNow(); }
+  }
+};
+// endless: rotate through the theme's real bosses (day 7-12 bosses) every 10 waves
+const _bossDef43 = bossDef;
+bossDef = function () {
+  if (G && G.m.endless && TH.bosses) { const ks = Object.keys(TH.bosses).sort((a, b) => a - b); if (ks.length) return TH.bosses[ks[(Math.max(1, Math.floor((G.wave + 1) / 10)) - 1) % ks.length]]; }
+  return _bossDef43();
+};
+const _jumpWave43 = jumpWave;
+jumpWave = function (n) { if (G && G.m.endless && n === G.waveN) n = Math.ceil((G.wave + 1) / 10) * 10; return _jumpWave43(n); };
+const _updateHud43 = updateHud;
+updateHud = function (f) { _updateHud43(f); if (G && G.m && G.m.endless) { const el = document.getElementById('hWave'); if (el) el.textContent = 'W ' + (G.wave + (G.state === 'wave' ? 1 : 0)) + ' \u221E'; } };
+
+// ---------- Study Blitz (the only study-focused screen) ----------
+let BZ = null, bzTimer = null;
+function bzPool() { let p = []; try { p = typeof focusPool === 'function' ? focusPool() : []; } catch (e) { p = []; } return p && p.length ? p : QUESTIONS; }
+function bzStart(mode) {
+  const pool = bzPool().slice();
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  BZ = { mode, t: 60, pool, i: 0, score: 0, streak: 0, bestStreak: 0, right: 0, wrong: 0, dom: {}, phase: 'q', pick: -1, last: 0 };
+  clearInterval(bzTimer);
+  bzTimer = setInterval(() => {
+    if (!BZ || curScreen !== 'blitz') { clearInterval(bzTimer); return; }
+    if (BZ.mode === 'time' && BZ.phase === 'q') { BZ.t -= 0.25; if (BZ.t <= 0) { BZ.t = 0; bzEnd(); } else { const el = document.getElementById('bzT'); if (el) el.textContent = Math.ceil(BZ.t) + 's'; } }
+  }, 250);
+  bzRender();
+}
+const bzMul = () => 1 + 0.5 * Math.min(4, Math.floor(BZ.streak / 3));
+function bzAnswer(k) {
+  if (!BZ || BZ.phase !== 'q') return;
+  const q = BZ.pool[BZ.i % BZ.pool.length], ok = k === q.answerIndex;
+  const d = (q.exam || '') + ' \u00b7 ' + (q.domain || q.objective || 'General');
+  BZ.dom[d] = BZ.dom[d] || [0, 0];
+  if (ok) { BZ.streak++; BZ.bestStreak = Math.max(BZ.bestStreak, BZ.streak); BZ.last = Math.round(100 * bzMul()); BZ.score += BZ.last; BZ.right++; BZ.dom[d][0]++; sfx('right'); }
+  else { BZ.streak = 0; BZ.last = 0; BZ.wrong++; BZ.dom[d][1]++; sfx('wrong'); vib(30); }
+  BZ.phase = 'exp'; BZ.pick = k; bzRender();
+}
+function bzNext() {
+  if (!BZ) return;
+  BZ.i++;
+  if (BZ.mode === 'count' && BZ.i >= 10) { bzEnd(); return; }
+  if (BZ.mode === 'time' && BZ.t <= 0) { bzEnd(); return; }
+  BZ.phase = 'q'; BZ.pick = -1; bzRender();
+}
+function bzEnd() {
+  if (!BZ || BZ.phase === 'done') return;
+  BZ.phase = 'done'; clearInterval(bzTimer);
+  P.blitz = P.blitz || { best: {}, runs: 0 };
+  P.blitz.runs++;
+  BZ.newBest = BZ.score > (P.blitz.best[BZ.mode] || 0);
+  if (BZ.newBest) P.blitz.best[BZ.mode] = BZ.score;
+  saveNow(); if (BZ.newBest && BZ.score > 0) sfx('win');
+  bzRender();
+}
+function bzRender() {
+  if (curScreen !== 'blitz') return;
+  const back = '<button class="ghost" data-a="nav" data-s="home" style="margin:-6px 0 6px -8px">\u2190 Back</button>';
+  const best = (P.blitz && P.blitz.best) || {};
+  let h = back + '<h1>\u26A1 Study Blitz</h1>';
+  if (!QUESTIONS.length) { screenEl.innerHTML = h + '<p class="muted">Question bank not loaded yet.</p>'; return; }
+  if (!BZ) {
+    h += '<p class="muted">Questions only, no tower defense. Streaks raise your multiplier (x1.5 at 3 in a row, up to x3). Uses your Study focus settings.</p>' +
+      '<div class="card" style="display:block;padding:12px;margin-bottom:8px"><b>60-second run</b><div class="muted" style="font-size:12px">Clock pauses while you read each explanation. Best: ' + (best.time || 0) + '</div><button class="pri" data-a="bzstart" data-v="time" style="margin-top:8px;min-height:44px;width:100%">Start 60s</button></div>' +
+      '<div class="card" style="display:block;padding:12px"><b>10 questions</b><div class="muted" style="font-size:12px">No clock. Best: ' + (best.count || 0) + '</div><button class="pri" data-a="bzstart" data-v="count" style="margin-top:8px;min-height:44px;width:100%">Start 10 questions</button></div>';
+  } else if (BZ.phase === 'done') {
+    const rows = Object.entries(BZ.dom).sort((a, b) => (b[1][0] + b[1][1]) - (a[1][0] + a[1][1]));
+    h += '<div class="card" style="display:block;padding:12px;text-align:center"><div style="font-size:34px;font-weight:900;color:var(--gold)">' + BZ.score + '</div><div class="muted">' + (BZ.newBest && BZ.score ? 'NEW BEST! ' : 'Best ' + (best[BZ.mode] || 0) + ' \u00b7 ') + BZ.right + ' right, ' + BZ.wrong + ' wrong \u00b7 best streak ' + BZ.bestStreak + '</div></div>' +
+      '<h2>By domain</h2>' + rows.map(([d, v]) => '<div class="row" style="justify-content:space-between;font-size:13px;padding:4px 0;border-bottom:1px solid var(--line)"><span>' + esc(d) + '</span><span><b style="color:var(--good)">' + v[0] + '\u2713</b> <b style="color:var(--bad)">' + v[1] + '\u2717</b></span></div>').join('') +
+      '<div class="btns" style="margin-top:12px"><button class="pri" data-a="bzstart" data-v="' + BZ.mode + '">Play again</button><button data-a="bzmenu">Modes</button></div>';
+  } else {
+    const q = BZ.pool[BZ.i % BZ.pool.length];
+    h += '<div class="row" style="justify-content:space-between;font-weight:800;margin-bottom:6px"><span>Score ' + BZ.score + '</span><span>Streak ' + BZ.streak + ' \u00b7 x' + bzMul() + '</span><span id="bzT">' + (BZ.mode === 'time' ? Math.ceil(BZ.t) + 's' : (BZ.i + 1) + '/10') + '</span></div>' +
+      '<div class="muted" style="font-size:12px">' + esc((q.exam || '') + ' \u00b7 ' + (q.domain || '')) + '</div><div class="card" style="display:block;padding:12px;margin:6px 0;font-weight:700">' + esc(q.question) + '</div>' +
+      q.choices.map((c, k) => { let st = ''; if (BZ.phase === 'exp') { if (k === q.answerIndex) st = 'border-color:var(--good);box-shadow:0 0 0 2px var(--good) inset'; else if (k === BZ.pick) st = 'border-color:var(--bad);box-shadow:0 0 0 2px var(--bad) inset'; } return '<button class="chk" data-a="bzans" data-v="' + k + '" style="min-height:44px;' + st + '">' + esc(c) + '</button>'; }).join('');
+    if (BZ.phase === 'exp') h += '<div class="card" style="display:block;padding:10px;margin-top:6px;font-size:13px"><b style="color:' + (BZ.pick === q.answerIndex ? 'var(--good)">Correct +' + BZ.last : 'var(--bad)">Not quite') + '</b><br>' + esc(q.explanation || '') + '</div><button class="pri" data-a="bznext" style="width:100%;min-height:44px;margin-top:8px">Next \u2192</button>';
+  }
+  screenEl.innerHTML = h;
+}
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-a]'); if (!b) return;
+  const a = b.dataset.a;
+  if (a === 'bzstart') bzStart(b.dataset.v);
+  else if (a === 'bzans') bzAnswer(+b.dataset.v);
+  else if (a === 'bznext') bzNext();
+  else if (a === 'bzmenu') { BZ = null; bzRender(); }
+  else if (a === 'endless') startEndless();
+});
+const _showScreen43 = showScreen;
+showScreen = function (s) {
+  if (s !== 'blitz') { clearInterval(bzTimer); BZ = null; }
+  if (s === 'blitz') { curScreen = s; screenEl.hidden = false; closeModal(); bannerEl.hidden = true; BZ = null; bzRender(); screenEl.scrollTop = 0; return; }
+  _showScreen43(s);
+  if (s === 'home' && !screenEl.querySelector('#modeRow')) {
+    const grid = screenEl.querySelector('.grid2');
+    const d = document.createElement('div'); d.id = 'modeRow'; d.className = 'grid2'; d.style.marginTop = '10px';
+    d.innerHTML = '<button data-a="endless" style="min-height:52px">\u221E Endless Waves<span style="display:block;font-size:11px;color:var(--dim)">Best wave ' + (P.endlessBest || 0) + '</span></button>' +
+      '<button data-a="nav" data-s="blitz" style="min-height:52px">\u26A1 Study Blitz<span style="display:block;font-size:11px;color:var(--dim)">Best ' + Math.max((P.blitz && P.blitz.best.time) || 0, (P.blitz && P.blitz.best.count) || 0) + '</span></button>';
+    const anchor = screenEl.querySelector('h2') || grid; if (anchor) anchor.before(d); else screenEl.appendChild(d);
+  }
+};
+Object.assign(window.__TD, { clearField: () => clearField(), jumpWave: (n) => jumpWave(n), atkBranch: (t, id) => chooseAtkBranch(t, id), atkBranchCost: (t) => atkBranchCost(t), endless: () => startEndless(), blitz: () => BZ, bzStart, bzAnswer, bzNext, bzEnd });
 
 async function boot() {
   await loadSave();
