@@ -1,11 +1,11 @@
 // Spinner TD service worker: offline-first app shell, stale-while-revalidate updates.
-const CACHE = 'spinner-td-v4-4';
+const CACHE = 'spinner-td-v4-5';
 const ASSETS = ['./', 'index.html', 'themes.js', 'game.js', 'questions.json', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
   // First install (nothing controls the page yet) activates right away. An update waits for the page
   // to ask, so the app can show "Update available, tap to reload" instead of swapping files mid-session.
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() =>
+  e.waitUntil(caches.open(CACHE).then((c) => Promise.all(ASSETS.map((u) => fetch(new Request(u, { cache: 'reload' })).then((r) => { if (!r.ok) throw new Error('precache ' + u); return c.put(u, r); })))).then(() =>
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((cs) => {
       if (!cs.length) return self.skipWaiting();
     })));
@@ -29,7 +29,8 @@ self.addEventListener('fetch', (e) => {
   if (url.origin !== self.location.origin) return;
   e.respondWith(
     caches.open(CACHE).then(async (cache) => {
-      const hit = await cache.match(e.request, { ignoreSearch: true });
+      let hit = await cache.match(e.request, { ignoreSearch: true });
+      if (!hit && url.pathname.endsWith('/')) hit = await cache.match('index.html');
       const net = fetch(e.request)
         .then((res) => { if (res && res.ok) cache.put(e.request, res.clone()); return res; })
         .catch(() => hit);

@@ -5,7 +5,7 @@
 (function () {
 // ============================================================ constants & data
 const SAVE_VER = 4, COLS = 9, ROWS = 12, STEP = 1 / 60, DAY_MS = 86400000;
-const APP_VERSION = '4.4.0', BACKUP_SLOTS = 5, BACKUP_MIN_GAP = 10 * 60000;
+const APP_VERSION = '4.5.0', BACKUP_SLOTS = 5, BACKUP_MIN_GAP = 10 * 60000;
 const SRS_DAYS = [1, 3, 7, 14], MASTER_DAYS = 30;
 const DPR = Math.min(2, window.devicePixelRatio || 1);
 const CHARGE_CAP = 20, CHARGE_MAX_T = 5, OD_BASE = 5;
@@ -4766,6 +4766,91 @@ wantTrack = function () {
   if (w === 'wave' && G && G.m) { const k = G.m.endless ? Math.floor((G.wave || 0) / 5) : ((G.day || 1) - 1); return WAVE_ROT44[((k % 3) + 3) % 3]; }
   return w;
 };
+
+
+// ============================================================ v4.5: Blitz "Review missed"
+// P.missed45 maps question id -> consecutive correct answers since the last miss. Wrong answer: id added (count 0).
+// Two correct answers in a row (any quiz path) remove it from the list.
+function missed45() { return P.missed45 && typeof P.missed45 === 'object' ? P.missed45 : (P.missed45 = {}); }
+function noteMissed45(q, ok) {
+  if (!q || !q.id) return false;
+  const m = missed45();
+  if (!ok) { m[q.id] = 0; return false; }
+  if (!(q.id in m)) return false;
+  m[q.id] = (m[q.id] || 0) + 1;
+  if (m[q.id] >= 2) { delete m[q.id]; if (BZ && BZ.mode === 'review') BZ.cleared = (BZ.cleared || 0) + 1; return true; }
+  return false;
+}
+// one-time seed from spaced repetition: questions answered wrong before v4.5 and not yet mastered count as missed
+function seedMissed45() {
+  if (P.missedSeed45) return;
+  const m = missed45();
+  for (const [id, s] of Object.entries(P.srs || {})) if (s && s.wrong > 0 && !s.mastered && !(id in m)) m[id] = 0;
+  P.missedSeed45 = true;
+}
+const _recordAnswer45 = recordAnswer;
+recordAnswer = function (q, correct) { _recordAnswer45(q, correct); try { seedMissed45(); noteMissed45(q, correct); } catch (e) { /* ignore */ } };
+const Q_BY_ID45 = () => { const o = {}; for (const q of QUESTIONS) o[q.id] = q; return o; };
+function missedInFocus45() {
+  seedMissed45();
+  const m = missed45(), by = Q_BY_ID45();
+  return bzPool().filter((q) => q.id in m && by[q.id]);
+}
+function focusLabel45() { try { return focusSummary(); } catch (e) { return 'your Study focus'; } }
+
+const _bzStart45 = bzStart;
+bzStart = function (mode) {
+  if (mode !== 'review') { _bzStart45(mode); if (BZ) BZ.cleared = 0; return; }
+  const pool = missedInFocus45().slice();
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  clearInterval(bzTimer);
+  if (!pool.length) { BZ = { mode: 'review', phase: 'empty', pool, i: 0, score: 0, streak: 0, bestStreak: 0, right: 0, wrong: 0, dom: {}, cleared: 0, startN: 0 }; bzRender(); return; }
+  BZ = { mode: 'review', t: 0, pool, i: 0, score: 0, streak: 0, bestStreak: 0, right: 0, wrong: 0, dom: {}, phase: 'q', pick: -1, last: 0, cleared: 0, startN: pool.length };
+  bzRender();
+};
+const _bzAnswer45 = bzAnswer;
+bzAnswer = function (k) {
+  if (!BZ || BZ.phase !== 'q') return;
+  const q = BZ.pool[BZ.i % BZ.pool.length], ok = k === q.answerIndex;
+  seedMissed45(); noteMissed45(q, ok);   // regular Blitz answers feed the missed list too
+  _bzAnswer45(k);
+  saveNow();
+};
+const _bzNext45 = bzNext;
+bzNext = function () {
+  if (BZ && BZ.mode === 'review') { if (BZ.phase !== 'exp') return; BZ.i++; if (BZ.i >= BZ.pool.length) { bzEnd(); return; } BZ.phase = 'q'; BZ.pick = -1; bzRender(); return; }
+  _bzNext45();
+};
+const _bzRender45 = bzRender;
+bzRender = function () {
+  if (curScreen !== 'blitz' || !QUESTIONS.length) return _bzRender45();
+  if (!BZ) {
+    _bzRender45();
+    const n = missedInFocus45().length;
+    const d = document.createElement('div'); d.className = 'card'; d.id = 'bzReviewCard'; d.style.cssText = 'display:block;padding:12px;margin-top:8px';
+    d.innerHTML = '<b>Review missed</b><div class="muted" style="font-size:12px">Only questions you got wrong before that match your Study focus. A question leaves the list after 2 correct answers in a row. ' +
+      (n ? n + (n === 1 ? ' question' : ' questions') + ' to review now.' : 'None waiting in your focus.') + '</div><button class="pri" data-a="bzstart" data-v="review" style="margin-top:8px;min-height:44px;width:100%">Start review' + (n ? ' (' + n + ')' : '') + '</button>';
+    screenEl.appendChild(d);
+    return;
+  }
+  if (BZ.mode === 'review' && BZ.phase === 'empty') {
+    const back = '<button class="ghost" data-a="nav" data-s="home" style="margin:-6px 0 6px -8px">\u2190 Back</button>';
+    screenEl.innerHTML = back + '<h1>\u26A1 Study Blitz</h1><div class="card" id="bzEmpty" style="display:block;padding:14px;text-align:center"><div style="font-size:30px">\u2705</div><b>No missed questions in your focus</b>' +
+      '<p class="muted" style="font-size:13px;margin:6px 0 10px">Focus: ' + esc(focusLabel45()) + '. Nothing is waiting for review here. You can run a normal Blitz with this focus instead.</p>' +
+      '<button class="pri" data-a="bzstart" data-v="count" style="width:100%;min-height:44px">Start a normal Blitz (10 questions)</button>' +
+      '<button data-a="bzmenu" style="width:100%;min-height:44px;margin-top:8px">Back to modes</button></div>';
+    return;
+  }
+  _bzRender45();
+  if (BZ.mode !== 'review') return;
+  if (BZ.phase === 'done') {
+    const card = screenEl.querySelector('.card');
+    if (card) { const p = document.createElement('div'); p.id = 'bzCleared'; p.style.cssText = 'margin-top:6px;font-weight:800'; p.textContent = 'Cleared ' + (BZ.cleared || 0) + ' of ' + BZ.startN + ' from the missed list \u00b7 ' + missedInFocus45().length + ' still to review in this focus'; card.appendChild(p); }
+    return;
+  }
+  const t = document.getElementById('bzT'); if (t) t.textContent = (BZ.i + 1) + '/' + BZ.pool.length;
+};
+Object.assign(window.__TD, { missed: () => Object.assign({}, missed45()), missedInFocus: () => missedInFocus45().map((q) => q.id), bzStart, bzAnswer, bzNext });
 
 async function boot() {
   await loadSave();

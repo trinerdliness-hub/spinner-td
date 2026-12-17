@@ -1,4 +1,4 @@
-# Spinner TD v4.4.0
+# Spinner TD v4.5.0
 
 Ad-free, offline PWA tower defense with collectible hero cards, rotating weekly themes, and play on either side (Hero = defend, Zombie = attack). Plain HTML5 Canvas 2D, no libraries, no build step.
 
@@ -20,12 +20,13 @@ Ad-free, offline PWA tower defense with collectible hero cards, rotating weekly 
 6. Study focus settings (exams, topics, Weak areas only). "General" questions appear only in plain Mixed or when picked.
 7. questions.json has 315 questions. Save version 4; v3 saves migrate and a pre-migration copy is kept. Cache: spinner-td-v4.
 
-## What's new in v4.1–v4.4
+## What's new in v4.1–v4.5
 1. v4.1: daily puzzle, chiptune music and jingles, God Mode, and vivid hero portraits with a battlefield badge.
 2. v4.2: God Mode trap tray as a 2×4 grid, and Tier 4 defender tower branches.
 3. v4.3: Tier 4 attacker branches, Endless Waves, Study Blitz, and the branch cost cut to Tier 3 × 1.2.
 4. v4.3.1: overlap fixes (board canvas vs. panel layout, napalm patch timing).
-5. v4.4: all 16 heroes redrawn in a toy style (big glossy heads, outlines, distinct hats, hair and props), cached sprites, idle blink, and a ULT pose with a sunburst on the battlefield badge; enemies and bosses in both themes get thick outlines and glossy shading; three new original chiptune tracks (overworld, cave, calm home) rotated by mission. Cache: spinner-td-v4-4.
+5. v4.4: all 16 heroes redrawn in a toy style (big glossy heads, outlines, distinct hats, hair and props), cached sprites, idle blink, and a ULT pose with a sunburst on the battlefield badge; enemies and bosses in both themes get thick outlines and glossy shading; three new original chiptune tracks (overworld, cave, calm home) rotated by mission.
+6. v4.5: Study Blitz "Review missed" mode that drills only questions you got wrong before, filtered by your Study focus, with an empty state that offers a normal Blitz; wrong answers in any Blitz mode join the missed list, and a question leaves it after 2 correct answers in a row; 133 new A+ and Network+ questions (315 to 448). Cache: spinner-td-v4-5.
 
 ## Run locally
     cd /workspace/game/app && python3 -m http.server 8000
@@ -35,7 +36,7 @@ Open http://localhost:8000 (service workers need https or localhost).
 1. index.html: layout, styles, HUD/panel/modals, update banner, file input
 2. themes.js: theme data (Network Defense, Zombie Outbreak)
 3. game.js: engine, sim, attacker mode, heroes/cards/goals, rendering, UI, storage/backups, updates, questions + spaced repetition
-4. questions.json: 315 questions
+4. questions.json: 448 questions
 5. sw.js: offline cache + update flow (bump CACHE name on release)
 6. manifest.webmanifest, icons/icon-192.png, icons/icon-512.png
 

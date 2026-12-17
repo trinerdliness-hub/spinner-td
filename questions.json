@@ -1,5 +1,5 @@
 {
-  "source": "Built from Pi's study sheets: 01_Network_Plus_N10-009_Study_Guide.md, 03_CompTIA_A_Plus_Refresher_Guide.md, 00_NetCom_Assessment_20min_Warmup.md. Objective codes are domain estimates pending Resume & Career Coach review. v4 adds 195 questions from the same sheets.",
+  "source": "Built from Pi's study sheets: 01_Network_Plus_N10-009_Study_Guide.md, 03_CompTIA_A_Plus_Refresher_Guide.md, 00_NetCom_Assessment_20min_Warmup.md. Objective codes are domain estimates pending Resume & Career Coach review. v4 adds 195 questions from the same sheets. v4.5 adds 133 new questions (tag v45).",
   "questions": [
     {
       "id": "N10-009-1.1-0001",
@@ -6300,6 +6300,2666 @@
         "v4"
       ],
       "domain": "Malware removal"
+    },
+    {
+      "id": "N10-009-1.1-0168",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.1",
+      "question": "Which sequence of TCP flags starts a connection?",
+      "choices": [
+        "SYN, then SYN-ACK, then ACK",
+        "SYN, then RST, then ACK",
+        "FIN, then FIN-ACK, then ACK",
+        "ACK, then PSH, then RST"
+      ],
+      "answerIndex": 0,
+      "explanation": "A TCP connection opens with SYN, SYN-ACK, ACK. FIN closes a connection gracefully, and RST aborts it.",
+      "difficulty": 1,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Networking concepts"
+    },
+    {
+      "id": "N10-009-1.1-0169",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.1",
+      "question": "A UDP-based app loses some packets and never resends them. Why?",
+      "choices": [
+        "UDP waits for an ACK before each packet",
+        "UDP encrypts packets, which hides losses",
+        "UDP is connectionless and has no built-in retransmission",
+        "UDP can only send to one host at a time"
+      ],
+      "answerIndex": 2,
+      "explanation": "UDP has no handshake, acknowledgments, or retransmission; the application must handle loss itself. TCP is the reliable, connection-oriented choice.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Networking concepts"
+    },
+    {
+      "id": "N10-009-1.1-0170",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.1",
+      "question": "Which OSI layer provides reliable delivery with flow control and retransmission?",
+      "choices": [
+        "Layer 2 (Data Link)",
+        "Layer 3 (Network)",
+        "Layer 4 (Transport)",
+        "Layer 5 (Session)"
+      ],
+      "answerIndex": 2,
+      "explanation": "TCP at Layer 4 (Transport) uses sequence numbers, acknowledgments, and windowing for reliable delivery and flow control. Layer 3 handles addressing and routing.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "OSI & TCP/IP models"
+    },
+    {
+      "id": "N10-009-1.4-0171",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.4",
+      "question": "Which port does IMAP use by default when it is not encrypted?",
+      "choices": [
+        "110",
+        "993",
+        "143",
+        "25"
+      ],
+      "answerIndex": 2,
+      "explanation": "IMAP uses TCP 143 unencrypted and 993 over TLS. POP3 is 110, and 25 is SMTP between mail servers.",
+      "difficulty": 1,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Ports & protocols"
+    },
+    {
+      "id": "N10-009-1.4-0172",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.4",
+      "question": "Which port does unencrypted POP3 use?",
+      "choices": [
+        "587",
+        "143",
+        "110",
+        "995"
+      ],
+      "answerIndex": 2,
+      "explanation": "POP3 downloads mail over TCP 110; POP3 over TLS uses 995. 143 is IMAP and 587 is mail submission.",
+      "difficulty": 1,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Ports & protocols"
+    },
+    {
+      "id": "N10-009-1.4-0173",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.4",
+      "question": "Which port does a secure IMAP (IMAPS) connection use?",
+      "choices": [
+        "995",
+        "443",
+        "465",
+        "993"
+      ],
+      "answerIndex": 3,
+      "explanation": "IMAPS uses TCP 993. POP3S uses 995, and 465 is SMTPS.",
+      "difficulty": 1,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Ports & protocols"
+    },
+    {
+      "id": "N10-009-1.4-0174",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.4",
+      "question": "Which TCP port is used to transfer DNS zone data between servers?",
+      "choices": [
+        "123",
+        "53",
+        "514",
+        "67"
+      ],
+      "answerIndex": 1,
+      "explanation": "DNS zone transfers use TCP 53. Normal lookups use UDP 53; 67 is DHCP and 514 is syslog.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Ports & protocols"
+    },
+    {
+      "id": "N10-009-1.4-0175",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.4",
+      "question": "Which protocol provides secure file transfer over TLS and uses TCP port 990 for implicit mode?",
+      "choices": [
+        "FTPS",
+        "SMB",
+        "TFTP",
+        "SFTP"
+      ],
+      "answerIndex": 0,
+      "explanation": "FTPS adds TLS to FTP and uses port 990 in implicit mode. SFTP is a different protocol that runs over SSH on port 22.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Ports & protocols"
+    },
+    {
+      "id": "N10-009-1.5-0176",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.5",
+      "question": "Which Ethernet standard runs 1 Gbps over multimode fiber?",
+      "choices": [
+        "100BASE-TX",
+        "1000BASE-SX",
+        "10GBASE-T",
+        "1000BASE-T"
+      ],
+      "answerIndex": 1,
+      "explanation": "1000BASE-SX is Gigabit Ethernet over multimode fiber. 1000BASE-T and 10GBASE-T run over copper twisted pair.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Cabling & physical layer"
+    },
+    {
+      "id": "N10-009-1.5-0177",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.5",
+      "question": "Which tool checks the pin-to-pin wiring of a finished copper patch cable?",
+      "choices": [
+        "Tone generator only",
+        "OTDR",
+        "Light meter",
+        "Cable tester (wire mapper)"
+      ],
+      "answerIndex": 3,
+      "explanation": "A cable tester or wire mapper verifies each pin connects to the right pin and finds opens, shorts, and crossed pairs. An OTDR is for fiber.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Cabling & physical layer"
+    },
+    {
+      "id": "N10-009-1.5-0178",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.5",
+      "question": "A technician crimps RJ45 connectors onto the ends of a cable. Which tool is used?",
+      "choices": [
+        "Crimper",
+        "Loopback plug",
+        "Punch-down tool",
+        "Cable stripper only"
+      ],
+      "answerIndex": 0,
+      "explanation": "A crimper attaches RJ45 plugs to cable ends. A punch-down tool seats wires into patch panels and keystone jacks.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Cabling & physical layer"
+    },
+    {
+      "id": "N10-009-1.5-0179",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.5",
+      "question": "Which fiber issue is caused by a bend tighter than the cable's minimum bend radius?",
+      "choices": [
+        "Duplex mismatch",
+        "Split pair",
+        "Crosstalk",
+        "Macrobend loss"
+      ],
+      "answerIndex": 3,
+      "explanation": "Bending fiber too tightly lets light escape the core, causing macrobend loss. Crosstalk and split pairs are copper problems.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Cabling & physical layer"
+    },
+    {
+      "id": "N10-009-1.5-0180",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.5",
+      "question": "Which device converts fiber to copper so a switch with only RJ45 ports can use a fiber uplink?",
+      "choices": [
+        "Bridge tap",
+        "Patch panel",
+        "PoE injector",
+        "Media converter"
+      ],
+      "answerIndex": 3,
+      "explanation": "A media converter changes the physical media, for example single-mode fiber to copper Ethernet. A PoE injector only adds power.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Networking concepts"
+    },
+    {
+      "id": "N10-009-1.8-0181",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.8",
+      "question": "Which IPv6 address type is reachable only on the local link and starts with fe80::/10?",
+      "choices": [
+        "Link-local",
+        "Global unicast",
+        "Unique local",
+        "Multicast"
+      ],
+      "answerIndex": 0,
+      "explanation": "Link-local addresses (fe80::/10) are auto-configured on every IPv6 interface and never routed. Unique local is fc00::/7, and multicast is ff00::/8.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Networking concepts"
+    },
+    {
+      "id": "N10-009-1.8-0182",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.8",
+      "question": "How many bits are in an IPv6 address?",
+      "choices": [
+        "64",
+        "48",
+        "32",
+        "128"
+      ],
+      "answerIndex": 3,
+      "explanation": "IPv6 addresses are 128 bits, written as eight groups of hex. IPv4 is 32 bits and a MAC address is 48 bits.",
+      "difficulty": 1,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Networking concepts"
+    },
+    {
+      "id": "N10-009-1.8-0183",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.8",
+      "question": "Which IPv6 prefix identifies multicast addresses?",
+      "choices": [
+        "2000::/3",
+        "ff00::/8",
+        "::1/128",
+        "fe80::/10"
+      ],
+      "answerIndex": 1,
+      "explanation": "IPv6 multicast uses ff00::/8. fe80::/10 is link-local, 2000::/3 is global unicast, and ::1 is loopback.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Networking concepts"
+    },
+    {
+      "id": "N10-009-1.8-0184",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.8",
+      "question": "What does IPv6 use instead of ARP to find a neighbor's MAC address?",
+      "choices": [
+        "RARP",
+        "DHCPv6 only",
+        "IGMP",
+        "Neighbor Discovery (ICMPv6)"
+      ],
+      "answerIndex": 3,
+      "explanation": "IPv6 Neighbor Discovery uses ICMPv6 neighbor solicitation and advertisement messages instead of ARP. There is no broadcast in IPv6.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Networking concepts"
+    },
+    {
+      "id": "N10-009-1.8-0185",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.8",
+      "question": "Which IPv6 method lets a host build its own address from a router advertisement without a DHCP server?",
+      "choices": [
+        "NAT64",
+        "SLAAC",
+        "APIPA",
+        "DORA"
+      ],
+      "answerIndex": 1,
+      "explanation": "With SLAAC (stateless address autoconfiguration), a host takes the prefix from a router advertisement and adds its own interface ID. APIPA is the IPv4 equivalent of self-assignment, 169.254.x.x.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Networking concepts"
+    },
+    {
+      "id": "N10-009-1.7-0186",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.7",
+      "question": "What subnet mask corresponds to a /28 prefix?",
+      "choices": [
+        "255.255.255.240",
+        "255.255.255.248",
+        "255.255.255.224",
+        "255.255.255.192"
+      ],
+      "answerIndex": 0,
+      "explanation": "/28 leaves 4 host bits, so the last octet is 256 - 16 = 240. /27 is .224 and /29 is .248.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "IP addressing & subnetting"
+    },
+    {
+      "id": "N10-009-1.7-0187",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.7",
+      "question": "What is the broadcast address of 172.16.5.130/25?",
+      "choices": [
+        "172.16.5.255",
+        "172.16.5.129",
+        "172.16.5.191",
+        "172.16.5.127"
+      ],
+      "answerIndex": 0,
+      "explanation": "/25 blocks are 128 wide: 0-127 and 128-255. 130 is in the upper block, so the broadcast is 172.16.5.255.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "IP addressing & subnetting"
+    },
+    {
+      "id": "N10-009-1.7-0188",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.7",
+      "question": "How many usable host addresses are in a /26 subnet?",
+      "choices": [
+        "126",
+        "64",
+        "30",
+        "62"
+      ],
+      "answerIndex": 3,
+      "explanation": "A /26 has 6 host bits: 2^6 = 64 addresses, minus the network and broadcast = 62 usable.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "IP addressing & subnetting"
+    },
+    {
+      "id": "N10-009-1.7-0189",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.7",
+      "question": "Which address is the IPv4 multicast range?",
+      "choices": [
+        "240.0.0.0 - 255.255.255.255",
+        "100.64.0.0/10",
+        "169.254.0.0/16",
+        "224.0.0.0 - 239.255.255.255"
+      ],
+      "answerIndex": 3,
+      "explanation": "Class D, 224.0.0.0/4, is reserved for multicast. 240.0.0.0/4 is reserved (Class E), and 169.254.0.0/16 is APIPA.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "IP addressing & subnetting"
+    },
+    {
+      "id": "N10-009-1.7-0190",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "1.7",
+      "question": "What is the first usable host address in 192.168.4.64/26?",
+      "choices": [
+        "192.168.4.65",
+        "192.168.4.1",
+        "192.168.4.64",
+        "192.168.4.63"
+      ],
+      "answerIndex": 0,
+      "explanation": "192.168.4.64 is the network address of that /26, so the first usable host is the next address, 192.168.4.65.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "IP addressing & subnetting"
+    },
+    {
+      "id": "N10-009-2.1-0191",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "2.1",
+      "question": "Which administrative distance is lower (more trusted) on Cisco routers?",
+      "choices": [
+        "OSPF (110) over EIGRP (90)",
+        "BGP (20) over a directly connected route (0)",
+        "A static route (1) over OSPF (110)",
+        "RIP (120) over OSPF (110)"
+      ],
+      "answerIndex": 2,
+      "explanation": "The lowest administrative distance wins: connected 0, static 1, eBGP 20, EIGRP 90, OSPF 110, RIP 120. So static beats OSPF.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Network services (DNS, DHCP, routing)"
+    },
+    {
+      "id": "N10-009-2.1-0192",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "2.1",
+      "question": "Which address does a default route use as its destination?",
+      "choices": [
+        "169.254.0.0/16",
+        "255.255.255.255/32",
+        "0.0.0.0/0",
+        "127.0.0.0/8"
+      ],
+      "answerIndex": 2,
+      "explanation": "A default route, 0.0.0.0/0, matches any destination not covered by a more specific route and usually points to the ISP or upstream router.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Network services (DNS, DHCP, routing)"
+    },
+    {
+      "id": "N10-009-2.1-0193",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "2.1",
+      "question": "Which DHCP setting keeps a device getting the same IP address every time, based on its MAC address?",
+      "choices": [
+        "Lease renewal",
+        "Scope exclusion",
+        "Relay agent",
+        "Reservation"
+      ],
+      "answerIndex": 3,
+      "explanation": "A DHCP reservation ties an IP to a MAC address so the device always gets that address. An exclusion removes addresses from the pool.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Network services (DNS, DHCP, routing)"
+    },
+    {
+      "id": "N10-009-2.1-0194",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "2.1",
+      "question": "Which DNS zone type holds a read-only copy pulled from the primary server?",
+      "choices": [
+        "Secondary zone",
+        "Forward lookup only",
+        "Primary zone",
+        "Stub resolver"
+      ],
+      "answerIndex": 0,
+      "explanation": "A secondary zone is a read-only copy kept in sync by zone transfers from the primary. Changes are made only on the primary.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Network services (DNS, DHCP, routing)"
+    },
+    {
+      "id": "N10-009-3.4-0195",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "3.4",
+      "question": "Which time source protocol keeps servers, logs, and certificates in sync?",
+      "choices": [
+        "NTP",
+        "Syslog",
+        "LDAP",
+        "SNMP"
+      ],
+      "answerIndex": 0,
+      "explanation": "NTP synchronizes clocks over UDP 123. Accurate time matters for logs, Kerberos tickets, and certificate validity.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Network services (DNS, DHCP, routing)"
+    },
+    {
+      "id": "N10-009-2.2-0196",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "2.2",
+      "question": "What happens when the native VLAN differs on the two ends of a trunk?",
+      "choices": [
+        "STP elects a new root bridge",
+        "Frames can leak between VLANs and a mismatch error is logged",
+        "All VLANs are tagged twice",
+        "The trunk shuts down permanently"
+      ],
+      "answerIndex": 1,
+      "explanation": "A native VLAN mismatch lets untagged frames from one VLAN be received in another, which is a security and connectivity problem. Switches usually log CDP errors about it.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Switching, VLANs & STP"
+    },
+    {
+      "id": "N10-009-2.2-0197",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "2.2",
+      "question": "Which feature combines several physical links into one logical link for more bandwidth and redundancy?",
+      "choices": [
+        "Port mirroring",
+        "Port security",
+        "Link aggregation (LACP)",
+        "VLAN pruning"
+      ],
+      "answerIndex": 2,
+      "explanation": "Link aggregation (LACP, 802.3ad) bundles links into one logical channel. If one link fails, traffic continues on the others.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Switching, VLANs & STP"
+    },
+    {
+      "id": "N10-009-2.2-0198",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "2.2",
+      "question": "Which switch security feature limits how many MAC addresses a port may learn?",
+      "choices": [
+        "QoS",
+        "DHCP snooping",
+        "BPDU guard",
+        "Port security"
+      ],
+      "answerIndex": 3,
+      "explanation": "Port security caps the MAC addresses allowed on a port and can shut it down on a violation. BPDU guard protects STP instead.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Switching, VLANs & STP"
+    },
+    {
+      "id": "N10-009-2.2-0199",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "2.2",
+      "question": "Which feature shuts down a PortFast port if it receives a BPDU, protecting STP from loops?",
+      "choices": [
+        "Root guard",
+        "Storm control",
+        "BPDU guard",
+        "Port security"
+      ],
+      "answerIndex": 2,
+      "explanation": "BPDU guard disables an access port that unexpectedly receives BPDUs, such as when a rogue switch is plugged in. It is normally enabled with PortFast.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Network implementation"
+    },
+    {
+      "id": "N10-009-2.2-0200",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "2.2",
+      "question": "Which protocol lets switches share their hostname, port, and device type with directly connected neighbors, including non-Cisco gear?",
+      "choices": [
+        "NTP",
+        "SNMP",
+        "LLDP",
+        "CDP"
+      ],
+      "answerIndex": 2,
+      "explanation": "LLDP (802.1AB) is the vendor-neutral neighbor discovery protocol. CDP is Cisco proprietary.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Network implementation"
+    },
+    {
+      "id": "N10-009-2.3-0201",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "2.3",
+      "question": "Which Wi-Fi generation is 802.11ac?",
+      "choices": [
+        "Wi-Fi 4",
+        "Wi-Fi 7",
+        "Wi-Fi 6",
+        "Wi-Fi 5"
+      ],
+      "answerIndex": 3,
+      "explanation": "802.11ac is Wi-Fi 5 (5 GHz). 802.11n is Wi-Fi 4, 802.11ax is Wi-Fi 6/6E, and 802.11be is Wi-Fi 7.",
+      "difficulty": 1,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Wireless"
+    },
+    {
+      "id": "N10-009-2.3-0202",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "2.3",
+      "question": "Which Wi-Fi generation is 802.11ax?",
+      "choices": [
+        "Wi-Fi 5",
+        "Wi-Fi 6",
+        "Wi-Fi 4",
+        "Wi-Fi 7"
+      ],
+      "answerIndex": 1,
+      "explanation": "802.11ax is Wi-Fi 6, or Wi-Fi 6E when it uses the 6 GHz band. 802.11ac is Wi-Fi 5.",
+      "difficulty": 1,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Wireless"
+    },
+    {
+      "id": "N10-009-2.3-0203",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "2.3",
+      "question": "Which new frequency band did Wi-Fi 6E add?",
+      "choices": [
+        "60 GHz",
+        "2.4 GHz",
+        "5 GHz",
+        "6 GHz"
+      ],
+      "answerIndex": 3,
+      "explanation": "Wi-Fi 6E extends 802.11ax into the 6 GHz band, which has more channels and less interference. 60 GHz is used by 802.11ad/ay.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Wireless"
+    },
+    {
+      "id": "N10-009-2.3-0204",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "2.3",
+      "question": "Which wireless standard operates at 60 GHz for very short-range, high-speed links?",
+      "choices": [
+        "802.11ad",
+        "802.11b",
+        "802.11g",
+        "802.11a"
+      ],
+      "answerIndex": 0,
+      "explanation": "802.11ad (WiGig) uses 60 GHz, which is fast but barely passes through walls. 802.11b/g are 2.4 GHz and 802.11a is 5 GHz.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Wireless"
+    },
+    {
+      "id": "N10-009-2.3-0205",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "2.3",
+      "question": "Which server authenticates users for WPA2/WPA3-Enterprise wireless?",
+      "choices": [
+        "RADIUS",
+        "DNS",
+        "DHCP",
+        "NTP"
+      ],
+      "answerIndex": 0,
+      "explanation": "Enterprise wireless uses 802.1X, where the access point forwards credentials to a RADIUS server. Personal mode uses a shared passphrase instead.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Wireless"
+    },
+    {
+      "id": "N10-009-2.3-0206",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "2.3",
+      "question": "Which tool or survey shows Wi-Fi signal strength and channel overlap across a building?",
+      "choices": [
+        "Tone probe",
+        "Site survey with a Wi-Fi analyzer",
+        "Loopback plug",
+        "Cable certifier"
+      ],
+      "answerIndex": 1,
+      "explanation": "A wireless site survey with a Wi-Fi analyzer maps coverage, signal strength, and channel use to place access points and pick channels.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Wireless"
+    },
+    {
+      "id": "N10-009-3.1-0207",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "3.1",
+      "question": "Which document records the current layout, IP plan, and connections of a network?",
+      "choices": [
+        "Incident report",
+        "Acceptable use policy",
+        "Change request",
+        "Network diagram"
+      ],
+      "answerIndex": 3,
+      "explanation": "Network diagrams and documentation show topology, addressing, and connections, and should be updated after changes. They speed up troubleshooting.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Network services (DNS, DHCP, routing)"
+    },
+    {
+      "id": "N10-009-3.1-0208",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "3.1",
+      "question": "Which IPAM feature tracks which addresses are assigned, reserved, or free?",
+      "choices": [
+        "Port mirroring",
+        "Tracks which IP addresses are assigned, reserved or free",
+        "Load balancing",
+        "Packet capture"
+      ],
+      "answerIndex": 1,
+      "explanation": "IPAM (IP address management) keeps records of subnets, assignments, and DHCP/DNS data so addresses are not duplicated or lost.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Network services (DNS, DHCP, routing)"
+    },
+    {
+      "id": "N10-009-3.2-0209",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "3.2",
+      "question": "Which SNMP version adds authentication and encryption?",
+      "choices": [
+        "SNMPv1",
+        "SNMPv3",
+        "SNMPv2c",
+        "SNMP traps only"
+      ],
+      "answerIndex": 1,
+      "explanation": "SNMPv3 supports authentication and encryption. v1 and v2c send community strings in clear text.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Network implementation"
+    },
+    {
+      "id": "N10-009-3.2-0210",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "3.2",
+      "question": "Which technology exports records of traffic flows (who talked to whom, how much) for analysis?",
+      "choices": [
+        "Syslog",
+        "NetFlow",
+        "SNMP traps",
+        "LLDP"
+      ],
+      "answerIndex": 1,
+      "explanation": "NetFlow and similar flow protocols summarize conversations by addresses, ports, and bytes. Syslog carries event messages, not flow records.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Network implementation"
+    },
+    {
+      "id": "N10-009-3.3-0211",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "3.3",
+      "question": "Which disaster recovery metric is the maximum acceptable amount of data loss measured in time?",
+      "choices": [
+        "RTO",
+        "RPO",
+        "MTTR",
+        "MTBF"
+      ],
+      "answerIndex": 1,
+      "explanation": "RPO (recovery point objective) is how much data, in time, you can afford to lose. RTO is how long recovery may take.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Network implementation"
+    },
+    {
+      "id": "N10-009-3.3-0212",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "3.3",
+      "question": "Which disaster recovery metric is the target time to restore a service after an outage?",
+      "choices": [
+        "SLA uptime only",
+        "RTO",
+        "MTBF",
+        "RPO"
+      ],
+      "answerIndex": 1,
+      "explanation": "RTO (recovery time objective) is how quickly systems must be back. RPO is about how much data can be lost.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Network implementation"
+    },
+    {
+      "id": "N10-009-3.3-0213",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "3.3",
+      "question": "A recovery site has space, power, cooling, and network links but no installed equipment or data. What kind of site is it?",
+      "choices": [
+        "Active-active cluster",
+        "Warm site",
+        "Cold site",
+        "Hot site"
+      ],
+      "answerIndex": 2,
+      "explanation": "A cold site provides only space, power, and connectivity, so equipment and data must be brought in and restored. A hot site is fully equipped and ready to run.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Network implementation"
+    },
+    {
+      "id": "N10-009-3.4-0214",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "3.4",
+      "question": "Which VPN protocol runs over TLS on TCP 443 and works through most firewalls?",
+      "choices": [
+        "PPTP",
+        "IPsec ESP directly",
+        "GRE",
+        "OpenVPN (TCP mode) or SSL VPN"
+      ],
+      "answerIndex": 3,
+      "explanation": "SSL/TLS VPNs use TCP 443, which is usually allowed outbound. IPsec uses ESP (protocol 50) and UDP 500/4500, which some networks block.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Network services (DNS, DHCP, routing)"
+    },
+    {
+      "id": "N10-009-3.4-0215",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "3.4",
+      "question": "Which ports and protocol does IPsec use for IKE and NAT traversal?",
+      "choices": [
+        "UDP 500 and UDP 4500",
+        "TCP 1723",
+        "TCP 443 only",
+        "UDP 1701"
+      ],
+      "answerIndex": 0,
+      "explanation": "IKE uses UDP 500, and NAT traversal moves ESP into UDP 4500. 1723 is PPTP and 1701 is L2TP.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Network services (DNS, DHCP, routing)"
+    },
+    {
+      "id": "N10-009-3.4-0216",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "3.4",
+      "question": "Which device spreads incoming requests across several servers?",
+      "choices": [
+        "Proxy cache only",
+        "Load balancer",
+        "DNS resolver",
+        "Jump box"
+      ],
+      "answerIndex": 1,
+      "explanation": "A load balancer distributes client requests across a pool of servers and can skip failed servers. A jump box is a secured admin entry point.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Network services (DNS, DHCP, routing)"
+    },
+    {
+      "id": "N10-009-4.1-0217",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "4.1",
+      "question": "Which security concept verifies identity, checks device health, and grants least access for every request?",
+      "choices": [
+        "Zero trust",
+        "Defense in depth only",
+        "Implicit trust",
+        "Perimeter firewall"
+      ],
+      "answerIndex": 0,
+      "explanation": "Zero trust assumes no user or device is trusted by default, even inside the network, and verifies each request. It relies on strong identity and least privilege.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Network Security"
+    },
+    {
+      "id": "N10-009-4.1-0218",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "4.1",
+      "question": "Which authentication factor is 'something you are'?",
+      "choices": [
+        "Password",
+        "Fingerprint",
+        "Smart card",
+        "One-time code"
+      ],
+      "answerIndex": 1,
+      "explanation": "Biometrics such as fingerprints are 'something you are'. Passwords and codes are 'something you know', and smart cards are 'something you have'.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Network Security"
+    },
+    {
+      "id": "N10-009-4.2-0219",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "4.2",
+      "question": "Which attack floods a target with traffic from many compromised devices?",
+      "choices": [
+        "VLAN hopping",
+        "On-path attack",
+        "DDoS",
+        "DNS poisoning"
+      ],
+      "answerIndex": 2,
+      "explanation": "A distributed denial-of-service (DDoS) attack uses many sources, often a botnet, to overwhelm a target. A DoS from one source is easier to block.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Network Security"
+    },
+    {
+      "id": "N10-009-4.2-0220",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "4.2",
+      "question": "An attacker secretly relays and possibly alters traffic between two parties. What is this called?",
+      "choices": [
+        "Tailgating",
+        "Brute force",
+        "Logic bomb",
+        "On-path (man-in-the-middle) attack"
+      ],
+      "answerIndex": 3,
+      "explanation": "In an on-path attack the attacker sits between two endpoints and can read or change traffic. Encryption with certificate checks helps prevent it.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Network Security"
+    },
+    {
+      "id": "N10-009-4.2-0221",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "4.2",
+      "question": "Which attack sends forged ARP replies so traffic is sent to the attacker's MAC address?",
+      "choices": [
+        "DNS tunneling",
+        "Smurf attack",
+        "ARP spoofing (poisoning)",
+        "MAC flooding only"
+      ],
+      "answerIndex": 2,
+      "explanation": "ARP spoofing maps the gateway IP to the attacker's MAC, enabling on-path attacks. Dynamic ARP inspection helps stop it.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Network Security"
+    },
+    {
+      "id": "N10-009-4.3-0222",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "4.3",
+      "question": "Which feature lets a switch port authenticate a device with 802.1X before allowing network access?",
+      "choices": [
+        "DHCP relay",
+        "Port-based network access control (NAC)",
+        "Port mirroring",
+        "QoS marking"
+      ],
+      "answerIndex": 1,
+      "explanation": "802.1X on a switch port keeps the port unauthorized until the device authenticates, usually through a RADIUS server. This is a form of network access control.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Network Security"
+    },
+    {
+      "id": "N10-009-4.3-0223",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "4.3",
+      "question": "Which switch feature blocks DHCP offers from unauthorized servers?",
+      "choices": [
+        "Storm control",
+        "BPDU guard",
+        "Port security",
+        "DHCP snooping"
+      ],
+      "answerIndex": 3,
+      "explanation": "DHCP snooping allows DHCP server replies only on trusted ports, blocking rogue DHCP servers. It also builds a binding table used by other protections.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Network Security"
+    },
+    {
+      "id": "N10-009-5.1-0224",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "5.1",
+      "question": "In the Network+ methodology, what comes after establishing a theory of probable cause?",
+      "choices": [
+        "Verify full functionality",
+        "Test the theory to determine the cause",
+        "Document findings",
+        "Implement the solution"
+      ],
+      "answerIndex": 1,
+      "explanation": "The order is: identify the problem, establish a theory, test the theory, plan, implement, verify, document. So testing follows the theory.",
+      "difficulty": 1,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Troubleshooting methodology"
+    },
+    {
+      "id": "N10-009-5.2-0225",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "5.2",
+      "question": "A switch port shows many CRC errors and late collisions. What is a likely cause?",
+      "choices": [
+        "Wrong DNS server",
+        "Duplex mismatch or a damaged cable",
+        "Expired DHCP lease",
+        "Missing default route"
+      ],
+      "answerIndex": 1,
+      "explanation": "CRC errors and late collisions often point to a duplex mismatch or bad cabling. Addressing and DNS problems do not cause CRC errors.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Common network faults"
+    },
+    {
+      "id": "N10-009-5.2-0226",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "5.2",
+      "question": "Two hosts on a network have the same IP address. What symptom is typical?",
+      "choices": [
+        "High latency to all sites only",
+        "Intermittent connectivity for one or both hosts",
+        "No link light",
+        "Slow DNS only"
+      ],
+      "answerIndex": 1,
+      "explanation": "Duplicate IP addresses cause ARP confusion, so one or both hosts drop on and off the network. The link light stays on.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Common network faults"
+    },
+    {
+      "id": "N10-009-5.3-0227",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "5.3",
+      "question": "Users can reach servers by IP but not by name, and nslookup times out. What is the likely cause?",
+      "choices": [
+        "The default gateway is wrong",
+        "An STP loop",
+        "A duplex mismatch",
+        "The DNS server is unreachable or misconfigured"
+      ],
+      "answerIndex": 3,
+      "explanation": "Reaching hosts by IP but failing name lookups, with nslookup timing out, points to DNS. Gateway, duplex, and STP problems would also break IP connectivity.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Network troubleshooting"
+    },
+    {
+      "id": "N10-009-5.3-0228",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "5.3",
+      "question": "A client gets an address from the wrong DHCP server and cannot reach its normal gateway. What is likely on the network?",
+      "choices": [
+        "A rogue DHCP server",
+        "A bad fiber patch",
+        "A VLAN mismatch",
+        "A DNS cache entry"
+      ],
+      "answerIndex": 0,
+      "explanation": "A rogue DHCP server can hand out wrong addresses and gateways. DHCP snooping on switches blocks replies from untrusted ports.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Network troubleshooting"
+    },
+    {
+      "id": "N10-009-5.4-0229",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "5.4",
+      "question": "Clients connect to Wi-Fi but drop often, and the analyzer shows neighboring APs on the same 2.4 GHz channel. What is the likely issue?",
+      "choices": [
+        "Wrong subnet mask",
+        "Channel overlap (interference)",
+        "Bad default gateway",
+        "Expired certificate"
+      ],
+      "answerIndex": 1,
+      "explanation": "Access points on overlapping 2.4 GHz channels interfere with each other. Use non-overlapping channels 1, 6, and 11, or move clients to 5 GHz.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Network troubleshooting"
+    },
+    {
+      "id": "N10-009-5.4-0230",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "5.4",
+      "question": "A laptop shows strong Wi-Fi signal but very low throughput, and many clients share one older access point. What is a likely cause?",
+      "choices": [
+        "The access point is overloaded",
+        "Failed DHCP relay",
+        "Wrong DNS suffix",
+        "Duplicate MAC address"
+      ],
+      "answerIndex": 0,
+      "explanation": "Too many clients on one access point share its airtime, so throughput drops even with a strong signal. Adding APs or balancing bands helps.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Network troubleshooting"
+    },
+    {
+      "id": "N10-009-5.5-0231",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "5.5",
+      "question": "Which command tests whether a remote TCP port is reachable?",
+      "choices": [
+        "ipconfig /flushdns",
+        "arp -a",
+        "Test-NetConnection (PowerShell) or nc",
+        "route print"
+      ],
+      "answerIndex": 2,
+      "explanation": "Test-NetConnection -Port in PowerShell, or nc (netcat) on Linux, checks if a TCP port accepts connections. The others show local configuration.",
+      "difficulty": 1,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Troubleshooting tools"
+    },
+    {
+      "id": "N10-009-5.5-0232",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "5.5",
+      "question": "Which tool certifies that a cable run meets its category's performance standard?",
+      "choices": [
+        "Multimeter",
+        "Loopback plug",
+        "Cable certifier",
+        "Toner probe"
+      ],
+      "answerIndex": 2,
+      "explanation": "A cable certifier measures bandwidth, crosstalk, and length against the category standard. A toner probe only traces a cable.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Troubleshooting tools"
+    },
+    {
+      "id": "220-1201-2.2-0071",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "2.2",
+      "question": "Which frequency does NFC use for very short-range taps such as payments?",
+      "choices": [
+        "5 GHz",
+        "900 MHz",
+        "2.4 GHz",
+        "13.56 MHz"
+      ],
+      "answerIndex": 3,
+      "explanation": "NFC operates at 13.56 MHz over a few centimeters. Bluetooth and many other short-range radios use 2.4 GHz.",
+      "difficulty": 1,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Networking"
+    },
+    {
+      "id": "220-1201-2.2-0072",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "2.2",
+      "question": "Which wireless technology pairs devices such as headsets and keyboards over short distances at 2.4 GHz?",
+      "choices": [
+        "Bluetooth",
+        "NFC",
+        "RFID",
+        "Infrared"
+      ],
+      "answerIndex": 0,
+      "explanation": "Bluetooth pairs personal devices over short range in the 2.4 GHz band. NFC works only within a few centimeters.",
+      "difficulty": 1,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Networking"
+    },
+    {
+      "id": "220-1201-1.3-0073",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "1.3",
+      "question": "Which cellular generation introduced much higher speeds and lower latency than 4G LTE?",
+      "choices": [
+        "5G",
+        "Wi-Fi 6",
+        "3G",
+        "2G"
+      ],
+      "answerIndex": 0,
+      "explanation": "5G offers higher throughput and lower latency than 4G LTE. Wi-Fi 6 is a wireless LAN standard, not cellular.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Networking"
+    },
+    {
+      "id": "220-1201-1.3-0074",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "1.3",
+      "question": "A laptop connects to the internet through a phone's cellular connection over USB or Wi-Fi. What is this called?",
+      "choices": [
+        "Port forwarding",
+        "Tethering (hotspot)",
+        "Pairing",
+        "Bridging VLANs"
+      ],
+      "answerIndex": 1,
+      "explanation": "Tethering shares the phone's cellular data with another device over USB, Bluetooth, or a Wi-Fi hotspot.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Networking"
+    },
+    {
+      "id": "220-1201-2.4-0075",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "2.4",
+      "question": "Which protocol does a SOHO router commonly use to give connected devices their IP settings automatically?",
+      "choices": [
+        "SNMP",
+        "DHCP",
+        "DNS",
+        "FTP"
+      ],
+      "answerIndex": 1,
+      "explanation": "SOHO routers run a DHCP server that assigns IP address, mask, gateway, and DNS. DNS resolves names instead.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Networking"
+    },
+    {
+      "id": "220-1201-2.5-0076",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "2.5",
+      "question": "Which device connects a home to a cable provider's network over coax?",
+      "choices": [
+        "Cable modem",
+        "DSL modem",
+        "ONT",
+        "Access point"
+      ],
+      "answerIndex": 0,
+      "explanation": "A cable modem connects over coax from the cable provider. DSL uses phone lines, and an ONT terminates fiber.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Networking"
+    },
+    {
+      "id": "220-1201-2.5-0077",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "2.5",
+      "question": "Which device terminates fiber service at a home or business?",
+      "choices": [
+        "PoE injector",
+        "ONT (optical network terminal)",
+        "DSL filter",
+        "Cable modem"
+      ],
+      "answerIndex": 1,
+      "explanation": "An ONT converts the provider's fiber signal to Ethernet for the router. A cable modem is for coax.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Networking"
+    },
+    {
+      "id": "220-1201-2.7-0078",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "2.7",
+      "question": "Which internet connection type uses the existing telephone copper lines?",
+      "choices": [
+        "Cable",
+        "Satellite",
+        "DSL",
+        "Fiber"
+      ],
+      "answerIndex": 2,
+      "explanation": "DSL runs over telephone copper lines. Cable uses coax, and fiber uses optical cable.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Networking"
+    },
+    {
+      "id": "220-1201-2.7-0079",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "2.7",
+      "question": "Which internet connection type typically has the highest latency because signals travel to space and back?",
+      "choices": [
+        "Cable",
+        "Satellite",
+        "Fiber",
+        "DSL"
+      ],
+      "answerIndex": 1,
+      "explanation": "Geostationary satellite links have high latency due to the long distance to orbit. Low-earth-orbit satellite is lower but still usually higher than fiber.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Networking"
+    },
+    {
+      "id": "220-1201-2.8-0080",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "2.8",
+      "question": "Which tool identifies which cable in a bundle connects to a wall jack?",
+      "choices": [
+        "Loopback plug",
+        "Crimper",
+        "Tone generator and probe",
+        "Cable certifier"
+      ],
+      "answerIndex": 2,
+      "explanation": "A tone generator puts a signal on one end and the probe finds it at the other end. A certifier tests performance instead.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Networking"
+    },
+    {
+      "id": "220-1201-3.2-0081",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "3.2",
+      "question": "Which connector is the reversible oval plug used by modern phones and laptops?",
+      "choices": [
+        "Mini-USB",
+        "USB-A",
+        "Micro-USB",
+        "USB-C"
+      ],
+      "answerIndex": 3,
+      "explanation": "USB-C is reversible and used by most new phones and laptops. USB-A is the flat rectangular plug.",
+      "difficulty": 1,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Cables & connectors"
+    },
+    {
+      "id": "220-1201-3.2-0082",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "3.2",
+      "question": "Which connector carries both audio and video digitally to a TV?",
+      "choices": [
+        "HDMI",
+        "RJ45",
+        "3.5 mm",
+        "VGA"
+      ],
+      "answerIndex": 0,
+      "explanation": "HDMI carries digital audio and video on one cable. VGA is analog video only.",
+      "difficulty": 1,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Cables & connectors"
+    },
+    {
+      "id": "220-1201-3.2-0083",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "3.2",
+      "question": "Which connector is the mini DisplayPort-style plug used on older Apple laptops and supports Thunderbolt 1 and 2?",
+      "choices": [
+        "DVI",
+        "Mini DisplayPort",
+        "HDMI",
+        "USB-C"
+      ],
+      "answerIndex": 1,
+      "explanation": "Thunderbolt 1 and 2 used the Mini DisplayPort connector. Thunderbolt 3 and later use USB-C.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Cables & connectors"
+    },
+    {
+      "id": "220-1201-1.2-0084",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "1.2",
+      "question": "Which laptop part turns touch input into pointer movement?",
+      "choices": [
+        "Digitizer stylus only",
+        "Inverter",
+        "Touchpad",
+        "Trackpoint driver"
+      ],
+      "answerIndex": 2,
+      "explanation": "The touchpad senses finger movement and taps. A digitizer is the layer that reads stylus or touch on the screen.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Hardware"
+    },
+    {
+      "id": "220-1201-3.1-0085",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "3.1",
+      "question": "A laptop screen is dim but the image is visible with a flashlight. What has most likely failed?",
+      "choices": [
+        "The backlight or its inverter/driver",
+        "The RAM",
+        "The touchpad",
+        "The GPU"
+      ],
+      "answerIndex": 0,
+      "explanation": "A visible but very dim image means the LCD works but the backlight does not. On LED screens the backlight or its driver board is the suspect.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Hardware"
+    },
+    {
+      "id": "220-1201-3.5-0086",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "3.5",
+      "question": "Which motherboard form factor is the smallest common one listed in A+, about 6.7 x 6.7 inches?",
+      "choices": [
+        "ATX",
+        "Mini-ITX",
+        "Micro-ATX",
+        "E-ATX"
+      ],
+      "answerIndex": 1,
+      "explanation": "Mini-ITX is about 6.7 x 6.7 in. Micro-ATX is up to 9.6 x 9.6 in, and ATX is 12 x 9.6 in.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Motherboards, PCIe & RAM"
+    },
+    {
+      "id": "220-1201-3.5-0087",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "3.5",
+      "question": "Which firmware replaced BIOS on modern PCs and supports Secure Boot and GPT disks?",
+      "choices": [
+        "TPM",
+        "POST",
+        "UEFI",
+        "CMOS"
+      ],
+      "answerIndex": 2,
+      "explanation": "UEFI replaces legacy BIOS, adds Secure Boot, and boots from GPT disks. POST is the self-test that runs at power-on.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Motherboards, PCIe & RAM"
+    },
+    {
+      "id": "220-1201-3.4-0088",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "3.4",
+      "question": "Which RAID level needs a minimum of three drives, uses distributed parity, and can survive exactly one drive failure?",
+      "choices": [
+        "RAID 0",
+        "RAID 5",
+        "RAID 6",
+        "RAID 1"
+      ],
+      "answerIndex": 1,
+      "explanation": "RAID 5 stripes data with distributed parity across at least three drives and survives one failure. RAID 6 needs four and survives two.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Storage & RAID"
+    },
+    {
+      "id": "220-1201-3.4-0089",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "3.4",
+      "question": "Four 2 TB drives are in RAID 10. How much usable space is there?",
+      "choices": [
+        "4 TB",
+        "2 TB",
+        "6 TB",
+        "8 TB"
+      ],
+      "answerIndex": 0,
+      "explanation": "RAID 10 mirrors pairs and stripes across them, so half the raw space is usable: 8 TB / 2 = 4 TB.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Storage & RAID"
+    },
+    {
+      "id": "220-1201-3.4-0090",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "3.4",
+      "question": "Which drive type has no moving parts and uses flash memory?",
+      "choices": [
+        "Optical",
+        "Tape",
+        "HDD",
+        "SSD"
+      ],
+      "answerIndex": 3,
+      "explanation": "SSDs store data in flash memory with no moving parts, so they are faster and more shock resistant. HDDs use spinning platters.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Storage & RAID"
+    },
+    {
+      "id": "220-1201-3.6-0091",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "3.6",
+      "question": "Which power supply rating describes the share of AC power converted to DC efficiently?",
+      "choices": [
+        "80 PLUS rating",
+        "Rail count",
+        "Modular design",
+        "Wattage"
+      ],
+      "answerIndex": 0,
+      "explanation": "80 PLUS ratings (Bronze, Gold, Platinum, and so on) show efficiency. Wattage is total output, not efficiency.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Hardware"
+    },
+    {
+      "id": "220-1201-3.5-0092",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "3.5",
+      "question": "Which component stores UEFI settings and is kept by a small battery?",
+      "choices": [
+        "VRAM",
+        "Cache",
+        "CMOS",
+        "TPM only"
+      ],
+      "answerIndex": 2,
+      "explanation": "UEFI/BIOS settings live in CMOS memory kept by the CMOS battery. If the battery dies, settings and the clock reset.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Hardware"
+    },
+    {
+      "id": "220-1201-3.8-0093",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "3.8",
+      "question": "Which printer type uses heat to create images on special heat-sensitive paper?",
+      "choices": [
+        "Laser",
+        "Impact",
+        "Thermal",
+        "Inkjet"
+      ],
+      "answerIndex": 2,
+      "explanation": "Thermal printers heat special paper to form the image, common for receipts. They need no ink or toner.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Hardware"
+    },
+    {
+      "id": "220-1201-3.8-0094",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "3.8",
+      "question": "Which printer type strikes an inked ribbon, useful for multipart forms?",
+      "choices": [
+        "Impact (dot matrix)",
+        "Laser",
+        "Inkjet",
+        "Thermal"
+      ],
+      "answerIndex": 0,
+      "explanation": "Impact printers press pins through a ribbon onto paper, so they can print carbon-copy multipart forms.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Hardware"
+    },
+    {
+      "id": "220-1201-3.8-0095",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "3.8",
+      "question": "In the laser printing process, which step melts toner onto the paper?",
+      "choices": [
+        "Charging",
+        "Developing",
+        "Fusing",
+        "Exposing"
+      ],
+      "answerIndex": 2,
+      "explanation": "The fuser uses heat and pressure to bond toner to the paper. The order is processing, charging, exposing, developing, transferring, fusing, cleaning.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Hardware"
+    },
+    {
+      "id": "220-1201-3.8-0096",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "3.8",
+      "question": "In laser printing, which step writes the image onto the drum with a laser?",
+      "choices": [
+        "Developing",
+        "Exposing",
+        "Charging",
+        "Transferring"
+      ],
+      "answerIndex": 1,
+      "explanation": "During exposing, the laser discharges parts of the drum to form the image. Developing then applies toner to those areas.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Hardware"
+    },
+    {
+      "id": "220-1201-3.2-0097",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "3.2",
+      "question": "Which cable type connects a 3.5-inch desktop hard drive for data?",
+      "choices": [
+        "SATA data cable",
+        "SATA power only",
+        "Molex",
+        "PCIe riser"
+      ],
+      "answerIndex": 0,
+      "explanation": "SATA drives use a 7-pin SATA data cable to the motherboard and a 15-pin SATA power connector from the PSU.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Hardware"
+    },
+    {
+      "id": "220-1201-4.1-0098",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "4.1",
+      "question": "Which CPU feature must be enabled in UEFI for many hypervisors to run virtual machines?",
+      "choices": [
+        "Hardware virtualization (Intel VT-x or AMD-V)",
+        "Secure Boot",
+        "TPM",
+        "Fast Boot"
+      ],
+      "answerIndex": 0,
+      "explanation": "Type 1 and many Type 2 hypervisors need Intel VT-x or AMD VT/AMD-V enabled in firmware. Without it, 64-bit guests may not start.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Virtualization & cloud"
+    },
+    {
+      "id": "220-1201-4.2-0099",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "4.2",
+      "question": "Which cloud deployment model is owned and used by a single organization?",
+      "choices": [
+        "Community cloud",
+        "Private cloud",
+        "Hybrid cloud",
+        "Public cloud"
+      ],
+      "answerIndex": 1,
+      "explanation": "A private cloud serves one organization. A hybrid cloud mixes private and public resources.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Virtualization & cloud"
+    },
+    {
+      "id": "220-1201-5.1-0100",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "5.1",
+      "question": "A desktop shows no power, no fans, and no lights. What should be checked first?",
+      "choices": [
+        "Operating system files",
+        "Video cable",
+        "RAM seating",
+        "Power cable, outlet, PSU switch, and power strip"
+      ],
+      "answerIndex": 3,
+      "explanation": "No fans or lights means no power is reaching the system, so check the cable, outlet, power strip, and PSU switch first.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Hardware & network troubleshooting"
+    },
+    {
+      "id": "220-1201-5.2-0101",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "5.2",
+      "question": "A hard drive makes clicking noises and files disappear. What is the best first action?",
+      "choices": [
+        "Defragment the drive",
+        "Run disk cleanup",
+        "Update the display driver",
+        "Back up data immediately if possible, then replace the drive"
+      ],
+      "answerIndex": 3,
+      "explanation": "Clicking is a sign of mechanical failure. Recover or back up data first, then replace the drive.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Storage & RAID"
+    },
+    {
+      "id": "220-1201-5.4-0102",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "5.4",
+      "question": "A phone's battery drains quickly and the back cover is bulging. What should you do?",
+      "choices": [
+        "Stop using it and replace the swollen battery safely",
+        "Update apps only",
+        "Freeze the phone",
+        "Charge it overnight"
+      ],
+      "answerIndex": 0,
+      "explanation": "A swollen lithium-ion battery is a fire risk. Stop using and charging the device and replace the battery safely.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Hardware"
+    },
+    {
+      "id": "220-1201-5.5-0103",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "5.5",
+      "question": "A laptop connects to Wi-Fi but has no internet, and other devices on the same network work. What should be checked first on the laptop?",
+      "choices": [
+        "The ISP line",
+        "The access point firmware",
+        "The printer queue",
+        "IP settings, such as ipconfig output and the gateway"
+      ],
+      "answerIndex": 3,
+      "explanation": "If other devices work, start with the laptop's own settings: IP address, gateway, and DNS from ipconfig. An APIPA address points to DHCP trouble.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Hardware & network troubleshooting"
+    },
+    {
+      "id": "220-1201-5.6-0104",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "5.6",
+      "question": "Toner rubs off a laser print when touched. Which part is most likely failing?",
+      "choices": [
+        "Drum wiper",
+        "Transfer belt only",
+        "Pickup roller",
+        "Fuser"
+      ],
+      "answerIndex": 3,
+      "explanation": "If toner is not fused, it smears or rubs off. The fuser's heat and pressure bond toner to the page.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Printers"
+    },
+    {
+      "id": "220-1202-1.1-0079",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "1.1",
+      "question": "Which file system is required for a Windows boot drive that uses GPT and UEFI?",
+      "choices": [
+        "NTFS",
+        "FAT32",
+        "exFAT",
+        "ext4"
+      ],
+      "answerIndex": 0,
+      "explanation": "Windows installs its system partition as NTFS. FAT32 and exFAT are for removable media, and ext4 is Linux.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "File systems"
+    },
+    {
+      "id": "220-1202-1.1-0080",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "1.1",
+      "question": "Which file system is native to macOS versions since High Sierra?",
+      "choices": [
+        "APFS",
+        "FAT32",
+        "ext4",
+        "NTFS"
+      ],
+      "answerIndex": 0,
+      "explanation": "APFS (Apple File System) replaced Mac OS Extended (HFS+) as the default in macOS High Sierra. NTFS is Windows.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "File systems"
+    },
+    {
+      "id": "220-1202-1.3-0081",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "1.3",
+      "question": "Which is the lowest Windows edition that includes BitLocker drive encryption and the Local Group Policy Editor?",
+      "choices": [
+        "Windows S mode",
+        "Windows Pro",
+        "Windows Home",
+        "Windows Starter"
+      ],
+      "answerIndex": 1,
+      "explanation": "Windows Pro adds BitLocker, the Local Group Policy Editor, and domain join. Windows Home lacks these features.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Operating systems"
+    },
+    {
+      "id": "220-1202-1.5-0082",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "1.5",
+      "question": "Which command lists the files and folders in the current directory in Windows?",
+      "choices": [
+        "type",
+        "ls",
+        "dir",
+        "cd"
+      ],
+      "answerIndex": 2,
+      "explanation": "dir lists directory contents in the Windows command prompt. ls is the Linux equivalent, and type shows a file's contents.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Operating systems"
+    },
+    {
+      "id": "220-1202-1.5-0083",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "1.5",
+      "question": "Which Windows command repairs the boot configuration and boot sector?",
+      "choices": [
+        "chkdsk",
+        "bootrec",
+        "sfc",
+        "diskpart"
+      ],
+      "answerIndex": 1,
+      "explanation": "bootrec /fixmbr, /fixboot, and /rebuildbcd repair boot records. sfc repairs system files, and chkdsk checks the file system.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Operating systems"
+    },
+    {
+      "id": "220-1202-1.5-0084",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "1.5",
+      "question": "Which command shows the route packets take and the time to each hop in Windows?",
+      "choices": [
+        "tracert",
+        "netstat",
+        "nslookup",
+        "ping"
+      ],
+      "answerIndex": 0,
+      "explanation": "tracert lists each hop to a destination. ping tests reachability to one host, and nslookup queries DNS.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Operating systems"
+    },
+    {
+      "id": "220-1202-1.5-0085",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "1.5",
+      "question": "Which Windows command-line tool creates, deletes, and formats partitions?",
+      "choices": [
+        "diskpart",
+        "format only",
+        "gpresult",
+        "robocopy"
+      ],
+      "answerIndex": 0,
+      "explanation": "diskpart is the command-line disk and partition tool. gpresult shows applied Group Policy.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Operating systems"
+    },
+    {
+      "id": "220-1202-1.4-0086",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "1.4",
+      "question": "Which console shows running processes and lets you end a frozen app?",
+      "choices": [
+        "Task Manager",
+        "Device Manager",
+        "Disk Cleanup",
+        "Event Viewer"
+      ],
+      "answerIndex": 0,
+      "explanation": "Task Manager (Ctrl+Shift+Esc) lists processes, performance, and startup apps, and can end tasks. Event Viewer shows logs.",
+      "difficulty": 1,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Windows tools & commands"
+    },
+    {
+      "id": "220-1202-1.4-0087",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "1.4",
+      "question": "Which tool opens the registry for manual edits?",
+      "choices": [
+        "Services console",
+        "Registry Editor (regedit)",
+        "Computer Management",
+        "Group Policy Editor"
+      ],
+      "answerIndex": 1,
+      "explanation": "regedit opens the Registry Editor. Back up the registry or create a restore point before changing it.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Windows tools & commands"
+    },
+    {
+      "id": "220-1202-1.6-0088",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "1.6",
+      "question": "Which Control Panel item removes installed desktop programs?",
+      "choices": [
+        "Windows Defender Firewall",
+        "Programs and Features",
+        "System Configuration",
+        "Device Manager"
+      ],
+      "answerIndex": 1,
+      "explanation": "Programs and Features uninstalls or changes desktop programs. Settings > Apps does the same in newer Windows.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Windows tools & commands"
+    },
+    {
+      "id": "220-1202-2.2-0089",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "2.2",
+      "question": "Which Windows feature encrypts an entire drive and needs a TPM for best protection?",
+      "choices": [
+        "NTFS permissions",
+        "EFS",
+        "BitLocker To Go only",
+        "BitLocker"
+      ],
+      "answerIndex": 3,
+      "explanation": "BitLocker encrypts whole drives and normally stores keys in the TPM. EFS encrypts individual files and folders.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Windows tools & commands"
+    },
+    {
+      "id": "220-1202-1.8-0090",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "1.8",
+      "question": "Which macOS tool is used to install, erase, and repair disks?",
+      "choices": [
+        "Disk Utility",
+        "Spotlight",
+        "Time Machine",
+        "Finder"
+      ],
+      "answerIndex": 0,
+      "explanation": "Disk Utility manages disks and volumes on macOS. Time Machine is the backup tool.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Operating systems"
+    },
+    {
+      "id": "220-1202-1.8-0091",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "1.8",
+      "question": "Which macOS feature makes automatic backups to an external drive?",
+      "choices": [
+        "File History",
+        "Mission Control",
+        "Time Machine",
+        "Disk Utility"
+      ],
+      "answerIndex": 2,
+      "explanation": "Time Machine keeps hourly, daily, and weekly backups on macOS. File History is the Windows feature.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Operating systems"
+    },
+    {
+      "id": "220-1202-1.9-0092",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "1.9",
+      "question": "Which Linux command changes a file's permissions?",
+      "choices": [
+        "chmod",
+        "passwd",
+        "sudo",
+        "chown"
+      ],
+      "answerIndex": 0,
+      "explanation": "chmod changes permission bits. chown changes the owner, and passwd changes a password.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Operating systems"
+    },
+    {
+      "id": "220-1202-1.2-0093",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "1.2",
+      "question": "Which installation type keeps personal files, apps, and settings while reinstalling Windows?",
+      "choices": [
+        "Image deployment",
+        "Repair (in-place upgrade) install",
+        "Clean install",
+        "Unattended install"
+      ],
+      "answerIndex": 1,
+      "explanation": "A repair install reinstalls Windows while keeping files, apps, and settings. A clean install wipes the drive first.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Operating systems"
+    },
+    {
+      "id": "220-1202-1.9-0094",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "1.9",
+      "question": "Which Linux command lists the contents of a directory?",
+      "choices": [
+        "pwd",
+        "ls",
+        "rm",
+        "cd"
+      ],
+      "answerIndex": 1,
+      "explanation": "ls lists files and directories. pwd prints the current directory, and cd changes it.",
+      "difficulty": 1,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Linux commands & files"
+    },
+    {
+      "id": "220-1202-1.9-0095",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "1.9",
+      "question": "Which Linux command installs updates on Ubuntu?",
+      "choices": [
+        "dnf update",
+        "sudo apt update && sudo apt upgrade",
+        "yum install only",
+        "pacman -Syu"
+      ],
+      "answerIndex": 1,
+      "explanation": "On Debian/Ubuntu, apt update refreshes package lists and apt upgrade installs updates. dnf and yum are for the Fedora/RHEL family.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Linux commands & files"
+    },
+    {
+      "id": "220-1202-2.2-0096",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "2.2",
+      "question": "Which Windows feature asks for confirmation before changes that need administrator rights?",
+      "choices": [
+        "User Account Control (UAC)",
+        "File History",
+        "Windows Hello",
+        "BitLocker"
+      ],
+      "answerIndex": 0,
+      "explanation": "UAC prompts before administrative changes, limiting what malware can do silently. It is not encryption.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Security"
+    },
+    {
+      "id": "220-1202-2.3-0097",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "2.3",
+      "question": "Which wireless security mode uses a shared passphrase for all users?",
+      "choices": [
+        "WPA2/WPA3-Personal (PSK)",
+        "WPA2/WPA3-Enterprise",
+        "WEP",
+        "Open"
+      ],
+      "answerIndex": 0,
+      "explanation": "Personal mode uses one pre-shared key for everyone. Enterprise uses 802.1X with individual credentials.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Security"
+    },
+    {
+      "id": "220-1202-2.4-0098",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "2.4",
+      "question": "Which type of malware locks the screen and demands payment to unlock it?",
+      "choices": [
+        "Rootkit",
+        "Spyware",
+        "Ransomware",
+        "Adware"
+      ],
+      "answerIndex": 2,
+      "explanation": "Ransomware encrypts files or locks the device and demands payment. Spyware secretly collects information.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Security"
+    },
+    {
+      "id": "220-1202-2.5-0099",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "2.5",
+      "question": "Which social engineering attack leaves infected USB drives where people will find them?",
+      "choices": [
+        "Vishing",
+        "Tailgating",
+        "Shoulder surfing",
+        "Baiting"
+      ],
+      "answerIndex": 3,
+      "explanation": "Baiting tempts victims with something like a free USB drive that installs malware when plugged in.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Security & malware"
+    },
+    {
+      "id": "220-1202-4.3-0100",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "4.3",
+      "question": "Which practice keeps a copy of data offline or off-site to recover from ransomware?",
+      "choices": [
+        "Screen lock",
+        "Disabling updates",
+        "Disk defragmentation",
+        "Backups (3-2-1 rule)"
+      ],
+      "answerIndex": 3,
+      "explanation": "The 3-2-1 rule keeps 3 copies on 2 types of media with 1 off-site, so ransomware cannot destroy every copy.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Security"
+    },
+    {
+      "id": "220-1202-2.6-0101",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "2.6",
+      "question": "In the malware removal process, which step comes right after disabling System Restore in Windows Home?",
+      "choices": [
+        "Remediate the infected systems (update and scan)",
+        "Educate the end user",
+        "Schedule scans and run updates",
+        "Quarantine the system"
+      ],
+      "answerIndex": 0,
+      "explanation": "The order is: investigate, quarantine, disable System Restore, remediate, schedule scans and updates, enable System Restore, educate. So remediation follows disabling System Restore.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Malware removal"
+    },
+    {
+      "id": "220-1202-2.8-0102",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "2.8",
+      "question": "Which mobile security feature lets an owner erase a lost phone remotely?",
+      "choices": [
+        "Screen mirroring",
+        "App sideloading",
+        "Mobile hotspot",
+        "Remote wipe"
+      ],
+      "answerIndex": 3,
+      "explanation": "Remote wipe, through find-my-device services or MDM, erases a lost or stolen phone. A screen lock and encryption protect data until then.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Security & malware"
+    },
+    {
+      "id": "220-1202-3.1-0103",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "3.1",
+      "question": "A Windows PC boots to a blue screen after a driver update. Which recovery option removes recent changes without touching personal files?",
+      "choices": [
+        "System Restore",
+        "Reset with remove everything",
+        "Defragment",
+        "Disk cleanup"
+      ],
+      "answerIndex": 0,
+      "explanation": "System Restore rolls back system files, drivers, and registry to a restore point and keeps personal files. Reset with remove everything deletes files.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Operating systems"
+    },
+    {
+      "id": "220-1202-3.2-0104",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "3.2",
+      "question": "A PC is slow and the disk is at 100% in Task Manager. What is a reasonable next step?",
+      "choices": [
+        "Find which process is using the disk and check disk health",
+        "Change the wallpaper",
+        "Reinstall Office",
+        "Replace the monitor"
+      ],
+      "answerIndex": 0,
+      "explanation": "Task Manager shows which process drives disk usage; also check SMART and free space. Fixing the cause comes before bigger changes.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Operating systems"
+    },
+    {
+      "id": "220-1202-4.6-0105",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "4.6",
+      "question": "Which document tells employees what they may and may not do with company systems?",
+      "choices": [
+        "Invoice",
+        "Change log",
+        "Acceptable use policy (AUP)",
+        "Network diagram"
+      ],
+      "answerIndex": 2,
+      "explanation": "An acceptable use policy defines allowed use of company devices, networks, and data. Employees usually sign it.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Security"
+    },
+    {
+      "id": "220-1202-4.8-0106",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "4.8",
+      "question": "Which script file type is commonly used for Windows command-line automation?",
+      "choices": [
+        "Python only (.py)",
+        "Batch file (.bat)",
+        "PowerShell only (.ps1)",
+        "Shell script (.sh)"
+      ],
+      "answerIndex": 1,
+      "explanation": "Batch files (.bat) run Command Prompt commands. Shell scripts (.sh) are for Linux/macOS, and PowerShell uses .ps1.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Security"
+    },
+    {
+      "id": "220-1202-4.3-0107",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "4.3",
+      "question": "Which backup copies only files changed since the last full backup and does not clear the archive bit?",
+      "choices": [
+        "Differential",
+        "Full",
+        "Synthetic",
+        "Incremental"
+      ],
+      "answerIndex": 0,
+      "explanation": "Differential backups copy everything changed since the last full backup and leave the archive bit alone. Incremental backups copy changes since the last backup of any type and clear the bit.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Security"
+    },
+    {
+      "id": "220-1202-4.4-0108",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "4.4",
+      "question": "Which safety practice protects components from electrostatic discharge while working inside a PC?",
+      "choices": [
+        "Wear an antistatic wrist strap connected to ground",
+        "Use a magnetic screwdriver on drives",
+        "Work on carpet",
+        "Keep the PSU plugged in"
+      ],
+      "answerIndex": 0,
+      "explanation": "An antistatic strap connected to ground, or touching the case often, discharges static safely. Unplug the PSU before working inside.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Security"
+    },
+    {
+      "id": "220-1202-2.8-0109",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "2.8",
+      "question": "Which tool manages many mobile devices' settings, apps, and security from one console?",
+      "choices": [
+        "MDM (mobile device management)",
+        "BIOS",
+        "Print server",
+        "RAID controller"
+      ],
+      "answerIndex": 0,
+      "explanation": "MDM enforces policies, pushes apps, and can remotely lock or wipe phones and tablets.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Security"
+    },
+    {
+      "id": "220-1202-4.6-0110",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "4.6",
+      "question": "Which practice verifies a caller or requester's identity before resetting a password?",
+      "choices": [
+        "Emailing the old password",
+        "Resetting it right away",
+        "Identity verification per policy",
+        "Disabling the account forever"
+      ],
+      "answerIndex": 2,
+      "explanation": "Help desks should verify identity using the organization's procedure before resetting passwords, to prevent social engineering.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Security"
+    },
+    {
+      "id": "220-1202-4.8-0111",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "4.8",
+      "question": "Which environment variable or path concept lets you run a command from any folder?",
+      "choices": [
+        "PROMPT",
+        "TEMP",
+        "PATH",
+        "HOME only"
+      ],
+      "answerIndex": 2,
+      "explanation": "The PATH variable lists folders searched for executables, so commands in those folders run from anywhere.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Security"
+    },
+    {
+      "id": "220-1202-4.9-0112",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "4.9",
+      "question": "Which remote access tool is built into Windows Pro and uses port 3389?",
+      "choices": [
+        "SSH",
+        "Remote Desktop",
+        "Telnet",
+        "VNC only"
+      ],
+      "answerIndex": 1,
+      "explanation": "Remote Desktop (RDP) is built into Windows Pro and higher and listens on TCP 3389. Home editions can connect out but not host.",
+      "difficulty": 2,
+      "tags": [
+        "v45"
+      ],
+      "domain": "Security"
     }
   ]
 }
