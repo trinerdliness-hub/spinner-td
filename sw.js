@@ -1,5 +1,5 @@
 // Spinner TD service worker: offline-first app shell, stale-while-revalidate updates.
-const CACHE = 'spinner-td-v4-3';
+const CACHE = 'spinner-td-v4-4';
 const ASSETS = ['./', 'index.html', 'themes.js', 'game.js', 'questions.json', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {

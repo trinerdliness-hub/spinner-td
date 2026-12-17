@@ -1,4 +1,4 @@
-# Spinner TD v4.0.0
+# Spinner TD v4.4.0
 
 Ad-free, offline PWA tower defense with collectible hero cards, rotating weekly themes, and play on either side (Hero = defend, Zombie = attack). Plain HTML5 Canvas 2D, no libraries, no build step.
 
@@ -19,6 +19,13 @@ Ad-free, offline PWA tower defense with collectible hero cards, rotating weekly 
 5. d20 combat: hit rolls, crit chart on natural 20, fumble chart on natural 1, per-tier attacks per round. Seven toggles in Settings and under "Dice rules" in the pause menu.
 6. Study focus settings (exams, topics, Weak areas only). "General" questions appear only in plain Mixed or when picked.
 7. questions.json has 315 questions. Save version 4; v3 saves migrate and a pre-migration copy is kept. Cache: spinner-td-v4.
+
+## What's new in v4.1–v4.4
+1. v4.1: daily puzzle, chiptune music and jingles, God Mode, and vivid hero portraits with a battlefield badge.
+2. v4.2: God Mode trap tray as a 2×4 grid, and Tier 4 defender tower branches.
+3. v4.3: Tier 4 attacker branches, Endless Waves, Study Blitz, and the branch cost cut to Tier 3 × 1.2.
+4. v4.3.1: overlap fixes (board canvas vs. panel layout, napalm patch timing).
+5. v4.4: all 16 heroes redrawn in a toy style (big glossy heads, outlines, distinct hats, hair and props), cached sprites, idle blink, and a ULT pose with a sunburst on the battlefield badge; enemies and bosses in both themes get thick outlines and glossy shading; three new original chiptune tracks (overworld, cave, calm home) rotated by mission. Cache: spinner-td-v4-4.
 
 ## Run locally
     cd /workspace/game/app && python3 -m http.server 8000
