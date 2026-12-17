@@ -5,7 +5,7 @@
 (function () {
 // ============================================================ constants & data
 const SAVE_VER = 4, COLS = 9, ROWS = 12, STEP = 1 / 60, DAY_MS = 86400000;
-const APP_VERSION = '4.5.1', BACKUP_SLOTS = 5, BACKUP_MIN_GAP = 10 * 60000;
+const APP_VERSION = '4.5.2', BACKUP_SLOTS = 5, BACKUP_MIN_GAP = 10 * 60000;
 const SRS_DAYS = [1, 3, 7, 14], MASTER_DAYS = 30;
 const DPR = Math.min(2, window.devicePixelRatio || 1);
 const CHARGE_CAP = 20, CHARGE_MAX_T = 5, OD_BASE = 5;
@@ -678,6 +678,7 @@ function startWave() {
 }
 function spawnEnemy(type, elite, dist) {
   const e = alloc(enemies); if (!e) return null;
+  e.loops = 0;   // v4.5.2: pooled enemies must not keep loop counts from an earlier life
   const d = ESTATS[type], w = Math.max(1, G.wave + 1);
   e.active = true; e.uid = ++uid; e.type = type; e.elite = !!elite; e.side = G.atk ? 'atk' : 'ai';
   e.stun = 0; e.marked = 0; e.shield = 0; e.aura = 0; e.boss = false; e.slowImmune = false; e.sapper = false; e.frozenMark = 0; e.walk = Math.random() * 6; e.dying = 0;
@@ -1599,7 +1600,8 @@ function showPause() {
   openModal('<h3>Paused</h3><p class="muted">' + G.m.name + ' · wave ' + Math.min(G.waveN, G.wave + 1) + '/' + G.waveN + '. Your run is saved at each wave end.</p>' +
     '<div class="set"><div class="lbl">Spin meter</div>' + seg('spin', [['auto', 'Auto'], ['charge', 'Charge']]) + '</div>' +
     '<div class="set"><div class="lbl">Auto overdrive</div>' + seg('autoOverdrive', [['true', 'On'], ['false', 'Off']]) + '</div>' +
-    '<div class="set"><div class="lbl">Sound / haptics</div><div class="row">' + seg('sound', [['false', 'Sound off'], ['true', 'Sound on']]) + '</div><div class="row" style="margin-top:6px">' + seg('haptics', [['true', 'Haptics on'], ['false', 'Off']]) + '</div></div>' +
+    '<div class="set"><div class="lbl">Sound</div>' + seg('sound', [['true', 'On'], ['false', 'Off']]) + '</div>' +
+    '<div class="set"><div class="lbl">Haptics</div>' + seg('haptics', [['true', 'On'], ['false', 'Off']]) + '</div>' +
     '<div class="btns"><button class="pri" data-a="resume">Resume</button></div><div class="btns"><button data-a="restart">Restart</button><button data-a="quit">Save &amp; quit</button></div>');
 }
 function rerenderSettings() { if (!modalEl.hidden && G && G.paused) showPause(); else if (!screenEl.hidden) showScreen(curScreen); }
@@ -1881,7 +1883,7 @@ function showScreen(s) {
       (Object.keys(SPIN_SKINS).some((k) => P.cosmetics[k]) ? '<div class="set"><div class="lbl">Spinner skin</div>' + seg('spinnerSkin', [['auto', 'Auto'], ['default', 'Classic']].concat(Object.keys(SPIN_SKINS).filter((k) => P.cosmetics[k]).map((k) => [k, k === 'spin_cyan' ? 'Cyan' : 'Toxic']))) + '</div>' : '') +
       '<div class="set"><div class="lbl">Sound</div>' + seg('sound', [['false', 'Off'], ['true', 'On']]) + '</div>' +
       '<div class="set"><div class="lbl">Haptics</div>' + seg('haptics', [['true', 'On'], ['false', 'Off']]) + '</div>' +
-      '<div class="set"><div class="lbl">FPS counter</div>' + seg('fps', [['false', 'Off'], ['true', 'On']]) + '</div>' +
+      '<div class="set"><div class="lbl">FPS counter</div>' + seg('fps', [['true', 'On'], ['false', 'Off']]) + '</div>' +
       '<div class="set"><div class="lbl">Version</div><div class="kv"><span>Spinner TD v' + APP_VERSION + '</span><b id="updState">' + updStateText() + '</b></div><div class="btns"><button data-a="checkup">Check for updates</button></div></div>';
   } else if (s === 'save') {
     const list = BACKUPS.slice().sort((a, b) => b.t - a.t);
@@ -3064,7 +3066,7 @@ function slider(k, label) {
 }
 function settingsV4Html() {
   return '<div class="set" id="setGfx"><div class="lbl">Graphics quality</div>' + seg('gfx', [['high', 'High'], ['low', 'Low']]) + '<div class="hint">High adds glow, particles, fog and animated backgrounds. If frames stay slow, High drops to Low automatically for the session.' + (FXQ.autoLow ? ' (Auto-lowered right now.)' : '') + '</div></div>' +
-    '<div class="set" id="setSound"><div class="lbl">Sound</div>' + seg('mute', [['false', 'Sound on'], ['true', 'Muted']]) + slider('volMaster', 'Master') + slider('volMusic', 'Music') + slider('volSfx', 'SFX') + '<div class="hint">All sound is synthesized. Audio starts after your first tap.</div></div>' +
+    '<div class="set" id="setSound"><div class="lbl">Sound</div>' + seg('mute', [['false', 'On'], ['true', 'Off']]) + slider('volMaster', 'Master') + slider('volMusic', 'Music') + slider('volSfx', 'SFX') + '<div class="hint">All sound is synthesized. Audio starts after your first tap.</div></div>' +
     '<div class="set"><div class="lbl">Show tower stats</div>' + seg('showStats', [['true', 'On'], ['false', 'Off']]) + '<div class="hint">Shows DPS, range, slow %, burn DPS and combo notes in the info panel. Also toggleable in a mission with the Stats button.</div></div>' +
     '<div class="set"><div class="lbl">Study focus</div><div class="btns"><button data-a="nav" data-s="focus">Choose exams and topics</button></div><div class="hint">' + esc(focusSummary()) + '</div></div>';
 }
@@ -3420,7 +3422,7 @@ function puzzleFor(key) {
   const src = pick(th.missions.filter((m) => m.day >= 3 && m.day <= 6));
   const day = 4 + ((rnd() * 2) | 0), waves = 8;
   const pool = pick(PUZZLE_POOLS).slice();
-  const budget = 420;
+  const budget = 620;   // v4.5.2: +200 so leaked enemies and bosses that loop back stay beatable
   const forced = {}; for (const [k] of D20_TOGGLES) forced[k] = rnd() < 0.5;
   if (!forced.d20Hit) { forced.critChart = false; forced.doubleKill = false; forced.fumbles = false; }
   const tw = Object.keys(PUZZLE_TWISTS), twists = [tw.splice((rnd() * tw.length) | 0, 1)[0]];
@@ -3573,7 +3575,7 @@ function testBadge() {
 setInterval(testBadge, 500);
 function testPanelHtml() {
   const on = testOn();
-  let h = '<div class="set" id="testPanel"><div class="lbl">God Mode / Test Mode</div>' + seg('testMode', [['false', 'Off'], ['true', 'On']]) +
+  let h = '<div class="set" id="testPanel" style="margin-top:14px"><div class="lbl">God Mode / Test Mode</div>' + seg('testMode', [['true', 'On'], ['false', 'Off']]) +
     '<div class="hint">Unlocks every tower, trap and super weapon. No XP, quest progress, mission records or puzzle streak while on.</div>';
   if (on && G && G.state !== 'done') {
     const tb = (a, l, extra) => '<button data-a="test" data-v="' + a + '"' + (extra || '') + '>' + l + '</button>';
@@ -4851,6 +4853,196 @@ bzRender = function () {
   const t = document.getElementById('bzT'); if (t) t.textContent = (BZ.i + 1) + '/' + BZ.pool.length;
 };
 Object.assign(window.__TD, { missed: () => Object.assign({}, missed45()), missedInFocus: () => missedInFocus45().map((q) => q.id), bzStart, bzAnswer, bzNext });
+
+
+// ============================================================ v4.5.2: leaked enemies respawn, bosses loop, wave break setting
+// ---------- leaked enemies (defense side only) go back to the path start with their current HP ----------
+const BOSS_LOOP_COST452 = 1;
+const DECAY_OPTS452 = [['1', '1%'], ['2', '2%'], ['3', '3%'], ['0', 'Off']];
+const DECAY_CAP452 = 10;          // total decay per loop never exceeds 10% of max HP
+const DECAY_BUFF_CHANCE452 = 0.25; // chance per wave start (missions only) that a buff adds +1%
+function decayBase452() { const v = String(P.settings.bossDecay ?? '1'); return DECAY_OPTS452.some(([k]) => k === v) ? +v : 1; }
+function decayPct452() { if (!G || G.atk) return 0; const base = decayBase452(); if (base === 0) return 0; return Math.min(DECAY_CAP452, base + (G.puzzle ? 0 : (G.decayBuff452 || 0))); }
+const _breach452 = breach;
+breach = function (e) {
+  if (!G || G.atk) return _breach452(e);
+  // balance: a boss's first breach costs full lives (10); each later loop costs BOSS_LOOP_COST452
+  const bossLoop = e.boss && (e.loops || 0) >= 1;
+  const base0 = e.base;
+  if (bossLoop) e.base = Math.min(e.base, BOSS_LOOP_COST452);
+  try { _breach452(e); } finally { e.base = base0; }
+  if (G.state === 'done') return;
+  e.active = true; e.dist = 0; e.blockedBy = null;
+  // clear slows and similar status effects
+  e.slowT = 0; e.slowP = 0; e.stun = 0; e.frozen = 0; e.burnT = 0; e.burnD = 0; e.coldT = 0; e.coldD = 0; e.haste = 0;
+  if (e.d20Slow !== undefined) e.d20Slow = 0;
+  e.loops = (e.loops || 0) + 1;
+  // balance: reaching the base cracks a boss's shield, so pools without a shield-breaking damage type can still finish it
+  if (e.boss && e.bossShield > 0) { e.bossShield = 0; floatText(e.x, e.y - 0.8, 'Shield cracked!', '#7cf4ff'); }
+  if (e.boss) { const dp = decayPct452(); if (dp > 0) { e.hp -= e.maxHp * dp / 100; floatText(e.x, e.y - 1.1, '-' + dp + '% decay', '#c084fc'); } if (e.hp <= 0) { kill(e); return; } }
+  pathPos(0, e);
+  floatText(e.x, e.y - 0.3, 'Back to start!', '#ff9f43');
+};
+// ---------- wave break setting ----------
+const BREAK_OPTS452 = [['10', '10s'], ['20', '20s'], ['30', '30s'], ['45', '45s'], ['manual', 'Manual']];
+function breakSetting452() { const v = String(P.settings.waveBreak ?? '20'); return BREAK_OPTS452.some(([k]) => k === v) ? v : '20'; }
+function breakTime452() { const v = breakSetting452(); return v === 'manual' ? Infinity : +v; }
+function applyBreak452() { if (G && !G.atk && (G.state === 'gap' || G.state === 'pre')) { G.timer = breakTime452(); hudCache.bt = null; updateBanner(); } }
+const _waveCleared452 = waveCleared;
+waveCleared = function () { _waveCleared452(); if (G && !G.atk && G.state === 'gap') applyBreak452(); };
+const _startMission452 = startMission;
+startMission = function (m, snap, side) { _startMission452(m, snap, side); if (G && !G.atk && G.state === 'pre') applyBreak452(); };
+const _updateBannerTimer452 = updateBannerTimer;
+updateBannerTimer = function () {
+  if (G && !G.atk && breakSetting452() === 'manual' && (G.state === 'gap' || G.state === 'pre')) {
+    const el = document.getElementById('bTimer'), go = document.getElementById('bGo');
+    if (el && el.textContent !== 'manual start') el.textContent = 'manual start';
+    if (go && go.textContent !== '') go.textContent = '';
+    return;
+  }
+  _updateBannerTimer452();
+  if (G && !G.atk) { const go = document.getElementById('bGo'); if (go && go.dataset.lbl452 !== '1') { go.dataset.lbl452 = '1'; } }
+};
+const _updateBanner452 = updateBanner;
+updateBanner = function () {
+  _updateBanner452();
+  if (!G || G.atk || !(G.state === 'gap' || G.state === 'pre')) return;
+  const go = bannerEl.querySelector('[data-a="go"]');
+  if (go) { const sp = go.querySelector('#bGo'); go.textContent = 'Start next wave now'; if (sp) go.appendChild(sp); else { const s = document.createElement('span'); s.id = 'bGo'; go.appendChild(s); } hudCache.bt = null; updateBannerTimer(); }
+};
+// countdown restarts in full after a study question is answered and closed
+const _finishQ452 = finishQ;
+finishQ = function () {
+  const had = !!QA;
+  _finishQ452();
+  if (had && G && !G.atk && (G.state === 'gap' || G.state === 'pre')) applyBreak452();
+};
+const _showScreen452 = showScreen;
+showScreen = function (s) {
+  _showScreen452(s);
+  if (s === 'settings' && !screenEl.querySelector('#setWaveBreak')) {
+    const d = document.createElement('div'); d.className = 'set'; d.id = 'setWaveBreak';
+    const cur = breakSetting452();
+    d.innerHTML = '<div class="lbl">Time between waves</div><div class="seg grow" style="flex-wrap:wrap">' + BREAK_OPTS452.map(([v, l]) => '<button class="' + (cur === v ? 'on' : '') + '" data-a="set" data-k="waveBreak" data-v="' + v + '">' + l + '</button>').join('') + '</div><div class="hint">Defense side. The countdown starts after any study question is closed. Manual waits until you tap Start next wave now.</div>';
+    const anchor = screenEl.querySelector('#setGfx') || screenEl.querySelector('.set');
+    if (anchor) anchor.after(d); else screenEl.appendChild(d);
+  }
+};
+Object.assign(window.__TD, { breakSetting: () => breakSetting452() });
+
+// ---------- v4.5.2b: progressive boss decay (setting + random wave buffs) and decay tag on the boss bar ----------
+const _startWave452b = startWave;
+startWave = function () {
+  const before = G ? G.state : null;
+  _startWave452b();
+  if (!G || G.atk || G.puzzle || before === 'wave' || G.state !== 'wave') return;
+  if (decayBase452() === 0) return;
+  if (decayBase452() + (G.decayBuff452 || 0) >= DECAY_CAP452) return;
+  if (Math.random() < DECAY_BUFF_CHANCE452) {
+    G.decayBuff452 = (G.decayBuff452 || 0) + 1;
+    floatText(4.5, 1.6, 'Boss decay buff! Now ' + decayPct452() + '% per loop', '#c084fc');
+    toast('Boss decay buff: ' + decayPct452() + '% per loop', '#c084fc');
+  }
+};
+const _draw452b = drawV4Overlay;
+drawV4Overlay = function () {
+  _draw452b();
+  const b = G && G.boss;
+  if (!b || !b.active || G.atk) return;
+  const dp = decayPct452();
+  const txt = 'Decay ' + dp + '%/loop';
+  ctx.save();
+  ctx.font = 'bold 10px system-ui'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  const tw = ctx.measureText(txt).width + 10;
+  ctx.fillStyle = 'rgba(0,0,0,.65)'; rr(ctx, 10, 26, tw, 13, 4); ctx.fill();
+  ctx.fillStyle = dp > 0 ? '#c084fc' : '#8f9dca'; ctx.fillText(txt, 15, 32.5);
+  ctx.restore();
+};
+const _showScreen452b = showScreen;
+showScreen = function (s) {
+  _showScreen452b(s);
+  if (s === 'settings' && !screenEl.querySelector('#setBossDecay')) {
+    const d = document.createElement('div'); d.className = 'set'; d.id = 'setBossDecay';
+    const cur = String(decayBase452());
+    d.innerHTML = '<div class="lbl">Boss decay per loop</div><div class="seg grow">' + DECAY_OPTS452.map(([v, l]) => '<button class="' + (cur === v ? 'on' : '') + '" data-a="set" data-k="bossDecay" data-v="' + v + '">' + l + '</button>').join('') + '</div>' +
+      '<div class="hint">Defense side. Each time a boss reaches your base and loops back, it loses this share of its max HP. In missions, some waves add a +1% buff, up to 10%. Daily Puzzles use the base rate only.</div>';
+    const anchor = screenEl.querySelector('#setWaveBreak');
+    if (anchor) anchor.after(d); else screenEl.appendChild(d);
+  }
+};
+Object.assign(window.__TD, { decayPct: () => decayPct452(), decayBase: () => decayBase452() });
+
+// ---------- v4.5.2: eye button on end screens (hide overlays for a clean screenshot) ----------
+let eyeHidden452 = false, eyeLayer452 = null;
+function eyeEligible452() {
+  if (!G || modalEl.hidden || G.state !== 'done') return false;
+  const h = modalCard.querySelector('h3'); const t = h ? h.textContent : '';
+  return /secured!|overrun!|Push repelled|Mission failed|Daily Puzzle solved!|Puzzle not solved/.test(t);
+}
+function addEye452() {
+  if (!eyeEligible452() || modalCard.querySelector('#eyeBtn452')) return;
+  const b = document.createElement('button'); b.id = 'eyeBtn452'; b.type = 'button';
+  b.setAttribute('aria-label', 'Hide this screen to view the battlefield'); b.title = 'View battlefield';
+  b.textContent = '\u{1F441}';
+  b.style.cssText = 'position:absolute;top:8px;right:8px;width:38px;height:38px;border-radius:50%;font-size:20px;line-height:1;padding:0;z-index:3';
+  if (getComputedStyle(modalCard).position === 'static') modalCard.style.position = 'relative';
+  modalCard.appendChild(b);
+}
+function hideForShot452() {
+  if (eyeHidden452) return;
+  eyeHidden452 = true;
+  modalEl.style.visibility = 'hidden';
+  const els = [document.getElementById('toast'), document.getElementById('banner'), document.getElementById('updBar'), document.getElementById('hud'), document.querySelector('header')];
+  for (const el of new Set(els)) if (el) { el.dataset.eyeVis452 = el.style.visibility; el.style.visibility = 'hidden'; }
+  eyeLayer452 = document.createElement('div'); eyeLayer452.id = 'eyeLayer452';
+  eyeLayer452.style.cssText = 'position:fixed;inset:0;z-index:9999;background:transparent';
+  eyeLayer452.addEventListener('pointerdown', (ev) => { ev.preventDefault(); ev.stopPropagation(); restoreFromShot452(); }, true);
+  document.body.appendChild(eyeLayer452);
+}
+function restoreFromShot452() {
+  if (!eyeHidden452) return;
+  eyeHidden452 = false;
+  modalEl.style.visibility = '';
+  for (const el of document.querySelectorAll('[data-eye-vis452]')) { el.style.visibility = el.dataset.eyeVis452 || ''; delete el.dataset.eyeVis452; }
+  if (eyeLayer452) { eyeLayer452.remove(); eyeLayer452 = null; }
+}
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest && ev.target.closest('#eyeBtn452');
+  if (!b) return;
+  ev.preventDefault(); ev.stopPropagation();
+  hideForShot452();
+}, true);
+const _showResults452e = showResults;
+showResults = function () { _showResults452e(); addEye452(); };
+const _openModal452e = openModal;
+openModal = function (html, handler) { restoreFromShot452(); _openModal452e(html, handler); addEye452(); };
+Object.assign(window.__TD, { eyeHidden: () => eyeHidden452 });
+
+// ---------- v4.5.2: Android back cannot dismiss an open study question ----------
+// While a question is open, a guard history entry sits on top. Back pops it, and the guard puts it back.
+let qGuard452 = false;
+function qOpen452() { return !!QA && !modalEl.hidden; }
+function armBackGuard452() {
+  if (qGuard452 || !qOpen452()) return;
+  try { history.pushState({ tdQGuard452: 1 }, ''); qGuard452 = true; } catch (e) { /* history unavailable */ }
+}
+window.addEventListener('popstate', () => {
+  if (!qGuard452) return;
+  if (qOpen452()) { try { history.pushState({ tdQGuard452: 1 }, ''); } catch (e) { /* ignore */ } }
+  else qGuard452 = false;
+});
+const _askQuestion452b = askQuestion;
+askQuestion = function (opts, cb) { _askQuestion452b(opts, cb); armBackGuard452(); };
+const _finishQ452b = finishQ;
+finishQ = function () {
+  _finishQ452b();
+  if (qGuard452 && !qOpen452()) {
+    qGuard452 = false;
+    // drop the guard entry without leaving the page, unless something already replaced it
+    if (history.state && history.state.tdQGuard452) { try { history.back(); } catch (e) { /* ignore */ } }
+  }
+};
+Object.assign(window.__TD, { qOpen: () => qOpen452(), backGuard: () => qGuard452 });
 
 async function boot() {
   await loadSave();

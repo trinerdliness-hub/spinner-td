@@ -1,4 +1,4 @@
-# Spinner TD v4.5.1
+# Spinner TD v4.5.2
 
 Ad-free, offline PWA tower defense with collectible hero cards, rotating weekly themes, and play on either side (Hero = defend, Zombie = attack). Plain HTML5 Canvas 2D, no libraries, no build step.
 
@@ -28,6 +28,17 @@ Ad-free, offline PWA tower defense with collectible hero cards, rotating weekly 
 5. v4.4: all 16 heroes redrawn in a toy style (big glossy heads, outlines, distinct hats, hair and props), cached sprites, idle blink, and a ULT pose with a sunburst on the battlefield badge; enemies and bosses in both themes get thick outlines and glossy shading; three new original chiptune tracks (overworld, cave, calm home) rotated by mission.
 6. v4.5: Study Blitz "Review missed" mode that drills only questions you got wrong before, filtered by your Study focus, with an empty state that offers a normal Blitz; wrong answers in any Blitz mode join the missed list, and a question leaves it after 2 correct answers in a row; 133 new A+ and Network+ questions (315 to 448). Cache: spinner-td-v4-5.
 7. v4.5.1: accuracy audit of the 315 older study questions: fixed one wrong explanation, two ambiguous stems and one invalid distractor, and corrected objective codes to the current exam outlines (IDs unchanged, so saved progress is kept). Change log: ../review/v451-audit.md. Cache: spinner-td-v4-5-1.
+
+## What's new in v4.5.2
+1. Leaked enemies (defense side) go back to the start of the path with their current HP and cleared slows, stuns and burns. They still cost lives each time, and a wave ends only when every enemy is killed.
+2. A boss that reaches your base loops back instead of leaving, so a mission can't be won while the boss is alive. Its first breach costs 10 lives; each later loop costs 1 life, and reaching the base cracks its shield.
+3. Boss decay: each time a boss loops back it loses a share of its max HP. The new Settings option "Boss decay per loop" sets the base rate: 1%, 2%, 3% or Off (default 1%). In missions, some waves add a +1% buff, up to 10% in total. Daily Puzzles use the base rate only. A tag under the boss HP bar shows the current decay, and a boss that reaches 0 HP dies.
+4. Study questions are mandatory: there is no skip, and the Android back button can't close an open question.
+5. New Settings option "Time between waves": 10s, 20s, 30s, 45s or Manual (default 20s). The countdown starts after any study question is closed, and "Start next wave now" starts the next wave early.
+6. Daily Puzzle starting budget raised from 420 to 620 coins.
+7. Eye button on the win and loss screens: hides the screen and overlays so the finished battlefield shows for a screenshot. Tap anywhere to bring the screen back.
+8. Settings toggles now all read On | Off, and Sound and Haptics are separate rows in the pause menu.
+9. Cache: spinner-td-v4-5-2.
 
 ## Run locally
     cd /workspace/game/app && python3 -m http.server 8000
