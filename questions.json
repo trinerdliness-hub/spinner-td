@@ -386,7 +386,7 @@
       "exam": "Network+",
       "examCode": "N10-009",
       "objective": "1.4",
-      "question": "Ping and traceroute use which protocol, which has no port number?",
+      "question": "Ping and Windows tracert use which protocol, which has no port number?",
       "choices": [
         "TCP",
         "UDP",
@@ -394,7 +394,7 @@
         "ICMP"
       ],
       "answerIndex": 3,
-      "explanation": "Ping and traceroute use ICMP, a Layer 3 helper protocol that is not TCP or UDP, so there is no ICMP port.",
+      "explanation": "Ping and Windows tracert use ICMP, a Layer 3 helper protocol that is not TCP or UDP, so there is no ICMP port. Linux traceroute sends UDP probes by default.",
       "difficulty": 1,
       "tags": [
         "nd1"
@@ -645,7 +645,7 @@
       "id": "N10-009-1.5-0033",
       "exam": "Network+",
       "examCode": "N10-009",
-      "objective": "1.5",
+      "objective": "1.6",
       "question": "In a spine-and-leaf data center fabric, which switches do servers connect to?",
       "choices": [
         "Spine switches",
@@ -665,7 +665,7 @@
       "id": "N10-009-1.5-0034",
       "exam": "Network+",
       "examCode": "N10-009",
-      "objective": "1.5",
+      "objective": "2.4",
       "question": "What is the intermediate distribution closet on a floor called, as opposed to the main equipment room (MDF)?",
       "choices": [
         "SFP",
@@ -1085,7 +1085,7 @@
       "id": "N10-009-1.6-0055",
       "exam": "Network+",
       "examCode": "N10-009",
-      "objective": "1.6",
+      "objective": "3.4",
       "question": "What is the correct order of the DHCP handshake (DORA)?",
       "choices": [
         "Discover, Request, Offer, Acknowledge",
@@ -1105,7 +1105,7 @@
       "id": "N10-009-1.6-0056",
       "exam": "Network+",
       "examCode": "N10-009",
-      "objective": "1.6",
+      "objective": "3.4",
       "question": "Which DNS record maps a name to an IPv6 address?",
       "choices": [
         "A",
@@ -1125,7 +1125,7 @@
       "id": "N10-009-1.6-0057",
       "exam": "Network+",
       "examCode": "N10-009",
-      "objective": "1.6",
+      "objective": "3.4",
       "question": "Which DNS record identifies the mail server for a domain?",
       "choices": [
         "MX",
@@ -1145,7 +1145,7 @@
       "id": "N10-009-1.6-0058",
       "exam": "Network+",
       "examCode": "N10-009",
-      "objective": "1.6",
+      "objective": "3.4",
       "question": "Which DNS record is used for reverse lookups (IP to name)?",
       "choices": [
         "A",
@@ -1165,7 +1165,7 @@
       "id": "N10-009-1.6-0059",
       "exam": "Network+",
       "examCode": "N10-009",
-      "objective": "1.6",
+      "objective": "2.1",
       "question": "Which routing protocol is the exterior protocol of the internet, used between autonomous systems?",
       "choices": [
         "BGP",
@@ -1185,7 +1185,7 @@
       "id": "N10-009-1.6-0060",
       "exam": "Network+",
       "examCode": "N10-009",
-      "objective": "1.6",
+      "objective": "2.1",
       "question": "When a router has several matching routes, which one does it prefer?",
       "choices": [
         "The least specific (shortest prefix)",
@@ -1205,7 +1205,7 @@
       "id": "N10-009-1.6-0061",
       "exam": "Network+",
       "examCode": "N10-009",
-      "objective": "1.6",
+      "objective": "2.1",
       "question": "Many private hosts share one public IP address, distinguished by port numbers. What is this called?",
       "choices": [
         "PAT (NAT overload)",
@@ -1225,7 +1225,7 @@
       "id": "N10-009-5.2-0062",
       "exam": "Network+",
       "examCode": "N10-009",
-      "objective": "5.2",
+      "objective": "5.3",
       "question": "A new VLAN's hosts all get 169.254.x.x addresses while other VLANs get leases fine. What is a likely missing piece for that VLAN?",
       "choices": [
         "A DNS MX record",
@@ -1365,7 +1365,7 @@
       "id": "N10-009-5.4-0069",
       "exam": "Network+",
       "examCode": "N10-009",
-      "objective": "5.4",
+      "objective": "5.3",
       "question": "A host can reach devices in its local VLAN but not the internet. Which of these is a likely cause?",
       "choices": [
         "Wrong or missing default gateway",
@@ -1386,7 +1386,7 @@
       "exam": "Network+",
       "examCode": "N10-009",
       "objective": "1.7",
-      "question": "Are hosts 192.168.1.100/24 and 192.168.1.200/25 in the same subnet?",
+      "question": "Are hosts 192.168.1.100/25 and 192.168.1.200/25 in the same subnet?",
       "choices": [
         "Yes, both are in 192.168.1.0",
         "No, they are in different /25 networks",
@@ -1394,7 +1394,7 @@
         "No, because one is private and one is public"
       ],
       "answerIndex": 1,
-      "explanation": "Apply the stricter /25 mask to both hosts. /25 splits the last octet at 128: .100 is in the .0-.127 subnet, and .200 is in the .128-.255 subnet. They are in different subnets, so they need a router to talk.",
+      "explanation": "Both hosts use /25, which splits the last octet at 128: .100 is in the .0–.127 subnet and .200 is in the .128–.255 subnet. They are in different subnets, so they need a router to talk.",
       "difficulty": 3,
       "tags": [
         "nd1"
@@ -1505,7 +1505,7 @@
       "id": "220-1201-3.3-0006",
       "exam": "A+",
       "examCode": "220-1201",
-      "objective": "3.3",
+      "objective": "3.5",
       "question": "A PCIe Gen 4 card is installed in a Gen 3 slot. At what speed does the link run?",
       "choices": [
         "Gen 4",
@@ -1769,7 +1769,7 @@
       "question": "Which type of hypervisor runs directly on the hardware (bare metal)?",
       "choices": [
         "Type 2",
-        "Type 3",
+        "Virtual switch",
         "Type 1",
         "Container"
       ],
@@ -1865,7 +1865,7 @@
       "id": "220-1202-1.1-0001",
       "exam": "A+",
       "examCode": "220-1202",
-      "objective": "1.1",
+      "objective": "1.9",
       "question": "Which Linux command prints your current working directory?",
       "choices": [
         "ls",
@@ -1945,7 +1945,7 @@
       "id": "220-1202-2.1-0005",
       "exam": "A+",
       "examCode": "220-1202",
-      "objective": "2.1",
+      "objective": "1.9",
       "question": "What permissions does chmod 644 give?",
       "choices": [
         "rw-r--r--",
@@ -1965,7 +1965,7 @@
       "id": "220-1202-2.1-0006",
       "exam": "A+",
       "examCode": "220-1202",
-      "objective": "2.1",
+      "objective": "1.9",
       "question": "Which permission string does chmod 755 set?",
       "choices": [
         "rwxr-xr-x",
@@ -1985,7 +1985,7 @@
       "id": "220-1202-1.1-0007",
       "exam": "A+",
       "examCode": "220-1202",
-      "objective": "1.1",
+      "objective": "1.9",
       "question": "Which Linux file holds password hashes and is tightly permissioned?",
       "choices": [
         "/etc/shadow",
@@ -2005,7 +2005,7 @@
       "id": "220-1202-1.1-0008",
       "exam": "A+",
       "examCode": "220-1202",
-      "objective": "1.1",
+      "objective": "1.9",
       "question": "Which Linux file controls which filesystems mount at boot?",
       "choices": [
         "/etc/resolv.conf",
@@ -2025,7 +2025,7 @@
       "id": "220-1202-1.6-0009",
       "exam": "A+",
       "examCode": "220-1202",
-      "objective": "1.6",
+      "objective": "1.4",
       "question": "Which Windows tool shows Application, System, and Security logs?",
       "choices": [
         "Device Manager",
@@ -2045,7 +2045,7 @@
       "id": "220-1202-1.6-0010",
       "exam": "A+",
       "examCode": "220-1202",
-      "objective": "1.6",
+      "objective": "1.4",
       "question": "Which Windows tool shows drivers, devices with yellow warning icons, and disabled devices?",
       "choices": [
         "Device Manager",
@@ -2065,7 +2065,7 @@
       "id": "220-1202-1.3-0011",
       "exam": "A+",
       "examCode": "220-1202",
-      "objective": "1.3",
+      "objective": "1.5",
       "question": "Which command checks and repairs protected Windows system files?",
       "choices": [
         "chkdsk",
@@ -2085,7 +2085,7 @@
       "id": "220-1202-1.6-0012",
       "exam": "A+",
       "examCode": "220-1202",
-      "objective": "1.6",
+      "objective": "1.4",
       "question": "Which Windows tool is used for partitions, new disks, and drive letters?",
       "choices": [
         "Device Manager",
@@ -2325,7 +2325,7 @@
       "id": "220-1201-3.2-0024",
       "exam": "A+",
       "examCode": "220-1201",
-      "objective": "3.2",
+      "objective": "3.3",
       "question": "A program's unsaved work is lost when you restart, but files saved to Documents remain. Where was the unsaved work most likely held?",
       "choices": [
         "RAM",
@@ -2514,7 +2514,7 @@
         "Both ends the same"
       ],
       "answerIndex": 0,
-      "explanation": "'All People Seem To Need Data Processing' runs 7 to 1. 'Please Do Not Throw Sausage Pizza Away' runs 1 to 7, and 'Don't Some People Fear Birthdays' is the encapsulation order.",
+      "explanation": "'All People Seem To Need Data Processing' runs 7 to 1. 'Please Do Not Throw Sausage Pizza Away' runs 1 to 7. For encapsulation order, 'Do Some People Fear Birthdays' stands for Data, Segments, Packets, Frames, Bits.",
       "difficulty": 2,
       "tags": [
         "v4"
@@ -4285,7 +4285,7 @@
       "id": "N10-009-5.4-0165",
       "exam": "Network+",
       "examCode": "N10-009",
-      "objective": "5.4",
+      "objective": "5.3",
       "question": "Two hosts on the same switch cannot talk. Which is a possible cause?",
       "choices": [
         "They have different screen resolutions",
@@ -5605,7 +5605,7 @@
       "id": "220-1202-2.1-0044",
       "exam": "A+",
       "examCode": "220-1202",
-      "objective": "2.1",
+      "objective": "1.9",
       "question": "Which command changes the owner of a file?",
       "choices": [
         "chmod",
@@ -5625,7 +5625,7 @@
       "id": "220-1202-2.1-0045",
       "exam": "A+",
       "examCode": "220-1202",
-      "objective": "2.1",
+      "objective": "1.9",
       "question": "Which command is the usual way to run one command with root privileges without switching to the root account?",
       "choices": [
         "sudo",
@@ -5645,7 +5645,7 @@
       "id": "220-1202-2.1-0046",
       "exam": "A+",
       "examCode": "220-1202",
-      "objective": "2.1",
+      "objective": "1.9",
       "question": "In chmod numeric permissions, what value does execute (x) have?",
       "choices": [
         "2",
@@ -5665,7 +5665,7 @@
       "id": "220-1202-2.1-0047",
       "exam": "A+",
       "examCode": "220-1202",
-      "objective": "2.1",
+      "objective": "1.9",
       "question": "What does chmod 644 mean for the file owner?",
       "choices": [
         "Read only",
@@ -6185,7 +6185,7 @@
       "id": "220-1202-2.1-0073",
       "exam": "A+",
       "examCode": "220-1202",
-      "objective": "2.1",
+      "objective": "2.10",
       "question": "Which router security step is recommended for a SOHO network?",
       "choices": [
         "Keep the default admin password",

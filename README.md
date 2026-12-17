@@ -1,4 +1,4 @@
-# Spinner TD v4.5.0
+# Spinner TD v4.5.1
 
 Ad-free, offline PWA tower defense with collectible hero cards, rotating weekly themes, and play on either side (Hero = defend, Zombie = attack). Plain HTML5 Canvas 2D, no libraries, no build step.
 
@@ -27,6 +27,7 @@ Ad-free, offline PWA tower defense with collectible hero cards, rotating weekly 
 4. v4.3.1: overlap fixes (board canvas vs. panel layout, napalm patch timing).
 5. v4.4: all 16 heroes redrawn in a toy style (big glossy heads, outlines, distinct hats, hair and props), cached sprites, idle blink, and a ULT pose with a sunburst on the battlefield badge; enemies and bosses in both themes get thick outlines and glossy shading; three new original chiptune tracks (overworld, cave, calm home) rotated by mission.
 6. v4.5: Study Blitz "Review missed" mode that drills only questions you got wrong before, filtered by your Study focus, with an empty state that offers a normal Blitz; wrong answers in any Blitz mode join the missed list, and a question leaves it after 2 correct answers in a row; 133 new A+ and Network+ questions (315 to 448). Cache: spinner-td-v4-5.
+7. v4.5.1: accuracy audit of the 315 older study questions: fixed one wrong explanation, two ambiguous stems and one invalid distractor, and corrected objective codes to the current exam outlines (IDs unchanged, so saved progress is kept). Change log: ../review/v451-audit.md. Cache: spinner-td-v4-5-1.
 
 ## Run locally
     cd /workspace/game/app && python3 -m http.server 8000
