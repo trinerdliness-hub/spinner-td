@@ -1,4 +1,4 @@
-# Spinner TD v4.5.2
+# Spinner TD v4.5.3
 
 Ad-free, offline PWA tower defense with collectible hero cards, rotating weekly themes, and play on either side (Hero = defend, Zombie = attack). Plain HTML5 Canvas 2D, no libraries, no build step.
 
@@ -39,6 +39,11 @@ Ad-free, offline PWA tower defense with collectible hero cards, rotating weekly 
 7. Eye button on the win and loss screens: hides the screen and overlays so the finished battlefield shows for a screenshot. Tap anywhere to bring the screen back.
 8. Settings toggles now all read On | Off, and Sound and Haptics are separate rows in the pause menu.
 9. Cache: spinner-td-v4-5-2.
+
+## What's new in v4.5.3
+1. When a mission ends in a win or loss, the field is cleared of enemies, shots and floating texts, so nothing stale shows behind the end screen or in the eye view.
+2. The eye button on the win, loss and puzzle end screens now closes any open tower panel, hides the end card and the bottom tray, and shows a slim strip at the top: Victory or Defeat, map name, day or puzzle date, lives left, kills, version and the local date and time. Tap anywhere to bring the screen back.
+3. Cache: spinner-td-v4-5-3.
 
 ## Run locally
     cd /workspace/game/app && python3 -m http.server 8000

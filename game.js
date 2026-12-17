@@ -5,7 +5,7 @@
 (function () {
 // ============================================================ constants & data
 const SAVE_VER = 4, COLS = 9, ROWS = 12, STEP = 1 / 60, DAY_MS = 86400000;
-const APP_VERSION = '4.5.2', BACKUP_SLOTS = 5, BACKUP_MIN_GAP = 10 * 60000;
+const APP_VERSION = '4.5.3', BACKUP_SLOTS = 5, BACKUP_MIN_GAP = 10 * 60000;
 const SRS_DAYS = [1, 3, 7, 14], MASTER_DAYS = 30;
 const DPR = Math.min(2, window.devicePixelRatio || 1);
 const CHARGE_CAP = 20, CHARGE_MAX_T = 5, OD_BASE = 5;
@@ -5016,7 +5016,7 @@ const _showResults452e = showResults;
 showResults = function () { _showResults452e(); addEye452(); };
 const _openModal452e = openModal;
 openModal = function (html, handler) { restoreFromShot452(); _openModal452e(html, handler); addEye452(); };
-Object.assign(window.__TD, { eyeHidden: () => eyeHidden452 });
+Object.assign(window.__TD, { eyeHidden: () => eyeHidden452, activeEnemies: () => enemies.filter((e) => e.active).length });
 
 // ---------- v4.5.2: Android back cannot dismiss an open study question ----------
 // While a question is open, a guard history entry sits on top. Back pops it, and the guard puts it back.
@@ -5043,6 +5043,54 @@ finishQ = function () {
   }
 };
 Object.assign(window.__TD, { qOpen: () => qOpen452(), backGuard: () => qGuard452 });
+
+// ---------- v4.5.3: clear the field when a level ends (no stale enemies behind the end screen or eye view) ----------
+const _endMission453 = endMission;
+endMission = function (won) {
+  _endMission453(won);
+  if (!G) return;
+  for (const e of enemies) e.active = false;
+  for (const s of shots) s.active = false;
+  for (const t of texts) t.active = false;
+  G.boss = null;
+  if (G.arcs) G.arcs.length = 0;
+};
+// ---------- v4.5.3: eye view shows a slim result strip ----------
+let eyeStrip453 = null;
+function eyeStripHtml453() {
+  const won = !!(typeof R !== 'undefined' && R && R.won);
+  const h3 = modalCard.querySelector('h3'); const title = h3 ? h3.textContent : '';
+  const victory = /solved!|secured!|overrun!/.test(title) || won;
+  const puzzle = G.puzzle ? (G.m.puzzleDay || G.puzzle.key || '') : '';
+  const when = puzzle ? 'Puzzle ' + puzzle : 'Day ' + G.m.day;
+  const kills = G.kills || 0;
+  const now = new Date();
+  const stamp = now.toLocaleDateString() + ' ' + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  return '<b style="color:' + (victory ? '#5dff9b' : '#ff5d7a') + '">' + (victory ? 'Victory' : 'Defeat') + '</b>' +
+    '<span>' + esc(G.m.name) + '</span><span>' + esc(when) + '</span>' +
+    '<span>Lives ' + Math.max(0, G.lives | 0) + '</span><span>Kills ' + kills + '</span>' +
+    '<span>v' + APP_VERSION + '</span><span>' + esc(stamp) + '</span>';
+}
+function showEyeStrip453() {
+  eyeStrip453 = document.createElement('div'); eyeStrip453.id = 'eyeStrip453';
+  eyeStrip453.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9998;display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center;align-items:center;padding:6px 8px;font:bold 12px system-ui;color:#e6ecff;background:rgba(5,8,24,.82);border-bottom:1px solid rgba(120,160,255,.35);pointer-events:none';
+  eyeStrip453.innerHTML = eyeStripHtml453();
+  document.body.appendChild(eyeStrip453);
+}
+const _hideForShot453 = hideForShot452;
+hideForShot452 = function () {
+  if (eyeHidden452) return;
+  if (G) { G.sel = null; G.selTower = null; G.armed = null; G.aimSuper = null; }
+  _hideForShot453();
+  const panel = document.getElementById('panel');
+  if (panel) { panel.dataset.eyeVis452 = panel.style.visibility; panel.style.visibility = 'hidden'; }
+  showEyeStrip453();
+};
+const _restoreFromShot453 = restoreFromShot452;
+restoreFromShot452 = function () {
+  _restoreFromShot453();
+  if (eyeStrip453) { eyeStrip453.remove(); eyeStrip453 = null; }
+};
 
 async function boot() {
   await loadSave();
