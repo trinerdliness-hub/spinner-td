@@ -19,7 +19,15 @@
       "tags": [
         "nd1"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "Think of the layer where switches live and hardware addresses steer frames across one LAN.",
+      "deepExplanation": "Devices on the same local segment do not need an IP router to talk; they stamp each chunk of data with burned-in hardware (MAC) addresses inside a frame. Switches read those MAC addresses at Layer 2 to forward traffic out the exact right port.",
+      "wrongReasons": [
+        "Layer 1 (Physical) only moves raw bits as voltage, light, or radio waves—no frames or MACs.",
+        "Layer 3 (Network) routes packets between different subnets using logical IP addresses, not MACs.",
+        "",
+        "Layer 4 (Transport) manages end-to-end TCP/UDP ports and sessions, not local hardware framing."
+      ]
     },
     {
       "id": "N10-009-1.1-0002",
@@ -39,7 +47,15 @@
       "tags": [
         "nd1"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "If you can physically unplug it, bend it, or drop it on the data center floor, you know the layer.",
+      "deepExplanation": "Every network conversation ultimately becomes pulses of light, electricity, or radio waves traveling through real hardware. Transceivers (SFPs), fiber jumpers, and copper cables all live at Layer 1, so fixing them restores the physical signal path.",
+      "wrongReasons": [
+        "Layer 2 (Data Link) deals with MAC addresses and switch frames once a working physical link exists.",
+        "Layer 3 (Network) handles IP addressing and routing logic, not broken glass or optics.",
+        "Layer 7 (Application) is user-facing software like HTTP or DNS—way above the cable tray.",
+        ""
+      ]
     },
     {
       "id": "N10-009-1.1-0003",
@@ -59,7 +75,15 @@
       "tags": [
         "nd1"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "Think of the postal zip code layer: routers check logical addresses to hop between networks.",
+      "deepExplanation": "MAC addresses only work inside one local broadcast domain, so moving data across subnets requires logical IP addresses. Layer 3 (Network) wraps data in IP packets and lets routers pick the best path from network to network.",
+      "wrongReasons": [
+        "Layer 2 (Data Link) forwards frames locally using MAC addresses, not across subnets.",
+        "Layer 4 (Transport) handles TCP/UDP ports and reliability between applications, not inter-network routing.",
+        "Layer 5 (Session) opens and maintains logical app conversations, not IP packet forwarding.",
+        ""
+      ]
     },
     {
       "id": "N10-009-1.1-0004",
@@ -79,7 +103,15 @@
       "tags": [
         "nd1"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "This middleman layer decides whether to send a receipt-tracked parcel or toss it fast with no receipt.",
+      "deepExplanation": "An IP address gets traffic to the right machine, but a server runs dozens of services at once. Layer 4 (Transport) adds port numbers to hand data to the right app and chooses TCP (reliable) or UDP (fast, connectionless).",
+      "wrongReasons": [
+        "Layer 3 (Network) delivers packets to the destination IP host, not to specific port numbers.",
+        "",
+        "Layer 5 (Session) manages dialogue state above the transport pipe, not TCP/UDP port multiplexing.",
+        "Layer 7 (Application) defines app protocols like HTTP or SMTP, while ports themselves sit at Layer 4."
+      ]
     },
     {
       "id": "N10-009-1.1-0005",
@@ -99,7 +131,15 @@
       "tags": [
         "nd1"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "Think of the polite protocol that shakes hands first and resends any missing pieces.",
+      "deepExplanation": "When every byte matters—like a web page or file download—you need delivery guarantees. TCP performs a three-way handshake, numbers every segment, and retransmits lost packets so data arrives intact and in order.",
+      "wrongReasons": [
+        "UDP is connectionless and best-effort; it skips handshakes and never resends dropped packets.",
+        "",
+        "ICMP is a Layer 3 diagnostic/control protocol (used by ping), not a Layer 4 transport protocol.",
+        "ARP resolves IPv4 addresses to local MAC addresses at Layer 2/3, not end-to-end transport."
+      ]
     },
     {
       "id": "N10-009-1.1-0006",
@@ -119,7 +159,15 @@
       "tags": [
         "nd1"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "Think of a translator wrapping a gift: formatting, encrypting, and shrinking data before handoff.",
+      "deepExplanation": "Different systems store text, media, and encrypted payloads in different formats. Layer 6 (Presentation) acts as the translator—handling character encoding, compression, and TLS encryption—so Layer 7 apps can read the data cleanly.",
+      "wrongReasons": [
+        "Layer 5 (Session) opens, maintains, and closes conversations, rather than formatting or encrypting data.",
+        "Layer 7 (Application) provides the network service to user software, not lower-level encoding/compression.",
+        "Layer 4 (Transport) handles TCP/UDP ports and reliable delivery, not payload syntax or encryption.",
+        ""
+      ]
     },
     {
       "id": "N10-009-1.1-0007",
@@ -139,7 +187,15 @@
       "tags": [
         "nd1"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "Picture a receptionist tracking who is currently on a call and hanging up cleanly when done.",
+      "deepExplanation": "Long-running interactions like remote logins or database connections need a way to open, checkpoint, and tear down the dialogue. Layer 5 (Session) manages that conversation state so apps can resume or close cleanly.",
+      "wrongReasons": [
+        "Layer 6 (Presentation) handles data formatting, encryption, and compression—not session lifecycle.",
+        "Layer 3 (Network) routes IP packets hop by hop with no awareness of app sessions.",
+        "",
+        "Layer 7 (Application) is the user-facing protocol itself (like HTTP), sitting above session management."
+      ]
     },
     {
       "id": "N10-009-1.1-0008",
@@ -159,7 +215,15 @@
       "tags": [
         "nd1"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "Remember the encapsulation ladder from top to bottom: Data -> Segment -> Packet -> ??? -> Bits.",
+      "deepExplanation": "As data travels down the OSI stack, each layer wraps it with its own header. When Layer 2 adds source and destination MAC addresses (plus a trailer FCS for error checking), the resulting unit is called a frame.",
+      "wrongReasons": [
+        "A Packet is the Layer 3 unit created when an IP header is added.",
+        "A Segment is the Layer 4 unit created when TCP adds its transport header.",
+        "",
+        "A Datagram is the Layer 4 unit used by UDP (and sometimes used generically for IP packets)."
+      ]
     },
     {
       "id": "N10-009-1.1-0009",
@@ -179,7 +243,15 @@
       "tags": [
         "nd1"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "The streamlined 4-layer TCP/IP model squishes the bottom two OSI layers into one hardware-facing bucket.",
+      "deepExplanation": "The TCP/IP model groups networking into 4 practical layers instead of 7. Its bottom layer—Network Access (or Link)—combines OSI Layer 1 (cables/signals) and Layer 2 (Ethernet/Wi-Fi framing and MAC addresses).",
+      "wrongReasons": [
+        "",
+        "The TCP/IP Internet layer maps to OSI Layer 3 (IP addressing and routing).",
+        "The TCP/IP Transport layer maps to OSI Layer 4 (TCP and UDP).",
+        "The TCP/IP Application layer combines OSI Layers 5, 6, and 7."
+      ]
     },
     {
       "id": "N10-009-1.1-0010",
@@ -199,7 +271,15 @@
       "tags": [
         "nd1"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "Local neighbors answer just fine, so the cable and switch work—the break is at the subnet border.",
+      "deepExplanation": "When same-VLAN pings succeed, your physical link (L1) and local switching (L2) are already healthy. Crossing to another subnet requires a valid IP mask, default gateway, and routing table—squarely Layer 3.",
+      "wrongReasons": [
+        "Layer 1 (Physical) is already working since you can ping other servers on the same VLAN.",
+        "Layer 2 (Data Link) is already forwarding local frames inside the VLAN without trouble.",
+        "",
+        "Layer 7 (Application) is too high; basic IP reachability to the gateway fails before any app runs."
+      ]
     },
     {
       "id": "N10-009-1.4-0011",
@@ -219,7 +299,15 @@
       "tags": [
         "nd1"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "Right next door to insecure Telnet (23), this secure shell port is one number lower.",
+      "deepExplanation": "SSH (Secure Shell) encrypts remote command-line logins and tunnels file transfers (SFTP/SCP) so passwords never fly in cleartext. It listens on TCP port 22 by default—one of the highest-yield CompTIA ports to know cold.",
+      "wrongReasons": [
+        "Port 23 is Telnet, the unencrypted legacy remote shell.",
+        "",
+        "Port 443 is HTTPS for encrypted web traffic.",
+        "Port 25 is SMTP for server-to-server email delivery."
+      ]
     },
     {
       "id": "N10-009-1.4-0012",
@@ -239,7 +327,15 @@
       "tags": [
         "nd1"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "This old-school remote terminal sends every keystroke—including your password—in plain text.",
+      "deepExplanation": "Telnet (TCP 23) was built in the early internet era before encryption was standard, so anyone sniffing the wire can read your credentials. Modern admins disable Telnet and use SSH (TCP 22) instead.",
+      "wrongReasons": [
+        "SSH encrypts remote shell traffic on TCP port 22.",
+        "",
+        "HTTPS encrypts web browsing over TLS on TCP port 443.",
+        "SFTP encrypts file transfers over SSH on TCP port 22."
+      ]
     },
     {
       "id": "N10-009-1.4-0013",
@@ -259,7 +355,15 @@
       "tags": [
         "nd1"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "The internet's phonebook turns names into IPs on a classic two-digit port in the 50s.",
+      "deepExplanation": "DNS (Domain Name System) translates human-friendly domain names like example.com into IP addresses. Standard client queries use UDP port 53 for speed, while zone transfers and huge responses use TCP port 53.",
+      "wrongReasons": [
+        "Port 67 is used by DHCP servers assigning IP addresses.",
+        "Port 123 is NTP for network clock synchronization.",
+        "Port 161 is SNMP for querying monitored devices.",
+        ""
+      ]
     },
     {
       "id": "N10-009-1.4-0014",
@@ -279,7 +383,15 @@
       "tags": [
         "nd1"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "DHCP uses a back-to-back pair in the late 60s: one for the server, the next for the client.",
+      "deepExplanation": "When a fresh device boots without an IP, it broadcasts a DHCP Discover to UDP port 67 (server), and the server replies to UDP port 68 (client). Remember '67 Server, 68 Client.'",
+      "wrongReasons": [
+        "",
+        "Port 53 is DNS; port 54 is not a standard DHCP port.",
+        "Ports 161 and 162 belong to SNMP queries and traps.",
+        "Ports 20 and 21 are TCP ports used by FTP data and control."
+      ]
     },
     {
       "id": "N10-009-1.4-0015",
@@ -299,7 +411,15 @@
       "tags": [
         "nd1"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "Clock sync runs on a low three-digit UDP port in the 120s—think of a simple ascending sequence.",
+      "deepExplanation": "NTP (Network Time Protocol) keeps logs, Kerberos authentication tickets, and certificates synchronized across every server and switch. It runs on UDP port 123.",
+      "wrongReasons": [
+        "",
+        "Port 53 is DNS for name resolution.",
+        "Port 161 is SNMP for device monitoring queries.",
+        "Port 80 is unencrypted HTTP web traffic."
+      ]
     },
     {
       "id": "N10-009-1.4-0016",
@@ -319,7 +439,15 @@
       "tags": [
         "nd1"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "SNMP uses two adjacent ports: the lower one polls, and the higher one yells alerts ('traps').",
+      "deepExplanation": "In SNMP monitoring, the manager polls agents on UDP 161, while agents proactively push urgent alerts—called traps—back to the manager on UDP 162. Think '162 traps you!'",
+      "wrongReasons": [
+        "UDP 161 is for SNMP manager-to-agent queries (GET/SET), not traps.",
+        "",
+        "UDP 514 is Syslog for centralized log messages.",
+        "UDP 123 is NTP for clock synchronization."
+      ]
     },
     {
       "id": "N10-009-1.4-0017",
@@ -339,7 +467,15 @@
       "tags": [
         "nd1"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "Four digits starting with 33—the classic Windows remote desktop port admins guard behind VPNs.",
+      "deepExplanation": "RDP (Remote Desktop Protocol) lets you control a Windows graphical desktop over the network on TCP/UDP port 3389. Because attackers constantly scan for it, RDP should stay behind a VPN or gateway.",
+      "wrongReasons": [
+        "Port 22 is SSH for encrypted command-line access.",
+        "Port 445 is SMB for Windows file and printer sharing.",
+        "Port 5900 is VNC (Virtual Network Computing), not Windows RDP.",
+        ""
+      ]
     },
     {
       "id": "N10-009-1.4-0018",
@@ -359,7 +495,15 @@
       "tags": [
         "nd1"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "Windows shared folders and network printers live on a 400-series port just two above HTTPS.",
+      "deepExplanation": "SMB (Server Message Block) powers Windows file shares, mapped drives, and Active Directory SYSVOL access directly over TCP port 445. Blocking TCP 445 at the perimeter is a classic security rule.",
+      "wrongReasons": [
+        "",
+        "Port 389 is unencrypted LDAP directory queries.",
+        "Port 443 is HTTPS encrypted web traffic.",
+        "Port 143 is unencrypted IMAP email retrieval."
+      ]
     },
     {
       "id": "N10-009-1.4-0019",
@@ -379,7 +523,15 @@
       "tags": [
         "nd2"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "The routing glue of the internet peers over a 170s TCP port—not SSH or Syslog.",
+      "deepExplanation": "BGP (Border Gateway Protocol) exchanges routing tables between autonomous systems across the internet. Unlike OSPF or RIP, BGP runs reliably on top of TCP port 179.",
+      "wrongReasons": [
+        "Port 22 is SSH for remote administration.",
+        "Port 389 is LDAP for directory lookups.",
+        "",
+        "Port 514 is Syslog for log collection."
+      ]
     },
     {
       "id": "N10-009-1.4-0020",
@@ -399,7 +551,15 @@
       "tags": [
         "nd1"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "It sits at Layer 3 right beside IP, sending echo requests and error messages without any port numbers.",
+      "deepExplanation": "ICMP (Internet Control Message Protocol) is the network's diagnostic messenger—reporting unreachable hosts, TTL expirations (tracert), and echo replies (ping). Because it lives at Layer 3, it uses message types and codes instead of TCP/UDP ports.",
+      "wrongReasons": [
+        "TCP is a Layer 4 transport protocol that uses port numbers.",
+        "UDP is a Layer 4 transport protocol that uses port numbers.",
+        "ARP resolves IPv4 addresses to MAC addresses on a local subnet, not ping/tracert.",
+        ""
+      ]
     },
     {
       "id": "N10-009-1.4-0021",
@@ -419,7 +579,15 @@
       "tags": [
         "nd1"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "When a host knows a neighbor's IPv4 address but needs its hardware MAC, it broadcasts this 3-letter plea.",
+      "deepExplanation": "Ethernet switches only forward frames by MAC address, so before sending a packet on your local subnet you must learn the target's MAC. ARP (Address Resolution Protocol) broadcasts 'Who has this IP?' and caches the MAC reply.",
+      "wrongReasons": [
+        "DNS resolves human domain names to IP addresses, not IPs to MACs.",
+        "DHCP dynamically leases IP configuration to booting hosts.",
+        "NAT translates private IP addresses to public IP addresses at a router.",
+        ""
+      ]
     },
     {
       "id": "N10-009-1.4-0022",
@@ -439,7 +607,15 @@
       "tags": [
         "nd3"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "The 'T' stands for 'Trivial'—tiny footprint, no login, UDP 69, beloved by PXE booters and switches.",
+      "deepExplanation": "TFTP (Trivial File Transfer Protocol) strips away authentication and TCP overhead so minimal firmware—like a PXE boot ROM or switch recovery loader—can grab an image over UDP port 69.",
+      "wrongReasons": [
+        "",
+        "FTP uses TCP ports 20 and 21 with login commands and directory browsing.",
+        "SFTP runs encrypted over SSH on TCP port 22.",
+        "SMB is Windows file sharing on TCP port 445."
+      ]
     },
     {
       "id": "N10-009-1.5-0023",
@@ -459,7 +635,15 @@
       "tags": [
         "nd2"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "The 'a' in Cat6a stands for 'augmented'—fixing Cat6's 55 m 10G limit back to full Ethernet length.",
+      "deepExplanation": "Standard Ethernet copper runs are designed around a 100-meter channel limit. Plain Cat6 drops to 55 m at 10 Gbps due to alien crosstalk, while Cat6a's tighter twists and shielding sustain 10 Gbps across the full 100 m.",
+      "wrongReasons": [
+        "55 m is plain Cat6's maximum distance for 10 Gbps, not Cat6a's.",
+        "30 m is the maximum 40 Gbps run for Cat8 copper, not Cat6a 10G.",
+        "300 m requires optical fiber (such as OM3 multimode), far beyond copper's 100 m limit.",
+        ""
+      ]
     },
     {
       "id": "N10-009-1.5-0024",
@@ -479,7 +663,15 @@
       "tags": [
         "nd2"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "Cat5e was the office-drop workhorse that pushed standard 100-meter runs ten times faster than old Cat5, but it is not rated for 10G.",
+      "deepExplanation": "Cat5e ('enhanced') tightened crosstalk specs over legacy Cat5 so all four twisted pairs can carry 1 Gbps (1000BASE-T) up to 100 meters. Going to 10 Gbps requires Cat6 or Cat6a.",
+      "wrongReasons": [
+        "10 Gbps requires Cat6 (up to 55 m) or Cat6a (up to 100 m), not Cat5e.",
+        "100 Mbps was the older Cat5 limit; Cat5e bumped it tenfold to 1 Gbps.",
+        "25 Gbps over copper requires Cat8 at very short data-center distances.",
+        ""
+      ]
     },
     {
       "id": "N10-009-1.5-0025",
@@ -499,7 +691,15 @@
       "tags": [
         "nd2"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "Picture a bright highway stripe stretching for miles—long-haul single-mode fiber wears the same color.",
+      "deepExplanation": "Standard TIA-598 jacket color coding saves you from mixing up fiber types in a dark rack. Yellow jackets signify single-mode fiber (tiny ~9 micron core, laser optics, long distance), while orange/aqua indicate multimode.",
+      "wrongReasons": [
+        "Orange jackets indicate older OM1/OM2 multimode fiber.",
+        "Aqua jackets indicate laser-optimized OM3/OM4 multimode fiber.",
+        "",
+        "Blue is commonly used on UPC optical connectors, not standard single-mode cable jackets."
+      ]
     },
     {
       "id": "N10-009-1.5-0026",
@@ -519,7 +719,15 @@
       "tags": [
         "nd2"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "Wider glass core lets multiple light paths bounce through—cheaper LED/VCSEL optics for short runs.",
+      "deepExplanation": "Multimode fiber (50 or 62.5 micron core) accepts cheaper short-wavelength transceivers, making it cost-effective inside buildings and data halls. Because multiple light rays travel slightly different lengths (modal dispersion), its range is shorter than single-mode.",
+      "wrongReasons": [
+        "Single-mode has a tiny ~9 micron core for one laser path over kilometer-scale distances.",
+        "OS2 is a single-mode fiber specification, not multimode.",
+        "Coaxial is copper cable with a center conductor and shield, not optical fiber.",
+        ""
+      ]
     },
     {
       "id": "N10-009-1.5-0027",
@@ -659,7 +867,15 @@
       "tags": [
         "nd2"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "Think of a tree: servers plug into the outer edge switches, which then uplink to every core backbone switch.",
+      "deepExplanation": "In a spine-and-leaf data center fabric, every server connects to a leaf (top-of-rack) switch, and every leaf connects to every spine switch. That keeps the path between servers on different leaves short and consistent (leaf to spine to leaf), for predictable low latency.",
+      "wrongReasons": [
+        "Spine switches form the high-speed backbone and only connect to leaf switches, never directly to servers.",
+        "Edge routers connect the data center to external WANs/ISPs, not individual rack servers.",
+        "Modems modulate signals over ISP copper/coax lines, not data center server fabrics.",
+        ""
+      ]
     },
     {
       "id": "N10-009-1.5-0034",
@@ -699,7 +915,15 @@
       "tags": [
         "nd1"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "Four dotted octets times 8 bits each—do the quick multiplication!",
+      "deepExplanation": "An IPv4 address is written as four decimal octets (like 192.168.1.10), where each octet is 8 bits (0–255). Four times 8 equals 32 bits, giving about 4.3 billion total addresses.",
+      "wrongReasons": [
+        "48 bits is the length of an Ethernet MAC address, not IPv4.",
+        "",
+        "64 bits is the interface ID half of an IPv6 address, not IPv4.",
+        "128 bits is the length of an IPv6 address."
+      ]
     },
     {
       "id": "N10-009-1.7-0036",
@@ -719,7 +943,15 @@
       "tags": [
         "nd1"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "RFC 1918 has three private blocks. For the 172 block, remember where it starts and that it covers a /12.",
+      "deepExplanation": "RFC 1918 reserves three private IPv4 blocks for internal LANs: 10.0.0.0/8, 172.16.0.0/12 (172.16.0.0–172.31.255.255), and 192.168.0.0/16. Routers never route these directly onto the public internet without NAT.",
+      "wrongReasons": [
+        "",
+        "172.32.x.x is outside the /12 block (which ends at 172.31.255.255) and is public space.",
+        "169.254.0.0/16 is APIPA (link-local auto-assignment when DHCP fails), not an RFC 1918 private range.",
+        "192.169.x.x is public internet space; the RFC 1918 range is 192.168.0.0/16."
+      ]
     },
     {
       "id": "N10-009-1.7-0037",
@@ -739,7 +971,15 @@
       "tags": [
         "nd1"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "Seeing 169.254.x.x is Windows/OS's SOS flare meaning 'Nobody answered my DHCP shout!'",
+      "deepExplanation": "When a host configured for DHCP gets no response from a DHCP server, it automatically assigns itself an APIPA (link-local) address in 169.254.0.0/16 so it can at least talk on the local link. Check VLAN tagging, DHCP scope exhaustion, or IP helper/relay.",
+      "wrongReasons": [
+        "169.254.x.x is link-local APIPA space, never a routable public IP.",
+        "DNS failures break name resolution, not IP address assignment.",
+        "A wrong default gateway breaks off-subnet routing, but the host would still have a valid subnet IP.",
+        ""
+      ]
     },
     {
       "id": "N10-009-1.7-0038",
@@ -759,7 +999,15 @@
       "tags": [
         "nd1"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "A /24 is .0, /25 borrows 1 bit (128), and /26 borrows 2 bits (128 + 64 = ?).",
+      "deepExplanation": "In IPv4 subnetting, /26 means 26 network bits: three full 255 octets (24 bits) plus the top 2 bits of the fourth octet. Those two bits have values 128 + 64 = 192, giving 255.255.255.192 (4 subnets of 62 usable hosts).",
+      "wrongReasons": [
+        "255.255.255.224 is /27 (128 + 64 + 32 = 224).",
+        "255.255.255.128 is /25 (just 1 borrowed bit = 128).",
+        "",
+        "255.255.255.240 is /28 (128 + 64 + 32 + 16 = 240)."
+      ]
     },
     {
       "id": "N10-009-1.7-0039",
@@ -1419,7 +1667,15 @@
       "tags": [
         "nd2"
       ],
-      "domain": "Hardware"
+      "domain": "Hardware",
+      "hint": "USB 2.0 (Hi-Speed) tops out in the hundreds of megabits—way below USB 3's 5 Gbps.",
+      "deepExplanation": "USB 2.0 ('Hi-Speed USB') runs at a signaling rate of 480 Mbps, which was a huge leap over USB 1.1's 12 Mbps. Jumping to 5 Gbps came later with USB 3.0 (SuperSpeed).",
+      "wrongReasons": [
+        "5 Gbps is USB 3.0 / USB 3.2 Gen 1 (SuperSpeed), not USB 2.0.",
+        "",
+        "10 Gbps is USB 3.1 Gen 2 / USB 3.2 Gen 2 (SuperSpeed+).",
+        "40 Gbps is Thunderbolt 3/4 and USB4, not USB 2.0."
+      ]
     },
     {
       "id": "220-1201-3.1-0002",
@@ -1439,7 +1695,15 @@
       "tags": [
         "nd2"
       ],
-      "domain": "Hardware"
+      "domain": "Hardware",
+      "hint": "Thunderbolt 3 and 4 share the USB-C shape and deliver the top-tier multi-display speed in this list.",
+      "deepExplanation": "Thunderbolt 3 and Thunderbolt 4 both deliver up to 40 Gbps of bidirectional bandwidth over a USB-C connector—enough to drive dual 4K displays and fast external NVMe storage simultaneously.",
+      "wrongReasons": [
+        "10 Gbps is USB 3.2 Gen 2 (and original Thunderbolt 1's per-channel speed), not TB3/4.",
+        "",
+        "5 Gbps is USB 3.0 (USB 3.2 Gen 1).",
+        "480 Mbps is legacy USB 2.0."
+      ]
     },
     {
       "id": "220-1201-3.1-0003",
@@ -1719,7 +1983,15 @@
       "tags": [
         "nd3"
       ],
-      "domain": "Hardware & network troubleshooting"
+      "domain": "Hardware & network troubleshooting",
+      "hint": "A repeating mark in the exact same column on every page points to a scratched or dirty imaging cylinder.",
+      "deepExplanation": "In a laser printer, the photosensitive drum rotates as toner is transferred to paper. A scratch, crease, or stuck toner strip on the drum prints a consistent vertical black line down every single page.",
+      "wrongReasons": [
+        "A bad network cable causes dropped print jobs or offline errors, not a physical vertical line.",
+        "A corrupt print spooler stalls or garbles jobs rather than drawing a mechanical stripe.",
+        "Low paper triggers a tray-empty alert, not toner lines.",
+        ""
+      ]
     },
     {
       "id": "220-1201-5.6-0017",
@@ -1739,7 +2011,15 @@
       "tags": [
         "nd3"
       ],
-      "domain": "Hardware & network troubleshooting"
+      "domain": "Hardware & network troubleshooting",
+      "hint": "When the printer speaks one page-description language and the PC sends another, you get alphabet soup.",
+      "deepExplanation": "Printer drivers translate your document into printer commands (like PCL or PostScript). If the wrong or corrupted driver is installed, the printer interprets raw binary data as text and spits out pages of garbled symbols.",
+      "wrongReasons": [
+        "A worn pickup roller causes paper jams or multi-feeds, not garbled characters.",
+        "Low toner causes faded printouts, not scrambled text.",
+        "",
+        "A dirty drum causes repeating streaks or spots, not gibberish characters."
+      ]
     },
     {
       "id": "220-1201-5.6-0018",
@@ -2039,7 +2319,15 @@
       "tags": [
         "nd3"
       ],
-      "domain": "Operating systems"
+      "domain": "Operating systems",
+      "hint": "When Windows crashes or a login fails, open this built-in logbook to read Application, System, and Security events.",
+      "deepExplanation": "Event Viewer (eventvwr.msc) is Windows' centralized log reader. It organizes OS, app, and audit records into Application, System, and Security logs so technicians can pinpoint exact error IDs and timestamps.",
+      "wrongReasons": [
+        "Device Manager inspects hardware drivers and device status, not OS event logs.",
+        "Disk Management partitions and formats drives, not system logs.",
+        "Task Scheduler automates scripts and programs on a timer, not log viewing.",
+        ""
+      ]
     },
     {
       "id": "220-1202-1.6-0010",
@@ -2059,7 +2347,15 @@
       "tags": [
         "nd3"
       ],
-      "domain": "Operating systems"
+      "domain": "Operating systems",
+      "hint": "Yellow exclamation marks and red/down arrows on hardware live in this classic Windows console.",
+      "deepExplanation": "Device Manager (devmgmt.msc) lists every hardware component Windows detects, along with its driver version and health. Missing drivers or hardware conflicts show up immediately with yellow warning triangles.",
+      "wrongReasons": [
+        "",
+        "Event Viewer displays Windows Application, System, and Security logs.",
+        "Disk Management manages storage volumes, partitions, and drive letters.",
+        "Resource Monitor tracks live CPU, memory, disk, and network utilization."
+      ]
     },
     {
       "id": "220-1202-1.3-0011",
@@ -2119,7 +2415,15 @@
       "tags": [
         "nd3"
       ],
-      "domain": "Security"
+      "domain": "Security",
+      "hint": "Think of a digital kidnapper locking your files behind encryption and holding up a payment note.",
+      "deepExplanation": "Ransomware encrypts a victim's documents, databases, or entire shares and demands payment (usually cryptocurrency) for the decryption key. Offline, immutable backups are the #1 defense against paying.",
+      "wrongReasons": [
+        "A Worm self-propagates across networks without needing user action, rather than specifically encrypting files for ransom.",
+        "Adware floods the screen with unwanted pop-up ads, not file encryption.",
+        "",
+        "A Rootkit hides deeply in the OS/kernel to maintain stealthy persistence, not primarily to demand ransom."
+      ]
     },
     {
       "id": "220-1202-2.4-0014",
@@ -2139,7 +2443,15 @@
       "tags": [
         "nd3"
       ],
-      "domain": "Security"
+      "domain": "Security",
+      "hint": "Named after a famous hollow wooden horse—looks like a harmless gift, hides malware inside.",
+      "deepExplanation": "A Trojan disguises itself as a legitimate program—like a free PDF utility or game crack—to trick the user into running it. Once executed, it drops a payload or opens a backdoor.",
+      "wrongReasons": [
+        "A Worm spreads automatically across networks without masquerading as a user-launched tool.",
+        "Ransomware encrypts files and demands payment.",
+        "A Cryptominer hijacks CPU/GPU cycles to mine cryptocurrency.",
+        ""
+      ]
     },
     {
       "id": "220-1202-2.4-0015",
@@ -2239,7 +2551,15 @@
       "tags": [
         "nd3"
       ],
-      "domain": "Security"
+      "domain": "Security",
+      "hint": "Before you unplug anything or wipe a disk, make sure you actually have a malware infection!",
+      "deepExplanation": "CompTIA's malware removal methodology starts by investigating and verifying symptoms (Step 1) so you confirm it is truly malware and not a failing drive or bad update. Only after confirming do you quarantine the host (Step 2).",
+      "wrongReasons": [
+        "Quarantining the infected system is Step 2—right after you verify symptoms.",
+        "",
+        "Disabling System Restore is Step 3, so malware cannot hide in restore points.",
+        "Educating the end user is the very last step (Step 10) after recovery is complete."
+      ]
     },
     {
       "id": "220-1202-2.6-0020",
@@ -2259,7 +2579,15 @@
       "tags": [
         "nd3"
       ],
-      "domain": "Security"
+      "domain": "Security",
+      "hint": "The machine is clean and patched—now help the human avoid clicking the same trap tomorrow!",
+      "deepExplanation": "After verifying, quarantining, cleaning, updating, and re-enabling System Restore, Step 10 of CompTIA's malware removal process is educating the end user on safe habits (like spotting phishing) to prevent reinfection.",
+      "wrongReasons": [
+        "",
+        "Scheduling scans and running updates comes earlier (Step 8) before final user education.",
+        "Enabling System Restore and creating a restore point is Step 9, just before user education.",
+        "Reimaging or reinstalling is a remediation option if removal fails, not the final wrap-up step."
+      ]
     },
     {
       "id": "220-1202-2.6-0021",
@@ -2379,7 +2707,15 @@
       "tags": [
         "nd2"
       ],
-      "domain": "Networking"
+      "domain": "Networking",
+      "hint": "Big 'B' is Bytes, little 'b' is bits—there are 8 bits in every byte!",
+      "deepExplanation": "Storage and file-copy tools measure speed in Megabytes per second (MBps), while network links advertise Megabits per second (Mbps). Because 1 byte = 8 bits, multiply 100 MBps by 8 to get 800 Mbps.",
+      "wrongReasons": [
+        "12.5 comes from dividing by 8 instead of multiplying (100 Mbps is 12.5 MBps, not the reverse).",
+        "100 ignores the 8x difference between bytes (B) and bits (b).",
+        "8 is the conversion factor (bits per byte), not the final speed.",
+        ""
+      ]
     },
     {
       "id": "220-1201-2.1-0027",
@@ -2399,7 +2735,15 @@
       "tags": [
         "nd1"
       ],
-      "domain": "Networking"
+      "domain": "Networking",
+      "hint": "Hexadecimal counts 0–9, then A=10, B=11, C=12, D=13, E=14, F=?",
+      "deepExplanation": "Hexadecimal (base 16) packs 4 binary bits into a single digit: 0–9 represent 0–9, and A–F represent 10–15. So 0xF (binary 1111) is the highest single hex digit: 15.",
+      "wrongReasons": [
+        "",
+        "16 is written 0x10 in hexadecimal, not 0xF.",
+        "10 is written 0xA in hexadecimal.",
+        "255 is two hex digits (0xFF, all 8 bits set), not a single 0xF."
+      ]
     },
     {
       "id": "N10-009-1.1-0071",
@@ -2419,7 +2763,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "OSI & TCP/IP models"
+      "domain": "OSI & TCP/IP models",
+      "hint": "Start at the very bottom of the stack where 1s and 0s become electricity, laser light, or Wi-Fi waves.",
+      "deepExplanation": "Before any addresses or headers matter, raw binary bits have to physically cross a medium. Layer 1 (Physical) defines connectors, voltage levels, optical wavelengths, and radio modulation that carry those bits.",
+      "wrongReasons": [
+        "",
+        "Layer 2 (Data Link) groups bits into frames and uses MAC addresses on a local segment.",
+        "Layer 3 (Network) handles logical IP addressing and routing between networks.",
+        "Layer 4 (Transport) manages TCP/UDP ports and reliable end-to-end delivery."
+      ]
     },
     {
       "id": "N10-009-1.1-0072",
@@ -2439,7 +2791,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "OSI & TCP/IP models"
+      "domain": "OSI & TCP/IP models",
+      "hint": "A conversation that starts, stays alive, and drops points right to the OSI layer named after that job.",
+      "deepExplanation": "Keeping a remote desktop dialogue alive—opening it, maintaining state, and tearing it down—is the textbook role of Layer 5 (Session). If the underlying network is up but the dialogue keeps resetting, think Session.",
+      "wrongReasons": [
+        "Layer 2 (Data Link) only moves local frames via MAC addresses and knows nothing about app sessions.",
+        "Layer 6 (Presentation) translates, compresses, and encrypts data rather than managing session state.",
+        "",
+        "Layer 1 (Physical) only handles raw signaling over cables, fiber, or RF."
+      ]
     },
     {
       "id": "N10-009-1.1-0073",
@@ -2459,7 +2819,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "OSI & TCP/IP models"
+      "domain": "OSI & TCP/IP models",
+      "hint": "In TCP/IP, the layer that routes IP packets across networks is named after the biggest network of all.",
+      "deepExplanation": "The 4-layer TCP/IP model maps cleanly to OSI: OSI Layer 3 (Network) corresponds directly to the TCP/IP Internet layer, where IP, ICMP, and routing protocols move packets between subnets.",
+      "wrongReasons": [
+        "Network Access (Link) maps to OSI Layers 1 and 2 (physical media and local framing).",
+        "Transport maps to OSI Layer 4 (TCP and UDP).",
+        "",
+        "Application maps to OSI Layers 5, 6, and 7 combined."
+      ]
     },
     {
       "id": "N10-009-1.1-0074",
@@ -2479,7 +2847,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "OSI & TCP/IP models"
+      "domain": "OSI & TCP/IP models",
+      "hint": "TCP chops your data stream into numbered chunks at Layer 4—what is each chunk called?",
+      "deepExplanation": "During encapsulation, Layer 4 (Transport) slices application data into manageable pieces and stamps on source/destination ports and sequence numbers. For TCP, each numbered chunk is called a segment.",
+      "wrongReasons": [
+        "Packet is the Layer 3 PDU created when the IP header is added.",
+        "Frame is the Layer 2 PDU created when MAC headers and a trailer are added.",
+        "Bits are the raw Layer 1 signals transmitted on the wire or air.",
+        ""
+      ]
     },
     {
       "id": "N10-009-1.1-0075",
@@ -2499,7 +2875,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "OSI & TCP/IP models"
+      "domain": "OSI & TCP/IP models",
+      "hint": "IP addresses stay end-to-end, while MAC headers get swapped out at every router hop.",
+      "deepExplanation": "A host knows a remote IP is outside its subnet, so it addresses the Layer 2 frame to its default gateway's MAC while keeping the remote server's IP inside. The switch forwards that frame to the router, which strips the old L2 header, looks up the IP route, and writes a fresh L2 header for the next hop.",
+      "wrongReasons": [
+        "Switches operate at Layer 2 and do not rewrite IP addresses.",
+        "A host cannot ARP for a MAC on a different subnet; routers block Layer 2 broadcasts.",
+        "Switches routinely forward frames to a router's MAC address—that is how traffic leaves a VLAN.",
+        ""
+      ]
     },
     {
       "id": "N10-009-1.1-0076",
@@ -2519,7 +2903,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "OSI & TCP/IP models"
+      "domain": "OSI & TCP/IP models",
+      "hint": "Watch the direction! Layer 7 starts with 'A' (Application) and Layer 1 starts with 'P' (Physical).",
+      "deepExplanation": "Memorizing the 7 OSI layers in both directions saves exam seconds. Top-down (7 to 1) is Application, Presentation, Session, Transport, Network, Data Link, Physical—'All People Seem To Need Data Processing.'",
+      "wrongReasons": [
+        "",
+        "'Please Do Not Throw Sausage Pizza Away' goes bottom-up, from Layer 1 (Physical) to Layer 7 (Application).",
+        "'Don't Some People Fear Birthdays' is a made-up distractor and doesn't match the 7 OSI layers.",
+        "The letters are not symmetrical, so top-down and bottom-up mnemonics are different."
+      ]
     },
     {
       "id": "N10-009-1.1-0077",
@@ -2539,7 +2931,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "OSI & TCP/IP models"
+      "domain": "OSI & TCP/IP models",
+      "hint": "Pick the pair that user-facing apps and browsers actually speak—not transport pipes or cables.",
+      "deepExplanation": "Layer 7 (Application) protocols define the rules programs use to request and exchange services—like HTTP fetching web pages and DNS translating names to IPs. They ride on top of Layer 4 transport.",
+      "wrongReasons": [
+        "",
+        "TCP and UDP are Layer 4 (Transport) protocols that carry application traffic.",
+        "IP and ICMP operate at Layer 3 (Network) for routing and diagnostics.",
+        "Ethernet and Wi-Fi operate at Layers 1 and 2 (Physical and Data Link)."
+      ]
     },
     {
       "id": "N10-009-1.4-0078",
@@ -2559,7 +2959,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Ports & protocols"
+      "domain": "Ports & protocols",
+      "hint": "The original two-digit web port from the 1990s—before padlocks and TLS became the norm.",
+      "deepExplanation": "HTTP (Hypertext Transfer Protocol) serves unencrypted web pages over TCP port 80. Most modern sites listen on port 80 only to immediately redirect browsers to HTTPS on port 443.",
+      "wrongReasons": [
+        "Port 443 is HTTPS (encrypted web traffic).",
+        "Port 22 is SSH for secure remote shells.",
+        "",
+        "Port 25 is SMTP for server-to-server email."
+      ]
     },
     {
       "id": "N10-009-1.4-0079",
@@ -2579,7 +2987,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Ports & protocols"
+      "domain": "Ports & protocols",
+      "hint": "Every padlock in your browser address bar talks over this famous 400-series TCP port.",
+      "deepExplanation": "HTTPS wraps HTTP inside TLS encryption so passwords, cookies, and page contents stay private and untampered in transit. It runs on TCP port 443 by default.",
+      "wrongReasons": [
+        "Port 80 is unencrypted HTTP.",
+        "",
+        "Port 110 is unencrypted POP3 email retrieval.",
+        "Port 53 is DNS name resolution."
+      ]
     },
     {
       "id": "N10-009-1.4-0080",
@@ -2599,7 +3015,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Ports & protocols"
+      "domain": "Ports & protocols",
+      "hint": "One port higher than SSH, and famous for sending passwords wide open on the wire.",
+      "deepExplanation": "Telnet uses TCP port 23 and transmits every command and password in cleartext, making credential sniffing trivial. Always replace it with SSH (TCP 22).",
+      "wrongReasons": [
+        "Port 22 is SSH, which is encrypted—not Telnet.",
+        "",
+        "Port 21 is the FTP control channel for file transfers.",
+        "Port 25 is SMTP for mail server relay."
+      ]
     },
     {
       "id": "N10-009-1.4-0081",
@@ -2619,7 +3043,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Ports & protocols"
+      "domain": "Ports & protocols",
+      "hint": "One TCP port sends commands, the port right below it carries the actual file bytes—both in the low 20s.",
+      "deepExplanation": "FTP splits its work across two TCP channels: port 21 carries control commands (login, list, get) while port 20 carries the data transfer in active mode. Remember '21 talks, 20 trucks the data.'",
+      "wrongReasons": [
+        "Ports 67 and 68 are UDP ports used by DHCP.",
+        "Ports 161 and 162 are UDP ports used by SNMP.",
+        "",
+        "Ports 80 and 443 are HTTP and HTTPS web traffic."
+      ]
     },
     {
       "id": "N10-009-1.4-0082",
@@ -2639,7 +3071,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Ports & protocols"
+      "domain": "Ports & protocols",
+      "hint": "Mail servers relay messages to each other on a classic 20s port—client submission uses 587 instead.",
+      "deepExplanation": "SMTP (Simple Mail Transfer Protocol) moves email between mail servers on TCP port 25. While end-user clients usually submit mail on port 587 with authentication, server-to-server relay still uses port 25.",
+      "wrongReasons": [
+        "",
+        "Port 587 is for authenticated mail client submission (MSA), not server-to-server relay.",
+        "Port 143 is IMAP for reading mail from a mailbox.",
+        "Port 110 is POP3 for downloading mail from a mailbox."
+      ]
     },
     {
       "id": "N10-009-1.4-0083",
@@ -2659,7 +3099,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Ports & protocols"
+      "domain": "Ports & protocols",
+      "hint": "ISPs often block port 25 for home users, so mail apps submit outgoing messages on this 500-series port.",
+      "deepExplanation": "Mail clients (like Outlook or Thunderbird) submit outgoing email to their mail server over TCP port 587 using STARTTLS and authentication. Separating client submission (587) from server relay (25) helps stop spam.",
+      "wrongReasons": [
+        "Port 25 is used for server-to-server SMTP relay and is often blocked for client submission.",
+        "Port 143 is IMAP for reading incoming mail, not sending it.",
+        "",
+        "Port 53 is DNS name resolution."
+      ]
     },
     {
       "id": "N10-009-1.4-0084",
@@ -2679,7 +3127,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Ports & protocols"
+      "domain": "Ports & protocols",
+      "hint": "Syncing folders and read/unread flags across phone, laptop, and tablet is this 4-letter protocol's superpower.",
+      "deepExplanation": "IMAP (TCP 143 / IMAPS 993) leaves messages stored on the mail server and syncs folder state across every device you log into. That makes it ideal for multi-device users.",
+      "wrongReasons": [
+        "POP3 (TCP 110/995) traditionally downloads mail to one device and deletes it from the server.",
+        "",
+        "SMTP sends outgoing mail rather than reading a mailbox.",
+        "SNMP monitors network devices—it has nothing to do with email."
+      ]
     },
     {
       "id": "N10-009-1.4-0085",
@@ -2699,7 +3155,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Ports & protocols"
+      "domain": "Ports & protocols",
+      "hint": "DHCP uses two adjacent ports in the late 60s, and the server always claims the lower one.",
+      "deepExplanation": "A booting client broadcasts its DHCP Discover packet to UDP port 67, where the DHCP server listens for requests. The server then answers back to the client on UDP port 68.",
+      "wrongReasons": [
+        "",
+        "UDP 68 is the port the DHCP client listens on, not the server.",
+        "Port 53 is DNS name resolution.",
+        "UDP 69 is TFTP for trivial file transfers."
+      ]
     },
     {
       "id": "N10-009-1.4-0086",
@@ -2719,7 +3183,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Ports & protocols"
+      "domain": "Ports & protocols",
+      "hint": "One number below SNMP traps (162)—this port answers polling requests from your monitoring server.",
+      "deepExplanation": "When a network monitoring tool polls a switch or router for CPU load, interface counters, or uptime, it sends SNMP queries to UDP port 161. Traps going the other way use UDP 162.",
+      "wrongReasons": [
+        "UDP 162 is for unsolicited SNMP traps sent by agents, not queries.",
+        "UDP 514 is Syslog for centralized log messages.",
+        "UDP 123 is NTP for time synchronization.",
+        ""
+      ]
     },
     {
       "id": "N10-009-1.4-0087",
@@ -2739,7 +3211,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Ports & protocols"
+      "domain": "Ports & protocols",
+      "hint": "Switches, firewalls, and servers ship timestamped event logs to a central collector on a 500-series UDP port.",
+      "deepExplanation": "Syslog centralizes log messages from all your network gear into one searchable server (or SIEM) so an attacker can't wipe local evidence. Standard unencrypted Syslog uses UDP port 514.",
+      "wrongReasons": [
+        "SNMP (UDP 161) polls structured device metrics/MIBs rather than streaming text log lines.",
+        "NTP (UDP 123) synchronizes system clocks.",
+        "",
+        "LDAP (TCP 389) queries directory services like Active Directory."
+      ]
     },
     {
       "id": "N10-009-1.4-0088",
@@ -2759,7 +3239,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Ports & protocols"
+      "domain": "Ports & protocols",
+      "hint": "Active Directory and enterprise phonebooks answer unencrypted directory queries on a 300-series port.",
+      "deepExplanation": "LDAP (Lightweight Directory Access Protocol) lets applications look up users, groups, and computer objects in a directory service. Unencrypted LDAP uses TCP/UDP port 389 (upgrade to LDAPS on 636 for encryption).",
+      "wrongReasons": [
+        "Port 636 is LDAPS (LDAP encrypted over TLS), not plain LDAP.",
+        "",
+        "Port 445 is SMB for Windows file sharing.",
+        "Port 3389 is RDP for Windows Remote Desktop."
+      ]
     },
     {
       "id": "N10-009-1.4-0089",
@@ -2779,7 +3267,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Ports & protocols"
+      "domain": "Ports & protocols",
+      "hint": "Plain LDAP is 389; wrap it in TLS and the port jumps into the 600s.",
+      "deepExplanation": "LDAPS wraps LDAP directory lookups inside TLS so usernames, passwords, and directory attributes stay encrypted on the wire. It listens on TCP port 636 by default.",
+      "wrongReasons": [
+        "",
+        "Port 389 is unencrypted LDAP (or LDAP with STARTTLS).",
+        "Port 443 is HTTPS for encrypted web traffic.",
+        "Port 22 is SSH for secure remote shells."
+      ]
     },
     {
       "id": "N10-009-1.4-0090",
@@ -2799,7 +3295,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Ports & protocols"
+      "domain": "Ports & protocols",
+      "hint": "VoIP call signaling lives in the 5000-series range (with its encrypted TLS twin one number higher).",
+      "deepExplanation": "SIP (Session Initiation Protocol) sets up, modifies, and tears down VoIP voice and video calls (while RTP carries the actual audio stream). Standard SIP signaling uses TCP/UDP port 5060, and encrypted SIP over TLS uses 5061.",
+      "wrongReasons": [
+        "Port 1433 is Microsoft SQL Server database traffic.",
+        "Port 179 is BGP for internet routing peers.",
+        "",
+        "Port 514 is Syslog for centralized log messages."
+      ]
     },
     {
       "id": "N10-009-1.4-0091",
@@ -2819,7 +3323,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Ports & protocols"
+      "domain": "Ports & protocols",
+      "hint": "Small lookups fly fast over UDP 53, but bulk table copies and oversized replies need TCP's reliability.",
+      "deepExplanation": "Normal DNS queries are tiny and fit inside a single UDP packet on port 53. When a secondary DNS server pulls a full zone transfer (AXFR/IXFR) or a response (like DNSSEC) exceeds UDP size limits, DNS switches to TCP port 53.",
+      "wrongReasons": [
+        "",
+        "Normal client lookups use UDP port 53 for minimal latency.",
+        "DHCP leases use UDP ports 67 and 68, not DNS.",
+        "Time synchronization uses NTP on UDP port 123."
+      ]
     },
     {
       "id": "N10-009-1.4-0092",
@@ -2839,7 +3351,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Ports & protocols"
+      "domain": "Ports & protocols",
+      "hint": "Because SFTP rides inside an SSH tunnel, it shares SSH's exact TCP port.",
+      "deepExplanation": "SFTP (SSH File Transfer Protocol) is not FTP with a coat of paint—it is a subsystem built directly into SSH. That means it uses a single encrypted channel on TCP port 22, making firewall rules super clean.",
+      "wrongReasons": [
+        "Port 21 is plain FTP control (not SFTP).",
+        "UDP 69 is TFTP (unencrypted trivial file transfer).",
+        "Port 23 is unencrypted Telnet.",
+        ""
+      ]
     },
     {
       "id": "N10-009-1.5-0093",
@@ -6319,7 +6839,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "Think of a polite knock-knock: 'Ready?' -> 'Ready, you?' -> 'Confirmed!'",
+      "deepExplanation": "Before TCP sends a single byte of app data, both sides synchronize sequence numbers via the three-way handshake. The client sends SYN, the server replies SYN-ACK, and the client confirms with ACK.",
+      "wrongReasons": [
+        "",
+        "RST immediately aborts or refuses a connection instead of establishing one.",
+        "FIN tears down an existing TCP connection gracefully rather than starting it.",
+        "ACK, PSH, and RST are not a connection-setup sequence; RST resets the link."
+      ]
     },
     {
       "id": "N10-009-1.1-0169",
@@ -6339,7 +6867,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "Think of tossing postcards in the mail: fast and lightweight, with zero delivery confirmation.",
+      "deepExplanation": "UDP skips handshakes, sequence tracking, and acknowledgments to keep latency tiny—great for live voice, video, or DNS lookups. Because UDP is connectionless, any lost packet stays lost unless the application itself handles recovery.",
+      "wrongReasons": [
+        "Waiting for ACKs is TCP's job, not UDP's.",
+        "UDP does not encrypt packets by default, and encryption never hides loss from retransmission logic.",
+        "",
+        "UDP supports unicast, multicast, and broadcast—it is not limited to a single host."
+      ]
     },
     {
       "id": "N10-009-1.1-0170",
@@ -6359,7 +6895,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "OSI & TCP/IP models"
+      "domain": "OSI & TCP/IP models",
+      "hint": "Flow control (windowing) and retransmission are classic TCP features—which OSI layer owns TCP?",
+      "deepExplanation": "Reliable delivery requires numbering segments, acknowledging what arrived, resending drops, and pacing the sender so the receiver isn't overwhelmed. Layer 4 (Transport) provides all of that via TCP.",
+      "wrongReasons": [
+        "Layer 2 (Data Link) checks local frame integrity with FCS, but does not do end-to-end TCP retransmission or flow control.",
+        "Layer 3 (Network) routes packets best-effort with IP and relies on Layer 4 for reliability.",
+        "",
+        "Layer 5 (Session) manages conversation state above transport, not segment retransmission."
+      ]
     },
     {
       "id": "N10-009-1.4-0171",
@@ -6379,7 +6923,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Ports & protocols"
+      "domain": "Ports & protocols",
+      "hint": "Not POP3 (110) and not encrypted IMAPS (993)—this unencrypted mail-sync port sits in the 140s.",
+      "deepExplanation": "Unencrypted IMAP uses TCP port 143 so mail clients can browse and sync server-side folders. In production you should encrypt it via STARTTLS on 143 or implicit TLS (IMAPS) on port 993.",
+      "wrongReasons": [
+        "Port 110 is unencrypted POP3, not IMAP.",
+        "Port 993 is encrypted IMAPS (IMAP over TLS).",
+        "",
+        "Port 25 is SMTP for sending mail between servers."
+      ]
     },
     {
       "id": "N10-009-1.4-0172",
@@ -6399,7 +6951,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Ports & protocols"
+      "domain": "Ports & protocols",
+      "hint": "The older 'download-and-delete' mail protocol uses a neat round number just above 100.",
+      "deepExplanation": "Unencrypted POP3 (Post Office Protocol v3) retrieves email from a server on TCP port 110. Its encrypted counterpart, POP3S over TLS, uses TCP port 995.",
+      "wrongReasons": [
+        "Port 587 is SMTP client mail submission.",
+        "Port 143 is unencrypted IMAP.",
+        "",
+        "Port 995 is encrypted POP3S, not unencrypted POP3."
+      ]
     },
     {
       "id": "N10-009-1.4-0173",
@@ -6419,7 +6979,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Ports & protocols"
+      "domain": "Ports & protocols",
+      "hint": "Both secure mail-retrieval ports live in the 990s: POP3S is 995, and IMAPS is two numbers lower.",
+      "deepExplanation": "IMAPS wraps IMAP inside TLS encryption so credentials and emails cannot be read on public Wi-Fi. Remember the 990s trio: FTPS 990, IMAPS 993, POP3S 995.",
+      "wrongReasons": [
+        "Port 995 is secure POP3S, not IMAPS.",
+        "Port 443 is HTTPS for encrypted web traffic.",
+        "Port 465 is SMTPS (implicit TLS email submission).",
+        ""
+      ]
     },
     {
       "id": "N10-009-1.4-0174",
@@ -6439,7 +7007,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Ports & protocols"
+      "domain": "Ports & protocols",
+      "hint": "Same port number as normal DNS lookups—just switched from UDP to TCP for reliability.",
+      "deepExplanation": "Zone transfers copy entire DNS records from a primary server to a secondary server, so dropped packets would corrupt the zone. DNS keeps port 53 and switches transport to TCP for reliable delivery.",
+      "wrongReasons": [
+        "UDP 123 is NTP for time synchronization.",
+        "",
+        "UDP 514 is Syslog for centralized logging.",
+        "UDP 67 is DHCP server listening port."
+      ]
     },
     {
       "id": "N10-009-1.4-0175",
@@ -6459,7 +7035,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Ports & protocols"
+      "domain": "Ports & protocols",
+      "hint": "Notice the 'S' at the END (FTP + TLS), not at the front—and remember the 990s TLS port family.",
+      "deepExplanation": "FTPS adds TLS encryption directly to classic FTP, using TCP port 990 for implicit TLS mode. Don't confuse it with SFTP, which is an SSH subsystem running on TCP port 22.",
+      "wrongReasons": [
+        "",
+        "SMB is Windows file sharing on TCP port 445.",
+        "TFTP is unencrypted trivial file transfer on UDP port 69.",
+        "SFTP runs over SSH on TCP port 22, not TLS port 990."
+      ]
     },
     {
       "id": "N10-009-1.5-0176",
@@ -6579,7 +7163,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "An fe80:: address is auto-assigned for talking only on the current segment—it is never routed beyond one hop.",
+      "deepExplanation": "Every IPv6-enabled interface automatically generates a link-local address in fe80::/10 for neighbor discovery, router advertisements, and local communication. Routers never forward link-local traffic off the subnet.",
+      "wrongReasons": [
+        "",
+        "Global unicast addresses (2000::/3) are publicly routable across the internet.",
+        "Unique local addresses (fc00::/7, typically fd00::/8) are IPv6's private internal equivalent.",
+        "Multicast addresses (ff00::/8) target a group of listeners rather than a single local link interface."
+      ]
     },
     {
       "id": "N10-009-1.8-0182",
@@ -6599,7 +7191,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "IPv6 quadrupled IPv4's 32-bit address length so we never run out of addresses again.",
+      "deepExplanation": "IPv6 uses 128-bit addresses written as eight 16-bit hexadecimal groups (8 x 16 = 128). That yields 3.4 x 10^38 addresses—enough to give every grain of sand on Earth billions of IPs.",
+      "wrongReasons": [
+        "64 bits is just the network prefix or interface ID half of an IPv6 address.",
+        "48 bits is the size of an Ethernet MAC address.",
+        "32 bits is the size of an IPv4 address.",
+        ""
+      ]
     },
     {
       "id": "N10-009-1.8-0183",
@@ -6619,7 +7219,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "IPv6 has no broadcast—every group message starts with two loud 'f's.",
+      "deepExplanation": "In IPv6, multicast replaces IPv4 broadcast so hosts only process group traffic they actually care about. All IPv6 multicast addresses start with ff00::/8 (for example, ff02::1 for all local nodes).",
+      "wrongReasons": [
+        "2000::/3 is the Global Unicast prefix for publicly routable IPv6 addresses.",
+        "",
+        "::1/128 is the IPv6 loopback address (like 127.0.0.1 in IPv4).",
+        "fe80::/10 is the Link-Local prefix for non-routable local-link addresses."
+      ]
     },
     {
       "id": "N10-009-1.8-0184",
@@ -6639,7 +7247,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "IPv6 retired broadcast ARP and moved local MAC resolution into its own built-in control protocol.",
+      "deepExplanation": "Because IPv6 eliminates broadcast traffic, ARP no longer exists. Instead, IPv6 uses Neighbor Discovery Protocol (NDP) over ICMPv6 multicast messages (Neighbor Solicitation and Neighbor Advertisement) to map IPv6 addresses to MACs.",
+      "wrongReasons": [
+        "RARP is an obsolete IPv4 protocol that mapped MACs to IPs.",
+        "DHCPv6 can hand out IPv6 addresses and DNS info, but it does not replace ARP for MAC resolution.",
+        "IGMP manages IPv4 multicast group memberships (IPv6 uses MLD instead).",
+        ""
+      ]
     },
     {
       "id": "N10-009-1.8-0185",
@@ -6659,7 +7275,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "The router announces the network prefix, and the host finishes building its own IPv6 address—statelessly!",
+      "deepExplanation": "With SLAAC (Stateless Address Autoconfiguration), a host listens to a router's ICMPv6 Router Advertisement to learn the /64 network prefix, then appends its own 64-bit interface ID—no DHCP server required.",
+      "wrongReasons": [
+        "NAT64 translates between IPv6 and IPv4 networks, not local self-addressing.",
+        "",
+        "APIPA (169.254.x.x) is IPv4's fallback when DHCP fails, not IPv6 router-assisted autoconfig.",
+        "DORA (Discover, Offer, Request, Acknowledge) is the 4-step IPv4 DHCP lease handshake."
+      ]
     },
     {
       "id": "N10-009-1.7-0186",

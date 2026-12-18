@@ -5,7 +5,7 @@
 (function () {
 // ============================================================ constants & data
 const SAVE_VER = 4, COLS = 9, ROWS = 12, STEP = 1 / 60, DAY_MS = 86400000;
-const APP_VERSION = '4.5.4', BACKUP_SLOTS = 5, BACKUP_MIN_GAP = 10 * 60000;
+const APP_VERSION = '4.5.5', BACKUP_SLOTS = 5, BACKUP_MIN_GAP = 10 * 60000;
 const SRS_DAYS = [1, 3, 7, 14], MASTER_DAYS = 30;
 const DPR = Math.min(2, window.devicePixelRatio || 1);
 const CHARGE_CAP = 20, CHARGE_MAX_T = 5, OD_BASE = 5;
@@ -1647,10 +1647,13 @@ document.addEventListener('click', (ev) => {
     }
     case 'qexplain': toggleExplainMore454(); break;
     case 'qguess': flagGuessed454(); break;
+    case 'qhint': revealHint455(); break;
+    case 'drillobj': drillObjective455(ds.k); break;
+    case 'exportstudy': exportStudyLog455(); break;
     case 'perkplus': if (P.unspent > 0 && pr(ds.id) < PERK_BY_ID[ds.id].max) { P.perks[ds.id] = pr(ds.id) + 1; P.unspent--; saveNow(); showScreen('perks'); } break;
     case 'respec': confirmBox('Reset all perks and refund the points? (Free)', () => { let n = 0; for (const k in P.perks) n += P.perks[k]; P.perks = {}; P.unspent += n; saveNow(); showScreen('perks'); }); break;
     case 'pickperks': showPerkPick(() => showScreen('perks')); break;
-    case 'practice': askQuestion({ title: 'Practice', note: 'Spaced repetition only, no rewards.' }, () => showScreen('study')); break;
+    case 'practice': askQuestion({ title: 'Practice', note: 'Spaced repetition only, no rewards.', allowHint: true }, () => showScreen('study')); break;
     case 'export': $('#saveBox').value = JSON.stringify(P, null, 1); $('#saveMsg').textContent = 'Copy this text and keep it somewhere safe.'; break;
     case 'copy': { const ta = $('#saveBox'); ta.select(); (navigator.clipboard ? navigator.clipboard.writeText(ta.value) : Promise.reject()).then(() => { $('#saveMsg').textContent = 'Copied.'; }).catch(() => { document.execCommand && document.execCommand('copy'); $('#saveMsg').textContent = 'Selected. Use your copy menu.'; }); break; }
     case 'import': doImport(); break;
@@ -1714,9 +1717,12 @@ function doStudyBreak() {
   const curEarly = earlyBonus454();
   G.earlyCap454 = Math.min(curEarly, 5);
   const reward = studyReward();
-  askQuestion({ title: 'Study break', note: 'Correct: +' + reward + ' coins and +10 XP. Wrong: nothing lost.', tags: G.m.tags }, (ok) => {
+  askQuestion({ title: 'Study break', note: 'Correct: +' + reward + ' coins and +10 XP. Wrong: nothing lost.', tags: G.m.tags, allowHint: true }, (ok, qa) => {
     G.studyUsed = true;
-    if (ok) { G.coins += reward; gainXp(10); toast('+' + reward + ' coins', '#ffd24a'); }
+    if (ok) {
+      const pay = qa && qa.hintUsed ? Math.round(reward * 0.75) : reward;
+      G.coins += pay; gainXp(10); toast('+' + pay + ' coins' + (qa && qa.hintUsed ? ' (hint -25%)' : ''), '#ffd24a');
+    }
     updateBanner(); G.dirtyUi = true;
   });
 }
@@ -1758,29 +1764,44 @@ function flagGuessed454() {
   const b = document.getElementById('qGuessBtn');
   if (b) { b.textContent = 'Flagged for review'; b.disabled = true; }
 }
+function revealHint455() {
+  if (!QA || QA.answered || QA.hintUsed) return;
+  QA.hintUsed = true;
+  const q = QA.q;
+  const txt = q.hint || ('Objective clue: anchor this to ' + q.exam + ' ' + q.examCode + ' (' + q.objective + ') fundamentals.');
+  const box = document.getElementById('qHintBox');
+  const btn = document.getElementById('qHintBtn');
+  if (box) { box.textContent = 'Hint: ' + txt; box.hidden = false; }
+  if (btn) { btn.textContent = 'Hint used (-25%)'; btn.disabled = true; }
+}
 function askQuestion(opts, cb) {
   lastPickRematch454 = false;
-  const q = pickQuestion(opts.tags, opts);
+  const q = (opts && opts.forceQuestion) || pickQuestion(opts.tags, opts);
   if (!q) { cb(null); return; }
   const rematch = lastPickRematch454;
   const order = q.choices.map((_, i) => i).sort(() => Math.random() - 0.5);
   let hidden = -1;
   if (pr('hint') && q.choices.length > 2) { const wrong = order.filter((i) => i !== q.answerIndex); hidden = wrong[(Math.random() * wrong.length) | 0]; }
-  QA = { q, cb, order, hidden, answered: false, correct: false, opts, rematch, shownAt: performance.now(), guessed: false, metricAt: 0 };
+  QA = { q, cb, order, hidden, answered: false, correct: false, picked: -1, opts, rematch, shownAt: performance.now(), guessed: false, hintUsed: false, metricAt: 0 };
   const ph = (q.tags || []).includes('placeholder');
+  const hintRow = opts && opts.allowHint
+    ? '<div id="qHintWrap" class="qhintrow"><button id="qHintBtn" data-a="qhint">Hint (-25%)</button><div id="qHintBox" class="qhint" hidden></div></div>'
+    : '';
   openModal('<div class="row" style="flex-wrap:wrap;gap:6px"><span class="badge acc">' + esc(q.exam) + ' ' + esc(q.examCode) + ' · ' + esc(q.objective) + '</span>' +
     (rematch ? '<span class="badge" style="background:#5a1d4a;color:#ffb8f0">Rematch!</span>' : '') +
     (ph ? '<span class="badge ph">PLACEHOLDER</span>' : '') + '</div>' +
     '<h3 style="margin-top:10px">' + esc(opts.title) + '</h3><div class="muted">' + esc(opts.note || '') + '</div>' +
-    '<div class="qtext">' + esc(q.question) + '</div><div id="qChoices">' +
+    '<div class="qtext">' + esc(q.question) + '</div>' + hintRow + '<div id="qChoices">' +
     order.filter((i) => i !== hidden).map((i) => '<button class="choice" data-a="ans" data-i="' + i + '">' + esc(q.choices[i]) + '</button>').join('') + '</div><div id="qAfter"></div>');
 }
 function answerQ(i) {
   if (!QA || QA.answered) return;
-  QA.answered = true; QA.correct = i === QA.q.answerIndex;
+  QA.answered = true; QA.picked = i; QA.correct = i === QA.q.answerIndex;
+  const hb = document.getElementById('qHintBtn');
+  if (hb && !QA.hintUsed) hb.hidden = true;
   const ms = Math.max(0, Math.round(performance.now() - (QA.shownAt || performance.now())));
   QA.metricAt = Date.now();
-  logStudyMetric454({ id: QA.q.id, ok: QA.correct, ms, guessed: false, at: QA.metricAt });
+  logStudyMetric454({ id: QA.q.id, ok: QA.correct, ms, guessed: false, hintUsed: !!QA.hintUsed, at: QA.metricAt });
   recordAnswer(QA.q, QA.correct);
   if (!QA.correct && G && !G.atk) {
     G.missedQueue = G.missedQueue || [];
@@ -1797,7 +1818,17 @@ function answerQ(i) {
   if (q.deepExplanation) {
     moreHtml += '<div><b>Lab Coach note:</b> ' + esc(q.deepExplanation) + '</div>';
     if (Array.isArray(q.wrongReasons) && q.wrongReasons.length) {
-      moreHtml += '<div style="margin-top:6px"><b>Why other choices miss:</b><br>' + q.wrongReasons.map((r) => '• ' + esc(r)).join('<br>') + '</div>';
+      if (!QA.correct && q.wrongReasons[i]) {
+        moreHtml += '<div class="qwrongpick"><b>Why your pick was wrong (' + esc(q.choices[i]) + '):</b> ' + esc(q.wrongReasons[i]) + '</div>';
+      }
+      const others = [];
+      for (let j = 0; j < q.choices.length; j++) {
+        if (j === q.answerIndex || j === i) continue;
+        if (q.wrongReasons[j]) others.push('<b>' + esc(q.choices[j]) + ':</b> ' + esc(q.wrongReasons[j]));
+      }
+      if (others.length) {
+        moreHtml += '<div style="margin-top:8px"><b>Other choices:</b><br>' + others.join('<br>') + '</div>';
+      }
     }
   } else {
     moreHtml += '<div><b>Objective:</b> ' + esc(q.exam) + ' ' + esc(q.examCode) + ' (' + esc(q.objective) + ')</div>' +
@@ -1811,7 +1842,7 @@ function answerQ(i) {
     '<div id="qMoreBox" class="qmore" hidden>' + moreHtml + '</div>' +
     '<button class="pri" style="width:100%" data-a="qdone">Continue</button>';
 }
-function finishQ() { const qa = QA; QA = null; closeModal(); if (qa) qa.cb(qa.correct); }
+function finishQ() { const qa = QA; QA = null; closeModal(); if (qa) qa.cb(qa.correct, qa); }
 function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
 // ---- defeat / revive / results
@@ -2024,7 +2055,7 @@ function showScreen(s) {
       '<div class="card"><div class="kv"><span>Answered</span><b>' + P.stats.answered + '</b></div><div class="kv"><span>Accuracy</span><b>' + acc(P.stats.answered, P.stats.correct) + '</b></div>' +
       Object.entries(P.stats.byExam).map(([k, v]) => '<div class="kv"><span>' + esc(k) + '</span><b>' + acc(v.a, v.c) + ' (' + v.a + ')</b></div>').join('') +
       '<div class="kv"><span>Due now</span><b>' + due + '</b></div><div class="kv"><span>New</span><b>' + fresh + '</b></div><div class="kv"><span>Boxes 1d/3d/7d/14d</span><b>' + boxes.join(' / ') + '</b></div><div class="kv"><span>Mastered</span><b>' + mastered + '</b></div><div class="kv"><span>Current streak</span><b>' + P.streak + '</b></div></div>' +
-      '<div class="btns"><button class="pri" data-a="practice"' + (QUESTIONS.length ? '' : ' disabled') + '>Practice a question</button></div>';
+      '<div class="btns"><button class="pri" data-a="practice"' + (QUESTIONS.length ? '' : ' disabled') + '>Practice a question</button><button data-a="nav" data-s="coach">What to study next</button></div>';
   } else if (s === 'settings') {
     h = back + '<h1>Settings</h1>' +
       '<div class="set"><div class="lbl">Spin meter</div>' + seg('spin', [['auto', 'Auto'], ['charge', 'Charge']]) + '<div class="hint">Auto fires overdrive when full. Charge keeps building past full; flick the spinner to release. Strength m(t) = 1 + 0.5\u221a(t\u22121), t capped at 5 (2.0x).</div></div>' +
@@ -3115,8 +3146,15 @@ pickQuestion = function (tags, opts) {
     }
   }
   const now = Date.now();
-  const fp = focusPool();
-  const base = fp.length ? fp : QUESTIONS;
+  let base = [];
+  if (opts && opts.objectiveFilter) {
+    const of = opts.objectiveFilter;
+    base = QUESTIONS.filter((q) => q.examCode === of.examCode && q.objective === of.objective);
+  }
+  if (!base.length) {
+    const fp = focusPool();
+    base = fp.length ? fp : QUESTIONS;
+  }
   let pool = base.filter((q) => q.id !== lastQid || base.length === 1);
   if (!pool.length) pool = QUESTIONS.slice();
   if (focusCfg().mode === 'weak') {
@@ -5318,9 +5356,156 @@ finishQ = function () {
   if (qGuard452 && !qOpen452()) qGuard452 = false;
   if (!hasBackLayer454()) navGuard454 = false;
 };
+// ---------- v4.5.5: Weakness Coach ("What to study next") & 1-tap Export Study Log ----------
+function getStudyMetrics455() {
+  try {
+    const raw = localStorage.getItem(STUDY_METRICS_KEY454);
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  } catch (e) { return []; }
+}
+function computeWeaknessReport455() {
+  const byId = new Map(QUESTIONS.map((q) => [q.id, q]));
+  const metrics = getStudyMetrics455();
+  const map = new Map();
+  const touch = (q) => {
+    const key = q.examCode + '|' + q.objective;
+    let rec = map.get(key);
+    if (!rec) {
+      rec = { key, exam: q.exam, examCode: q.examCode, objective: q.objective, misses: 0, guesses: 0, slow: 0, score: 0, qScore: new Map() };
+      map.set(key, rec);
+    }
+    return rec;
+  };
+  const metricMissById = new Map();
+  for (const m of metrics) {
+    const q = byId.get(m.id);
+    if (!q) continue;
+    const rec = touch(q);
+    let qs = rec.qScore.get(q.id) || 0;
+    if (!m.ok) { rec.misses++; qs += 3; metricMissById.set(q.id, (metricMissById.get(q.id) || 0) + 1); }
+    if (m.guessed) { rec.guesses++; qs += 2; }
+    if ((m.ms || 0) >= 12000) { rec.slow++; qs += 1; }
+    if (qs > 0) rec.qScore.set(q.id, qs);
+  }
+  for (const [qid, s] of Object.entries(P.srs || {})) {
+    const extra = Math.max(0, (s.wrong || 0) - (metricMissById.get(qid) || 0));
+    if (!extra) continue;
+    const q = byId.get(qid);
+    if (!q) continue;
+    const rec = touch(q);
+    rec.misses += extra;
+    rec.qScore.set(q.id, (rec.qScore.get(q.id) || 0) + extra * 3);
+  }
+  const list = [];
+  for (const rec of map.values()) {
+    rec.score = rec.misses * 3 + rec.guesses * 2 + rec.slow;
+    if (rec.score <= 0) continue;
+    rec.topQuestions = [...rec.qScore.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 3)
+      .map(([id, sc]) => { const q = byId.get(id); return { id, score: sc, question: q ? q.question : id }; });
+    delete rec.qScore;
+    list.push(rec);
+  }
+  list.sort((a, b) => (b.score - a.score) || (b.misses - a.misses) || (b.guesses - a.guesses) || a.key.localeCompare(b.key));
+  return list;
+}
+function buildStudyLog455() {
+  const now = Date.now();
+  const srsEntries = Object.values(P.srs || {});
+  const boxCounts = [1, 2, 3, 4].map((b) => srsEntries.filter((s) => !s.mastered && s.box === b).length);
+  return {
+    schema: 'spinner-td-study-log-v1',
+    version: APP_VERSION,
+    exportedAt: new Date(now).toISOString(),
+    statsSummary: {
+      answered: P.stats.answered || 0,
+      correct: P.stats.correct || 0,
+      streak: P.streak || 0,
+      byExam: P.stats.byExam || {},
+    },
+    srsSummary: {
+      totalTracked: srsEntries.length,
+      dueNow: srsEntries.filter((s) => s.due <= now).length,
+      mastered: srsEntries.filter((s) => s.mastered).length,
+      boxCounts,
+    },
+    weakObjectives: computeWeaknessReport455(),
+    studyMetrics: getStudyMetrics455(),
+  };
+}
+function exportStudyLog455() {
+  const payload = buildStudyLog455();
+  const json = JSON.stringify(payload, null, 2);
+  const d = new Date();
+  const stamp = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const fname = 'spinner-td-study-log-' + stamp + '.json';
+  try {
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = fname;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  } catch (e) { /* ignore download error */ }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(json).catch(() => {});
+  }
+  toast('Study log exported (' + fname + ')', '#5dff9b');
+  return payload;
+}
+function drillObjective455(key) {
+  if (!key) return;
+  const [examCode, objective] = key.split('|');
+  askQuestion(
+    {
+      title: 'Objective Drill · ' + examCode + ' ' + objective,
+      note: 'Targeted practice on ' + examCode + ' ' + objective + '. Hints enabled.',
+      objectiveFilter: { examCode, objective },
+      allowHint: true,
+    },
+    () => showScreen('coach')
+  );
+}
+function coachHtml455() {
+  const list = computeWeaknessReport455();
+  const back = '<button class="ghost" data-a="nav" data-s="study" style="margin:-6px 0 6px -8px">\u2190 Study</button>';
+  let h = back + '<h1>What to study next</h1>' +
+    '<p class="muted">Weakness Coach ranks CompTIA objectives by missed answers, "No clue / Guessed" flags, and slow answers (&ge;12s).</p>' +
+    '<div class="btns" style="margin:10px 0"><button class="pri" data-a="exportstudy">Export Study Log</button><button data-a="practice"' + (QUESTIONS.length ? '' : ' disabled') + '>Quick Practice</button></div>';
+  if (!list.length) {
+    h += '<div class="card coachcard"><b>No weak objectives logged yet!</b><p class="muted" style="margin-top:6px">Play a mission or run Quick Practice. Any missed answer, "No clue / Guessed" flag, or slow answer (&ge;12s) automatically builds your personalized study list here.</p></div>';
+  } else {
+    h += list.map((rec, idx) =>
+      '<div class="card coachcard">' +
+      '<div class="coachhead"><div><span class="badge acc">#' + (idx + 1) + ' ' + esc(rec.exam) + ' ' + esc(rec.examCode) + ' · ' + esc(rec.objective) + '</span></div><b>Score ' + rec.score + '</b></div>' +
+      '<div class="coachstats"><span class="miss">' + rec.misses + ' missed</span><span class="guess">' + rec.guesses + ' guessed</span><span class="slow">' + rec.slow + ' slow (&ge;12s)</span></div>' +
+      '<ol class="coachqs">' + rec.topQuestions.map((q) => '<li>' + esc(q.question) + '</li>').join('') + '</ol>' +
+      '<button class="pri" style="width:100%" data-a="drillobj" data-k="' + esc(rec.key) + '">Drill this objective</button>' +
+      '</div>'
+    ).join('');
+  }
+  return h;
+}
+Object.assign(window.__TD, { weaknessReport: () => computeWeaknessReport455(), buildStudyLog: () => buildStudyLog455(), exportStudyLog: () => exportStudyLog455() });
+
 const _showScreenNav454 = showScreen;
 showScreen = function (s) {
+  if (s === 'coach') {
+    curScreen = 'coach'; screenEl.hidden = false; closeModal(); bannerEl.hidden = true;
+    screenEl.innerHTML = coachHtml455(); screenEl.scrollTop = 0;
+    ensureNavGuard454();
+    return;
+  }
   _showScreenNav454(s);
+  if (s === 'home') {
+    const grid = screenEl.querySelector('.grid2');
+    if (grid && !grid.querySelector('[data-s="coach"]')) {
+      const cb = document.createElement('button'); cb.dataset.a = 'nav'; cb.dataset.s = 'coach';
+      cb.textContent = '🎯 Weakness Coach';
+      grid.appendChild(cb);
+    }
+  }
   if (s === 'settings') reorganizeSettings454();
   if (hasBackLayer454()) ensureNavGuard454();
   else navGuard454 = false;
