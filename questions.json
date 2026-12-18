@@ -23,7 +23,7 @@
       "hint": "Think of the layer where switches live and hardware addresses steer frames across one LAN.",
       "deepExplanation": "Devices on the same local segment do not need an IP router to talk; they stamp each chunk of data with burned-in hardware (MAC) addresses inside a frame. Switches read those MAC addresses at Layer 2 to forward traffic out the exact right port.",
       "wrongReasons": [
-        "Layer 1 (Physical) only moves raw bits as voltage, light, or radio waves—no frames or MACs.",
+        "Layer 1 (Physical) only moves raw bits as voltage, light, or radio waves\u2014no frames or MACs.",
         "Layer 3 (Network) routes packets between different subnets using logical IP addresses, not MACs.",
         "",
         "Layer 4 (Transport) manages end-to-end TCP/UDP ports and sessions, not local hardware framing."
@@ -53,7 +53,7 @@
       "wrongReasons": [
         "Layer 2 (Data Link) deals with MAC addresses and switch frames once a working physical link exists.",
         "Layer 3 (Network) handles IP addressing and routing logic, not broken glass or optics.",
-        "Layer 7 (Application) is user-facing software like HTTP or DNS—way above the cable tray.",
+        "Layer 7 (Application) is user-facing software like HTTP or DNS\u2014way above the cable tray.",
         ""
       ]
     },
@@ -133,7 +133,7 @@
       ],
       "domain": "Networking concepts",
       "hint": "Think of the polite protocol that shakes hands first and resends any missing pieces.",
-      "deepExplanation": "When every byte matters—like a web page or file download—you need delivery guarantees. TCP performs a three-way handshake, numbers every segment, and retransmits lost packets so data arrives intact and in order.",
+      "deepExplanation": "When every byte matters\u2014like a web page or file download\u2014you need delivery guarantees. TCP performs a three-way handshake, numbers every segment, and retransmits lost packets so data arrives intact and in order.",
       "wrongReasons": [
         "UDP is connectionless and best-effort; it skips handshakes and never resends dropped packets.",
         "",
@@ -161,7 +161,7 @@
       ],
       "domain": "Networking concepts",
       "hint": "Think of a translator wrapping a gift: formatting, encrypting, and shrinking data before handoff.",
-      "deepExplanation": "Different systems store text, media, and encrypted payloads in different formats. Layer 6 (Presentation) acts as the translator—handling character encoding, compression, and TLS encryption—so Layer 7 apps can read the data cleanly.",
+      "deepExplanation": "Different systems store text, media, and encrypted payloads in different formats. Layer 6 (Presentation) acts as the translator\u2014handling character encoding, compression, and TLS encryption\u2014so Layer 7 apps can read the data cleanly.",
       "wrongReasons": [
         "Layer 5 (Session) opens, maintains, and closes conversations, rather than formatting or encrypting data.",
         "Layer 7 (Application) provides the network service to user software, not lower-level encoding/compression.",
@@ -191,7 +191,7 @@
       "hint": "Picture a receptionist tracking who is currently on a call and hanging up cleanly when done.",
       "deepExplanation": "Long-running interactions like remote logins or database connections need a way to open, checkpoint, and tear down the dialogue. Layer 5 (Session) manages that conversation state so apps can resume or close cleanly.",
       "wrongReasons": [
-        "Layer 6 (Presentation) handles data formatting, encryption, and compression—not session lifecycle.",
+        "Layer 6 (Presentation) handles data formatting, encryption, and compression\u2014not session lifecycle.",
         "Layer 3 (Network) routes IP packets hop by hop with no awareness of app sessions.",
         "",
         "Layer 7 (Application) is the user-facing protocol itself (like HTTP), sitting above session management."
@@ -245,7 +245,7 @@
       ],
       "domain": "Networking concepts",
       "hint": "The streamlined 4-layer TCP/IP model squishes the bottom two OSI layers into one hardware-facing bucket.",
-      "deepExplanation": "The TCP/IP model groups networking into 4 practical layers instead of 7. Its bottom layer—Network Access (or Link)—combines OSI Layer 1 (cables/signals) and Layer 2 (Ethernet/Wi-Fi framing and MAC addresses).",
+      "deepExplanation": "The TCP/IP model groups networking into 4 practical layers instead of 7. Its bottom layer\u2014Network Access (or Link)\u2014combines OSI Layer 1 (cables/signals) and Layer 2 (Ethernet/Wi-Fi framing and MAC addresses).",
       "wrongReasons": [
         "",
         "The TCP/IP Internet layer maps to OSI Layer 3 (IP addressing and routing).",
@@ -272,8 +272,8 @@
         "nd1"
       ],
       "domain": "Networking concepts",
-      "hint": "Local neighbors answer just fine, so the cable and switch work—the break is at the subnet border.",
-      "deepExplanation": "When same-VLAN pings succeed, your physical link (L1) and local switching (L2) are already healthy. Crossing to another subnet requires a valid IP mask, default gateway, and routing table—squarely Layer 3.",
+      "hint": "Local neighbors answer just fine, so the cable and switch work\u2014the break is at the subnet border.",
+      "deepExplanation": "When same-VLAN pings succeed, your physical link (L1) and local switching (L2) are already healthy. Crossing to another subnet requires a valid IP mask, default gateway, and routing table\u2014squarely Layer 3.",
       "wrongReasons": [
         "Layer 1 (Physical) is already working since you can ping other servers on the same VLAN.",
         "Layer 2 (Data Link) is already forwarding local frames inside the VLAN without trouble.",
@@ -301,7 +301,7 @@
       ],
       "domain": "Networking concepts",
       "hint": "Right next door to insecure Telnet (23), this secure shell port is one number lower.",
-      "deepExplanation": "SSH (Secure Shell) encrypts remote command-line logins and tunnels file transfers (SFTP/SCP) so passwords never fly in cleartext. It listens on TCP port 22 by default—one of the highest-yield CompTIA ports to know cold.",
+      "deepExplanation": "SSH (Secure Shell) encrypts remote command-line logins and tunnels file transfers (SFTP/SCP) so passwords never fly in cleartext. It listens on TCP port 22 by default\u2014one of the highest-yield CompTIA ports to know cold.",
       "wrongReasons": [
         "Port 23 is Telnet, the unencrypted legacy remote shell.",
         "",
@@ -328,7 +328,7 @@
         "nd1"
       ],
       "domain": "Networking concepts",
-      "hint": "This old-school remote terminal sends every keystroke—including your password—in plain text.",
+      "hint": "This old-school remote terminal sends every keystroke\u2014including your password\u2014in plain text.",
       "deepExplanation": "Telnet (TCP 23) was built in the early internet era before encryption was standard, so anyone sniffing the wire can read your credentials. Modern admins disable Telnet and use SSH (TCP 22) instead.",
       "wrongReasons": [
         "SSH encrypts remote shell traffic on TCP port 22.",
@@ -412,7 +412,7 @@
         "nd1"
       ],
       "domain": "Networking concepts",
-      "hint": "Clock sync runs on a low three-digit UDP port in the 120s—think of a simple ascending sequence.",
+      "hint": "Clock sync runs on a low three-digit UDP port in the 120s\u2014think of a simple ascending sequence.",
       "deepExplanation": "NTP (Network Time Protocol) keeps logs, Kerberos authentication tickets, and certificates synchronized across every server and switch. It runs on UDP port 123.",
       "wrongReasons": [
         "",
@@ -441,7 +441,7 @@
       ],
       "domain": "Networking concepts",
       "hint": "SNMP uses two adjacent ports: the lower one polls, and the higher one yells alerts ('traps').",
-      "deepExplanation": "In SNMP monitoring, the manager polls agents on UDP 161, while agents proactively push urgent alerts—called traps—back to the manager on UDP 162. Think '162 traps you!'",
+      "deepExplanation": "In SNMP monitoring, the manager polls agents on UDP 161, while agents proactively push urgent alerts\u2014called traps\u2014back to the manager on UDP 162. Think '162 traps you!'",
       "wrongReasons": [
         "UDP 161 is for SNMP manager-to-agent queries (GET/SET), not traps.",
         "",
@@ -468,7 +468,7 @@
         "nd1"
       ],
       "domain": "Networking concepts",
-      "hint": "Four digits starting with 33—the classic Windows remote desktop port admins guard behind VPNs.",
+      "hint": "Four digits starting with 33\u2014the classic Windows remote desktop port admins guard behind VPNs.",
       "deepExplanation": "RDP (Remote Desktop Protocol) lets you control a Windows graphical desktop over the network on TCP/UDP port 3389. Because attackers constantly scan for it, RDP should stay behind a VPN or gateway.",
       "wrongReasons": [
         "Port 22 is SSH for encrypted command-line access.",
@@ -524,7 +524,7 @@
         "nd2"
       ],
       "domain": "Networking concepts",
-      "hint": "The routing glue of the internet peers over a 170s TCP port—not SSH or Syslog.",
+      "hint": "The routing glue of the internet peers over a 170s TCP port\u2014not SSH or Syslog.",
       "deepExplanation": "BGP (Border Gateway Protocol) exchanges routing tables between autonomous systems across the internet. Unlike OSPF or RIP, BGP runs reliably on top of TCP port 179.",
       "wrongReasons": [
         "Port 22 is SSH for remote administration.",
@@ -553,7 +553,7 @@
       ],
       "domain": "Networking concepts",
       "hint": "It sits at Layer 3 right beside IP, sending echo requests and error messages without any port numbers.",
-      "deepExplanation": "ICMP (Internet Control Message Protocol) is the network's diagnostic messenger—reporting unreachable hosts, TTL expirations (tracert), and echo replies (ping). Because it lives at Layer 3, it uses message types and codes instead of TCP/UDP ports.",
+      "deepExplanation": "ICMP (Internet Control Message Protocol) is the network's diagnostic messenger\u2014reporting unreachable hosts, TTL expirations (tracert), and echo replies (ping). Because it lives at Layer 3, it uses message types and codes instead of TCP/UDP ports.",
       "wrongReasons": [
         "TCP is a Layer 4 transport protocol that uses port numbers.",
         "UDP is a Layer 4 transport protocol that uses port numbers.",
@@ -608,8 +608,8 @@
         "nd3"
       ],
       "domain": "Networking concepts",
-      "hint": "The 'T' stands for 'Trivial'—tiny footprint, no login, UDP 69, beloved by PXE booters and switches.",
-      "deepExplanation": "TFTP (Trivial File Transfer Protocol) strips away authentication and TCP overhead so minimal firmware—like a PXE boot ROM or switch recovery loader—can grab an image over UDP port 69.",
+      "hint": "The 'T' stands for 'Trivial'\u2014tiny footprint, no login, UDP 69, beloved by PXE booters and switches.",
+      "deepExplanation": "TFTP (Trivial File Transfer Protocol) strips away authentication and TCP overhead so minimal firmware\u2014like a PXE boot ROM or switch recovery loader\u2014can grab an image over UDP port 69.",
       "wrongReasons": [
         "",
         "FTP uses TCP ports 20 and 21 with login commands and directory browsing.",
@@ -636,7 +636,7 @@
         "nd2"
       ],
       "domain": "Networking concepts",
-      "hint": "The 'a' in Cat6a stands for 'augmented'—fixing Cat6's 55 m 10G limit back to full Ethernet length.",
+      "hint": "The 'a' in Cat6a stands for 'augmented'\u2014fixing Cat6's 55 m 10G limit back to full Ethernet length.",
       "deepExplanation": "Standard Ethernet copper runs are designed around a 100-meter channel limit. Plain Cat6 drops to 55 m at 10 Gbps due to alien crosstalk, while Cat6a's tighter twists and shielding sustain 10 Gbps across the full 100 m.",
       "wrongReasons": [
         "55 m is plain Cat6's maximum distance for 10 Gbps, not Cat6a's.",
@@ -692,7 +692,7 @@
         "nd2"
       ],
       "domain": "Networking concepts",
-      "hint": "Picture a bright highway stripe stretching for miles—long-haul single-mode fiber wears the same color.",
+      "hint": "Picture a bright highway stripe stretching for miles\u2014long-haul single-mode fiber wears the same color.",
       "deepExplanation": "Standard TIA-598 jacket color coding saves you from mixing up fiber types in a dark rack. Yellow jackets signify single-mode fiber (tiny ~9 micron core, laser optics, long distance), while orange/aqua indicate multimode.",
       "wrongReasons": [
         "Orange jackets indicate older OM1/OM2 multimode fiber.",
@@ -720,7 +720,7 @@
         "nd2"
       ],
       "domain": "Networking concepts",
-      "hint": "Wider glass core lets multiple light paths bounce through—cheaper LED/VCSEL optics for short runs.",
+      "hint": "Wider glass core lets multiple light paths bounce through\u2014cheaper LED/VCSEL optics for short runs.",
       "deepExplanation": "Multimode fiber (50 or 62.5 micron core) accepts cheaper short-wavelength transceivers, making it cost-effective inside buildings and data halls. Because multiple light rays travel slightly different lengths (modal dispersion), its range is shorter than single-mode.",
       "wrongReasons": [
         "Single-mode has a tiny ~9 micron core for one laser path over kilometer-scale distances.",
@@ -916,8 +916,8 @@
         "nd1"
       ],
       "domain": "Networking concepts",
-      "hint": "Four dotted octets times 8 bits each—do the quick multiplication!",
-      "deepExplanation": "An IPv4 address is written as four decimal octets (like 192.168.1.10), where each octet is 8 bits (0–255). Four times 8 equals 32 bits, giving about 4.3 billion total addresses.",
+      "hint": "Four dotted octets times 8 bits each\u2014do the quick multiplication!",
+      "deepExplanation": "An IPv4 address is written as four decimal octets (like 192.168.1.10), where each octet is 8 bits (0\u2013255). Four times 8 equals 32 bits, giving about 4.3 billion total addresses.",
       "wrongReasons": [
         "48 bits is the length of an Ethernet MAC address, not IPv4.",
         "",
@@ -945,7 +945,7 @@
       ],
       "domain": "Networking concepts",
       "hint": "RFC 1918 has three private blocks. For the 172 block, remember where it starts and that it covers a /12.",
-      "deepExplanation": "RFC 1918 reserves three private IPv4 blocks for internal LANs: 10.0.0.0/8, 172.16.0.0/12 (172.16.0.0–172.31.255.255), and 192.168.0.0/16. Routers never route these directly onto the public internet without NAT.",
+      "deepExplanation": "RFC 1918 reserves three private IPv4 blocks for internal LANs: 10.0.0.0/8, 172.16.0.0/12 (172.16.0.0\u2013172.31.255.255), and 192.168.0.0/16. Routers never route these directly onto the public internet without NAT.",
       "wrongReasons": [
         "",
         "172.32.x.x is outside the /12 block (which ends at 172.31.255.255) and is public space.",
@@ -1147,7 +1147,15 @@
       "tags": [
         "nd2"
       ],
-      "domain": "Network implementation"
+      "domain": "Network implementation",
+      "hint": "Think of the port type used on links between switches that must carry several VLANs with tags.",
+      "deepExplanation": "Links between switches often need to carry traffic for many VLANs. Such a port adds VLAN tags to frames so the receiving switch knows which VLAN each frame belongs to.",
+      "wrongReasons": [
+        "This port type belongs to one VLAN and serves a single host.",
+        "This port is used for device configuration.",
+        "This is a logical interface for managing the switch, not a multi-VLAN link type.",
+        ""
+      ]
     },
     {
       "id": "N10-009-2.2-0046",
@@ -1167,7 +1175,15 @@
       "tags": [
         "nd2"
       ],
-      "domain": "Network implementation"
+      "domain": "Network implementation",
+      "hint": "Look for the tagging standard in the list that is not about wireless, power, or port authentication.",
+      "deepExplanation": "The modern VLAN tagging standard inserts a tag into Ethernet frames on trunk links. It is the IEEE standard ending in Q. The older Cisco-only ISL is largely obsolete.",
+      "wrongReasons": [
+        "This standard covers wireless LANs.",
+        "This standard covers Power over Ethernet.",
+        "This standard covers port-based network access control.",
+        ""
+      ]
     },
     {
       "id": "N10-009-2.2-0047",
@@ -1187,7 +1203,15 @@
       "tags": [
         "nd2"
       ],
-      "domain": "Network implementation"
+      "domain": "Network implementation",
+      "hint": "Redundant links are good, but they can let frames circle forever.",
+      "deepExplanation": "Redundant Layer 2 paths can create loops where broadcasts circulate endlessly. Spanning tree blocks some ports so there is only one active path. If the active path fails, a blocked port can take over.",
+      "wrongReasons": [
+        "Blocking a port is not about power savings.",
+        "Spanning tree does not encrypt traffic.",
+        "Address assignment is done by DHCP, not spanning tree.",
+        ""
+      ]
     },
     {
       "id": "N10-009-2.2-0048",
@@ -1207,7 +1231,15 @@
       "tags": [
         "nd2"
       ],
-      "domain": "Network implementation"
+      "domain": "Network implementation",
+      "hint": "Switches compare an identifier made of a configurable value plus a hardware address; the smallest wins.",
+      "deepExplanation": "Each switch has a bridge ID built from a priority and its MAC address. The switch with the lowest bridge ID becomes the root. Admins can lower a switch's priority to make it the root.",
+      "wrongReasons": [
+        "Port count does not decide the election.",
+        "IP addresses are not used in the election.",
+        "Power-on order does not decide the root.",
+        ""
+      ]
     },
     {
       "id": "N10-009-2.2-0049",
@@ -1227,7 +1259,15 @@
       "tags": [
         "nd2"
       ],
-      "domain": "Network implementation"
+      "domain": "Network implementation",
+      "hint": "Different VLANs are separate subnets, so traffic between them must pass through a device that routes.",
+      "deepExplanation": "VLANs separate broadcast domains, and each VLAN is usually its own IP subnet. Traffic between subnets must be routed. A router or a multilayer switch can do inter-VLAN routing.",
+      "wrongReasons": [
+        "Cable length does not connect separate VLANs.",
+        "Cable type does not route between VLANs.",
+        "DNS resolves names but does not route packets.",
+        ""
+      ]
     },
     {
       "id": "N10-009-2.2-0050",
@@ -1247,7 +1287,15 @@
       "tags": [
         "nd2"
       ],
-      "domain": "Network implementation"
+      "domain": "Network implementation",
+      "hint": "If the switch does not know where the destination lives, it sends the frame everywhere else in the same group.",
+      "deepExplanation": "A switch learns source MAC addresses and the ports they came from. When a destination MAC is not in its table, it sends the frame out all other ports in that VLAN. The reply lets it learn the destination's location.",
+      "wrongReasons": [
+        "Switches drop frames only in specific cases, such as blocked ports.",
+        "",
+        "The default gateway is not used for unknown local destinations.",
+        "Switches do not convert frames into ARP requests."
+      ]
     },
     {
       "id": "N10-009-2.2-0051",
@@ -1267,7 +1315,15 @@
       "tags": [
         "nd2"
       ],
-      "domain": "Network implementation"
+      "domain": "Network implementation",
+      "hint": "Think of the edge-port feature that lets a host port start forwarding right away instead of waiting through spanning tree states.",
+      "deepExplanation": "End-device ports do not need to wait through spanning tree listening and learning delays. This feature lets them forward immediately. It should not be used on links to other switches, where loops are possible.",
+      "wrongReasons": [
+        "This feature automatically detects cable wiring.",
+        "",
+        "This feature supplies power over Ethernet.",
+        "This feature translates addresses."
+      ]
     },
     {
       "id": "N10-009-2.3-0052",
@@ -1287,7 +1343,15 @@
       "tags": [
         "nd2"
       ],
-      "domain": "Network implementation"
+      "domain": "Network implementation",
+      "hint": "Think of the older, more crowded Wi-Fi band that has fewer channels and passes through walls better.",
+      "deepExplanation": "The lower-frequency Wi-Fi band reaches farther and penetrates walls better. It is crowded and has only a few non-overlapping channels, which increases interference.",
+      "wrongReasons": [
+        "",
+        "This band has more channels and less interference but shorter range.",
+        "This newer band has many channels and shorter range.",
+        "This very high band has very short range."
+      ]
     },
     {
       "id": "N10-009-2.3-0053",
@@ -1307,7 +1371,15 @@
       "tags": [
         "nd2"
       ],
-      "domain": "Network implementation"
+      "domain": "Network implementation",
+      "hint": "Look for the newest Wi-Fi security standard in the list, which uses stronger handshakes.",
+      "deepExplanation": "Wi-Fi security has improved over time from WEP to WPA and WPA2. The newest standard adds stronger protection, including protection against offline password guessing.",
+      "wrongReasons": [
+        "This is old and broken.",
+        "",
+        "This was an interim fix and is outdated.",
+        "This provides no encryption."
+      ]
     },
     {
       "id": "N10-009-2.3-0054",
@@ -1327,7 +1399,15 @@
       "tags": [
         "nd2"
       ],
-      "domain": "Network implementation"
+      "domain": "Network implementation",
+      "hint": "Think of what users see in the list of available wireless networks.",
+      "deepExplanation": "A wireless network is identified to users by a readable label. That label is what appears when you scan for Wi-Fi networks.",
+      "wrongReasons": [
+        "This is the BSSID, not the user-facing identifier.",
+        "",
+        "This is the credential, not the identifier.",
+        "This is the radio frequency setting."
+      ]
     },
     {
       "id": "N10-009-1.6-0055",
@@ -1427,7 +1507,15 @@
       "tags": [
         "nd2"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "Think about how large provider networks exchange reachability with each other across organizational boundaries.",
+      "deepExplanation": "The internet is made of many separately managed networks, called autonomous systems. They need a protocol designed to share routes between them and apply policies. Interior protocols only work inside one organization.",
+      "wrongReasons": [
+        "",
+        "It connects routers inside one organization using link-state logic.",
+        "It is a Cisco interior protocol, not used between internet providers.",
+        "It prevents Layer 2 switching loops and does no routing."
+      ]
     },
     {
       "id": "N10-009-1.6-0060",
@@ -1447,7 +1535,15 @@
       "tags": [
         "nd2"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "When routes overlap, the router picks the one that describes the destination most precisely.",
+      "deepExplanation": "A destination can match several routes, such as a specific subnet and a default route. The router chooses the match with the longest prefix, because it is the most precise. Other factors like administrative distance only matter between equally specific matches.",
+      "wrongReasons": [
+        "The least specific match, such as a default route, is only used when nothing better matches.",
+        "Age of the route does not decide which route is used.",
+        "",
+        "Hop count can compare routes within one protocol, but specificity comes first."
+      ]
     },
     {
       "id": "N10-009-1.6-0061",
@@ -1467,7 +1563,15 @@
       "tags": [
         "nd3"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "Many inside hosts share one outside address, and the translation device keeps them apart by tracking connection numbers.",
+      "deepExplanation": "This form of address translation rewrites both the private address and the source port. Because each session gets a unique port, the router can map replies back to the right inside host. It is also called NAT overload.",
+      "wrongReasons": [
+        "",
+        "One-to-one static mapping gives each inside host its own public address.",
+        "Port mirroring copies switch traffic to a monitoring port.",
+        "VLAN tagging marks frames with a VLAN ID on trunks."
+      ]
     },
     {
       "id": "N10-009-5.2-0062",
@@ -1487,7 +1591,15 @@
       "tags": [
         "nd2"
       ],
-      "domain": "Network troubleshooting"
+      "domain": "Network troubleshooting",
+      "hint": "Address requests are broadcasts, and broadcasts do not cross routers or boundaries between groups without help.",
+      "deepExplanation": "Clients request addresses with broadcasts, which routers do not forward. If the DHCP server is on another subnet or VLAN, a relay on the router or VLAN interface forwards the requests. Without it, clients fall back to self-assigned link-local addresses.",
+      "wrongReasons": [
+        "Mail records do not affect address assignment.",
+        "Cable type does not affect DHCP across VLANs.",
+        "Spanning tree does not assign addresses.",
+        ""
+      ]
     },
     {
       "id": "N10-009-5.3-0063",
@@ -1507,7 +1619,15 @@
       "tags": [
         "nd1"
       ],
-      "domain": "Network troubleshooting"
+      "domain": "Network troubleshooting",
+      "hint": "Reaching an address by number works, but reaching it by name fails, so check the service that translates names.",
+      "deepExplanation": "If pinging an IP works, basic connectivity is fine. Failure only when using a name points to name resolution. Tools like nslookup or dig test that.",
+      "wrongReasons": [
+        "",
+        "Power problems would affect all connectivity.",
+        "A fiber connector problem would affect all traffic.",
+        "Spanning tree issues would affect all traffic."
+      ]
     },
     {
       "id": "N10-009-5.1-0064",
@@ -1527,7 +1647,15 @@
       "tags": [
         "nd3"
       ],
-      "domain": "Network troubleshooting"
+      "domain": "Network troubleshooting",
+      "hint": "Before forming any theory, you must gather information and understand what is wrong.",
+      "deepExplanation": "The methodology starts by gathering information, questioning users, and identifying symptoms. Only then can you form a theory of probable cause.",
+      "wrongReasons": [
+        "",
+        "Theories come after the problem is identified.",
+        "The fix comes later.",
+        "Documentation is the last step."
+      ]
     },
     {
       "id": "N10-009-5.1-0065",
@@ -1547,7 +1675,15 @@
       "tags": [
         "nd3"
       ],
-      "domain": "Network troubleshooting"
+      "domain": "Network troubleshooting",
+      "hint": "After a fix is applied, confirm that everything works before writing it up.",
+      "deepExplanation": "Once the solution is implemented, you check that the whole system functions correctly and consider preventive measures. Documentation follows.",
+      "wrongReasons": [
+        "Documentation is the last step, after checking.",
+        "",
+        "Theories come earlier in the process.",
+        "Identifying the problem is the first step."
+      ]
     },
     {
       "id": "N10-009-5.5-0066",
@@ -1627,7 +1763,15 @@
       "tags": [
         "nd3"
       ],
-      "domain": "Network troubleshooting"
+      "domain": "Network troubleshooting",
+      "hint": "Local traffic works, so the host's own subnet is fine; look at the setting that points to networks beyond it.",
+      "deepExplanation": "Reaching local devices shows the host and local network work. Traffic to other networks goes through the router configured on the host. A wrong or missing setting there blocks outside access.",
+      "wrongReasons": [
+        "",
+        "DNS problems would still allow pings by IP.",
+        "A storage link issue would not affect internet access.",
+        "Extra records do not block routing."
+      ]
     },
     {
       "id": "N10-009-1.7-0070",
@@ -1642,7 +1786,7 @@
         "No, because one is private and one is public"
       ],
       "answerIndex": 1,
-      "explanation": "Both hosts use /25, which splits the last octet at 128: .100 is in the .0–.127 subnet and .200 is in the .128–.255 subnet. They are in different subnets, so they need a router to talk.",
+      "explanation": "Both hosts use /25, which splits the last octet at 128: .100 is in the .0\u2013.127 subnet and .200 is in the .128\u2013.255 subnet. They are in different subnets, so they need a router to talk.",
       "difficulty": 3,
       "tags": [
         "nd1"
@@ -1668,7 +1812,7 @@
         "nd2"
       ],
       "domain": "Hardware",
-      "hint": "USB 2.0 (Hi-Speed) tops out in the hundreds of megabits—way below USB 3's 5 Gbps.",
+      "hint": "USB 2.0 (Hi-Speed) tops out in the hundreds of megabits\u2014way below USB 3's 5 Gbps.",
       "deepExplanation": "USB 2.0 ('Hi-Speed USB') runs at a signaling rate of 480 Mbps, which was a huge leap over USB 1.1's 12 Mbps. Jumping to 5 Gbps came later with USB 3.0 (SuperSpeed).",
       "wrongReasons": [
         "5 Gbps is USB 3.0 / USB 3.2 Gen 1 (SuperSpeed), not USB 2.0.",
@@ -1697,7 +1841,7 @@
       ],
       "domain": "Hardware",
       "hint": "Thunderbolt 3 and 4 share the USB-C shape and deliver the top-tier multi-display speed in this list.",
-      "deepExplanation": "Thunderbolt 3 and Thunderbolt 4 both deliver up to 40 Gbps of bidirectional bandwidth over a USB-C connector—enough to drive dual 4K displays and fast external NVMe storage simultaneously.",
+      "deepExplanation": "Thunderbolt 3 and Thunderbolt 4 both deliver up to 40 Gbps of bidirectional bandwidth over a USB-C connector\u2014enough to drive dual 4K displays and fast external NVMe storage simultaneously.",
       "wrongReasons": [
         "10 Gbps is USB 3.2 Gen 2 (and original Thunderbolt 1's per-channel speed), not TB3/4.",
         "",
@@ -2039,7 +2183,15 @@
       "tags": [
         "nd3"
       ],
-      "domain": "Hardware & network troubleshooting"
+      "domain": "Hardware & network troubleshooting",
+      "hint": "Think of the Windows service that manages the queue of waiting jobs.",
+      "deepExplanation": "Windows queues print jobs through a background service. If jobs get stuck, restarting that service often clears the queue.",
+      "wrongReasons": [
+        "This service installs updates.",
+        "This service obtains IP addresses.",
+        "This service handles remote sessions.",
+        ""
+      ]
     },
     {
       "id": "220-1201-4.1-0019",
@@ -2444,8 +2596,8 @@
         "nd3"
       ],
       "domain": "Security",
-      "hint": "Named after a famous hollow wooden horse—looks like a harmless gift, hides malware inside.",
-      "deepExplanation": "A Trojan disguises itself as a legitimate program—like a free PDF utility or game crack—to trick the user into running it. Once executed, it drops a payload or opens a backdoor.",
+      "hint": "Named after a famous hollow wooden horse\u2014looks like a harmless gift, hides malware inside.",
+      "deepExplanation": "A Trojan disguises itself as a legitimate program\u2014like a free PDF utility or game crack\u2014to trick the user into running it. Once executed, it drops a payload or opens a backdoor.",
       "wrongReasons": [
         "A Worm spreads automatically across networks without masquerading as a user-launched tool.",
         "Ransomware encrypts files and demands payment.",
@@ -2555,7 +2707,7 @@
       "hint": "Before you unplug anything or wipe a disk, make sure you actually have a malware infection!",
       "deepExplanation": "CompTIA's malware removal methodology starts by investigating and verifying symptoms (Step 1) so you confirm it is truly malware and not a failing drive or bad update. Only after confirming do you quarantine the host (Step 2).",
       "wrongReasons": [
-        "Quarantining the infected system is Step 2—right after you verify symptoms.",
+        "Quarantining the infected system is Step 2\u2014right after you verify symptoms.",
         "",
         "Disabling System Restore is Step 3, so malware cannot hide in restore points.",
         "Educating the end user is the very last step (Step 10) after recovery is complete."
@@ -2580,7 +2732,7 @@
         "nd3"
       ],
       "domain": "Security",
-      "hint": "The machine is clean and patched—now help the human avoid clicking the same trap tomorrow!",
+      "hint": "The machine is clean and patched\u2014now help the human avoid clicking the same trap tomorrow!",
       "deepExplanation": "After verifying, quarantining, cleaning, updating, and re-enabling System Restore, Step 10 of CompTIA's malware removal process is educating the end user on safe habits (like spotting phishing) to prevent reinfection.",
       "wrongReasons": [
         "",
@@ -2708,7 +2860,7 @@
         "nd2"
       ],
       "domain": "Networking",
-      "hint": "Big 'B' is Bytes, little 'b' is bits—there are 8 bits in every byte!",
+      "hint": "Big 'B' is Bytes, little 'b' is bits\u2014there are 8 bits in every byte!",
       "deepExplanation": "Storage and file-copy tools measure speed in Megabytes per second (MBps), while network links advertise Megabits per second (Mbps). Because 1 byte = 8 bits, multiply 100 MBps by 8 to get 800 Mbps.",
       "wrongReasons": [
         "12.5 comes from dividing by 8 instead of multiplying (100 Mbps is 12.5 MBps, not the reverse).",
@@ -2736,8 +2888,8 @@
         "nd1"
       ],
       "domain": "Networking",
-      "hint": "Hexadecimal counts 0–9, then A=10, B=11, C=12, D=13, E=14, F=?",
-      "deepExplanation": "Hexadecimal (base 16) packs 4 binary bits into a single digit: 0–9 represent 0–9, and A–F represent 10–15. So 0xF (binary 1111) is the highest single hex digit: 15.",
+      "hint": "Hexadecimal counts 0\u20139, then A=10, B=11, C=12, D=13, E=14, F=?",
+      "deepExplanation": "Hexadecimal (base 16) packs 4 binary bits into a single digit: 0\u20139 represent 0\u20139, and A\u2013F represent 10\u201315. So 0xF (binary 1111) is the highest single hex digit: 15.",
       "wrongReasons": [
         "",
         "16 is written 0x10 in hexadecimal, not 0xF.",
@@ -2793,7 +2945,7 @@
       ],
       "domain": "OSI & TCP/IP models",
       "hint": "A conversation that starts, stays alive, and drops points right to the OSI layer named after that job.",
-      "deepExplanation": "Keeping a remote desktop dialogue alive—opening it, maintaining state, and tearing it down—is the textbook role of Layer 5 (Session). If the underlying network is up but the dialogue keeps resetting, think Session.",
+      "deepExplanation": "Keeping a remote desktop dialogue alive\u2014opening it, maintaining state, and tearing it down\u2014is the textbook role of Layer 5 (Session). If the underlying network is up but the dialogue keeps resetting, think Session.",
       "wrongReasons": [
         "Layer 2 (Data Link) only moves local frames via MAC addresses and knows nothing about app sessions.",
         "Layer 6 (Presentation) translates, compresses, and encrypts data rather than managing session state.",
@@ -2848,7 +3000,7 @@
         "v4"
       ],
       "domain": "OSI & TCP/IP models",
-      "hint": "TCP chops your data stream into numbered chunks at Layer 4—what is each chunk called?",
+      "hint": "TCP chops your data stream into numbered chunks at Layer 4\u2014what is each chunk called?",
       "deepExplanation": "During encapsulation, Layer 4 (Transport) slices application data into manageable pieces and stamps on source/destination ports and sequence numbers. For TCP, each numbered chunk is called a segment.",
       "wrongReasons": [
         "Packet is the Layer 3 PDU created when the IP header is added.",
@@ -2881,7 +3033,7 @@
       "wrongReasons": [
         "Switches operate at Layer 2 and do not rewrite IP addresses.",
         "A host cannot ARP for a MAC on a different subnet; routers block Layer 2 broadcasts.",
-        "Switches routinely forward frames to a router's MAC address—that is how traffic leaves a VLAN.",
+        "Switches routinely forward frames to a router's MAC address\u2014that is how traffic leaves a VLAN.",
         ""
       ]
     },
@@ -2905,7 +3057,7 @@
       ],
       "domain": "OSI & TCP/IP models",
       "hint": "Watch the direction! Layer 7 starts with 'A' (Application) and Layer 1 starts with 'P' (Physical).",
-      "deepExplanation": "Memorizing the 7 OSI layers in both directions saves exam seconds. Top-down (7 to 1) is Application, Presentation, Session, Transport, Network, Data Link, Physical—'All People Seem To Need Data Processing.'",
+      "deepExplanation": "Memorizing the 7 OSI layers in both directions saves exam seconds. Top-down (7 to 1) is Application, Presentation, Session, Transport, Network, Data Link, Physical\u2014'All People Seem To Need Data Processing.'",
       "wrongReasons": [
         "",
         "'Please Do Not Throw Sausage Pizza Away' goes bottom-up, from Layer 1 (Physical) to Layer 7 (Application).",
@@ -2932,8 +3084,8 @@
         "v4"
       ],
       "domain": "OSI & TCP/IP models",
-      "hint": "Pick the pair that user-facing apps and browsers actually speak—not transport pipes or cables.",
-      "deepExplanation": "Layer 7 (Application) protocols define the rules programs use to request and exchange services—like HTTP fetching web pages and DNS translating names to IPs. They ride on top of Layer 4 transport.",
+      "hint": "Pick the pair that user-facing apps and browsers actually speak\u2014not transport pipes or cables.",
+      "deepExplanation": "Layer 7 (Application) protocols define the rules programs use to request and exchange services\u2014like HTTP fetching web pages and DNS translating names to IPs. They ride on top of Layer 4 transport.",
       "wrongReasons": [
         "",
         "TCP and UDP are Layer 4 (Transport) protocols that carry application traffic.",
@@ -2960,7 +3112,7 @@
         "v4"
       ],
       "domain": "Ports & protocols",
-      "hint": "The original two-digit web port from the 1990s—before padlocks and TLS became the norm.",
+      "hint": "The original two-digit web port from the 1990s\u2014before padlocks and TLS became the norm.",
       "deepExplanation": "HTTP (Hypertext Transfer Protocol) serves unencrypted web pages over TCP port 80. Most modern sites listen on port 80 only to immediately redirect browsers to HTTPS on port 443.",
       "wrongReasons": [
         "Port 443 is HTTPS (encrypted web traffic).",
@@ -3019,7 +3171,7 @@
       "hint": "One port higher than SSH, and famous for sending passwords wide open on the wire.",
       "deepExplanation": "Telnet uses TCP port 23 and transmits every command and password in cleartext, making credential sniffing trivial. Always replace it with SSH (TCP 22).",
       "wrongReasons": [
-        "Port 22 is SSH, which is encrypted—not Telnet.",
+        "Port 22 is SSH, which is encrypted\u2014not Telnet.",
         "",
         "Port 21 is the FTP control channel for file transfers.",
         "Port 25 is SMTP for mail server relay."
@@ -3044,7 +3196,7 @@
         "v4"
       ],
       "domain": "Ports & protocols",
-      "hint": "One TCP port sends commands, the port right below it carries the actual file bytes—both in the low 20s.",
+      "hint": "One TCP port sends commands, the port right below it carries the actual file bytes\u2014both in the low 20s.",
       "deepExplanation": "FTP splits its work across two TCP channels: port 21 carries control commands (login, list, get) while port 20 carries the data transfer in active mode. Remember '21 talks, 20 trucks the data.'",
       "wrongReasons": [
         "Ports 67 and 68 are UDP ports used by DHCP.",
@@ -3072,7 +3224,7 @@
         "v4"
       ],
       "domain": "Ports & protocols",
-      "hint": "Mail servers relay messages to each other on a classic 20s port—client submission uses 587 instead.",
+      "hint": "Mail servers relay messages to each other on a classic 20s port\u2014client submission uses 587 instead.",
       "deepExplanation": "SMTP (Simple Mail Transfer Protocol) moves email between mail servers on TCP port 25. While end-user clients usually submit mail on port 587 with authentication, server-to-server relay still uses port 25.",
       "wrongReasons": [
         "",
@@ -3134,7 +3286,7 @@
         "POP3 (TCP 110/995) traditionally downloads mail to one device and deletes it from the server.",
         "",
         "SMTP sends outgoing mail rather than reading a mailbox.",
-        "SNMP monitors network devices—it has nothing to do with email."
+        "SNMP monitors network devices\u2014it has nothing to do with email."
       ]
     },
     {
@@ -3184,7 +3336,7 @@
         "v4"
       ],
       "domain": "Ports & protocols",
-      "hint": "One number below SNMP traps (162)—this port answers polling requests from your monitoring server.",
+      "hint": "One number below SNMP traps (162)\u2014this port answers polling requests from your monitoring server.",
       "deepExplanation": "When a network monitoring tool polls a switch or router for CPU load, interface counters, or uptime, it sends SNMP queries to UDP port 161. Traps going the other way use UDP 162.",
       "wrongReasons": [
         "UDP 162 is for unsolicited SNMP traps sent by agents, not queries.",
@@ -3353,7 +3505,7 @@
       ],
       "domain": "Ports & protocols",
       "hint": "Because SFTP rides inside an SSH tunnel, it shares SSH's exact TCP port.",
-      "deepExplanation": "SFTP (SSH File Transfer Protocol) is not FTP with a coat of paint—it is a subsystem built directly into SSH. That means it uses a single encrypted channel on TCP port 22, making firewall rules super clean.",
+      "deepExplanation": "SFTP (SSH File Transfer Protocol) is not FTP with a coat of paint\u2014it is a subsystem built directly into SSH. That means it uses a single encrypted channel on TCP port 22, making firewall rules super clean.",
       "wrongReasons": [
         "Port 21 is plain FTP control (not SFTP).",
         "UDP 69 is TFTP (unencrypted trivial file transfer).",
@@ -3999,7 +4151,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Network services (DNS, DHCP, routing)"
+      "domain": "Network services (DNS, DHCP, routing)",
+      "hint": "For anything outside the local subnet, the host hands the traffic to the local router that connects to other networks.",
+      "deepExplanation": "A host compares the destination to its own subnet. If the destination is remote, the host sends the frame to its configured router on the local network. That router then forwards the packet onward.",
+      "wrongReasons": [
+        "It translates names to addresses but does not forward traffic.",
+        "",
+        "It assigns addresses but does not forward traffic.",
+        "A printer is an end device, not a path off the local network."
+      ]
     },
     {
       "id": "N10-009-1.6-0125",
@@ -4019,7 +4179,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Network services (DNS, DHCP, routing)"
+      "domain": "Network services (DNS, DHCP, routing)",
+      "hint": "Think of routes that stay exactly as entered until someone changes them.",
+      "deepExplanation": "Manually entered routes do not change on their own and use little overhead. They work well for small or stable networks, but every change must be made by an administrator.",
+      "wrongReasons": [
+        "",
+        "This type learns and updates routes automatically using protocols.",
+        "This is a dynamic link-state protocol.",
+        "This is a dynamic protocol used between autonomous systems."
+      ]
     },
     {
       "id": "N10-009-1.6-0126",
@@ -4039,7 +4207,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Network services (DNS, DHCP, routing)"
+      "domain": "Network services (DNS, DHCP, routing)",
+      "hint": "Look for the open-standard interior protocol where each router builds a map of the network.",
+      "deepExplanation": "This protocol is an interior gateway protocol that uses link-state advertisements. Each router builds a topology database and computes shortest paths. It is widely used inside organizations.",
+      "wrongReasons": [
+        "This is an exterior protocol used between autonomous systems.",
+        "",
+        "This is a name resolution service, not a routing protocol.",
+        "This prevents switching loops and does not route."
+      ]
     },
     {
       "id": "N10-009-1.6-0127",
@@ -4059,7 +4235,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Network services (DNS, DHCP, routing)"
+      "domain": "Network services (DNS, DHCP, routing)",
+      "hint": "Think of the interior protocol originally developed by one major network vendor.",
+      "deepExplanation": "This protocol was created by Cisco and later partly opened as a standard. It is an interior gateway protocol that uses the DUAL algorithm. It is common on Cisco-based networks.",
+      "wrongReasons": [
+        "This is a vendor-neutral exterior protocol.",
+        "",
+        "This is a distance-vector protocol, not tied to Cisco and not Linux-only.",
+        "This resolves IP addresses to MAC addresses."
+      ]
     },
     {
       "id": "N10-009-1.6-0128",
@@ -4219,7 +4403,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Network services (DNS, DHCP, routing)"
+      "domain": "Network services (DNS, DHCP, routing)",
+      "hint": "Inbound traffic from outside needs its destination rewritten to reach an internal server.",
+      "deepExplanation": "When an outside client connects to a public address and port, the router can translate that destination to a private server address and port. This is how internal services are published. It is often called port forwarding.",
+      "wrongReasons": [
+        "This lets many inside hosts share one public address for outbound traffic.",
+        "Source translation rewrites the sender, not the inbound destination.",
+        "",
+        "This is a self-assigned address range, not a translation type."
+      ]
     },
     {
       "id": "N10-009-1.6-0136",
@@ -4239,7 +4431,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Network services (DNS, DHCP, routing)"
+      "domain": "Network services (DNS, DHCP, routing)",
+      "hint": "Translation and filtering are separate jobs; concealing private details is not the same as inspecting rules.",
+      "deepExplanation": "Address translation rewrites addresses so private hosts can use public addresses. It hides internal addressing, but it does not evaluate traffic against security rules the way a firewall does. Firewalls and translation are often used together.",
+      "wrongReasons": [
+        "Address translation does not apply filtering rules to all traffic.",
+        "Translation does not encrypt anything.",
+        "",
+        "Translation hides, rather than exposes, inside addresses."
+      ]
     },
     {
       "id": "N10-009-2.2-0137",
@@ -4259,7 +4459,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Switching, VLANs & STP"
+      "domain": "Switching, VLANs & STP",
+      "hint": "Look for the device type that can forward packets between subnets as well as frames within them.",
+      "deepExplanation": "Some switches include routing functions. They can route packets between VLAN interfaces without a separate router. They are called by their OSI layer number.",
+      "wrongReasons": [
+        "A hub repeats signals and does not route.",
+        "A repeater extends wireless coverage.",
+        "A modem converts signals for a provider link.",
+        ""
+      ]
     },
     {
       "id": "N10-009-2.2-0138",
@@ -4279,7 +4487,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Switching, VLANs & STP"
+      "domain": "Switching, VLANs & STP",
+      "hint": "A switch floods frames it cannot deliver to one known port, plus frames meant for everyone or for groups.",
+      "deepExplanation": "Switches forward known unicast frames out one port. Frames to unknown unicast destinations, broadcasts, and multicasts are sent out all other ports in the VLAN.",
+      "wrongReasons": [
+        "Known destinations are forwarded out a single port.",
+        "Flooding is not limited by transport protocol.",
+        "Flooding is not limited to frames from the root bridge.",
+        ""
+      ]
     },
     {
       "id": "N10-009-2.2-0139",
@@ -4299,7 +4515,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Switching, VLANs & STP"
+      "domain": "Switching, VLANs & STP",
+      "hint": "Think of the connection type assigned to a single end device that does not understand tagging.",
+      "deepExplanation": "End devices usually send untagged frames. A port for one host belongs to a single VLAN and normally carries frames without tags.",
+      "wrongReasons": [
+        "This port type carries multiple VLANs between switches.",
+        "This port is used for device configuration.",
+        "An uplink trunk carries many VLANs.",
+        ""
+      ]
     },
     {
       "id": "N10-009-2.2-0140",
@@ -4319,7 +4543,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Switching, VLANs & STP"
+      "domain": "Switching, VLANs & STP",
+      "hint": "On a link between switches, one group travels without a tag; think of the term meaning original.",
+      "deepExplanation": "Trunks tag frames for each VLAN, but one VLAN is sent without a tag. Both ends of the trunk must agree on which VLAN that is.",
+      "wrongReasons": [
+        "This is the router a host uses to reach other networks.",
+        "This is a separate routing table.",
+        "A voice VLAN can be tagged and is not necessarily untagged.",
+        ""
+      ]
     },
     {
       "id": "N10-009-2.2-0141",
@@ -4339,7 +4571,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Switching, VLANs & STP"
+      "domain": "Switching, VLANs & STP",
+      "hint": "The VLAN tag field has 12 bits, and the all-zero and all-one values are reserved.",
+      "deepExplanation": "The VLAN ID field is 12 bits, giving 4096 possible values. The first and last values are reserved, so usable IDs run from the first to just under the top.",
+      "wrongReasons": [
+        "",
+        "This range is too small for the 12-bit field.",
+        "This range is too small for the 12-bit field.",
+        "This range is far larger than a 12-bit field allows."
+      ]
     },
     {
       "id": "N10-009-2.2-0142",
@@ -4359,7 +4599,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Switching, VLANs & STP"
+      "domain": "Switching, VLANs & STP",
+      "hint": "Think about splitting one physical network into logical groups for isolation and control.",
+      "deepExplanation": "VLANs divide a switched network into separate logical broadcast domains. This keeps traffic types apart, limits broadcast scope, and lets different security policies apply.",
+      "wrongReasons": [
+        "",
+        "VLANs do not extend cable distance limits.",
+        "VLANs do not encrypt traffic.",
+        "VLANs do not replace IP addressing."
+      ]
     },
     {
       "id": "N10-009-2.2-0143",
@@ -4379,7 +4627,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Switching, VLANs & STP"
+      "domain": "Switching, VLANs & STP",
+      "hint": "Each non-central device chooses the connection with the lowest-cost path toward the center.",
+      "deepExplanation": "Every switch except the root selects one port as its best path to the root bridge. That port is named for the root and forwards traffic toward it.",
+      "wrongReasons": [
+        "This port forwards traffic on a segment away from the root.",
+        "",
+        "This describes a host port role, not a spanning tree role.",
+        "This port is for device configuration."
+      ]
     },
     {
       "id": "N10-009-2.2-0144",
@@ -4399,7 +4655,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Switching, VLANs & STP"
+      "domain": "Switching, VLANs & STP",
+      "hint": "Look for the version whose name suggests speed, rather than the tagging standard or a routing protocol.",
+      "deepExplanation": "Classic spanning tree can take tens of seconds to converge. The rapid version converges in seconds by using handshake mechanisms. It is standardized as 802.1w.",
+      "wrongReasons": [
+        "This is the classic, slower version.",
+        "",
+        "This is the VLAN tagging standard.",
+        "This is a routing protocol."
+      ]
     },
     {
       "id": "N10-009-2.2-0145",
@@ -4439,7 +4703,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Wireless"
+      "domain": "Wireless",
+      "hint": "Each radio has its own hardware identifier that distinguishes that specific radio.",
+      "deepExplanation": "While the SSID is the network name, each access point radio has a unique hardware address. That address identifies the specific radio a client connects to.",
+      "wrongReasons": [
+        "This is the SSID.",
+        "A shared name is the SSID across APs.",
+        "This is the credential.",
+        ""
+      ]
     },
     {
       "id": "N10-009-2.3-0147",
@@ -4459,7 +4731,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Wireless"
+      "domain": "Wireless",
+      "hint": "Think of the higher common Wi-Fi band with more channels, which trades range for speed.",
+      "deepExplanation": "A higher-frequency Wi-Fi band offers more channels and less interference. It has shorter range and weaker wall penetration but usually faster, cleaner connections.",
+      "wrongReasons": [
+        "This band is used by older devices and has low throughput.",
+        "",
+        "This is the band being compared against.",
+        "This is broadcast radio, not Wi-Fi."
+      ]
     },
     {
       "id": "N10-009-2.3-0148",
@@ -4479,7 +4759,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Wireless"
+      "domain": "Wireless",
+      "hint": "Look for the earliest Wi-Fi encryption, which can be cracked in minutes.",
+      "deepExplanation": "The earliest Wi-Fi security protocol has weak encryption and known flaws. It is considered broken and should never be used.",
+      "wrongReasons": [
+        "This is the newest and strongest option.",
+        "",
+        "This uses per-user authentication and is strong.",
+        "This is an authentication framework, not a broken protocol."
+      ]
     },
     {
       "id": "N10-009-2.3-0149",
@@ -4499,7 +4787,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Wireless"
+      "domain": "Wireless",
+      "hint": "Companies prefer each user to log in with their own credentials through a central authentication server.",
+      "deepExplanation": "A shared password is hard to manage and revoke. Enterprise wireless uses 802.1X so each user or device authenticates individually against a server.",
+      "wrongReasons": [
+        "",
+        "This is broken.",
+        "This offers no security.",
+        "This has no access point and no enterprise authentication."
+      ]
     },
     {
       "id": "N10-009-2.3-0150",
@@ -4519,7 +4815,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Wireless"
+      "domain": "Wireless",
+      "hint": "Think of wireless clients connecting peer to peer with no central access point.",
+      "deepExplanation": "Wireless devices can connect directly to each other without an access point. This peer-to-peer mode is useful for quick, temporary connections.",
+      "wrongReasons": [
+        "",
+        "This mode uses an access point.",
+        "This is a switch link type.",
+        "This connects mesh nodes, not clients directly."
+      ]
     },
     {
       "id": "N10-009-5.1-0151",
@@ -4539,7 +4843,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Troubleshooting methodology"
+      "domain": "Troubleshooting methodology",
+      "hint": "Once you understand the problem, form a hypothesis about its cause.",
+      "deepExplanation": "After identifying the problem, the next step is to propose a likely cause. You then test that theory.",
+      "wrongReasons": [
+        "Implementation comes after testing and planning.",
+        "Documentation is last.",
+        "",
+        "Verification comes after the fix."
+      ]
     },
     {
       "id": "N10-009-5.1-0152",
@@ -4559,7 +4871,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Troubleshooting methodology"
+      "domain": "Troubleshooting methodology",
+      "hint": "Before doing anything, consider what else it might break or affect.",
+      "deepExplanation": "When planning a fix, you identify how the change could affect other systems or users. This avoids causing new problems.",
+      "wrongReasons": [
+        "Spanning tree is unrelated to planning.",
+        "Lease times are unrelated to planning.",
+        "Cable category is unrelated to planning.",
+        ""
+      ]
     },
     {
       "id": "N10-009-5.1-0153",
@@ -4579,7 +4899,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Troubleshooting methodology"
+      "domain": "Troubleshooting methodology",
+      "hint": "If your guess was wrong, go back and form another guess, or hand it to someone more qualified.",
+      "deepExplanation": "If testing disproves the theory, you return to forming a new theory. If you cannot resolve it, escalate.",
+      "wrongReasons": [
+        "Fixing an unconfirmed cause can make things worse.",
+        "Documentation comes at the end.",
+        "Replacing hardware without confirmation is not justified.",
+        ""
+      ]
     },
     {
       "id": "N10-009-5.1-0154",
@@ -4599,7 +4927,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Troubleshooting methodology"
+      "domain": "Troubleshooting methodology",
+      "hint": "The final step is writing down what happened for future reference.",
+      "deepExplanation": "After verifying the fix, record the findings, actions, outcomes, and lessons learned. This helps with future troubleshooting.",
+      "wrongReasons": [
+        "",
+        "Verification comes before the final step.",
+        "Implementation comes earlier.",
+        "Identifying the problem is first."
+      ]
     },
     {
       "id": "N10-009-5.1-0155",
@@ -5399,7 +5735,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Printers"
+      "domain": "Printers",
+      "hint": "Think about the parts that grab and feed sheets into the machine.",
+      "deepExplanation": "Paper is pulled into the printer by rubber rollers. Worn rollers or paper that is too thick or slick can cause jams or feeding multiple sheets.",
+      "wrongReasons": [
+        "A driver problem affects formatting, not physical feeding.",
+        "",
+        "Toner level affects print darkness.",
+        "IP settings affect connectivity."
+      ]
     },
     {
       "id": "220-1201-5.6-0055",
@@ -5419,7 +5763,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Printers"
+      "domain": "Printers",
+      "hint": "Light output can come from consumables running out, a draft setting, or worn imaging parts.",
+      "deepExplanation": "Faded prints happen when too little toner or ink reaches the page, or when the setting saves consumables. Worn drums or fusers can also cause light output.",
+      "wrongReasons": [
+        "A stuck queue stops printing.",
+        "Orientation changes layout, not darkness.",
+        "Permissions affect access, not print quality.",
+        ""
+      ]
     },
     {
       "id": "220-1201-5.6-0056",
@@ -6869,12 +7221,12 @@
       ],
       "domain": "Networking concepts",
       "hint": "Think of tossing postcards in the mail: fast and lightweight, with zero delivery confirmation.",
-      "deepExplanation": "UDP skips handshakes, sequence tracking, and acknowledgments to keep latency tiny—great for live voice, video, or DNS lookups. Because UDP is connectionless, any lost packet stays lost unless the application itself handles recovery.",
+      "deepExplanation": "UDP skips handshakes, sequence tracking, and acknowledgments to keep latency tiny\u2014great for live voice, video, or DNS lookups. Because UDP is connectionless, any lost packet stays lost unless the application itself handles recovery.",
       "wrongReasons": [
         "Waiting for ACKs is TCP's job, not UDP's.",
         "UDP does not encrypt packets by default, and encryption never hides loss from retransmission logic.",
         "",
-        "UDP supports unicast, multicast, and broadcast—it is not limited to a single host."
+        "UDP supports unicast, multicast, and broadcast\u2014it is not limited to a single host."
       ]
     },
     {
@@ -6896,7 +7248,7 @@
         "v45"
       ],
       "domain": "OSI & TCP/IP models",
-      "hint": "Flow control (windowing) and retransmission are classic TCP features—which OSI layer owns TCP?",
+      "hint": "Flow control (windowing) and retransmission are classic TCP features\u2014which OSI layer owns TCP?",
       "deepExplanation": "Reliable delivery requires numbering segments, acknowledging what arrived, resending drops, and pacing the sender so the receiver isn't overwhelmed. Layer 4 (Transport) provides all of that via TCP.",
       "wrongReasons": [
         "Layer 2 (Data Link) checks local frame integrity with FCS, but does not do end-to-end TCP retransmission or flow control.",
@@ -6924,7 +7276,7 @@
         "v45"
       ],
       "domain": "Ports & protocols",
-      "hint": "Not POP3 (110) and not encrypted IMAPS (993)—this unencrypted mail-sync port sits in the 140s.",
+      "hint": "Not POP3 (110) and not encrypted IMAPS (993)\u2014this unencrypted mail-sync port sits in the 140s.",
       "deepExplanation": "Unencrypted IMAP uses TCP port 143 so mail clients can browse and sync server-side folders. In production you should encrypt it via STARTTLS on 143 or implicit TLS (IMAPS) on port 993.",
       "wrongReasons": [
         "Port 110 is unencrypted POP3, not IMAP.",
@@ -7008,7 +7360,7 @@
         "v45"
       ],
       "domain": "Ports & protocols",
-      "hint": "Same port number as normal DNS lookups—just switched from UDP to TCP for reliability.",
+      "hint": "Same port number as normal DNS lookups\u2014just switched from UDP to TCP for reliability.",
       "deepExplanation": "Zone transfers copy entire DNS records from a primary server to a secondary server, so dropped packets would corrupt the zone. DNS keeps port 53 and switches transport to TCP for reliable delivery.",
       "wrongReasons": [
         "UDP 123 is NTP for time synchronization.",
@@ -7036,7 +7388,7 @@
         "v45"
       ],
       "domain": "Ports & protocols",
-      "hint": "Notice the 'S' at the END (FTP + TLS), not at the front—and remember the 990s TLS port family.",
+      "hint": "Notice the 'S' at the END (FTP + TLS), not at the front\u2014and remember the 990s TLS port family.",
       "deepExplanation": "FTPS adds TLS encryption directly to classic FTP, using TCP port 990 for implicit TLS mode. Don't confuse it with SFTP, which is an SSH subsystem running on TCP port 22.",
       "wrongReasons": [
         "",
@@ -7164,7 +7516,7 @@
         "v45"
       ],
       "domain": "Networking concepts",
-      "hint": "An fe80:: address is auto-assigned for talking only on the current segment—it is never routed beyond one hop.",
+      "hint": "An fe80:: address is auto-assigned for talking only on the current segment\u2014it is never routed beyond one hop.",
       "deepExplanation": "Every IPv6-enabled interface automatically generates a link-local address in fe80::/10 for neighbor discovery, router advertisements, and local communication. Routers never forward link-local traffic off the subnet.",
       "wrongReasons": [
         "",
@@ -7193,7 +7545,7 @@
       ],
       "domain": "Networking concepts",
       "hint": "IPv6 quadrupled IPv4's 32-bit address length so we never run out of addresses again.",
-      "deepExplanation": "IPv6 uses 128-bit addresses written as eight 16-bit hexadecimal groups (8 x 16 = 128). That yields 3.4 x 10^38 addresses—enough to give every grain of sand on Earth billions of IPs.",
+      "deepExplanation": "IPv6 uses 128-bit addresses written as eight 16-bit hexadecimal groups (8 x 16 = 128). That yields 3.4 x 10^38 addresses\u2014enough to give every grain of sand on Earth billions of IPs.",
       "wrongReasons": [
         "64 bits is just the network prefix or interface ID half of an IPv6 address.",
         "48 bits is the size of an Ethernet MAC address.",
@@ -7220,7 +7572,7 @@
         "v45"
       ],
       "domain": "Networking concepts",
-      "hint": "IPv6 has no broadcast—every group message starts with two loud 'f's.",
+      "hint": "IPv6 has no broadcast\u2014every group message starts with two loud 'f's.",
       "deepExplanation": "In IPv6, multicast replaces IPv4 broadcast so hosts only process group traffic they actually care about. All IPv6 multicast addresses start with ff00::/8 (for example, ff02::1 for all local nodes).",
       "wrongReasons": [
         "2000::/3 is the Global Unicast prefix for publicly routable IPv6 addresses.",
@@ -7276,8 +7628,8 @@
         "v45"
       ],
       "domain": "Networking concepts",
-      "hint": "The router announces the network prefix, and the host finishes building its own IPv6 address—statelessly!",
-      "deepExplanation": "With SLAAC (Stateless Address Autoconfiguration), a host listens to a router's ICMPv6 Router Advertisement to learn the /64 network prefix, then appends its own 64-bit interface ID—no DHCP server required.",
+      "hint": "The router announces the network prefix, and the host finishes building its own IPv6 address\u2014statelessly!",
+      "deepExplanation": "With SLAAC (Stateless Address Autoconfiguration), a host listens to a router's ICMPv6 Router Advertisement to learn the /64 network prefix, then appends its own 64-bit interface ID\u2014no DHCP server required.",
       "wrongReasons": [
         "NAT64 translates between IPv6 and IPv4 networks, not local self-addressing.",
         "",
@@ -7403,7 +7755,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Network services (DNS, DHCP, routing)"
+      "domain": "Network services (DNS, DHCP, routing)",
+      "hint": "Compare how much a router trusts a manually entered path versus a learned path; smaller trust values win.",
+      "deepExplanation": "Administrative distance ranks route sources, and the lower value is more trusted. A manually configured route is trusted more than routes learned by dynamic protocols. So a static route beats an OSPF route to the same prefix.",
+      "wrongReasons": [
+        "The comparison is reversed: the Cisco-developed protocol has the lower value here.",
+        "A directly connected route has the lowest possible value, so it beats BGP.",
+        "",
+        "RIP has a higher value than OSPF, so OSPF is more trusted."
+      ]
     },
     {
       "id": "N10-009-2.1-0192",
@@ -7423,7 +7783,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Network services (DNS, DHCP, routing)"
+      "domain": "Network services (DNS, DHCP, routing)",
+      "hint": "A catch-all route matches any destination, so its network and mask are both all zeros.",
+      "deepExplanation": "A default route is used when no more specific route matches. It is written with an all-zero network and an all-zero mask, meaning any address matches. Routers use it to send traffic toward the internet.",
+      "wrongReasons": [
+        "This is the link-local autoconfiguration range.",
+        "This is the limited broadcast address.",
+        "",
+        "This is the loopback range."
+      ]
     },
     {
       "id": "N10-009-2.1-0193",
@@ -7443,7 +7811,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Network services (DNS, DHCP, routing)"
+      "domain": "Network services (DNS, DHCP, routing)",
+      "hint": "The server can tie a specific hardware address to a fixed IP so the same device always gets it.",
+      "deepExplanation": "A DHCP server can map a client's MAC address to a chosen IP address. Each time that client asks, it receives the same address. This is useful for printers and servers.",
+      "wrongReasons": [
+        "This extends an existing lease but does not pin an address to a MAC.",
+        "This keeps addresses out of the pool.",
+        "This forwards DHCP messages across subnets.",
+        ""
+      ]
     },
     {
       "id": "N10-009-2.1-0194",
@@ -7463,7 +7839,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Network services (DNS, DHCP, routing)"
+      "domain": "Network services (DNS, DHCP, routing)",
+      "hint": "Look for the copy that is kept for redundancy and updated by transfers from the original.",
+      "deepExplanation": "A zone copy pulled from the primary server is read-only on the server holding it. It provides redundancy and load sharing for DNS lookups. Updates are made on the primary and transferred.",
+      "wrongReasons": [
+        "",
+        "Lookup direction does not describe whether the zone is a copy.",
+        "This is the writable original zone.",
+        "This is a client component that sends queries."
+      ]
     },
     {
       "id": "N10-009-3.4-0195",
@@ -7923,7 +8307,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Network Security"
+      "domain": "Network Security",
+      "hint": "Think of the model summed up as 'always verify, every time'.",
+      "deepExplanation": "This security model assumes no user or device is trusted by default, even inside the network. Every request is authenticated, the device is checked, and only least-privilege access is granted.",
+      "wrongReasons": [
+        "",
+        "This layers multiple controls but does not describe per-request verification.",
+        "This grants access based on location inside the network.",
+        "This protects the network edge but trusts inside users."
+      ]
     },
     {
       "id": "N10-009-4.1-0218",
@@ -7943,7 +8335,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Network Security"
+      "domain": "Network Security",
+      "hint": "Something you know, something you have, and something you are are the three factor types; think of a body trait.",
+      "deepExplanation": "Authentication factors are grouped as knowledge, possession, and inherence. A body trait such as a fingerprint or face scan is an inherence factor.",
+      "wrongReasons": [
+        "This is something you know.",
+        "",
+        "This is something you have.",
+        "This is something you have, generated by a device or app."
+      ]
     },
     {
       "id": "N10-009-4.2-0219",
@@ -7963,7 +8363,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Network Security"
+      "domain": "Network Security",
+      "hint": "Look for the attack where a botnet of many compromised machines overwhelms a target at once.",
+      "deepExplanation": "In this attack, many compromised devices send traffic at once to overwhelm a target. The distributed nature makes it hard to block by source.",
+      "wrongReasons": [
+        "This hops between VLANs using crafted frames.",
+        "This intercepts traffic between parties.",
+        "",
+        "This corrupts name resolution."
+      ]
     },
     {
       "id": "N10-009-4.2-0220",
@@ -7983,7 +8391,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Network Security"
+      "domain": "Network Security",
+      "hint": "Think of an attacker sitting in the middle of a conversation, relaying and possibly changing messages.",
+      "deepExplanation": "An attacker who positions themselves between two parties can relay, read, or alter their traffic. The parties believe they are talking directly.",
+      "wrongReasons": [
+        "This is physically following someone through a door.",
+        "This guesses passwords repeatedly.",
+        "This is malicious code triggered by an event.",
+        ""
+      ]
     },
     {
       "id": "N10-009-4.2-0221",
@@ -8003,7 +8419,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Network Security"
+      "domain": "Network Security",
+      "hint": "Think of fake replies in the protocol that maps IP addresses to MAC addresses.",
+      "deepExplanation": "The protocol that maps IP addresses to MAC addresses has no authentication. An attacker can send forged replies so victims send traffic to the attacker's MAC.",
+      "wrongReasons": [
+        "This hides data inside DNS queries.",
+        "This amplifies traffic using broadcast pings.",
+        "",
+        "This fills the switch MAC table to force flooding."
+      ]
     },
     {
       "id": "N10-009-4.3-0222",
@@ -8023,7 +8447,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Network Security"
+      "domain": "Network Security",
+      "hint": "Think of controlling admission at the switch connection itself, often with the listed authentication standard.",
+      "deepExplanation": "Switches can require a device to authenticate before the port passes traffic. This port-level control commonly uses 802.1X and is part of network access control.",
+      "wrongReasons": [
+        "This forwards DHCP messages across subnets.",
+        "",
+        "This copies traffic to a monitoring port.",
+        "This prioritizes traffic."
+      ]
     },
     {
       "id": "N10-009-4.3-0223",
@@ -8043,7 +8475,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Network Security"
+      "domain": "Network Security",
+      "hint": "Think of a switch feature that watches address-assignment messages and trusts only certain connections to send offers.",
+      "deepExplanation": "A rogue DHCP server can hand out bad settings. This switch feature marks ports as trusted or untrusted and drops server messages from untrusted ports.",
+      "wrongReasons": [
+        "This limits broadcast or multicast floods.",
+        "This disables ports that receive BPDUs.",
+        "This limits MAC addresses on a port.",
+        ""
+      ]
     },
     {
       "id": "N10-009-5.1-0224",
@@ -8823,7 +9263,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Hardware & network troubleshooting"
+      "domain": "Hardware & network troubleshooting",
+      "hint": "No signs of electricity at all, so start at the source of electricity.",
+      "deepExplanation": "If nothing powers on, check the basics first: the cable, the outlet, the power supply switch, and any power strip. Then test the power supply.",
+      "wrongReasons": [
+        "The OS loads after power is applied.",
+        "Video cables affect display, not power.",
+        "RAM problems happen after power is on.",
+        ""
+      ]
     },
     {
       "id": "220-1201-5.2-0101",
@@ -8843,7 +9291,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Storage & RAID"
+      "domain": "Storage & RAID",
+      "hint": "Clicking and missing files suggest mechanical failure, so protect what is stored first.",
+      "deepExplanation": "Clicking noises often mean a failing mechanical drive. Save important data as soon as possible, then replace the drive.",
+      "wrongReasons": [
+        "Defragmenting stresses a failing drive.",
+        "Cleanup does not help a failing drive.",
+        "Display drivers are unrelated.",
+        ""
+      ]
     },
     {
       "id": "220-1201-5.4-0102",
@@ -8883,7 +9339,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Hardware & network troubleshooting"
+      "domain": "Hardware & network troubleshooting",
+      "hint": "Other devices work, so check this laptop's own network configuration.",
+      "deepExplanation": "If only one device has no internet while connected, check its IP address, subnet, gateway, and DNS settings. ipconfig shows these.",
+      "wrongReasons": [
+        "The ISP line would affect all devices.",
+        "AP firmware would affect all devices.",
+        "Printer queues are unrelated.",
+        ""
+      ]
     },
     {
       "id": "220-1201-5.6-0104",
@@ -9403,7 +9867,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Operating systems"
+      "domain": "Operating systems",
+      "hint": "Look for the recovery option that returns Windows to an earlier saved state.",
+      "deepExplanation": "Windows can save restore points before changes like driver updates. Restoring to one removes recent system changes while keeping personal files.",
+      "wrongReasons": [
+        "",
+        "This removes apps and possibly files.",
+        "This rearranges files and does not undo changes.",
+        "This frees disk space."
+      ]
     },
     {
       "id": "220-1202-3.2-0104",
@@ -9423,7 +9895,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Operating systems"
+      "domain": "Operating systems",
+      "hint": "When storage is fully busy, work out what is using it and whether the hardware is healthy.",
+      "deepExplanation": "100% disk usage can come from a busy process or a failing drive. Identify the process in Task Manager and check disk health.",
+      "wrongReasons": [
+        "",
+        "Wallpaper is unrelated.",
+        "Reinstalling Office is unlikely to help.",
+        "The monitor is unrelated."
+      ]
     },
     {
       "id": "220-1202-4.6-0105",
@@ -9584,6 +10064,846 @@
         "v45"
       ],
       "domain": "Security"
+    },
+    {
+      "id": "N10-009-2.1-0501",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "2.1",
+      "question": "Two routers on the same Ethernet link see each other's OSPF hellos, but the adjacency stalls in ExStart/Exchange and never reaches Full. One interface was just changed to jumbo frames. What is the most likely cause?",
+      "choices": [
+        "Mismatched OSPF hello or dead timers",
+        "A mismatched OSPF area ID",
+        "Mismatched interface MTU",
+        "Different OSPF process IDs on each router"
+      ],
+      "answerIndex": 2,
+      "explanation": "OSPF database exchange can stall in ExStart/Exchange when the two interfaces use different MTU values. Hello/dead timers, area ID, and authentication mismatches stop neighbors from forming at all.",
+      "difficulty": 3,
+      "tags": [
+        "v456"
+      ],
+      "domain": "Network Implementation",
+      "hint": "They already hear each other, so think about the size limit on each side of the link rather than basic neighbor settings.",
+      "deepExplanation": "Once OSPF routers hear hellos they start swapping database description packets. If one side's maximum packet size differs, those larger packets can be dropped, so the exchange never finishes. Matching the jumbo-frame setting on both ends lets the adjacency reach Full.",
+      "wrongReasons": [
+        "Mismatched hello/dead timers stop neighbors from forming at all; here hellos are already exchanged.",
+        "A mismatched area ID also prevents neighbor formation, so the routers would not get past the initial exchange of hellos.",
+        "",
+        "The OSPF process ID is locally significant and does not have to match between neighbors."
+      ]
+    },
+    {
+      "id": "N10-009-2.1-0502",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "2.1",
+      "question": "A Cisco router learns a route to the same prefix from OSPF and from EIGRP. Which one is installed in the routing table, and why?",
+      "choices": [
+        "OSPF, because link-state protocols are always preferred",
+        "EIGRP, because it is a newer protocol",
+        "Both, and traffic is load balanced equally",
+        "EIGRP, because it has the lower administrative distance"
+      ],
+      "answerIndex": 3,
+      "explanation": "When the same prefix is learned from different routing sources, the router prefers the source with the lowest administrative distance. Cisco EIGRP internal (90) beats OSPF (110).",
+      "difficulty": 3,
+      "tags": [
+        "v456"
+      ],
+      "domain": "Network Implementation",
+      "hint": "Both sources agree on the prefix, so the router falls back to how much it trusts each routing source.",
+      "deepExplanation": "Metrics from different routing protocols are not comparable, so routers use administrative distance to rank sources. On Cisco gear, internal EIGRP is rated 90 and OSPF 110, and the lower number wins. The losing route stays available as a backup if the winner disappears.",
+      "wrongReasons": [
+        "Link-state versus distance-vector does not decide between protocols; administrative distance does.",
+        "Protocol age is irrelevant; trust ranking is set by administrative distance.",
+        "Equal-cost load balancing applies within one protocol, not across two protocols with different trust ratings.",
+        ""
+      ]
+    },
+    {
+      "id": "N10-009-2.1-0503",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "2.1",
+      "question": "A branch router has a static default route to the ISP and also learns a default route from OSPF. Internet traffic keeps using the OSPF path. The static route was deliberately configured as a backup. Why is OSPF preferred?",
+      "choices": [
+        "The static route has the better administrative distance, so OSPF must be wrong",
+        "Static routes are only used when no dynamic routes exist",
+        "The router prefers the default route with the higher next-hop IP",
+        "The OSPF-learned default route has a lower administrative distance than the static route"
+      ],
+      "answerIndex": 3,
+      "explanation": "A floating static route is configured with an administrative distance higher than the dynamic protocol, so the dynamic route wins until it disappears.",
+      "difficulty": 3,
+      "tags": [
+        "v456"
+      ],
+      "domain": "Network Implementation",
+      "hint": "Think about how trusted each source of paths is, and whether a manually entered one can be made less trusted on purpose.",
+      "deepExplanation": "Routers pick routes by longest prefix match first, then by administrative distance. A normal static route is very trusted, but it can be given a higher administrative distance so it acts as a backup, called a floating static. If the OSPF default is more trusted, the router keeps using it until OSPF loses that route.",
+      "wrongReasons": [
+        "A normal static route would win, but the symptom shows the OSPF path is preferred, which fits a static route configured with a higher administrative distance.",
+        "Static routes are used whenever they are the most trusted matching route; they are not limited to cases with no dynamic routes.",
+        "Next-hop IP address is not a tie-breaker for choosing between route sources.",
+        ""
+      ]
+    },
+    {
+      "id": "N10-009-2.2-0504",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "2.2",
+      "question": "Users on access ports in VLAN 30 on switch B cannot reach VLAN 30 servers on switch A. The link between the switches is a trunk, and switch B's trunk allows only VLANs 10 and 20. What is the most likely fix?",
+      "choices": [
+        "Change the access ports on switch B to trunk ports",
+        "Move the servers on switch A into VLAN 10",
+        "Allow VLAN 30 on the trunk between the switches",
+        "Disable STP on the trunk"
+      ],
+      "answerIndex": 2,
+      "explanation": "A trunk only carries VLANs that are allowed on it. If VLAN 30 is not in the allowed list, its frames never cross the link.",
+      "difficulty": 3,
+      "tags": [
+        "v456"
+      ],
+      "domain": "Switching, VLANs & STP",
+      "hint": "Same-group traffic is fine locally, so look at what the link connecting the two devices is permitted to carry.",
+      "deepExplanation": "Trunks carry many VLANs by tagging frames, but each trunk has a list of VLANs it is allowed to forward. If a VLAN is missing from that list on either end, devices in that VLAN are isolated per switch. Adding the missing VLAN to the allowed list restores connectivity.",
+      "wrongReasons": [
+        "The access ports already work locally; the break is on the inter-switch link.",
+        "Moving servers changes the design instead of fixing the blocked path.",
+        "",
+        "Disabling STP can create loops and does not add a VLAN to the trunk's allowed list."
+      ]
+    },
+    {
+      "id": "N10-009-2.2-0505",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "2.2",
+      "question": "A user plugs a small unmanaged switch into a wall jack that is configured with PortFast and BPDU guard. The wall port immediately goes err-disabled. Why?",
+      "choices": [
+        "The small switch drew too much PoE power",
+        "BPDU guard shut the port because it received spanning tree BPDUs",
+        "Port security detected too many MAC addresses",
+        "The wall jack was configured as a trunk"
+      ],
+      "answerIndex": 1,
+      "explanation": "BPDU guard protects PortFast ports by putting the port into err-disabled state if a BPDU arrives, which stops an unexpected switch from creating loops.",
+      "difficulty": 3,
+      "tags": [
+        "v456"
+      ],
+      "domain": "Switching, VLANs & STP",
+      "hint": "The wall jack has a protection feature for edge ports. Think about what messages a newly attached switch sends.",
+      "deepExplanation": "PortFast lets end-device ports start forwarding immediately, which is risky if another switch is plugged in. Switches send BPDUs to run spanning tree, so this guard treats any BPDU on an edge port as a sign of a loop risk. It disables the port until an admin re-enables it or auto-recovery kicks in.",
+      "wrongReasons": [
+        "An unmanaged switch is powered separately and does not draw PoE from the wall jack.",
+        "",
+        "Port security violations relate to MAC counts, not the arrival of spanning tree messages.",
+        "A trunk setting would not by itself err-disable a port when a switch is attached."
+      ]
+    },
+    {
+      "id": "N10-009-2.2-0506",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "2.2",
+      "question": "An old access switch with the lowest bridge priority is still on the network and becomes the STP root bridge. The network slows down because traffic now crosses slower links. What is the best fix?",
+      "choices": [
+        "Raise the old switch's priority above all other switches, or lower the core switch's priority",
+        "Enable PortFast on every trunk",
+        "Disable STP on the old switch",
+        "Change the native VLAN on the trunks"
+      ],
+      "answerIndex": 0,
+      "explanation": "STP elects the root bridge with the lowest bridge ID (priority plus MAC). Setting the core switch to a lower priority, or the old switch to a higher one, makes the intended switch root.",
+      "difficulty": 3,
+      "tags": [
+        "v456"
+      ],
+      "domain": "Switching, VLANs & STP",
+      "hint": "Think about which value spanning tree compares first when it picks the central device, and how to make the intended one win.",
+      "deepExplanation": "Spanning tree builds a loop-free tree rooted at one switch, and traffic paths depend on which switch is the root. The switch with the lowest bridge ID wins, and priority is the first part compared. Lowering the core switch's priority puts the root where the fast links are.",
+      "wrongReasons": [
+        "",
+        "PortFast is for edge ports and does not influence root bridge election.",
+        "Disabling STP can create Layer 2 loops and broadcast storms.",
+        "The native VLAN affects untagged trunk traffic, not root bridge election."
+      ]
+    },
+    {
+      "id": "N10-009-3.4-0507",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "3.4",
+      "question": "After a firewall migration, internal clients can browse websites by IP address but not by name. Packet captures show DNS queries leaving for the resolver but no replies returning. Which rule is most likely missing?",
+      "choices": [
+        "An outbound rule allowing DNS queries to the resolver",
+        "A NAT rule for inbound web traffic",
+        "A rule allowing return DNS replies from the resolver to internal clients",
+        "A DHCP relay configuration"
+      ],
+      "answerIndex": 2,
+      "explanation": "Queries are leaving, so outbound DNS is allowed. The missing piece is permitting the returning replies from the resolver.",
+      "difficulty": 3,
+      "tags": [
+        "v456"
+      ],
+      "domain": "Network services (DNS, DHCP, routing)",
+      "hint": "Watch the direction: the requests get out, but nothing comes back.",
+      "deepExplanation": "DNS lookups are request and response. If queries leave but replies never arrive, the firewall is likely dropping inbound responses from the resolver. Allowing established or related return traffic, or explicitly allowing replies from the resolver, fixes name resolution.",
+      "wrongReasons": [
+        "Outbound queries are seen leaving, so outbound DNS is already permitted.",
+        "Inbound web traffic rules affect hosting a server, not client lookups.",
+        "",
+        "DHCP relay forwards address requests; clients already have working IP connectivity."
+      ]
+    },
+    {
+      "id": "N10-009-3.4-0508",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "3.4",
+      "question": "A company publishes one web server internally and externally. Internal users must reach it by a private address, while internet users must reach it by the public address, using the same hostname. Which DNS design does this?",
+      "choices": [
+        "A single public zone with one A record",
+        "Round-robin DNS across both addresses",
+        "A CNAME pointing to the public address",
+        "Split DNS (split-horizon) with separate internal and external zones"
+      ],
+      "answerIndex": 3,
+      "explanation": "Split DNS serves different answers for the same name depending on whether the query comes from inside or outside the network.",
+      "difficulty": 3,
+      "tags": [
+        "v456"
+      ],
+      "domain": "Network services (DNS, DHCP, routing)",
+      "hint": "The same name must give a different answer depending on where the question comes from.",
+      "deepExplanation": "DNS normally returns one answer for a name. This design runs separate views or zones so internal clients get the private address and external clients get the public one. This avoids hairpinning traffic out and back through the firewall.",
+      "wrongReasons": [
+        "One A record can only return one address to everyone.",
+        "Round-robin hands out addresses in rotation to everyone, not based on client location.",
+        "A CNAME is just an alias and does not change answers by location.",
+        ""
+      ]
+    },
+    {
+      "id": "N10-009-2.1-0509",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "2.1",
+      "question": "An internal web server must be reachable from the internet on one public IP that is also used by outbound users. Which NAT configuration is required?",
+      "choices": [
+        "PAT (NAT overload) only",
+        "Static one-to-one NAT for the whole public IP",
+        "A DHCP reservation for the server",
+        "Destination NAT (port forwarding) for the web port to the server's private IP"
+      ],
+      "answerIndex": 3,
+      "explanation": "Port forwarding (destination NAT) maps a public IP and port to an internal server, leaving the same public IP available for outbound PAT.",
+      "difficulty": 3,
+      "tags": [
+        "v456"
+      ],
+      "domain": "Network Implementation",
+      "hint": "Many inside users already share the public address, so the inbound mapping has to key on a specific service rather than the whole address.",
+      "deepExplanation": "Outbound PAT tracks connections by port so many hosts share one public IP. Inbound connections have no existing mapping, so the router needs a rule that sends traffic for the web service on the public IP to the server's private address.",
+      "wrongReasons": [
+        "PAT handles outbound sharing but does not tell the router where unsolicited inbound traffic should go.",
+        "Static one-to-one NAT dedicates the whole public IP to one host, which conflicts with sharing it for outbound users.",
+        "A DHCP reservation only keeps the server's private IP consistent; it does not publish it.",
+        ""
+      ]
+    },
+    {
+      "id": "N10-009-4.3-0510",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "4.3",
+      "question": "A firewall ACL is: 1) deny TCP from 10.0.5.0/24 to any port 443, 2) permit TCP from 10.0.5.0/24 to any port 443, 3) permit ip any any. A host at 10.0.5.20 cannot open HTTPS sites. Why?",
+      "choices": [
+        "Rule 3 overrides the earlier rules",
+        "The ACL is processed bottom to top",
+        "HTTPS uses UDP, so the TCP rules do not apply",
+        "Rule 1 matches first and denies the traffic"
+      ],
+      "answerIndex": 3,
+      "explanation": "ACLs are evaluated top to bottom and stop at the first match. Rule 1 denies HTTPS from that subnet before rule 2 can permit it.",
+      "difficulty": 3,
+      "tags": [
+        "v456"
+      ],
+      "domain": "Network Security",
+      "hint": "Sequence matters in these lists, and a single line decides the outcome for each packet.",
+      "deepExplanation": "Firewall and router ACLs check rules in sequence from the top. As soon as a packet matches a rule, that rule's action is applied and later rules are ignored. Because the deny is listed above the permit, the permit never gets a chance.",
+      "wrongReasons": [
+        "Later rules do not override earlier matches.",
+        "ACLs are processed top to bottom, not bottom to top.",
+        "Standard HTTPS runs over TCP, so the TCP rules do apply.",
+        ""
+      ]
+    },
+    {
+      "id": "N10-009-3.5-0511",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "3.5",
+      "question": "A site-to-site IPsec VPN between two firewalls fails to come up. Logs show the IKE negotiation fails immediately with an authentication error, and both sides use pre-shared keys. What should be checked first?",
+      "choices": [
+        "The MTU on the LAN interfaces",
+        "Whether the pre-shared key and IKE proposal settings match on both sides",
+        "The DHCP scope on the remote LAN",
+        "The spanning tree priority"
+      ],
+      "answerIndex": 1,
+      "explanation": "IKE authentication with pre-shared keys fails when the keys differ or when the IKE proposals (encryption, hash, DH group) do not match.",
+      "difficulty": 3,
+      "tags": [
+        "v456"
+      ],
+      "domain": "Network services (DNS, DHCP, routing)",
+      "hint": "Both devices must agree on a shared secret and on the parameters used to negotiate before the tunnel can be built.",
+      "deepExplanation": "IPsec VPNs start with IKE, where the two gateways agree on parameters and prove identity. If the pre-shared key is mistyped on one side, or proposals do not overlap, authentication fails right away. Comparing keys and phase 1 settings on both firewalls is the quickest check.",
+      "wrongReasons": [
+        "MTU issues usually cause problems passing large packets after the tunnel is up, not an immediate authentication error.",
+        "",
+        "DHCP scopes affect client addressing, not VPN gateway authentication.",
+        "Spanning tree is a Layer 2 loop-prevention feature unrelated to VPN authentication."
+      ]
+    },
+    {
+      "id": "N10-009-2.3-0512",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "2.3",
+      "question": "An office deploys a WPA3-only SSID. New laptops connect fine, but several older barcode scanners cannot join. What is the best fix that keeps strong security for newer devices?",
+      "choices": [
+        "Switch the SSID to WEP",
+        "Disable wireless security on that SSID",
+        "Use WPA3 transition mode so WPA2 and WPA3 clients can both connect",
+        "Lower the transmit power on the access points"
+      ],
+      "answerIndex": 2,
+      "explanation": "WPA3 transition mode allows WPA2 and WPA3 clients on the same SSID, so legacy devices keep working while newer ones use WPA3.",
+      "difficulty": 3,
+      "tags": [
+        "v456"
+      ],
+      "domain": "Wireless",
+      "hint": "Look for a compatibility setting that lets older and newer gear share the network without weakening newer gear.",
+      "deepExplanation": "WPA3 improves Wi-Fi security, but older devices may not support it. This mode lets an SSID accept both WPA2 and WPA3 clients during migration. Moving legacy devices to their own secured SSID or VLAN is another option, but open or WEP networks are not acceptable.",
+      "wrongReasons": [
+        "WEP is broken and easily cracked.",
+        "An open SSID exposes traffic and the network.",
+        "",
+        "Transmit power affects coverage, not protocol compatibility."
+      ]
+    },
+    {
+      "id": "N10-009-2.3-0513",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "2.3",
+      "question": "In a crowded 2.4 GHz office, three access points are set to channels 1, 3, and 5. Users report slow speeds and retries even with strong signal. What should be changed?",
+      "choices": [
+        "Use channels 1, 6, and 11 so neighboring APs do not overlap",
+        "Set all access points to channel 3",
+        "Move all clients to hidden SSIDs",
+        "Disable DHCP on the wireless VLAN"
+      ],
+      "answerIndex": 0,
+      "explanation": "In 2.4 GHz, only channels 1, 6, and 11 are non-overlapping in most regulatory domains. Channels 1, 3, and 5 overlap and cause interference.",
+      "difficulty": 3,
+      "tags": [
+        "v456"
+      ],
+      "domain": "Wireless",
+      "hint": "Look at how far apart the chosen frequencies are; nearby values bleed into each other.",
+      "deepExplanation": "Each 2.4 GHz channel is about 20 MHz wide, but channels are spaced only 5 MHz apart, so adjacent numbers overlap. Three widely spaced channels avoid overlap. Overlapping channels make APs and clients compete and retry, even when the signal looks strong.",
+      "wrongReasons": [
+        "",
+        "Putting every AP on the same channel maximizes co-channel contention.",
+        "Hiding the SSID does not reduce interference.",
+        "DHCP provides addresses and does not affect radio interference."
+      ]
+    },
+    {
+      "id": "N10-009-5.2-0514",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "5.2",
+      "question": "A new multimode fiber link between two switches never comes up. The transceivers match, and a light meter shows light arriving at each switch. What is the most likely cabling problem?",
+      "choices": [
+        "The fiber is single-mode instead of multimode",
+        "The switches have a VLAN mismatch",
+        "The transmit and receive strands are not crossed",
+        "The patch cable is longer than 100 m"
+      ],
+      "answerIndex": 2,
+      "explanation": "Fiber links need the transmit strand at one end to reach the receive side at the other. If TX and RX are not crossed, light arrives on the wrong strand and the link stays down.",
+      "difficulty": 3,
+      "tags": [
+        "v456"
+      ],
+      "domain": "Common network faults",
+      "hint": "Light is reaching both ends, so check which pair member each end is sending and receiving on.",
+      "deepExplanation": "Duplex fiber uses one strand to send and one to receive. The patching must swap them so each transmitter feeds the other side's receiver. If both ends are wired straight through, each receiver sees nothing useful even though light is present, and flipping the connector pair at one end fixes it.",
+      "wrongReasons": [
+        "A single-mode/multimode mismatch would usually reduce usable light levels, and the transceivers were confirmed to match.",
+        "A VLAN mismatch does not stop the physical link from coming up.",
+        "",
+        "The 100 m limit applies to copper twisted pair, not multimode fiber."
+      ]
+    },
+    {
+      "id": "N10-009-5.2-0515",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "5.2",
+      "question": "A server link to a switch shows up, but throughput is poor and the switch port counters show late collisions and CRC errors climbing. The server NIC is hard-set to full duplex, and the switch port is set to auto-negotiate. What is the likely cause?",
+      "choices": [
+        "A duplex mismatch",
+        "A wrong default gateway",
+        "An expired DHCP lease",
+        "A DNS suffix mismatch"
+      ],
+      "answerIndex": 0,
+      "explanation": "When one side is forced to full duplex and the other auto-negotiates, the auto side can fall back to half duplex, causing late collisions, CRC errors, and poor throughput.",
+      "difficulty": 3,
+      "tags": [
+        "v456"
+      ],
+      "domain": "Common network faults",
+      "hint": "The link light is on, so focus on how the two ends agreed to take turns transmitting.",
+      "deepExplanation": "Auto-negotiation shares speed and duplex settings between both ends. If one end is hard-coded, the other cannot learn its duplex and may default to half duplex. The half-duplex side then detects collisions while the full-duplex side sends freely, producing late collisions and errors. Setting both ends the same way, usually auto on both, fixes it.",
+      "wrongReasons": [
+        "",
+        "A wrong default gateway breaks off-subnet traffic but does not cause late collisions.",
+        "An expired DHCP lease affects addressing, not link-layer error counters.",
+        "DNS suffixes affect name resolution, not collisions."
+      ]
+    },
+    {
+      "id": "N10-009-5.3-0516",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "5.3",
+      "question": "Users can ping a remote server and open small web pages, but large file downloads and some HTTPS sites hang. Pings with large packets and the Don't Fragment flag fail. What is the most likely cause?",
+      "choices": [
+        "A DNS record with the wrong TTL",
+        "A duplicate MAC address",
+        "An MTU problem along the path, such as tunnel overhead causing dropped large packets",
+        "A spanning tree root change"
+      ],
+      "answerIndex": 2,
+      "explanation": "Small packets work but large unfragmentable packets fail, which points to an MTU issue, often from VPN or tunnel overhead or blocked ICMP fragmentation-needed messages.",
+      "difficulty": 3,
+      "tags": [
+        "v456"
+      ],
+      "domain": "Network troubleshooting",
+      "hint": "Size is the clue: small traffic passes, big traffic stalls.",
+      "deepExplanation": "Every link has a maximum packet size. Tunnels add headers, so packets that fit on the LAN can exceed the path limit. If large packets marked Don't Fragment are dropped and the ICMP message that reports this is blocked, connections hang for large transfers. Lowering the MTU or MSS, or allowing the ICMP messages, resolves it.",
+      "wrongReasons": [
+        "TTL affects how long records are cached, not packet size.",
+        "A duplicate MAC address would cause intermittent connectivity for all packet sizes.",
+        "",
+        "A spanning tree change may cause a brief interruption, not a size-dependent failure."
+      ]
+    },
+    {
+      "id": "N10-009-5.1-0517",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "5.1",
+      "question": "A technician confirms a theory that a bad patch cable caused an outage and replaces the cable. Before closing the ticket, what should the technician do next according to the troubleshooting methodology?",
+      "choices": [
+        "Document the findings",
+        "Verify full system functionality and implement preventive measures if applicable",
+        "Establish a new theory",
+        "Escalate to the vendor"
+      ],
+      "answerIndex": 1,
+      "explanation": "After implementing the solution, the next step is to verify full system functionality and, if applicable, implement preventive measures. Documentation comes last.",
+      "difficulty": 3,
+      "tags": [
+        "v456"
+      ],
+      "domain": "Troubleshooting methodology",
+      "hint": "The fix is in place, but the job is not finished until you confirm everything works as expected.",
+      "deepExplanation": "CompTIA's troubleshooting method goes: identify the problem, establish a theory, test it, plan, implement, verify, and document. After a fix, you check that the whole system works and that the change did not cause new issues. Preventive steps can be added before the final documentation.",
+      "wrongReasons": [
+        "Documentation is the final step, after verification.",
+        "",
+        "A new theory is only needed if testing did not confirm the cause.",
+        "Escalation is for problems you cannot resolve, and this one is fixed."
+      ]
+    },
+    {
+      "id": "N10-009-5.3-0518",
+      "exam": "Network+",
+      "examCode": "N10-009",
+      "objective": "5.3",
+      "question": "Several users on one floor report that they have no network. The technician finds all affected ports on the same access switch show no link lights, while other switches are fine. Which next step best follows troubleshooting methodology?",
+      "choices": [
+        "Reimage all affected PCs",
+        "Replace every patch cable on the floor",
+        "Check the access switch's power and uplink before changing client settings",
+        "Change DNS servers on the clients"
+      ],
+      "answerIndex": 2,
+      "explanation": "When many users on one switch fail at once with no link, the common device or its power or uplink is the likely cause. Check the shared component first.",
+      "difficulty": 3,
+      "tags": [
+        "v456"
+      ],
+      "domain": "Network troubleshooting",
+      "hint": "Many users failed at the same moment and share one piece of hardware. Start with what they have in common.",
+      "deepExplanation": "Troubleshooting starts by identifying the problem and scoping how many users are affected. A group failure on one switch points to that switch, its power, or its uplink rather than individual PCs. Checking the shared device narrows the cause quickly.",
+      "wrongReasons": [
+        "Reimaging PCs does not restore link lights and wastes time.",
+        "Replacing every cable is unlikely to help if the switch itself is down.",
+        "",
+        "DNS problems do not cause loss of link lights."
+      ]
+    },
+    {
+      "id": "220-1201-5.2-0501",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "5.2",
+      "question": "A server with four drives in RAID 5 reports the array as degraded, and one drive shows as failed. Users can still access files. What should the technician do?",
+      "choices": [
+        "Delete the array and create a new one",
+        "Replace the failed drive and let the array rebuild, after confirming backups",
+        "Convert the array to RAID 0",
+        "Ignore it because RAID 5 can survive two failures"
+      ],
+      "answerIndex": 1,
+      "explanation": "RAID 5 stays available after one drive failure but has no redundancy until rebuilt. Replace the failed drive and rebuild, with backups verified first.",
+      "difficulty": 3,
+      "tags": [
+        "v456"
+      ],
+      "domain": "Storage & RAID",
+      "hint": "The data is still reachable, but the safety margin is gone. Think about restoring that safety without losing what is there.",
+      "deepExplanation": "RAID 5 spreads data and parity across drives so it can rebuild missing data if one drive fails. While degraded, another failure would lose the array. Replacing the failed disk lets the controller rebuild using parity, and checking backups protects against a second failure during rebuild.",
+      "wrongReasons": [
+        "Deleting and recreating the array destroys the data.",
+        "",
+        "RAID 0 has no redundancy and would not protect data.",
+        "RAID 5 survives only one drive failure, not two."
+      ]
+    },
+    {
+      "id": "220-1201-5.1-0502",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "5.1",
+      "question": "After a RAM upgrade, a desktop powers on but shows no video and beeps repeatedly. The old RAM worked fine. What should the technician check first?",
+      "choices": [
+        "The monitor's input source",
+        "Whether Windows drivers are installed",
+        "The network cable",
+        "Whether the new RAM is fully seated and compatible with the motherboard"
+      ],
+      "answerIndex": 3,
+      "explanation": "No video and beep codes right after a RAM upgrade point to RAM that is not seated properly or not supported. Reseat the modules and check the motherboard's memory support list.",
+      "difficulty": 3,
+      "tags": [
+        "v456"
+      ],
+      "domain": "Hardware",
+      "hint": "The trouble started right after one specific part was changed, and the beeps happen before the OS loads.",
+      "deepExplanation": "POST checks core hardware before booting. If memory is missing, loose, or incompatible, POST reports it with beep codes or diagnostic LEDs. Reseating the modules, trying one at a time, and confirming compatibility usually finds the issue.",
+      "wrongReasons": [
+        "The monitor input could matter in other cases, but repeated beeps after a memory change point to that component.",
+        "Drivers load with the operating system, after POST.",
+        "Network cabling does not affect POST or video.",
+        ""
+      ]
+    },
+    {
+      "id": "220-1201-5.3-0503",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "5.3",
+      "question": "A desktop is connected to a monitor with an HDMI cable. The PC fans spin and the drive light blinks, but the monitor shows 'No signal' and stays black. What should be checked first?",
+      "choices": [
+        "That the monitor is on, set to the correct input, and the cable is seated",
+        "Reinstall the operating system",
+        "Replace the power supply",
+        "Run a malware scan"
+      ],
+      "answerIndex": 0,
+      "explanation": "If the PC appears to boot but the monitor shows no signal, check power to the monitor, the selected input, and the video cable connection first.",
+      "difficulty": 3,
+      "tags": [
+        "v456"
+      ],
+      "domain": "Hardware",
+      "hint": "The computer seems to be running, so start with the display path: power, source selection, and connections.",
+      "deepExplanation": "A 'No signal' message means the monitor is powered but not receiving a video signal on its selected input. A wrong input selection or loose cable is common and easy to check. If those are fine, test another cable, port, or monitor to isolate the fault.",
+      "wrongReasons": [
+        "",
+        "Reinstalling the OS is drastic and not the first step for a missing video signal.",
+        "The PC fans and drive light show the power supply is delivering power.",
+        "Malware scans require a working display and are not the first display check."
+      ]
+    },
+    {
+      "id": "220-1201-5.5-0504",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "5.5",
+      "question": "A user's wired PC shows 'Network cable unplugged' even after swapping the patch cable and testing a known-good wall jack. The NIC's link LED stays off. What is the most likely cause?",
+      "choices": [
+        "A wrong DNS server address",
+        "The NIC is disabled in UEFI/BIOS or has failed",
+        "An expired DHCP lease",
+        "A duplicate computer name"
+      ],
+      "answerIndex": 1,
+      "explanation": "With a known-good cable and jack but no link LED, suspect the NIC itself or a NIC disabled in firmware settings.",
+      "difficulty": 3,
+      "tags": [
+        "v456"
+      ],
+      "domain": "Hardware & network troubleshooting",
+      "hint": "The cable path outside the PC has been ruled out, so look at the network hardware inside the PC and its firmware settings.",
+      "deepExplanation": "Link lights show that the physical connection between NIC and switch is working. If a good cable and jack still give no link, the problem is likely the NIC. Check whether the onboard NIC is disabled in UEFI/BIOS or Device Manager, then consider replacing the NIC.",
+      "wrongReasons": [
+        "DNS settings affect name resolution, not link lights.",
+        "",
+        "An expired DHCP lease affects the IP address after link is established.",
+        "A duplicate name can cause naming conflicts, not a missing link."
+      ]
+    },
+    {
+      "id": "220-1201-5.1-0505",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "5.1",
+      "question": "A gaming PC shuts off suddenly only during heavy gaming or rendering. It works normally for office tasks. Temperatures under load are very high. What is the most likely cause?",
+      "choices": [
+        "A failing CMOS battery",
+        "Overheating that triggers thermal shutdown, such as from dust-clogged fans or dried thermal paste",
+        "A wrong default gateway",
+        "A corrupted user profile"
+      ],
+      "answerIndex": 1,
+      "explanation": "Shutdowns only under heavy load with high temperatures point to overheating and thermal protection. Clean fans and heatsinks and renew thermal paste.",
+      "difficulty": 3,
+      "tags": [
+        "v456"
+      ],
+      "domain": "Hardware & network troubleshooting",
+      "hint": "The problem appears only when the system works hardest and runs hottest.",
+      "deepExplanation": "CPUs and GPUs draw the most power and produce the most heat under load. If cooling is poor, temperatures rise until the system shuts down to protect itself. Cleaning dust, checking fans, and replacing thermal paste usually restores safe temperatures.",
+      "wrongReasons": [
+        "A failing CMOS battery causes lost BIOS settings or clock resets, not load-based shutdowns.",
+        "",
+        "Network settings do not cause shutdowns.",
+        "A corrupted profile affects login, not thermal shutdowns."
+      ]
+    },
+    {
+      "id": "220-1201-5.6-0506",
+      "exam": "A+",
+      "examCode": "220-1201",
+      "objective": "5.6",
+      "question": "A laser printer outputs completely blank pages. The toner cartridge is new and the sealing tape was removed. What is the most likely cause?",
+      "choices": [
+        "The printer is set to duplex",
+        "The paper tray is overloaded",
+        "The transfer roller or drum is failing",
+        "The network print queue is paused"
+      ],
+      "answerIndex": 2,
+      "explanation": "Blank pages from a laser printer when the toner cartridge is new and unsealed usually point to toner not transferring to the paper: a failed transfer roller, damaged drum, or defective cartridge.",
+      "difficulty": 3,
+      "tags": [
+        "v456"
+      ],
+      "domain": "Printers",
+      "hint": "The page comes out, so feeding works. Think about why nothing dark ends up on the page.",
+      "deepExplanation": "In laser printing, toner is attracted to the drum image and transferred to paper. If toner cannot leave the cartridge, or the transfer roller cannot pull it onto the paper, the page stays blank. Checking for leftover seals and testing the cartridge and transfer components finds the cause.",
+      "wrongReasons": [
+        "Duplex controls which sides are printed, not whether toner is applied.",
+        "An overloaded tray causes jams or misfeeds, not blank pages.",
+        "",
+        "A paused queue stops jobs from printing at all."
+      ]
+    },
+    {
+      "id": "220-1202-3.1-0501",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "3.1",
+      "question": "After a Windows update, a PC restarts into 'Automatic Repair' and cannot boot to the desktop. Safe Mode works. What is a reasonable next step?",
+      "choices": [
+        "Format the drive and reinstall immediately",
+        "Replace the RAM",
+        "Disable the network adapter in UEFI",
+        "Use System Restore or uninstall the latest update from recovery options"
+      ],
+      "answerIndex": 3,
+      "explanation": "If Safe Mode works after an update, rolling back the update or restoring to an earlier restore point often fixes the boot failure while keeping personal files.",
+      "difficulty": 3,
+      "tags": [
+        "v456"
+      ],
+      "domain": "Operating systems",
+      "hint": "Safe Mode working suggests the core OS is intact, and the trouble began right after a recent change.",
+      "deepExplanation": "Windows updates can occasionally break startup. Recovery options let you undo recent changes, such as uninstalling the latest update or restoring an earlier point, without deleting personal files. Reinstalling is a last resort after these options fail.",
+      "wrongReasons": [
+        "Reinstalling is a last resort and removes apps and settings.",
+        "RAM failure would usually also affect Safe Mode or cause crashes unrelated to the update.",
+        "The network adapter is not involved in booting to the desktop.",
+        ""
+      ]
+    },
+    {
+      "id": "220-1202-3.1-0502",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "3.1",
+      "question": "A Windows PC shows a blue screen shortly after a new graphics driver was installed. Which action is the best first fix?",
+      "choices": [
+        "Roll back the graphics driver or boot into Safe Mode to uninstall it",
+        "Replace the monitor",
+        "Defragment the SSD",
+        "Run disk cleanup"
+      ],
+      "answerIndex": 0,
+      "explanation": "A BSOD right after a driver install points to that driver. Rolling it back or removing it in Safe Mode restores stability.",
+      "difficulty": 3,
+      "tags": [
+        "v456"
+      ],
+      "domain": "Operating systems",
+      "hint": "Look at what changed just before the crashes started, and how to undo that change.",
+      "deepExplanation": "Blue screens often come from faulty drivers or hardware. When crashes start right after a driver update, the new driver is the prime suspect. Device Manager offers a way to return to the previous driver, and Safe Mode lets you remove the new one.",
+      "wrongReasons": [
+        "",
+        "A monitor problem would not cause a Windows blue screen.",
+        "Defragmenting does not fix driver crashes, and SSDs should not be defragmented like HDDs.",
+        "Disk cleanup frees space but does not fix driver faults."
+      ]
+    },
+    {
+      "id": "220-1202-2.2-0503",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "2.2",
+      "question": "A user can open and read files in a shared folder but gets 'Access denied' when saving changes. The share permission for the group is Full Control. What is the most likely cause?",
+      "choices": [
+        "The network cable is loose",
+        "The folder's NTFS permissions give the user Read but not Modify",
+        "The DNS server is unreachable",
+        "The user's password has expired"
+      ],
+      "answerIndex": 1,
+      "explanation": "When share and NTFS permissions both apply, the most restrictive effective permission wins. NTFS Read allows reading but not saving changes, even if the share allows Full Control.",
+      "difficulty": 3,
+      "tags": [
+        "v456"
+      ],
+      "domain": "Security",
+      "hint": "Two layers of access rules apply here, and the stricter one decides what someone can do.",
+      "deepExplanation": "Shared folders on NTFS have share permissions and file-system permissions. A user's effective access is the most restrictive combination of the two. If the file-system permission only grants Read, the user can open files but cannot modify them, even with Full Control on the share.",
+      "wrongReasons": [
+        "A loose cable would interrupt access entirely, not just saving.",
+        "",
+        "DNS affects locating servers by name, not write permissions.",
+        "An expired password would prevent login or prompt a change, not selectively block saving."
+      ]
+    },
+    {
+      "id": "220-1202-2.6-0504",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "2.6",
+      "question": "A user's browser homepage keeps changing, new toolbars appear, and pop-up ads show up constantly, even after resetting browser settings. What is the most likely cause?",
+      "choices": [
+        "A failing hard drive",
+        "An adware or browser hijacker infection",
+        "A wrong subnet mask",
+        "Low RAM"
+      ],
+      "answerIndex": 1,
+      "explanation": "Persistent homepage changes, unwanted toolbars, and pop-ups are classic signs of adware or a browser hijacker.",
+      "difficulty": 3,
+      "tags": [
+        "v456"
+      ],
+      "domain": "Malware removal",
+      "hint": "The symptoms are all unwanted changes and ads that keep coming back after a reset.",
+      "deepExplanation": "These infections modify browser settings and add extensions that show ads or redirect searches. Because they persist, resetting settings alone may not help. Follow malware removal steps: investigate, quarantine, disable restore points, remediate, update, and educate the user.",
+      "wrongReasons": [
+        "A failing drive causes errors, slow access, or data loss, not targeted browser changes.",
+        "",
+        "A wrong subnet mask affects network connectivity, not browser settings.",
+        "Low RAM causes slowness, not homepage hijacking."
+      ]
+    },
+    {
+      "id": "220-1202-2.2-0505",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "2.2",
+      "question": "After a motherboard replacement, a laptop with BitLocker enabled asks for a recovery key at every boot. What is the most likely reason?",
+      "choices": [
+        "The Windows user password was changed",
+        "The SSD was defragmented",
+        "The Wi-Fi password changed",
+        "BitLocker detected a hardware change and requires recovery to confirm the system is trusted"
+      ],
+      "answerIndex": 3,
+      "explanation": "BitLocker seals keys to the TPM and hardware state. A motherboard change alters that state, so BitLocker asks for the recovery key.",
+      "difficulty": 3,
+      "tags": [
+        "v456"
+      ],
+      "domain": "Security",
+      "hint": "Encryption here is tied to the machine's identity, and one major component was just swapped.",
+      "deepExplanation": "Drive encryption uses the TPM to protect the encryption key and checks system integrity at boot. Replacing the motherboard changes the TPM or measured hardware, so the key cannot be released automatically. Entering the recovery key unlocks the drive, and suspending protection before hardware changes avoids the prompt.",
+      "wrongReasons": [
+        "The Windows password does not unlock drive recovery.",
+        "Defragmenting does not trigger drive recovery.",
+        "Wi-Fi settings are unrelated to drive encryption at boot.",
+        ""
+      ]
+    },
+    {
+      "id": "220-1202-3.1-0506",
+      "exam": "A+",
+      "examCode": "220-1202",
+      "objective": "3.1",
+      "question": "A Windows user logs in and sees a message that they are signed in with a temporary profile, and their desktop files seem missing. What is the most likely cause?",
+      "choices": [
+        "The monitor resolution changed",
+        "The user's profile is corrupted and Windows loaded a temporary one",
+        "The DHCP lease expired",
+        "The printer driver failed"
+      ],
+      "answerIndex": 1,
+      "explanation": "A temporary profile message means Windows could not load the user's normal profile, usually because it is corrupted. The user's files are usually still in the original profile folder.",
+      "difficulty": 3,
+      "tags": [
+        "v456"
+      ],
+      "domain": "Operating systems",
+      "hint": "The message says which kind of sign-in environment is in use; think about why the OS would fall back to it.",
+      "deepExplanation": "Windows loads a user's settings and desktop from their profile at logon. If the profile cannot be loaded, Windows creates a throwaway profile that is discarded at logoff. Repairing the profile entries or creating a new profile and copying the user's files restores access.",
+      "wrongReasons": [
+        "Resolution changes affect display size, not profiles.",
+        "",
+        "DHCP affects network addressing, not profile loading.",
+        "Printer drivers do not control user profiles."
+      ]
     }
   ]
 }
