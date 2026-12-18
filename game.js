@@ -5,7 +5,7 @@
 (function () {
 // ============================================================ constants & data
 const SAVE_VER = 4, COLS = 9, ROWS = 12, STEP = 1 / 60, DAY_MS = 86400000;
-const APP_VERSION = '4.5.3', BACKUP_SLOTS = 5, BACKUP_MIN_GAP = 10 * 60000;
+const APP_VERSION = '4.5.4', BACKUP_SLOTS = 5, BACKUP_MIN_GAP = 10 * 60000;
 const SRS_DAYS = [1, 3, 7, 14], MASTER_DAYS = 30;
 const DPR = Math.min(2, window.devicePixelRatio || 1);
 const CHARGE_CAP = 20, CHARGE_MAX_T = 5, OD_BASE = 5;
@@ -91,8 +91,8 @@ let P = newProfile();
 function newProfile() {
   return { v: SAVE_VER, level: 1, xp: 0, totalXp: 0, pendingPicks: 0, unspent: 0, perks: {}, missions: {}, srs: {},
     stats: { answered: 0, correct: 0, byExam: {} }, streak: 0,
-    settings: { spin: 'auto', autoOverdrive: true, diff: 'relaxed', sound: false, haptics: true, fps: false, theme: 'auto',
-      gfx: 'high', mute: false, volMaster: 80, volMusic: 45, volSfx: 80, focus: { mode: 'mixed', exams: ['N10-009', '220-1201', '220-1202'], domains: [] } },
+    settings: { spin: 'auto', autoOverdrive: true, diff: 'relaxed', sound: true, haptics: true, fps: false, theme: 'auto',
+      gfx: 'high', mute: false, showStats: true, testMode: false, waveBreak: '20', bossDecay: '1', volMaster: 80, volMusic: 45, volSfx: 80, focus: { mode: 'mixed', exams: ['N10-009', '220-1201', '220-1202'], domains: [] } },
     snapshot: null, savedAt: 0, created: Date.now(),
     cards: {}, heroes: { def: {}, atk: {} }, goals: {}, sets: {}, cosmetics: {}, flags: {},
     atkMissions: {}, stats2: { atkWins: 0, defWins: 0, cardsEarned: 0, ods: 0 },
@@ -217,6 +217,14 @@ function migrateProfile(o) {
     if (p.settings.diff === 'hard') p.settings.diff = 'normal';
     if (p.settings.sound === false) p.settings.mute = false;
   }
+  if (!p.flags.soundUnified454) {
+    const soundOn = p.settings.mute === true ? false : true;
+    p.settings.sound = soundOn; p.settings.mute = !soundOn; p.flags.soundUnified454 = true;
+  } else {
+    p.settings.sound = !!p.settings.sound; p.settings.mute = !p.settings.sound;
+  }
+  if (p.settings.showStats === undefined) p.settings.showStats = true;
+  if (p.settings.testMode === undefined) p.settings.testMode = false;
   p.v = SAVE_VER;
   ensureStarters(p);
   return p;
@@ -614,7 +622,7 @@ function startMission(m, snap, side) {
   const atk = (snap ? snap.side : side) === 'atk';
   const hero = selectedHero(TH, atk ? 'atk' : 'def');
   const pass = hero ? hero.passive : null;
-  const lives = atk ? Math.round(30 + 3 * m.day) : (veteran() ? 12 : hard() ? 18 : 22) + pr('redund') + (pass && pass.id === 'lives' ? pass.v : 0);
+  const lives = atk ? Math.round(30 + 3 * m.day) : (veteran() ? 12 : hard() ? 16 : 22) + pr('redund') + (pass && pass.id === 'lives' ? pass.v : 0);
   const coins = (atk ? 70 : 120 + (m.day >= 8 ? 40 + 10 * (m.day - 8) : 0)) + (atk ? 0 : 20 * pr('budget')) + (pass && pass.id === 'budget' ? pass.v : 0);
   G = { m, th: TH, atk, heroId: hero ? hero.id : null, day: m.day, waveN: m.waves, wave: 0, state: 'pre', timer: atk ? 10 : 12, t: 0,
     coins, lives, startLives: lives, livesLost: 0, towers: [], occ: new Map(),
@@ -689,10 +697,10 @@ function spawnEnemy(type, elite, dist) {
     applyAtkTier(e); e.hp = e.maxHp;
     e.armor = d.armor + passiveV('armor'); e.reward = 0; e.base = elite ? 4 : d.base + (type === 'heavy' ? 1 : 0); 
   } else {
-    const hpMul = (1 + 0.13 * (w - 1)) * DAYMUL[G.day - 1] * (veteran() ? 1.7 : hard() ? 1.3 : 1) * (G.day >= 8 ? 1.08 : 1);
+    const hpMul = (1 + 0.13 * (w - 1)) * DAYMUL[G.day - 1] * (veteran() ? 1.7 : hard() ? (1.45 * (w >= 6 ? 1.1 : 1)) : 1) * (G.day >= 8 ? 1.08 : 1);
     e.maxHp = e.hp = d.hp * hpMul * (elite ? 7 : 1);
-    e.speed = d.speed * (elite ? 0.8 : 1) * (veteran() ? 1.18 : hard() ? 1.1 : 1);
-    e.armor = d.armor * (elite ? 1.5 : 1); e.atk = d.atk * (elite ? 3 : 1);
+    e.speed = d.speed * (elite ? 0.8 : 1) * (veteran() ? 1.18 : hard() ? 1.14 : 1);
+    e.armor = d.armor * (elite ? 1.5 : 1) + (!veteran() && hard() && type === 'heavy' && G.day >= 4 ? 1 : 0); e.atk = d.atk * (elite ? 3 : 1);
     e.reward = Math.round(d.reward * (elite ? 6 : 1)); e.base = elite ? 5 : d.base;
   }
   e.r = d.r * (elite ? 1.5 : 1) * (type === 'heavy' && eSkin('heavy').shape === 'brute' ? 1.1 : 1); e.color = eSkin(type).color; e.dist = dist || 0;
@@ -754,9 +762,12 @@ function upgradeTower(t) {
   if (t.type === 'tank') { t.maxHp = tankMaxHp(t.tier); if (!t.dead) t.hp = t.maxHp; t.cap = UNITS.tank.block[t.tier]; }
   else if (G.atk) { t.maxHp = 60 + 25 * G.day + 30 * t.tier; if (!t.destroyed) t.hp = t.maxHp; }
   burst(t.x, t.y, '#ffffff', 14, 2.8); ring(t.x, t.y, 0.8, uSkin(t.type).color); vib(18); sfx('upgrade');
+  sellLockUntil454 = performance.now() + 450;
   G.dirtyUi = true;
 }
+let sellLockUntil454 = 0;
 function sellTower(t) {
+  if (performance.now() < sellLockUntil454) return;
   const refund = Math.floor(t.invested * 0.7);
   G.coins += refund; G.towers.splice(G.towers.indexOf(t), 1); G.occ.delete(t.c + ',' + t.r);
   if (t.type === 'tank') for (const e of enemies) if (e.active && e.blockedBy === t) e.blockedBy = null;
@@ -773,7 +784,20 @@ function burst(x, y, color, n, spd) {
   }
 }
 function ring(x, y, r, color) { const p = alloc(parts); if (!p) return; p.active = true; p.k = 1; p.x = x; p.y = y; p.size = r; p.life = p.max = 0.4; p.color = color; }
-function floatText(x, y, s, color) { const t = alloc(texts); if (!t) return; t.active = true; t.x = x; t.y = y; t.s = s; t.color = color; t.life = t.max = 0.9; }
+function floatText(x, y, s, color) {
+  const t = alloc(texts); if (!t) return;
+  let fy = y;
+  for (let step = 0; step < 4; step++) {
+    let hit = false;
+    for (let i = 0; i < texts.length; i++) {
+      const o = texts[i];
+      if (o.active && Math.abs(o.x - x) < 1.25 && Math.abs(o.y - fy) < 0.48) { hit = true; break; }
+    }
+    if (!hit) break;
+    fy -= 0.5;
+  }
+  t.active = true; t.x = x; t.y = Math.max(0.7, fy); t.s = s; t.color = color; t.life = t.max = 0.9;
+}
 
 // ---------- combat
 function hurt(e, dmg, pierce, dtype) {
@@ -784,6 +808,14 @@ function hurt(e, dmg, pierce, dtype) {
   let d = pierce ? dmg : Math.max(dmg * 0.25, dmg - armor);
   if (e.marked > 0 && G.od > 0) d *= 1 + e.marked;
   e.hp -= d; if (!pierce) e.hitT = 0.07;
+  if (e.boss && !G.atk && e.maxHp > 0) {
+    const bucket = Math.max(0, Math.ceil((Math.max(0, e.hp) / e.maxHp) * 10));
+    if (e.hpMilestone454 === undefined) e.hpMilestone454 = 10;
+    while (e.hpMilestone454 > bucket && e.hpMilestone454 > 1) {
+      e.hpMilestone454--;
+      addCharge(CHARGE_CAP * 0.08);
+    }
+  }
   if (e.hp <= 0) kill(e);
 }
 function kill(e) {
@@ -1018,11 +1050,22 @@ function waveCleared() {
   updateBanner(); updateHud(true); sfx('clear');
   if (G.wave % 3 === 0) showCardPick();
 }
+function earlyBonus454() {
+  if (!G || G.atk || (G.state !== 'gap' && G.state !== 'pre')) return 0;
+  const bt = typeof breakTime452 === 'function' ? breakTime452() : 20;
+  if (!isFinite(bt) || bt <= 0) return 0;
+  const ratio = Math.min(1, Math.max(0, G.timer / bt));
+  const cap = veteran() ? 8 : hard() ? 10 : 12;
+  let b = Math.round(ratio * cap);
+  if (G.earlyCap454 !== undefined && G.earlyCap454 !== null) b = Math.min(b, G.earlyCap454);
+  return b;
+}
 function callEarly() {
   if (!G || (G.state !== 'gap' && G.state !== 'pre')) return;
   if (G.atk) { startWave(); return; }
-  const b = Math.ceil(G.timer) * 2;
+  const b = earlyBonus454();
   if (b > 0) { G.coins += b; floatText(4.5, 1.2, '+' + b + ' early', '#ffd24a'); }
+  G.earlyCap454 = null;
   startWave();
 }
 
@@ -1347,8 +1390,19 @@ function render() {
   }
   ctx.globalAlpha = 1;
   // floating texts
-  ctx.font = 'bold ' + Math.round(T * 0.32) + 'px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  for (let i = 0; i < texts.length; i++) { const t = texts[i]; if (!t.active) continue; ctx.globalAlpha = Math.min(1, t.life / t.max * 2); ctx.fillStyle = '#000'; ctx.fillText(t.s, t.x * T + 1, t.y * T + 1); ctx.fillStyle = t.color; ctx.fillText(t.s, t.x * T, t.y * T); }
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const baseFs = Math.round(T * 0.32), fPad = 8;
+  for (let i = 0; i < texts.length; i++) {
+    const t = texts[i]; if (!t.active) continue;
+    let fs = baseFs; ctx.font = 'bold ' + fs + 'px system-ui';
+    let tw = ctx.measureText(t.s).width;
+    if (tw > boardW - fPad * 2) { fs = Math.max(9, Math.floor(fs * (boardW - fPad * 2) / tw)); ctx.font = 'bold ' + fs + 'px system-ui'; tw = ctx.measureText(t.s).width; }
+    const px = Math.max(tw / 2 + fPad, Math.min(boardW - tw / 2 - fPad, t.x * T));
+    const py = Math.max(14, Math.min(boardH - 14, t.y * T));
+    ctx.globalAlpha = Math.min(1, t.life / t.max * 2);
+    ctx.fillStyle = '#000'; ctx.fillText(t.s, px + 1, py + 1);
+    ctx.fillStyle = t.color; ctx.fillText(t.s, px, py);
+  }
   ctx.globalAlpha = 1;
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   // overdrive / breach vignettes
@@ -1430,7 +1484,7 @@ function updateBannerTimer() {
   if (hudCache.bt === s) return; hudCache.bt = s;
   const el = document.getElementById('bTimer'), go = document.getElementById('bGo');
   if (el) el.textContent = 'auto-start in ' + s + 's';
-  if (go) go.textContent = !G.atk && s * 2 > 0 ? ' +' + s * 2 : '';
+  if (go) { const eb = earlyBonus454(); go.textContent = !G.atk && eb > 0 ? ' +' + eb : ''; }
 }
 function rebuildActions() {
   if (!G) return;
@@ -1443,9 +1497,9 @@ function rebuildActions() {
       : '<button class="ub big" data-a="mode">Target<span class="cost">' + TARGET_MODES[t.mode] + '</span></button>';
     actionsEl.innerHTML =
       '<button class="ub big' + (maxed || G.coins < cst ? ' dis' : '') + '" data-a="upg" id="aUpg">' + (maxed ? 'MAX<span class="sub">T3</span>' : 'Upgrade<span class="sub">to T' + (t.tier + 2) + '</span><span class="cost">' + cst + '</span>') + '</button>' +
-      '<button class="ub big" data-a="sell">Sell<span class="cost">+' + Math.floor(t.invested * 0.7) + '</span></button>' + tgt +
+      '<button class="ub big sellbtn" data-a="sell">Sell<span class="cost">+' + Math.floor(t.invested * 0.7) + '</span></button>' + tgt +
       '<button class="ub big" data-a="desel">Close<span class="sub">\u2715</span></button>';
-    infoEl.innerHTML = '<b>' + uName(t.type) + ' T' + (t.tier + 1) + '</b> · ' + towerStats(t);
+    infoEl.innerHTML = '<b>' + uName(t.type) + ' [T' + (t.tier + 1) + ']</b> · ' + towerStats(t);
   } else {
     actionsEl.innerHTML = UNIT_ORDER.map((k) => '<button class="ub' + (G.armed === k ? ' armed' : '') + '" data-a="unit" data-k="' + k + '"><canvas width="' + 34 * DPR + '" height="' + 34 * DPR + '" data-icon="' + k + '"></canvas>' + uSkin(k).short + '<span class="cost">' + costOf(k, 0) + '</span></button>').join('');
     actionsEl.querySelectorAll('canvas[data-icon]').forEach((c) => { const x = c.getContext('2d'); x.scale(DPR, DPR); drawTower(x, 34, c.dataset.icon, 0); });
@@ -1471,11 +1525,20 @@ function refreshActionStates() {
     const b = Math.floor(G.coins); if (b === lastCoinsUi) return; lastCoinsUi = b;
     actionsEl.querySelectorAll('[data-a="deploy"]').forEach((x) => x.classList.toggle('dis', G.coins < atkCost(x.dataset.k)));
     const u = document.getElementById('aAtkUpg'); if (u) { const sel = G.selType || 'basic'; u.classList.toggle('dis', G.tier[sel] >= 2 || G.coins < atkUpgCost(sel)); }
+    if (typeof atkBranchCost === 'function') actionsEl.querySelectorAll('[data-a="atkbranch"]').forEach((x) => { const sel = x.dataset.t || G.selType || 'basic'; x.classList.toggle('dis', G.coins < atkBranchCost(sel)); });
     return;
   }
   if (Math.floor(G.coins) === lastCoinsUi) return;
   lastCoinsUi = Math.floor(G.coins);
-  if (G.selTower) { const b = document.getElementById('aUpg'); if (b && G.selTower.tier < 2) b.classList.toggle('dis', G.coins < costOf(G.selTower.type, G.selTower.tier + 1)); return; }
+  if (G.selTower) {
+    const b = document.getElementById('aUpg');
+    if (b && G.selTower.tier < 2) b.classList.toggle('dis', G.coins < costOf(G.selTower.type, G.selTower.tier + 1));
+    if (typeof canBranch === 'function' && canBranch(G.selTower)) {
+      const cst = branchCost(G.selTower);
+      actionsEl.querySelectorAll('[data-a="branch"]').forEach((x) => x.classList.toggle('dis', G.coins < cst));
+    }
+    return;
+  }
   actionsEl.querySelectorAll('[data-a="unit"]').forEach((b) => {
     const k = b.dataset.k; let ok = G.coins >= costOf(k, 0);
     if (ok && G.sel) ok = !canPlace(k, G.sel.c, G.sel.r);
@@ -1573,7 +1636,17 @@ document.addEventListener('click', (ev) => {
     case 'checkup': checkForUpdate(true); break;
     case 'updbar': applyUpdate(); break;
     case 'nav': showScreen(ds.s); break;
-    case 'set': P.settings[ds.k] = ds.v === 'true' ? true : ds.v === 'false' ? false : ds.v; if (ds.k === 'theme') menuTheme = null; saveNow(); refreshAutoOdBtn(); if (ds.k === 'sound' && P.settings.sound) sfx('place'); rerenderSettings(); break;
+    case 'set': {
+      const val = ds.v === 'true' ? true : ds.v === 'false' ? false : ds.v;
+      P.settings[ds.k] = val;
+      if (ds.k === 'sound') { P.settings.mute = !val; if (typeof audioVol === 'function') audioVol(); if (val) sfx('place'); }
+      else if (ds.k === 'mute') { P.settings.sound = !val; if (typeof audioVol === 'function') audioVol(); if (!val) sfx('place'); }
+      if (ds.k === 'theme') menuTheme = null;
+      saveNow(); refreshAutoOdBtn(); rerenderSettings();
+      break;
+    }
+    case 'qexplain': toggleExplainMore454(); break;
+    case 'qguess': flagGuessed454(); break;
     case 'perkplus': if (P.unspent > 0 && pr(ds.id) < PERK_BY_ID[ds.id].max) { P.perks[ds.id] = pr(ds.id) + 1; P.unspent--; saveNow(); showScreen('perks'); } break;
     case 'respec': confirmBox('Reset all perks and refund the points? (Free)', () => { let n = 0; for (const k in P.perks) n += P.perks[k]; P.perks = {}; P.unspent += n; saveNow(); showScreen('perks'); }); break;
     case 'pickperks': showPerkPick(() => showScreen('perks')); break;
@@ -1605,7 +1678,14 @@ function showPause() {
     '<div class="btns"><button class="pri" data-a="resume">Resume</button></div><div class="btns"><button data-a="restart">Restart</button><button data-a="quit">Save &amp; quit</button></div>');
 }
 function rerenderSettings() { if (!modalEl.hidden && G && G.paused) showPause(); else if (!screenEl.hidden) showScreen(curScreen); }
-function seg(k, opts) { const dd = typeof D20_TOGGLES !== 'undefined' && D20_TOGGLES.find((x) => x[0] === k); const cur = String(P.settings[k] === undefined && dd ? dd[2] : P.settings[k]); return '<div class="seg grow">' + opts.map(([v, l]) => '<button class="' + (cur === v ? 'on' : '') + '" data-a="set" data-k="' + k + '" data-v="' + v + '">' + l + '</button>').join('') + '</div>'; }
+function seg(k, opts) {
+  const dd = typeof D20_TOGGLES !== 'undefined' && D20_TOGGLES.find((x) => x[0] === k);
+  const DEF = { showStats: true, testMode: false, sound: true, haptics: true, autoOverdrive: true, fps: false, spin: 'auto', diff: 'relaxed', gfx: 'high', waveBreak: '20', bossDecay: '1' };
+  let raw = P.settings[k];
+  if (raw === undefined) raw = dd ? dd[2] : (k in DEF ? DEF[k] : opts[0][0]);
+  const cur = String(raw);
+  return '<div class="seg grow">' + opts.map(([v, l]) => '<button class="' + (cur === v ? 'on' : '') + '" data-a="set" data-k="' + k + '" data-v="' + v + '">' + l + '</button>').join('') + '</div>';
+}
 
 const ATK_CARDS = [
   { id: 'ahp', name: 'Thick Hide', desc: '+15% attacker HP' },
@@ -1631,6 +1711,8 @@ function showCardPick() {
 }
 function doStudyBreak() {
   if (!G || G.studyUsed) return;
+  const curEarly = earlyBonus454();
+  G.earlyCap454 = Math.min(curEarly, 5);
   const reward = studyReward();
   askQuestion({ title: 'Study break', note: 'Correct: +' + reward + ' coins and +10 XP. Wrong: nothing lost.', tags: G.m.tags }, (ok) => {
     G.studyUsed = true;
@@ -1638,17 +1720,57 @@ function doStudyBreak() {
     updateBanner(); G.dirtyUi = true;
   });
 }
-// ---- question modal
-let QA = null;
+// ---- question modal + v4.5.4 learning hooks
+let QA = null, lastPickRematch454 = false;
+const STUDY_METRICS_KEY454 = 'spinner_td_study_metrics_v1';
+function logStudyMetric454(entry) {
+  try {
+    const raw = localStorage.getItem(STUDY_METRICS_KEY454);
+    const arr = raw ? JSON.parse(raw) : [];
+    arr.push(entry);
+    if (arr.length > 250) arr.splice(0, arr.length - 250);
+    localStorage.setItem(STUDY_METRICS_KEY454, JSON.stringify(arr));
+    return arr.length - 1;
+  } catch (e) { return -1; }
+}
+function toggleExplainMore454() {
+  const box = document.getElementById('qMoreBox');
+  if (!box || !QA) return;
+  box.hidden = !box.hidden;
+  const btn = document.getElementById('qMoreBtn');
+  if (btn) btn.textContent = box.hidden ? 'Explain more' : 'Hide details';
+}
+function flagGuessed454() {
+  if (!QA || QA.guessed) return;
+  QA.guessed = true;
+  try {
+    const raw = localStorage.getItem(STUDY_METRICS_KEY454);
+    const arr = raw ? JSON.parse(raw) : [];
+    for (let j = arr.length - 1; j >= 0; j--) {
+      if (arr[j].id === QA.q.id && arr[j].at === QA.metricAt) { arr[j].guessed = true; break; }
+    }
+    localStorage.setItem(STUDY_METRICS_KEY454, JSON.stringify(arr));
+  } catch (e) { /* ignore */ }
+  if (G && !G.atk) {
+    G.missedQueue = G.missedQueue || [];
+    if (!G.missedQueue.some((x) => x.id === QA.q.id)) G.missedQueue.push({ id: QA.q.id, readyWave: G.wave + 2 });
+  }
+  const b = document.getElementById('qGuessBtn');
+  if (b) { b.textContent = 'Flagged for review'; b.disabled = true; }
+}
 function askQuestion(opts, cb) {
-  const q = pickQuestion(opts.tags);
+  lastPickRematch454 = false;
+  const q = pickQuestion(opts.tags, opts);
   if (!q) { cb(null); return; }
+  const rematch = lastPickRematch454;
   const order = q.choices.map((_, i) => i).sort(() => Math.random() - 0.5);
   let hidden = -1;
   if (pr('hint') && q.choices.length > 2) { const wrong = order.filter((i) => i !== q.answerIndex); hidden = wrong[(Math.random() * wrong.length) | 0]; }
-  QA = { q, cb, order, hidden, answered: false, correct: false, opts };
+  QA = { q, cb, order, hidden, answered: false, correct: false, opts, rematch, shownAt: performance.now(), guessed: false, metricAt: 0 };
   const ph = (q.tags || []).includes('placeholder');
-  openModal('<div class="row" style="flex-wrap:wrap;gap:6px"><span class="badge acc">' + esc(q.exam) + ' ' + esc(q.examCode) + ' · ' + esc(q.objective) + '</span>' + (ph ? '<span class="badge ph">PLACEHOLDER</span>' : '') + '</div>' +
+  openModal('<div class="row" style="flex-wrap:wrap;gap:6px"><span class="badge acc">' + esc(q.exam) + ' ' + esc(q.examCode) + ' · ' + esc(q.objective) + '</span>' +
+    (rematch ? '<span class="badge" style="background:#5a1d4a;color:#ffb8f0">Rematch!</span>' : '') +
+    (ph ? '<span class="badge ph">PLACEHOLDER</span>' : '') + '</div>' +
     '<h3 style="margin-top:10px">' + esc(opts.title) + '</h3><div class="muted">' + esc(opts.note || '') + '</div>' +
     '<div class="qtext">' + esc(q.question) + '</div><div id="qChoices">' +
     order.filter((i) => i !== hidden).map((i) => '<button class="choice" data-a="ans" data-i="' + i + '">' + esc(q.choices[i]) + '</button>').join('') + '</div><div id="qAfter"></div>');
@@ -1656,10 +1778,38 @@ function askQuestion(opts, cb) {
 function answerQ(i) {
   if (!QA || QA.answered) return;
   QA.answered = true; QA.correct = i === QA.q.answerIndex;
-  recordAnswer(QA.q, QA.correct); saveNow();
+  const ms = Math.max(0, Math.round(performance.now() - (QA.shownAt || performance.now())));
+  QA.metricAt = Date.now();
+  logStudyMetric454({ id: QA.q.id, ok: QA.correct, ms, guessed: false, at: QA.metricAt });
+  recordAnswer(QA.q, QA.correct);
+  if (!QA.correct && G && !G.atk) {
+    G.missedQueue = G.missedQueue || [];
+    if (!G.missedQueue.some((x) => x.id === QA.q.id)) G.missedQueue.push({ id: QA.q.id, readyWave: G.wave + 2 });
+  }
+  saveNow();
   modalCard.querySelectorAll('.choice').forEach((b) => { const bi = +b.dataset.i; if (bi === QA.q.answerIndex) b.classList.add('right'); else if (bi === i) b.classList.add('wrong'); b.disabled = true; });
   vib(QA.correct ? 15 : 40); sfx(QA.correct ? 'right' : 'wrong');
-  $('#qAfter').innerHTML = '<div class="expl"><b style="color:' + (QA.correct ? 'var(--good)' : 'var(--bad)') + '">' + (QA.correct ? 'Correct.' : 'Not quite. It\u2019s back in your review queue.') + '</b><br>' + esc(QA.q.explanation) + '</div><button class="pri" style="width:100%" data-a="qdone">Continue</button>';
+  const q = QA.q;
+  const tie = QA.correct
+    ? (QA.rematch ? 'Rematch cleared! Your towers just gained swagger.' : 'Clean packet inspection — defenses hold strong.')
+    : 'Packet dropped! Flagged for a Rematch in 2 waves.';
+  let moreHtml = '';
+  if (q.deepExplanation) {
+    moreHtml += '<div><b>Lab Coach note:</b> ' + esc(q.deepExplanation) + '</div>';
+    if (Array.isArray(q.wrongReasons) && q.wrongReasons.length) {
+      moreHtml += '<div style="margin-top:6px"><b>Why other choices miss:</b><br>' + q.wrongReasons.map((r) => '• ' + esc(r)).join('<br>') + '</div>';
+    }
+  } else {
+    moreHtml += '<div><b>Objective:</b> ' + esc(q.exam) + ' ' + esc(q.examCode) + ' (' + esc(q.objective) + ')</div>' +
+      '<div style="margin-top:4px"><b>Key takeaway:</b> ' + esc(q.choices[q.answerIndex]) + ' — ' + esc(q.explanation) + '</div>' +
+      '<div style="margin-top:4px"><b>Help Desk Intern tip:</b> Anchor the exam objective above to the exact correct term so similar distractors stand out next time.</div>';
+  }
+  $('#qAfter').innerHTML =
+    '<div class="expl"><b style="color:' + (QA.correct ? 'var(--good)' : 'var(--bad)') + '">' + (QA.correct ? 'Correct.' : 'Not quite. It\u2019s back in your review queue.') + '</b><br>' + esc(q.explanation) + '</div>' +
+    '<div class="qtie">' + esc(tie) + '</div>' +
+    '<div class="qtools"><button id="qMoreBtn" data-a="qexplain">Explain more</button><button id="qGuessBtn" data-a="qguess">No clue / Guessed</button></div>' +
+    '<div id="qMoreBox" class="qmore" hidden>' + moreHtml + '</div>' +
+    '<button class="pri" style="width:100%" data-a="qdone">Continue</button>';
 }
 function finishQ() { const qa = QA; QA = null; closeModal(); if (qa) qa.cb(qa.correct); }
 function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
@@ -1726,7 +1876,7 @@ function showResults() {
   const m = G.m, list = TH.missions, nx = list[list.indexOf(m) + 1], atk = R.atk;
   const st = (n) => '<div class="big-stars">' + [0, 1, 2].map((i) => i < n ? '\u2605' : '<span class="off">\u2605</span>').join('') + '</div>';
   const winT = atk ? esc(TH.missionWord.charAt(0).toUpperCase() + TH.missionWord.slice(1)) + ' overrun!' : esc(TH.missionWord.charAt(0).toUpperCase() + TH.missionWord.slice(1)) + ' secured!';
-  openModal('<h3>' + (R.won ? winT : (atk ? 'Push repelled' : 'Mission failed')) + '</h3><div class="muted">' + esc(TH.name) + ' · ' + esc(m.name) + ' · Day ' + m.day + ' · ' + (atk ? 'Attack' : 'Defend') + ' · ' + (hard() ? 'Hard' : 'Relaxed') + '</div>' +
+  openModal('<h3>' + (R.won ? winT : (atk ? 'Push repelled' : 'Mission failed')) + '</h3><div class="muted">' + esc(TH.name) + ' · ' + esc(m.name) + ' · Day ' + m.day + ' · ' + (atk ? 'Attack' : 'Defend') + ' · ' + diffName() + '</div>' +
     (R.won ? st(R.stars) : '<p class="muted">' + (atk ? 'You dealt ' + G.baseDmg + ' damage to the base over ' + G.wave + ' pushes.' : 'You cleared ' + R.waves + ' of ' + G.waveN + ' waves.') + ' Progress XP still counts.</p>') +
     '<div class="kv"><span>Mission XP' + (R.first ? ' (first clear +50%)' : '') + (setXpBonus() ? ' (+' + setXpBonus() + '% sets)' : '') + '</span><b>+' + R.xp + '</b></div>' +
     (R.won ? '<div class="chest"><div class="ci">\u{1F381}</div><div class="grow"><b>Chest opened</b><div class="muted">+' + R.chestXp + ' XP' + (R.doubled ? ' \u00d72 (doubled!)' : '') + '</div></div>' +
@@ -1839,10 +1989,11 @@ function showScreen(s) {
       (P.settings.theme !== 'auto' ? '<button class="tchip" data-a="theme" data-t="auto">Follow week<small>auto</small></button>' : '') + '</div>' +
       '<div class="sideseg"><button class="' + (side === 'def' ? 'on' : '') + '" data-a="side" data-v="def">\u{1F6E1} Hero<span>defend</span></button><button class="' + (side === 'atk' ? 'on' : '') + '" data-a="side" data-v="atk">\u2620 Zombie<span>attack</span></button></div>' +
       heroChipHtml(t, side) +
+      '<div class="homediff"><div class="lbl">Difficulty</div>' + seg('diff', [['relaxed', 'Relaxed'], ['normal', 'Normal'], ['veteran', 'Veteran']]) + '</div>' +
       '<h2>' + esc(t.name) + ' · ' + (side === 'atk' ? 'Attack as ' + esc(t.attackerSide) : 'Defend as ' + esc(t.defenderSide)) + '</h2>' +
       t.missions.map((m, i) => { const r = store[m.id], ok = unlocked(i); return '<div class="card mc' + (ok ? '' : ' locked') + '"><div class="day">' + m.day + '</div><div class="grow"><div class="nm">' + esc(m.name) + '</div><div class="ds">' + esc(m.blurb) + '</div><div class="ds">' + m.waves + (side === 'atk' ? ' pushes' : ' waves') + (m.day >= 7 ? ' · boss' : '') + '</div>' + (r && r.clears ? stars(r.stars) : '<span class="muted" style="font-size:12px">' + (ok ? 'Not cleared' : 'Clear the previous mission') + '</span>') + '</div>' + (ok ? '<button class="pri" data-a="play" data-m="' + m.id + '">' + (side === 'atk' ? 'Attack' : 'Play') + '</button>' : '<button disabled>\u{1F512}</button>') + '</div>'; }).join('') +
       '<div class="grid2" style="margin-top:12px"><button data-a="nav" data-s="binder">\u{1F0CF} Binder (' + owned + '/8)</button><button data-a="nav" data-s="goals">\u{1F3AF} Goals</button><button data-a="nav" data-s="perks">Perks' + (P.pendingPicks || P.unspent ? ' \u2605' : '') + '</button><button data-a="nav" data-s="study">Study</button><button data-a="nav" data-s="settings">Settings</button><button data-a="nav" data-s="save">\u{1F4BE} Save</button></div>' +
-      '<div class="foot">No ads. No tracking. Works offline.<br>Difficulty: ' + (hard() ? 'Hard' : 'Relaxed') + ' · Spin: ' + (P.settings.spin === 'auto' ? 'Auto' : 'Charge') + '</div>';
+      '<div class="foot">No ads. No tracking. Works offline.<br>Difficulty: ' + diffName() + ' · Spin: ' + (P.settings.spin === 'auto' ? 'Auto' : 'Charge') + '</div>';
   } else if (s === 'binder') {
     const total = THEMES.reduce((n, t) => n + t.heroes.length, 0), have = THEMES.reduce((n, t) => n + t.heroes.filter((x) => P.cards[x.id]).length, 0);
     h = back + '<h1>Card Binder</h1><p class="muted">' + have + ' of ' + total + ' heroes found. Duplicates level a hero up (max Lv ' + MAX_HLVL + ', +15% power per level).</p>' +
@@ -2050,7 +2201,7 @@ const V4_UNITS = {
 };
 const SUPER = {
   orbital: { cd: 0, dmg: 260, r: 1.6, unlock: 6, desc: 'Tap a spot: huge blast' },
-  emp:     { cd: 0, stun: 3.5, bossStun: 1.2, unlock: 7, desc: 'Stuns everything on screen' },
+  emp:     { cd: 0, stun: 3.5, bossStun: 1.2, unlock: 7, desc: 'Stuns all: freezes all enemies' },
   air:     { cd: 0, dmg: 150, w: 0.9, unlock: 8, desc: 'Tap a row: strikes the whole line' },
 };
 const UNLOCK_LVL = { tesla: 2, freeze: 3, mine: 4, fire: 5, orbital: 6, emp: 7, air: 8, ult: 5 };
@@ -2099,11 +2250,20 @@ function startMissionV4(snap) {
   G.time = 0; G.ult = 0; G.ultReady = false; G.ultFlash = 0;
   G.trapsDisarmed = 0; G.combo = 0; G.comboT = 0;
   G.studyBonus = 0;
-  if (snap && snap.v4) { const v = snap.v4; G.superCharges = v.superCharges ?? G.superCharges; G.supers = v.supers || G.supers; G.atkSuperUsed = !!v.atkSuperUsed; G.ult = v.ult || 0; }
+  G.missedQueue = []; G.earlyCap454 = null;
+  if (snap && snap.v4) {
+    const v = snap.v4;
+    G.superCharges = v.superCharges ?? G.superCharges; G.supers = v.supers || G.supers; G.atkSuperUsed = !!v.atkSuperUsed; G.ult = v.ult || 0;
+    if (v.decayBuff452) G.decayBuff452 = Math.min(3, v.decayBuff452 | 0);
+  }
+  if (!G.atk && G.m.boss && bossDef().immune === 'fire') {
+    const _hsMid = G.m.id, _hsDay = G.m.day;
+    setTimeout(() => { if (G && G.m.id === _hsMid && !G.atk && G.state !== 'done') toast('Intel: Day ' + _hsDay + ' boss is heat-shielded (fire vents do 0 dmg)', '#ff9f43'); }, 400);
+  }
   if (G.atk) aiPlaceV4();
   ensureAudioForMission();
 }
-function snapshotV4() { return G ? { superCharges: G.superCharges, supers: G.supers, atkSuperUsed: G.atkSuperUsed, ult: G.ult } : null; }
+function snapshotV4() { return G ? { superCharges: G.superCharges, supers: G.supers, atkSuperUsed: G.atkSuperUsed, ult: G.ult, decayBuff452: G.decayBuff452 || 0 } : null; }
 
 // ---------- bosses ----------
 function bossDef() { return (TH.bosses && TH.bosses[G.m.day]) || { name: 'Boss', mech: 'shield', shieldType: 'energy', immune: 'fire', immuneLabel: '', tele: 'Slam', cadence: 13 }; }
@@ -2111,12 +2271,13 @@ function spawnBoss() {
   const e = spawnEnemy('heavy', true, 0); if (!e) return null;
   const bd = bossDef(), d = G.m.day;
   e.boss = true; e.elite = true; e.type = 'boss'; e.baseType = 'heavy';
-  const dm = veteran() ? 1.6 : hard() ? 1.3 : 1.1;
+  const dm = veteran() ? 1.6 : hard() ? 1.45 : 1.1;
   e.maxHp = e.hp = (900 + 330 * d) * dm * (d === 12 ? 1.25 : 1);
   e.speed = 0.42 * (veteran() ? 1.15 : hard() ? 1.08 : 1);
-  e.armor = 6 + d; e.atk = 30; e.base = 10; e.reward = 120 + 20 * d; e.drops = false;
+  e.armor = (hard() ? 7 : 6) + d; e.atk = 30; e.base = 10; e.reward = 120 + 20 * d; e.drops = false;
   e.r = 0.62; e.color = eSkin('heavy').color;
   e.phase = 1; e.bossShield = 0; e.bossShieldMax = 0; e.cadence = bd.cadence; e.tele = 0; e.teleT = 0; e.saveCd = 0; e.enraged = false; e.summons = 0;
+  e.phasePaid454 = { 2: false, 3: false }; e.hpMilestone454 = 10; e._immT = 0;
   e.mech = bd.mech; e.shieldType = bd.shieldType; e.immune = bd.immune;
   G.boss = e;
   toast('BOSS: ' + bd.name, '#ff5d7a'); sfx('roar'); G.shake = 0.4;
@@ -2127,7 +2288,7 @@ function bossDamageFilter(e, dmg, dtype) {
     if (e.shieldedByBoss && dtype !== 'tesla') dmg *= 0.5;
     return dmg;
   }
-  if (dtype === e.immune) { if (Math.random() < 0.08) floatText(e.x, e.y - 0.6, 'IMMUNE', '#8f9dca'); return 0; }
+  if (dtype === e.immune) { const now = performance.now(); if (!e._immT || now - e._immT > 800) { e._immT = now; floatText(e.x, e.y - 0.6, 'IMMUNE', '#8f9dca'); } return 0; }
   if (e.bossShield > 0) {
     const brk = e.shieldType === 'energy' ? (dtype === 'tesla' || dtype === 'super') : (dtype === 'fire' || dtype === 'blast');
     if (brk) { e.bossShield -= dmg * 1.5; sparks(e.x, e.y, '#7cf4ff', 3); if (e.bossShield <= 0) { e.bossShield = 0; toast('Shield broken!', '#5dff9b'); ring(e.x, e.y, 1.6, '#5dff9b'); sfx('explode'); questEvent('shieldbreak'); } return dmg * 0.25; }
@@ -2142,11 +2303,17 @@ function updateBoss(dt) {
   if (np !== e.phase) {
     e.phase = np;
     if (np === 2) {
+      if (!e.phasePaid454) e.phasePaid454 = { 2: false, 3: false };
+      if (!e.phasePaid454[2] && !G.atk) { e.phasePaid454[2] = true; G.coins += 25; addCharge(CHARGE_CAP * 0.25); floatText(e.x, e.y - 0.9, '+25c · +25% spin', '#ffd24a'); }
       if (e.mech === 'summon') { toast('Phase 2: summons incoming', '#ff9f43'); }
       else { e.bossShieldMax = e.bossShield = e.maxHp * 0.22; toast('Phase 2: SHIELD UP. Break it with ' + (e.shieldType === 'energy' ? 'Tesla / super weapons' : 'fire / splash / mines'), '#7cf4ff'); }
       sfx('roar');
     }
-    if (np === 3) { e.enraged = true; e.speed *= 1.45; toast('Phase 3: ENRAGED!', '#ff5d7a'); sfx('roar'); G.shake = 0.5; if (e.mech === 'finale') { e.bossShieldMax = e.bossShield = e.maxHp * 0.15; } }
+    if (np === 3) {
+      if (!e.phasePaid454) e.phasePaid454 = { 2: false, 3: false };
+      if (!e.phasePaid454[3] && !G.atk) { e.phasePaid454[3] = true; G.coins += 25; addCharge(CHARGE_CAP * 0.25); floatText(e.x, e.y - 0.9, '+25c · +25% spin', '#ffd24a'); }
+      e.enraged = true; e.speed *= 1.45; toast('Phase 3: ENRAGED!', '#ff5d7a'); sfx('roar'); G.shake = 0.5; if (e.mech === 'finale') { e.bossShieldMax = e.bossShield = e.maxHp * 0.15; }
+    }
   }
   // telegraphed attack on a visible cadence
   e.cadence -= dt;
@@ -2546,11 +2713,39 @@ function drawV4Overlay() {
     }
     ctx.fillStyle = '#ffd24a';
     ctx.fillText(teleTxt, x + w - 4, split ? y + 22.5 : y + 6);
-    if (b.teleT > 0) { const prog = 1 - b.teleT / 1.8; ctx.save(); ctx.fillStyle = 'rgba(255,70,90,' + (0.10 + 0.18 * prog) + ')'; ctx.beginPath(); ctx.arc(b.x * T, b.y * T, T * 2.6, 0, 7); ctx.fill(); ctx.setLineDash([T * 0.25, T * 0.18]); ctx.strokeStyle = 'rgba(255,120,130,0.9)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(b.x * T, b.y * T, T * 2.6, 0, 7); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = '#ff5d7a'; ctx.font = 'bold ' + Math.round(T * 0.5) + 'px system-ui'; ctx.textAlign = 'center'; const lx = Math.max(T * 2.2, Math.min(T * 6.8, b.x * T)), ly = b.y * T + T * 3.1; ctx.lineWidth = 4; ctx.strokeStyle = '#1a0710'; ctx.strokeText('! ' + bd.tele + ' !', lx, ly); ctx.fillText('! ' + bd.tele + ' !', lx, ly); ctx.restore(); }
+    if (b.teleT > 0) { const prog = 1 - b.teleT / 1.8; ctx.save(); ctx.fillStyle = 'rgba(255,70,90,' + (0.10 + 0.18 * prog) + ')'; ctx.beginPath(); ctx.arc(b.x * T, b.y * T, T * 2.6, 0, 7); ctx.fill(); ctx.setLineDash([T * 0.25, T * 0.18]); ctx.strokeStyle = 'rgba(255,120,130,0.9)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(b.x * T, b.y * T, T * 2.6, 0, 7); ctx.stroke(); ctx.restore(); }
     if (b.teleT > 0) { ctx.strokeStyle = 'rgba(255,93,122,' + (0.4 + 0.4 * Math.sin(G.t * 18)) + ')'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(b.x * T, b.y * T, T * (1.2 + (1.8 - b.teleT) * 0.6), 0, 7); ctx.stroke(); }
     if (b.bossShield > 0) { ctx.strokeStyle = 'rgba(124,244,255,.8)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(b.x * T, b.y * T, b.r * T + 6, 0, 7); ctx.stroke(); }
-    // immunity label
-    ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.font = 'bold ' + Math.round(T * 0.22) + 'px system-ui'; ctx.textAlign = 'center'; const il = bd.immuneLabel || '', iw = ctx.measureText(il).width; ctx.fillText(il, Math.max(iw / 2 + 4, Math.min(boardW - iw / 2 - 4, b.x * T)), b.y * T + b.r * T + 14);
+    // v4.5.4: top-board banner lane for immunity label & telegraph alert (clamped, never covers towers)
+    let laneY = 42;
+    const il = bd.immuneLabel || '';
+    if (il) {
+      ctx.save();
+      let ifs = Math.max(9, Math.round(T * 0.24));
+      ctx.font = 'bold ' + ifs + 'px system-ui';
+      let iw = ctx.measureText(il).width;
+      if (iw > boardW - 24) { ifs = Math.max(8, Math.floor(ifs * (boardW - 24) / iw)); ctx.font = 'bold ' + ifs + 'px system-ui'; iw = ctx.measureText(il).width; }
+      const bw = Math.min(boardW - 16, iw + 14);
+      ctx.fillStyle = 'rgba(8,12,28,.76)'; rr(ctx, (boardW - bw) / 2, laneY, bw, 15, 5); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(il, boardW / 2, laneY + 7.5);
+      ctx.restore();
+      laneY += 18;
+    }
+    if (b.teleT > 0) {
+      ctx.save();
+      const atxt = '! ' + bd.tele + ' !';
+      let afs = Math.max(10, Math.round(T * 0.3));
+      ctx.font = 'bold ' + afs + 'px system-ui';
+      let aw = ctx.measureText(atxt).width;
+      if (aw > boardW - 24) { afs = Math.max(9, Math.floor(afs * (boardW - 24) / aw)); ctx.font = 'bold ' + afs + 'px system-ui'; aw = ctx.measureText(atxt).width; }
+      const bw = Math.min(boardW - 16, aw + 18);
+      ctx.fillStyle = 'rgba(60,10,24,.88)'; rr(ctx, (boardW - bw) / 2, laneY, bw, 18, 6); ctx.fill();
+      ctx.strokeStyle = '#ff5d7a'; ctx.lineWidth = 1.5; rr(ctx, (boardW - bw) / 2, laneY, bw, 18, 6); ctx.stroke();
+      ctx.fillStyle = '#ff859b'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(atxt, boardW / 2, laneY + 9);
+      ctx.restore();
+    }
   }
 }
 
@@ -2908,22 +3103,50 @@ function focusPool() {
   return pool.length ? pool : QUESTIONS;
 }
 const isWeak = (q) => { const s = P.srs[q.id]; return !!s && (s.wrong > 0 && (s.box <= 2 || s.wrong >= s.right) ); };
-pickQuestion = function (tags) {
+pickQuestion = function (tags, opts) {
   if (!QUESTIONS.length) return null;
+  // 1. Check per-run missedQueue rematch loop
+  if (G && !G.atk && Array.isArray(G.missedQueue) && G.missedQueue.length) {
+    const idx = G.missedQueue.findIndex((x) => (opts && opts.mandatoryEnd) || G.wave >= x.readyWave);
+    if (idx >= 0) {
+      const item = G.missedQueue.splice(idx, 1)[0];
+      const rq = QUESTIONS.find((x) => x.id === item.id);
+      if (rq) { lastPickRematch454 = true; lastQid = rq.id; return rq; }
+    }
+  }
   const now = Date.now();
-  const base = focusPool();
+  const fp = focusPool();
+  const base = fp.length ? fp : QUESTIONS;
   let pool = base.filter((q) => q.id !== lastQid || base.length === 1);
+  if (!pool.length) pool = QUESTIONS.slice();
   if (focusCfg().mode === 'weak') {
     const weak = pool.filter(isWeak);
     const unseen = pool.filter((q) => !P.srs[q.id]);
     if (weak.length) pool = weak; else if (unseen.length) pool = unseen;
   }
+  // Soft mission-tag preference (60% weight when mission tags provided)
+  if (tags && tags.length && Math.random() < 0.6) {
+    const tm = pool.filter((q) => q.tags && q.tags.some((x) => tags.includes(x)));
+    if (tm.length) pool = tm;
+  }
+  // Game-difficulty weighting for q.difficulty (Relaxed 55/40/5, Normal 20/65/15, Veteran 5/55/40)
+  const pickWeightedDiff = (arr) => {
+    const w = veteran() ? [5, 55, 40] : hard() ? [20, 65, 15] : [55, 40, 5];
+    const r = Math.random() * 100;
+    const target = r < w[0] ? 1 : r < w[0] + w[1] ? 2 : 3;
+    const sub = arr.filter((q) => (q.difficulty || 2) === target);
+    const src = sub.length ? sub : arr;
+    return src[(Math.random() * src.length) | 0];
+  };
   const due = pool.filter((q) => { const s = P.srs[q.id]; return s && s.due <= now; }).sort((a, b) => P.srs[a.id].due - P.srs[b.id].due);
   const fresh = pool.filter((q) => !P.srs[q.id]);
   let q = null;
   if (due.length) q = due[0];
-  else if (fresh.length) q = fresh[(Math.random() * fresh.length) | 0];
-  else { const learning = pool.filter((x) => !P.srs[x.id].mastered).sort((a, b) => P.srs[a.id].due - P.srs[b.id].due); q = learning.length ? learning[0] : pool[(Math.random() * pool.length) | 0]; }
+  else if (fresh.length) q = pickWeightedDiff(fresh);
+  else {
+    const learning = pool.filter((x) => !P.srs[x.id].mastered).sort((a, b) => P.srs[a.id].due - P.srs[b.id].due);
+    q = learning.length ? learning[0] : pickWeightedDiff(pool);
+  }
   lastQid = q.id;
   return q;
 };
@@ -3011,7 +3234,7 @@ rebuildActions = function () {
     return '<button class="ub' + (G.armed === k ? ' armed' : '') + (locked ? ' locked' : '') + '" data-a="unit" data-k="' + k + '"><canvas width="' + 34 * DPR + '" height="' + 34 * DPR + '" data-icon="' + k + '"></canvas>' + (uSkin(k).short || uSkin(k).name) + '<span class="cost">' + (locked ? '\u{1F512} Lv ' + UNLOCK_LVL[k] : costOf(k, 0)) + '</span></button>';
   }).join('');
   actionsEl.querySelectorAll('canvas[data-icon]').forEach((c) => { const x = c.getContext('2d'); x.scale(DPR, DPR); drawTower(x, 34, c.dataset.icon, 0); });
-  let info = G.armed ? '<b>' + uName(G.armed) + '</b> \u00b7 ' + (showStats() ? armedStats(G.armed) : uSkin(G.armed).info) : G.sel ? 'Pick a unit to build here.' : 'Tap a tile, then a unit. Swipe the tray for Tesla and traps.';
+  let info = G.armed ? '<b>' + uName(G.armed) + '</b> \u00b7 ' + (showStats() ? armedStats(G.armed) : uSkin(G.armed).info) : G.sel ? 'Pick a tower to build.' : 'Tap a tile, then pick a tower.';
   infoEl.innerHTML = info;
   lastCoinsUi = -1; refreshActionStates();
 };
@@ -3055,7 +3278,8 @@ claimQuest = function (i, bank) { P.stats2.questsClaimed = (P.stats2.questsClaim
 // ============================================================ v4: UI juice + reward pop
 function rewardPop(text) {
   const el = document.createElement('div'); el.className = 'rpop'; el.textContent = text;
-  document.body.appendChild(el); setTimeout(() => el.remove(), 1300);
+  el.addEventListener('click', () => el.remove());
+  document.body.appendChild(el); setTimeout(() => { if (el.parentNode) el.remove(); }, 2200);
 }
 document.addEventListener('pointerdown', (ev) => { const b = ev.target.closest && ev.target.closest('button'); if (b) { b.classList.add('pressed'); setTimeout(() => b.classList.remove('pressed'), 140); } if (b && b.dataset.a !== 'ans') sfx('click'); }, { passive: true });
 
@@ -3066,7 +3290,7 @@ function slider(k, label) {
 }
 function settingsV4Html() {
   return '<div class="set" id="setGfx"><div class="lbl">Graphics quality</div>' + seg('gfx', [['high', 'High'], ['low', 'Low']]) + '<div class="hint">High adds glow, particles, fog and animated backgrounds. If frames stay slow, High drops to Low automatically for the session.' + (FXQ.autoLow ? ' (Auto-lowered right now.)' : '') + '</div></div>' +
-    '<div class="set" id="setSound"><div class="lbl">Sound</div>' + seg('mute', [['false', 'On'], ['true', 'Off']]) + slider('volMaster', 'Master') + slider('volMusic', 'Music') + slider('volSfx', 'SFX') + '<div class="hint">All sound is synthesized. Audio starts after your first tap.</div></div>' +
+    '<div class="set" id="setSound"><div class="lbl">Sound</div>' + seg('sound', [['true', 'On'], ['false', 'Off']]) + slider('volMaster', 'Master') + slider('volMusic', 'Music') + slider('volSfx', 'SFX') + '<div class="hint">All sound is synthesized. Audio starts after your first tap.</div></div>' +
     '<div class="set"><div class="lbl">Show tower stats</div>' + seg('showStats', [['true', 'On'], ['false', 'Off']]) + '<div class="hint">Shows DPS, range, slow %, burn DPS and combo notes in the info panel. Also toggleable in a mission with the Stats button.</div></div>' +
     '<div class="set"><div class="lbl">Study focus</div><div class="btns"><button data-a="nav" data-s="focus">Choose exams and topics</button></div><div class="hint">' + esc(focusSummary()) + '</div></div>';
 }
@@ -3310,7 +3534,7 @@ showPause = function () {
   _showPause();
   const btns = modalCard.querySelector('.btns');
   const d = document.createElement('details'); d.className = 'd20pause'; d.innerHTML = '<summary>Dice rules</summary>' + d20TogglesHtml();
-  if (btns) { btns.classList.add('pausefoot'); modalCard.insertBefore(d, btns); } else modalCard.appendChild(d);
+  if (btns) modalCard.insertBefore(d, btns); else modalCard.appendChild(d);
 };
 
 window.__D20 = { on: (k) => d20On(k),
@@ -3373,11 +3597,25 @@ function coinFly(x, y, n) {
   if (flyUps.length >= 24) flyUps.shift();
   flyUps.push({ x, y, t: 0, T: 0.7, kind: 'coin', tx: 1.2, ty: -0.6 });
 }
-function xpFly(text) { if (flyUps.length >= 24) flyUps.shift(); flyUps.push({ x: 4.5, y: 6, t: 0, T: 1.1, kind: 'xp', text }); }
+function xpFly(text) {
+  const m = /^\+(\d+)\s*XP/.exec(text);
+  const val = m ? +m[1] : 0;
+  if (val > 0) {
+    for (let i = flyUps.length - 1; i >= 0; i--) {
+      const f = flyUps[i];
+      if (f.kind === 'xp' && f.t < 0.5 && f.xpVal > 0) {
+        f.xpVal += val; f.text = '+' + f.xpVal + ' XP'; f.t = 0; return;
+      }
+    }
+  }
+  if (flyUps.length >= 24) flyUps.shift();
+  flyUps.push({ x: 4.5, y: 6, t: 0, T: 1.1, kind: 'xp', text, xpVal: val });
+}
 const _gainXpFly = gainXp;
-gainXp = function (n) { const before = P.level; _gainXpFly(n); if (G && screenEl.hidden && n > 0) xpFly('+' + n + ' XP'); };
+gainXp = function (n) { const before = P.level; _gainXpFly(n); if (G && screenEl.hidden && G.state !== 'done' && n > 0) xpFly('+' + n + ' XP'); };
 function updateFlyUps(dt) { if (G) G.flyN = flyUps.length; for (let i = flyUps.length - 1; i >= 0; i--) { flyUps[i].t += dt; if (flyUps[i].t >= flyUps[i].T) flyUps.splice(i, 1); } }
 function drawFlyUps(ctx) {
+  if (typeof eyeHidden452 !== 'undefined' && eyeHidden452) return;
   for (const f of flyUps) {
     const k = f.t / f.T;
     if (f.kind === 'coin') {
@@ -3936,26 +4174,31 @@ function branchPanel() {
   const t = G.selTower; if (!t) return;
   const b = branchOf(t);
   if (b) {
-    infoEl.innerHTML = '<b>' + esc(b.name) + '</b> <span class="muted">(' + esc(uName(t.type)) + ' T4)</span> \u00b7 ' + towerStats(t);
+    infoEl.innerHTML = '<b>' + esc(b.name) + ' [T4]</b> \u00b7 ' + towerStats(t);
     const up = document.getElementById('aUpg'); if (up) up.innerHTML = 'MAX<span class="sub">' + esc(b.short) + '</span>';
     return;
   }
   if (!canBranch(t)) return;
   const list = BRANCHES[t.type], cst = branchCost(t);
-  const tgt = t.type === 'tank' ? '' : (t.type === 'slow' || NEW_DEF.includes(t.type)) ? ''
-    : '<button class="ub" data-a="mode">Target<span class="cost">' + TARGET_MODES[t.mode] + '</span></button>';
+  const padBranch = list.length === 1 ? '<button class="ub dis" disabled>Single path<span class="sub">T4</span></button>' : '';
+  const tgt = t.type === 'tank'
+    ? '<button class="ub dis" disabled>Blocks ' + UNITS.tank.block[t.tier] + '<span class="sub">No target</span></button>'
+    : (t.type === 'slow' || NEW_DEF.includes(t.type))
+      ? '<button class="ub dis" disabled>MAXED<span class="sub">No target</span></button>'
+      : '<button class="ub" data-a="mode">Target<span class="cost">' + TARGET_MODES[t.mode] + '</span></button>';
   actionsEl.classList.remove('tray'); actionsEl.classList.add('bpick');
   actionsEl.innerHTML = list.map((x) => '<button class="ub big brb' + (G.coins < cst ? ' dis' : '') + '" data-a="branch" data-k="' + x.id + '" title="' + esc(x.desc) + '" style="border-color:' + x.color + '"><canvas width="' + 34 * DPR + '" height="' + 34 * DPR + '" data-bicon="' + x.id + '"></canvas>' + '<span>' + esc(x.name) + '<span class="bdesc">' + esc(x.tip || x.desc) + '</span></span><span class="cost">' + cst + '</span></button>').join('') +
-    tgt + '<button class="ub" data-a="sell">Sell<span class="cost">+' + Math.floor(t.invested * 0.7) + '</span></button>' +
-    '<button class="ub" data-a="desel">Close<span class="sub">\u2715</span></button>';
+    padBranch + tgt +
+    '<button class="ub sellbtn" data-a="sell">Sell<span class="cost">+' + Math.floor(t.invested * 0.7) + '</span></button>' +
+    '<button class="ub bclose" data-a="desel">Close<span class="sub">\u2715</span></button>';
   actionsEl.querySelectorAll('canvas[data-bicon]').forEach((c) => { const x = c.getContext('2d'); x.scale(DPR, DPR); drawBranchIcon(x, 34, BRANCH_BY_ID[c.dataset.bicon]); });
   const one = list.length === 1;
-  infoEl.innerHTML = '<b>' + esc(uName(t.type)) + ' T3</b> \u00b7 ' + (one ? 'Tap the upgrade to see its stats' : 'Pick one path (permanent)');
+  infoEl.innerHTML = '<b>' + esc(uName(t.type)) + ' [T3]</b> \u00b7 ' + (one ? 'Tap upgrade' : 'Pick a path');
 }
 document.addEventListener('click', (ev) => {
   const b = ev.target.closest('[data-a="branch"]'); if (!b || !G) return;
   unlockAudio();
-  if (chooseBranch(G.selTower, b.dataset.k)) { rebuildActions(); updateHud(true); }
+  if (chooseBranch(G.selTower, b.dataset.k)) { sellLockUntil454 = performance.now() + 450; rebuildActions(); updateHud(true); }
 });
 // God Mode: max goes to T3 and shows the branch choice
 document.addEventListener('click', (ev) => {
@@ -4860,9 +5103,10 @@ Object.assign(window.__TD, { missed: () => Object.assign({}, missed45()), missed
 const BOSS_LOOP_COST452 = 1;
 const DECAY_OPTS452 = [['1', '1%'], ['2', '2%'], ['3', '3%'], ['0', 'Off']];
 const DECAY_CAP452 = 10;          // total decay per loop never exceeds 10% of max HP
+const DECAY_BUFF_MAX454 = 3;      // v4.5.4: cap random wave buffs at +3% per mission (default 1% stays 1-4%)
 const DECAY_BUFF_CHANCE452 = 0.25; // chance per wave start (missions only) that a buff adds +1%
 function decayBase452() { const v = String(P.settings.bossDecay ?? '1'); return DECAY_OPTS452.some(([k]) => k === v) ? +v : 1; }
-function decayPct452() { if (!G || G.atk) return 0; const base = decayBase452(); if (base === 0) return 0; return Math.min(DECAY_CAP452, base + (G.puzzle ? 0 : (G.decayBuff452 || 0))); }
+function decayPct452() { if (!G || G.atk) return 0; const base = decayBase452(); if (base === 0) return 0; return Math.min(DECAY_CAP452, base + (G.puzzle ? 0 : Math.min(DECAY_BUFF_MAX454, G.decayBuff452 || 0))); }
 const _breach452 = breach;
 breach = function (e) {
   if (!G || G.atk) return _breach452(e);
@@ -4889,7 +5133,7 @@ function breakSetting452() { const v = String(P.settings.waveBreak ?? '20'); ret
 function breakTime452() { const v = breakSetting452(); return v === 'manual' ? Infinity : +v; }
 function applyBreak452() { if (G && !G.atk && (G.state === 'gap' || G.state === 'pre')) { G.timer = breakTime452(); hudCache.bt = null; updateBanner(); } }
 const _waveCleared452 = waveCleared;
-waveCleared = function () { _waveCleared452(); if (G && !G.atk && G.state === 'gap') applyBreak452(); };
+waveCleared = function () { _waveCleared452(); if (G) G.earlyCap454 = null; if (G && !G.atk && G.state === 'gap') applyBreak452(); };
 const _startMission452 = startMission;
 startMission = function (m, snap, side) { _startMission452(m, snap, side); if (G && !G.atk && G.state === 'pre') applyBreak452(); };
 const _updateBannerTimer452 = updateBannerTimer;
@@ -4936,7 +5180,9 @@ startWave = function () {
   const before = G ? G.state : null;
   _startWave452b();
   if (!G || G.atk || G.puzzle || before === 'wave' || G.state !== 'wave') return;
+  G.earlyCap454 = null;
   if (decayBase452() === 0) return;
+  if ((G.decayBuff452 || 0) >= DECAY_BUFF_MAX454) return;
   if (decayBase452() + (G.decayBuff452 || 0) >= DECAY_CAP452) return;
   if (Math.random() < DECAY_BUFF_CHANCE452) {
     G.decayBuff452 = (G.decayBuff452 || 0) + 1;
@@ -4965,7 +5211,7 @@ showScreen = function (s) {
     const d = document.createElement('div'); d.className = 'set'; d.id = 'setBossDecay';
     const cur = String(decayBase452());
     d.innerHTML = '<div class="lbl">Boss decay per loop</div><div class="seg grow">' + DECAY_OPTS452.map(([v, l]) => '<button class="' + (cur === v ? 'on' : '') + '" data-a="set" data-k="bossDecay" data-v="' + v + '">' + l + '</button>').join('') + '</div>' +
-      '<div class="hint">Defense side. Each time a boss reaches your base and loops back, it loses this share of its max HP. In missions, some waves add a +1% buff, up to 10%. Daily Puzzles use the base rate only.</div>';
+      '<div class="hint">Defense side. Each time a boss reaches your base and loops back, it loses this share of its max HP. In missions, some waves add a +1% buff, up to +3% max per run. Daily Puzzles use the base rate only.</div>';
     const anchor = screenEl.querySelector('#setWaveBreak');
     if (anchor) anchor.after(d); else screenEl.appendChild(d);
   }
@@ -5018,43 +5264,151 @@ const _openModal452e = openModal;
 openModal = function (html, handler) { restoreFromShot452(); _openModal452e(html, handler); addEye452(); };
 Object.assign(window.__TD, { eyeHidden: () => eyeHidden452, activeEnemies: () => enemies.filter((e) => e.active).length });
 
-// ---------- v4.5.2: Android back cannot dismiss an open study question ----------
-// While a question is open, a guard history entry sits on top. Back pops it, and the guard puts it back.
-let qGuard452 = false;
+// ---------- v4.5.4: unified Android Back (history.pushState / popstate) ----------
+let qGuard452 = false, navGuard454 = false;
 function qOpen452() { return !!QA && !modalEl.hidden; }
+function hasBackLayer454() {
+  if (qOpen452()) return true;
+  if (!modalEl.hidden) return true;
+  if (G && screenEl.hidden) return true;
+  if (!screenEl.hidden && curScreen !== 'home') return true;
+  return false;
+}
+function ensureNavGuard454() {
+  if (!hasBackLayer454() || navGuard454) return;
+  try { history.pushState({ tdNav454: 1 }, ''); navGuard454 = true; } catch (e) { /* history unavailable */ }
+}
 function armBackGuard452() {
-  if (qGuard452 || !qOpen452()) return;
-  try { history.pushState({ tdQGuard452: 1 }, ''); qGuard452 = true; } catch (e) { /* history unavailable */ }
+  if (!qOpen452()) return;
+  qGuard452 = true;
+  ensureNavGuard454();
 }
 window.addEventListener('popstate', () => {
-  if (!qGuard452) return;
-  if (qOpen452()) { try { history.pushState({ tdQGuard452: 1 }, ''); } catch (e) { /* ignore */ } }
-  else qGuard452 = false;
+  // 1. Mandatory question open: keep open and re-push guard
+  if (qOpen452()) {
+    qGuard452 = true;
+    try { history.pushState({ tdNav454: 1 }, ''); navGuard454 = true; } catch (e) { /* ignore */ }
+    return;
+  }
+  qGuard452 = false;
+  navGuard454 = false;
+  // 2. Unwind topmost layer: (a) open modal, (b) selected tower panel, (c) pause active mission, (d) sub-screen -> Home
+  if (!modalEl.hidden) {
+    if (eyeHidden452) restoreFromShot452();
+    else if (G && G.paused) { closeModal(); G.paused = false; }
+    else if (G && G.state === 'done') { closeModal(); quitToMenu(); }
+    else closeModal();
+  } else if (G && screenEl.hidden && (G.selTower || G.sel || G.armed)) {
+    G.selTower = null; G.sel = null; G.armed = null; G.dirtyUi = true;
+  } else if (G && screenEl.hidden && G.state !== 'done') {
+    showPause();
+  } else if (!screenEl.hidden && curScreen !== 'home') {
+    showScreen('home');
+  } else {
+    // Already on Home with no modal: allow clean exit (no history loop)
+    return;
+  }
+  if (hasBackLayer454()) ensureNavGuard454();
 });
 const _askQuestion452b = askQuestion;
 askQuestion = function (opts, cb) { _askQuestion452b(opts, cb); armBackGuard452(); };
 const _finishQ452b = finishQ;
 finishQ = function () {
   _finishQ452b();
-  if (qGuard452 && !qOpen452()) {
-    qGuard452 = false;
-    // drop the guard entry without leaving the page, unless something already replaced it
-    if (history.state && history.state.tdQGuard452) { try { history.back(); } catch (e) { /* ignore */ } }
-  }
+  if (qGuard452 && !qOpen452()) qGuard452 = false;
+  if (!hasBackLayer454()) navGuard454 = false;
 };
-Object.assign(window.__TD, { qOpen: () => qOpen452(), backGuard: () => qGuard452 });
+const _showScreenNav454 = showScreen;
+showScreen = function (s) {
+  _showScreenNav454(s);
+  if (s === 'settings') reorganizeSettings454();
+  if (hasBackLayer454()) ensureNavGuard454();
+  else navGuard454 = false;
+};
+const _openModalNav454 = openModal;
+openModal = function (html, handler) { _openModalNav454(html, handler); ensureNavGuard454(); };
+const _startMissionNav454 = startMission;
+startMission = function (m, snap, side) { _startMissionNav454(m, snap, side); ensureNavGuard454(); };
+Object.assign(window.__TD, { qOpen: () => qOpen452(), backGuard: () => qGuard452, navGuard: () => navGuard454 });
 
-// ---------- v4.5.3: clear the field when a level ends (no stale enemies behind the end screen or eye view) ----------
+// ---------- v4.5.4: 4-group Settings reorganization ----------
+function reorganizeSettings454() {
+  if (curScreen !== 'settings' || screenEl.querySelector('.setgrp')) return;
+  const backBtn = screenEl.querySelector('[data-a="nav"][data-s="home"]');
+  const h1 = screenEl.querySelector('h1');
+  const sets = [...screenEl.querySelectorAll(':scope > .set')];
+  const findByLbl = (re) => sets.find((el) => { const l = el.querySelector('.lbl'); return l && re.test(l.textContent); });
+  const g1 = [findByLbl(/^Difficulty$/), findByLbl(/^Spin meter$/), findByLbl(/^Auto overdrive$/), screenEl.querySelector('#setWaveBreak'), screenEl.querySelector('#setBossDecay')].filter(Boolean);
+  const g2 = [screenEl.querySelector('#setSound'), findByLbl(/^Haptics$/)].filter(Boolean);
+  const g3 = [findByLbl(/^Study focus$/), findByLbl(/^Show tower stats$/), screenEl.querySelector('#setGfx'), findByLbl(/^FPS counter$/), findByLbl(/^Theme$/), findByLbl(/^Spinner skin$/)].filter(Boolean);
+  const g4 = [screenEl.querySelector('#setD20'), screenEl.querySelector('#testPanel'), findByLbl(/^Version$/)].filter(Boolean);
+  // Label Theme clearly as Default weekly override
+  const thEl = findByLbl(/^Theme$/);
+  if (thEl) { const l = thEl.querySelector('.lbl'); if (l) l.textContent = 'Default weekly override'; }
+  const used = new Set([...g1, ...g2, ...g3, ...g4]);
+  const extra = sets.filter((el) => !used.has(el));
+  g3.push(...extra);
+  const wrap = document.createDocumentFragment();
+  if (backBtn) wrap.appendChild(backBtn);
+  if (h1) wrap.appendChild(h1);
+  const mkGrp = (title, items) => {
+    const d = document.createElement('div'); d.className = 'setgrp';
+    const hh = document.createElement('h2'); hh.textContent = title; d.appendChild(hh);
+    for (const it of items) d.appendChild(it);
+    return d;
+  };
+  wrap.appendChild(mkGrp('1. Run & Gameplay', g1));
+  wrap.appendChild(mkGrp('2. Audio & Feel', g2));
+  wrap.appendChild(mkGrp('3. Study & Display', g3));
+  const adv = document.createElement('details'); adv.className = 'advset';
+  const sum = document.createElement('summary'); sum.textContent = '4. Advanced / Testing'; adv.appendChild(sum);
+  for (const it of g4) adv.appendChild(it);
+  wrap.appendChild(adv);
+  screenEl.innerHTML = '';
+  screenEl.appendChild(wrap);
+}
+
+// ---------- v4.5.3 + v4.5.4: clean board/flyUps on mission end + forced end-of-level mandatory question ----------
 const _endMission453 = endMission;
 endMission = function (won) {
-  _endMission453(won);
-  if (!G) return;
-  for (const e of enemies) e.active = false;
-  for (const s of shots) s.active = false;
-  for (const t of texts) t.active = false;
-  G.boss = null;
-  if (G.arcs) G.arcs.length = 0;
+  if (!G) return _endMission453(won);
+  // Puzzles stay separate (endPuzzle)
+  if (G.puzzle) return _endMission453(won);
+  // Clear field immediately
+  const clearBoard454 = () => {
+    for (const e of enemies) e.active = false;
+    for (const s of shots) s.active = false;
+    for (const t of texts) t.active = false;
+    flyUps.length = 0; G.flyN = 0;
+    G.boss = null;
+    if (G.arcs) G.arcs.length = 0;
+  };
+  const finishMission454 = () => {
+    _endMission453(won);
+    clearBoard454();
+  };
+  if (G.endQDone454 || !QUESTIONS.length) {
+    finishMission454();
+    return;
+  }
+  G.endQDone454 = true;
+  G.state = 'done';
+  clearBoard454();
+  updateBanner();
+  askQuestion(
+    {
+      title: won ? 'Mission complete · Study check' : 'Mission debrief · Study check',
+      note: 'Answer 1 required question to view your results. Correct: +15 XP.',
+      tags: G.m.tags,
+      mandatoryEnd: true,
+    },
+    (ok) => {
+      if (ok) gainXp(15);
+      finishMission454();
+    }
+  );
 };
+
 // ---------- v4.5.3: eye view shows a slim result strip ----------
 let eyeStrip453 = null;
 function eyeStripHtml453() {
@@ -5073,15 +5427,14 @@ function eyeStripHtml453() {
 }
 function showEyeStrip453() {
   eyeStrip453 = document.createElement('div'); eyeStrip453.id = 'eyeStrip453';
-  eyeStrip453.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9998;display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center;align-items:center;padding:6px 8px;font:bold 12px system-ui;color:#e6ecff;background:rgba(5,8,24,.82);border-bottom:1px solid rgba(120,160,255,.35);pointer-events:none';
+  eyeStrip453.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9998;display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center;align-items:center;padding:6px 8px;font:bold 12px system-ui;color:#e6ecff;background:rgba(5,8,24,.82);border-bottom:1px solid rgba(255,255,255,.15);pointer-events:none';
   eyeStrip453.innerHTML = eyeStripHtml453();
   document.body.appendChild(eyeStrip453);
 }
 const _hideForShot453 = hideForShot452;
 hideForShot452 = function () {
-  if (eyeHidden452) return;
-  if (G) { G.sel = null; G.selTower = null; G.armed = null; G.aimSuper = null; }
   _hideForShot453();
+  flyUps.length = 0; if (G) G.flyN = 0;
   const panel = document.getElementById('panel');
   if (panel) { panel.dataset.eyeVis452 = panel.style.visibility; panel.style.visibility = 'hidden'; }
   showEyeStrip453();

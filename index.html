@@ -270,8 +270,30 @@ body:has(#screen:not([hidden])) #toast{top:auto;bottom:calc(100px + env(safe-are
 #actions.bpick .brb{text-align:left}
 #actions.bpick .ub{flex-wrap:nowrap}
 #actions.bpick .brb{background:linear-gradient(180deg,#1d2c63,#14204a)}
-/* v4.3.1: reward popups on menu screens go to the top so they don't cover cards */
-body:has(#screen:not([hidden])) .rpop{bottom:auto;top:calc(6px + env(safe-area-inset-top));max-width:62%;font-size:15px;text-align:center;background:rgba(8,10,24,.88);border:1px solid rgba(255,226,138,.5);border-radius:10px;padding:4px 10px}
+/* v4.5.4: safe-lane reward popups (tap-to-dismiss), sell styling, pause dice button, settings groups, explain-more drawer */
+.rpop{top:calc(54px + env(safe-area-inset-top));bottom:auto;max-width:86%;font-size:15px;text-align:center;background:rgba(8,10,24,.92);border:1px solid rgba(255,226,138,.55);border-radius:10px;padding:6px 12px;pointer-events:auto;cursor:pointer}
+body:has(#screen:not([hidden])) .rpop{top:auto;bottom:calc(18px + env(safe-area-inset-bottom));max-width:86%;font-size:14px;text-align:center;background:rgba(8,10,24,.94);border:1px solid rgba(255,226,138,.55);border-radius:10px;padding:8px 14px;pointer-events:auto;cursor:pointer}
+.ub.sellbtn{border-color:rgba(255,93,122,.58);background:linear-gradient(180deg,#2e1424,#1d0d18)}
+#actions.bpick .ub.bclose{grid-column:1 / span 2;min-height:40px}
+.d20pause{margin:10px 0}
+.d20pause summary{font-weight:800;color:#d6b8ff;background:#141b3d;border:1px solid rgba(192,132,252,.45);border-radius:10px;padding:0 12px;list-style:none;justify-content:space-between}
+.d20pause summary::-webkit-details-marker{display:none}
+.d20pause summary::after{content:'\25B8';font-size:14px;color:#c084fc}
+.d20pause[open] summary::after{content:'\25BE'}
+.setgrp{margin-top:14px;padding-top:2px}
+.setgrp h2{margin:8px 2px 6px}
+details.advset{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 12px}
+details.advset summary{font-weight:800;font-size:14px;text-transform:uppercase;letter-spacing:1.2px;color:var(--dim);list-style:none;justify-content:space-between}
+details.advset summary::-webkit-details-marker{display:none}
+details.advset summary::after{content:'\25B8';font-size:14px}
+details.advset[open] summary::after{content:'\25BE'}
+.qtie{margin:6px 0 8px;font-size:12.5px;color:#b9e8ff;font-style:italic}
+.qtools{display:flex;gap:6px;margin:8px 0}
+.qtools button{flex:1;min-height:38px;font-size:12.5px;padding:4px 8px}
+.qmore{margin:8px 0;padding:10px 12px;border-radius:10px;background:#0e1535;border:1px solid rgba(124,244,255,.35);font-size:12.5px;line-height:1.45;color:#dbe4ff}
+.qmore b{color:#7cf4ff}
+.homediff{margin:10px 0 6px}
+.homediff .lbl{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1.2px;color:var(--dim);margin-bottom:4px}
 </style>
 </head>
 <body>
