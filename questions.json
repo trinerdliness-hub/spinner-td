@@ -747,7 +747,15 @@
       "tags": [
         "nd2"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "Think of the small square-ish fiber plug with a latch, about half the size of the older square push-pull type, often used in pairs.",
+      "deepExplanation": "Modern data centers favor small form-factor fiber connectors that pack many ports into one panel. The small latching connector, often clipped into duplex pairs, is the most common today. The older round twist-lock and larger square connectors are less common in new builds.",
+      "wrongReasons": [
+        "This is the older round twist-and-lock fiber connector.",
+        "This is a copper Ethernet connector.",
+        "",
+        "This is a coaxial connector."
+      ]
     },
     {
       "id": "N10-009-1.5-0028",
@@ -767,7 +775,15 @@
       "tags": [
         "nd2"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "The two wiring standards differ only by swapping two pairs, so a cord wired one way on each end swaps those pairs between ends.",
+      "deepExplanation": "When each end follows a different color standard, the transmit pair on one end lands on the receive pair at the other. That is how older links between like devices were connected. Modern ports usually handle this automatically.",
+      "wrongReasons": [
+        "Both ends of that cable use the same standard.",
+        "This cable reverses every pin end to end and is used for console access.",
+        "This is a different cable medium entirely.",
+        ""
+      ]
     },
     {
       "id": "N10-009-1.5-0029",
@@ -787,7 +803,15 @@
       "tags": [
         "nd2"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "Compare the color order: only two of the four color groups trade places.",
+      "deepExplanation": "The two standards use the same pins for the blue and brown pairs. They differ only in which positions the other two color pairs occupy. That swap is what makes a mixed-end cord cross transmit and receive.",
+      "wrongReasons": [
+        "Those pairs keep the same positions in both standards.",
+        "Not every pair changes.",
+        "",
+        "No pairs are removed; all eight wires are used."
+      ]
     },
     {
       "id": "N10-009-1.5-0030",
@@ -807,7 +831,15 @@
       "tags": [
         "nd2"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "Spaces that carry ventilation air have fire-safety rules about the jacket material and the smoke it gives off.",
+      "deepExplanation": "Drop ceilings used as air returns are called plenum spaces. Cable jackets there must resist fire and give off less toxic smoke. Other jacket ratings are meant for vertical risers or outdoor burial.",
+      "wrongReasons": [
+        "This rating is for vertical runs between floors, not air-handling spaces.",
+        "This rating is for cables buried in the ground.",
+        "This describes the copper category, not the fire rating of the jacket.",
+        ""
+      ]
     },
     {
       "id": "N10-009-1.5-0031",
@@ -827,7 +859,15 @@
       "tags": [
         "nd2"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "Gigabit Ethernet needs all four pairs working, while the slower speed only needs two.",
+      "deepExplanation": "100 Mbps Ethernet uses two pairs, but 1 Gbps uses all four. A single miswired or damaged pair can let the link come up at the lower speed but fail at the higher one. Checking the termination with a wire mapper finds it.",
+      "wrongReasons": [
+        "",
+        "The jacket fire rating does not affect link speed.",
+        "VLANs are logical and do not limit link speed negotiation.",
+        "Name resolution has nothing to do with link speed."
+      ]
     },
     {
       "id": "N10-009-1.5-0032",
@@ -847,7 +887,15 @@
       "tags": [
         "nd2"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "Think of the feature that automatically detects and swaps transmit and receive pairs.",
+      "deepExplanation": "Older equipment needed the right cable type, straight-through or crossover, depending on the devices. Modern interfaces can detect the wiring and swap the pairs internally. That removes the need to choose the cable type.",
+      "wrongReasons": [
+        "This supplies power over the cable.",
+        "This lets edge ports start forwarding quickly.",
+        "",
+        "This translates addresses."
+      ]
     },
     {
       "id": "N10-009-1.5-0033",
@@ -895,7 +943,15 @@
       "tags": [
         "nd2"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "Look for the acronym for the floor-level wiring closet that connects back to the main room.",
+      "deepExplanation": "Structured cabling has a main equipment room where outside lines and core gear live. Each floor or area has a smaller closet that feeds the local outlets and connects back to the main room.",
+      "wrongReasons": [
+        "This is a transceiver form factor.",
+        "",
+        "This is a power distribution unit.",
+        "This is top-of-rack switching."
+      ]
     },
     {
       "id": "N10-009-1.7-0035",
@@ -1027,7 +1083,15 @@
       "tags": [
         "nd1"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "Find how many host bits are left, compute the total addresses in the block, then subtract the network and broadcast addresses.",
+      "deepExplanation": "A prefix leaves a certain number of host bits. The total addresses are two raised to that number. Subtract two because the first address is the network and the last is the broadcast.",
+      "wrongReasons": [
+        "This is the total number of addresses, not the usable hosts.",
+        "This is the usable count for a smaller block.",
+        "",
+        "This is the usable count for a larger block."
+      ]
     },
     {
       "id": "N10-009-1.7-0040",
@@ -1047,7 +1111,15 @@
       "tags": [
         "nd1"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "Work out the block size from the prefix, find which block holds the host, and take the last address of that block.",
+      "deepExplanation": "The prefix determines how large each subnet block is. The host falls within one block. The broadcast address is the last address in that block, just before the next block starts.",
+      "wrongReasons": [
+        "",
+        "This is the network address of the block.",
+        "This is the broadcast of the whole last octet range.",
+        "This is the last usable host, not the broadcast."
+      ]
     },
     {
       "id": "N10-009-1.7-0041",
@@ -1067,7 +1139,15 @@
       "tags": [
         "nd1"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "Find the block size from the prefix and round the host's last octet down to the start of its block.",
+      "deepExplanation": "The prefix sets the block size. Subnets start at multiples of that block size. The network address is the first address of the block containing the host.",
+      "wrongReasons": [
+        "This is the start of the whole range, not this host's block.",
+        "This is the host address itself, which is usable and not the network.",
+        "",
+        "This is the start of the next block."
+      ]
     },
     {
       "id": "N10-009-1.7-0042",
@@ -1087,7 +1167,15 @@
       "tags": [
         "nd1"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "Find the smallest block whose total addresses minus two still covers the requirement.",
+      "deepExplanation": "Each prefix bit given to hosts doubles the block. Usable hosts are the block size minus two. Pick the smallest block that still meets the requirement.",
+      "wrongReasons": [
+        "This block is too small for the requirement.",
+        "",
+        "This works but wastes more addresses than needed.",
+        "This block is far too small."
+      ]
     },
     {
       "id": "N10-009-1.7-0043",
@@ -1107,7 +1195,15 @@
       "tags": [
         "nd2"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "A block this small has four addresses; subtract the network and broadcast.",
+      "deepExplanation": "A very small subnet has only a few addresses. The first is the network and the last is the broadcast. What remains fits exactly the two ends of a point-to-point link.",
+      "wrongReasons": [
+        "This is the total addresses in the block.",
+        "This does not match the block size.",
+        "This is too few.",
+        ""
+      ]
     },
     {
       "id": "N10-009-1.7-0044",
@@ -1127,7 +1223,15 @@
       "tags": [
         "nd1"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "Think of the reserved range that sends traffic back to the same host.",
+      "deepExplanation": "A reserved loopback range lets a host send packets to itself. Testing an address in that range checks whether the local TCP/IP stack works.",
+      "wrongReasons": [
+        "",
+        "This means unspecified or any address.",
+        "This is the limited broadcast address.",
+        "This is in the link-local autoconfiguration range."
+      ]
     },
     {
       "id": "N10-009-2.2-0045",
@@ -1427,7 +1531,15 @@
       "tags": [
         "nd1"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "The client looks for a server, a server responds with an available address, the client asks for it, and the server confirms.",
+      "deepExplanation": "DHCP uses four messages. The client broadcasts to find servers, a server offers an address, the client requests that address, and the server acknowledges. The initials of the four messages spell the common mnemonic.",
+      "wrongReasons": [
+        "Request comes after the offer.",
+        "The client starts with a broadcast.",
+        "The offer comes before the request.",
+        ""
+      ]
     },
     {
       "id": "N10-009-1.6-0056",
@@ -1447,7 +1559,15 @@
       "tags": [
         "nd1"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "IPv6 addresses are four times as long as IPv4 addresses, and the record type reflects that.",
+      "deepExplanation": "DNS uses different record types for different address families. The IPv4 mapping uses a single-letter type, while the IPv6 mapping uses a type named with repeated letters.",
+      "wrongReasons": [
+        "This maps a name to an IPv4 address.",
+        "This identifies mail servers.",
+        "",
+        "This maps an address back to a name."
+      ]
     },
     {
       "id": "N10-009-1.6-0057",
@@ -1467,7 +1587,15 @@
       "tags": [
         "nd1"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "Think of the record that tells other mail systems where to deliver email for a domain.",
+      "deepExplanation": "Email delivery looks up which servers accept mail for a domain. A dedicated DNS record type lists those mail servers with priorities.",
+      "wrongReasons": [
+        "",
+        "This is an alias to another name.",
+        "This lists name servers for the zone.",
+        "This is used for reverse lookups."
+      ]
     },
     {
       "id": "N10-009-1.6-0058",
@@ -1487,7 +1615,15 @@
       "tags": [
         "nd1"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "Reverse lookups go from address to name, the opposite direction of the usual mapping.",
+      "deepExplanation": "Forward lookups map names to addresses. Reverse lookups map addresses back to names and use a pointer-type record.",
+      "wrongReasons": [
+        "This maps a name to an IPv4 address.",
+        "This is an alias.",
+        "This holds text data.",
+        ""
+      ]
     },
     {
       "id": "N10-009-1.6-0059",
@@ -1703,7 +1839,15 @@
       "tags": [
         "nd1"
       ],
-      "domain": "Network troubleshooting"
+      "domain": "Network troubleshooting",
+      "hint": "Look for the command from the iproute2 suite that shows interface addresses.",
+      "deepExplanation": "The older interface configuration tool is deprecated on many Linux systems. Its replacement is part of the iproute2 suite and shows addresses and interface state.",
+      "wrongReasons": [
+        "This shows connections and listening ports.",
+        "This shows IP-to-MAC mappings.",
+        "",
+        "This traces the path to a destination."
+      ]
     },
     {
       "id": "N10-009-5.5-0067",
@@ -1723,7 +1867,15 @@
       "tags": [
         "nd1"
       ],
-      "domain": "Network troubleshooting"
+      "domain": "Network troubleshooting",
+      "hint": "The basic command shows address, mask, and gateway; an extra switch shows the full details.",
+      "deepExplanation": "The basic Windows IP command shows the address, mask, and gateway. Adding the detail switch also shows DHCP server, DNS servers, MAC address, and lease information.",
+      "wrongReasons": [
+        "This shows only basic address information.",
+        "",
+        "This tests reachability.",
+        "This traces hops."
+      ]
     },
     {
       "id": "N10-009-5.5-0068",
@@ -1743,7 +1895,15 @@
       "tags": [
         "nd3"
       ],
-      "domain": "Network troubleshooting"
+      "domain": "Network troubleshooting",
+      "hint": "Look for the software that records packets on the wire and decodes protocols.",
+      "deepExplanation": "A protocol analyzer captures traffic and decodes each layer for inspection. Graphical and command-line versions exist.",
+      "wrongReasons": [
+        "This finds cables by tone.",
+        "This checks wiring continuity.",
+        "This tests a port by looping signals back.",
+        ""
+      ]
     },
     {
       "id": "N10-009-5.4-0069",
@@ -1791,7 +1951,15 @@
       "tags": [
         "nd1"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "Find the block size for this prefix and see which half of the last octet each host falls in.",
+      "deepExplanation": "The prefix splits the last octet into equal blocks. Hosts are in the same subnet only if they fall in the same block. Compare which block each host belongs to.",
+      "wrongReasons": [
+        "Sharing the first three octets is not enough with this mask.",
+        "",
+        "The first octets match, but the mask decides the subnet.",
+        "Both addresses are private."
+      ]
     },
     {
       "id": "220-1201-3.1-0001",
@@ -3531,7 +3699,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Cabling & physical layer"
+      "domain": "Cabling & physical layer",
+      "hint": "Category 6 supports the highest copper speed, but only over a shorter run than its full rated length.",
+      "deepExplanation": "Category 6 can carry 10 Gigabit Ethernet, but crosstalk limits the distance to roughly half the usual copper maximum. Category 6a supports the full distance.",
+      "wrongReasons": [
+        "",
+        "This is the full copper channel maximum.",
+        "This is shorter than the supported distance.",
+        "This exceeds copper limits."
+      ]
     },
     {
       "id": "N10-009-1.5-0094",
@@ -3551,7 +3727,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Cabling & physical layer"
+      "domain": "Cabling & physical layer",
+      "hint": "Think of the standard copper channel limit used in structured cabling.",
+      "deepExplanation": "Twisted-pair Ethernet channels are specified up to a maximum total length including patch cords. Beyond that, signal quality degrades.",
+      "wrongReasons": [
+        "This is the shorter 10G distance for Cat6.",
+        "This is too short.",
+        "",
+        "This exceeds copper limits."
+      ]
     },
     {
       "id": "N10-009-1.5-0095",
@@ -3571,7 +3755,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Cabling & physical layer"
+      "domain": "Cabling & physical layer",
+      "hint": "The metal foil or braid only works if it has a proper path to ground.",
+      "deepExplanation": "Shielded cable reduces interference, but the shield must be bonded and grounded correctly. Poor grounding can make interference worse.",
+      "wrongReasons": [
+        "It can be used indoors.",
+        "It can carry PoE.",
+        "Either wiring standard can be used as long as both ends match.",
+        ""
+      ]
     },
     {
       "id": "N10-009-1.5-0096",
@@ -3591,7 +3783,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Cabling & physical layer"
+      "domain": "Cabling & physical layer",
+      "hint": "Think of cable built to resist moisture and soil pressure underground.",
+      "deepExplanation": "Outdoor underground runs need cable designed to handle moisture and burial. Its jacket and filling protect the conductors.",
+      "wrongReasons": [
+        "This is for air-handling spaces.",
+        "",
+        "This is for vertical runs between floors.",
+        "This is a short flexible cable for connections."
+      ]
     },
     {
       "id": "N10-009-1.5-0097",
@@ -3611,7 +3811,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Cabling & physical layer"
+      "domain": "Cabling & physical layer",
+      "hint": "Think of the technology that sends electrical power along Ethernet cabling.",
+      "deepExplanation": "Some devices get power and data over the same twisted-pair cable. Switches or injectors supply the power.",
+      "wrongReasons": [
+        "This is shielded twisted pair.",
+        "",
+        "This is a carrier label-switching technology.",
+        "This translates addresses."
+      ]
     },
     {
       "id": "N10-009-1.5-0098",
@@ -3631,7 +3839,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Cabling & physical layer"
+      "domain": "Cabling & physical layer",
+      "hint": "In this standard, the orange pair comes first.",
+      "deepExplanation": "The two wiring standards differ in which color pair occupies the first pins. In this one, the striped orange wire is on the first pin.",
+      "wrongReasons": [
+        "This is the first pin in the other standard.",
+        "Blue is on pins 4 and 5.",
+        "",
+        "Solid orange is on pin 2 in this standard."
+      ]
     },
     {
       "id": "N10-009-1.5-0099",
@@ -3651,7 +3867,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Cabling & physical layer"
+      "domain": "Cabling & physical layer",
+      "hint": "Only the pairs that swap between the standards change; the others keep their positions.",
+      "deepExplanation": "The blue and brown pairs occupy the same pins in both standards. The pins that differ are those used by the swapped pairs.",
+      "wrongReasons": [
+        "These pins are the ones that swap.",
+        "Pins 1 and 8 are not the unchanged set.",
+        "Not all pins stay the same.",
+        ""
+      ]
     },
     {
       "id": "N10-009-1.5-0100",
@@ -3671,7 +3895,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Cabling & physical layer"
+      "domain": "Cabling & physical layer",
+      "hint": "Matching wiring on both ends means each pin connects straight to the same pin.",
+      "deepExplanation": "When both ends use the same standard, pins map one-to-one. This is the common cable for connecting hosts to switches.",
+      "wrongReasons": [
+        "This has different standards on each end.",
+        "",
+        "This reverses all pins.",
+        "This is a different medium."
+      ]
     },
     {
       "id": "N10-009-1.5-0101",
@@ -3691,7 +3923,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Cabling & physical layer"
+      "domain": "Cabling & physical layer",
+      "hint": "Laser-optimized multimode fiber for higher speeds uses this jacket color.",
+      "deepExplanation": "Fiber jacket colors help identify type. Laser-optimized multimode grades used for 10G and above are typically aqua, while older multimode is orange and single-mode is yellow.",
+      "wrongReasons": [
+        "",
+        "This is single-mode.",
+        "Older multimode is usually orange.",
+        "Single-mode is usually yellow."
+      ]
     },
     {
       "id": "N10-009-1.5-0102",
@@ -3711,7 +3951,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Cabling & physical layer"
+      "domain": "Cabling & physical layer",
+      "hint": "Think of the square push-pull connector that clicks into place.",
+      "deepExplanation": "The square push-pull fiber connector snaps in and pulls out. It is larger than the small latching connector.",
+      "wrongReasons": [
+        "This is the small latching connector.",
+        "This is the round twist-lock connector.",
+        "",
+        "This is a multi-fiber connector."
+      ]
     },
     {
       "id": "N10-009-1.5-0103",
@@ -3731,7 +3979,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Cabling & physical layer"
+      "domain": "Cabling & physical layer",
+      "hint": "Think of the rectangular connector that holds many fibers in a row.",
+      "deepExplanation": "High-speed links often use parallel optics over multiple fibers. A multi-fiber push-on connector carries them in one plug.",
+      "wrongReasons": [
+        "",
+        "This is copper.",
+        "This is coaxial.",
+        "This is a serial connector."
+      ]
     },
     {
       "id": "N10-009-1.5-0104",
@@ -3751,7 +4007,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Cabling & physical layer"
+      "domain": "Cabling & physical layer",
+      "hint": "The glass end-faces are tiny, and even a fingerprint or dust can block the light.",
+      "deepExplanation": "Contamination on fiber connectors is one of the most common causes of fiber failures. Inspect and clean the end-faces before replacing parts.",
+      "wrongReasons": [
+        "Addressing does not affect the fiber link.",
+        "DHCP does not affect the fiber link.",
+        "",
+        "DNS does not affect the fiber link."
+      ]
     },
     {
       "id": "N10-009-1.5-0105",
@@ -3771,7 +4035,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Cabling & physical layer"
+      "domain": "Cabling & physical layer",
+      "hint": "Look for the transceiver form factor whose name starts with a letter meaning four lanes.",
+      "deepExplanation": "Higher-speed links use transceivers that combine multiple lanes. The form factor named for four lanes is common at 40 and 100 Gbps.",
+      "wrongReasons": [
+        "This is used for lower speeds like 1G.",
+        "This is a phone connector.",
+        "",
+        "This is a fiber connector, not a transceiver."
+      ]
     },
     {
       "id": "N10-009-1.5-0106",
@@ -3791,7 +4063,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Cabling & physical layer"
+      "domain": "Cabling & physical layer",
+      "hint": "One high-speed port is divided into several lower-speed links using a special cable.",
+      "deepExplanation": "A high-speed port can be split into multiple lower-speed connections. A cable or transceiver that does this is named for splitting.",
+      "wrongReasons": [
+        "This combines links.",
+        "This carries multiple VLANs.",
+        "This swaps pairs.",
+        ""
+      ]
     },
     {
       "id": "N10-009-1.5-0107",
@@ -3811,7 +4091,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Cabling & physical layer"
+      "domain": "Cabling & physical layer",
+      "hint": "Structured cabling ends horizontal runs on a fixed termination point in the closet, then uses short cords.",
+      "deepExplanation": "Horizontal cabling runs from the wall outlet to a termination panel in the closet. Short patch cords then connect to switch ports.",
+      "wrongReasons": [
+        "This converts provider signals.",
+        "This converts media types.",
+        "",
+        "This forwards DHCP."
+      ]
     },
     {
       "id": "N10-009-1.5-0108",
@@ -3831,7 +4119,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Cabling & physical layer"
+      "domain": "Cabling & physical layer",
+      "hint": "Expand the acronym for the central cabling point of a building.",
+      "deepExplanation": "The main distribution point is where backbone cabling, provider lines, and core equipment meet.",
+      "wrongReasons": [
+        "This is not the meaning.",
+        "",
+        "This is not the meaning.",
+        "This is not the meaning."
+      ]
     },
     {
       "id": "N10-009-1.5-0109",
@@ -3851,7 +4147,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Cabling & physical layer"
+      "domain": "Cabling & physical layer",
+      "hint": "A bright red laser injected into the fiber shines through at breaks or bends.",
+      "deepExplanation": "A visual fault locator sends visible light down a fiber. Light escaping at a fault shows where the break or bad bend is.",
+      "wrongReasons": [
+        "This traces copper cables.",
+        "",
+        "This checks wireless signals.",
+        "This measures performance rather than showing light leaks."
+      ]
     },
     {
       "id": "N10-009-1.7-0110",
@@ -3871,7 +4175,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "IP addressing & subnetting"
+      "domain": "IP addressing & subnetting",
+      "hint": "Think of the link-local range a host assigns itself when DHCP fails.",
+      "deepExplanation": "When a host cannot get an address from DHCP, it may self-assign a link-local address from a reserved range.",
+      "wrongReasons": [
+        "This is loopback.",
+        "",
+        "This is a private range.",
+        "This is a private range."
+      ]
     },
     {
       "id": "N10-009-1.7-0111",
@@ -3891,7 +4203,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "IP addressing & subnetting"
+      "domain": "IP addressing & subnetting",
+      "hint": "The whole first octet is the network portion for this private block.",
+      "deepExplanation": "Private address ranges are defined in RFC 1918. The range starting at 10 uses the first octet as its network portion.",
+      "wrongReasons": [
+        "This is smaller than the full range.",
+        "",
+        "This is much smaller.",
+        "This is a different private range."
+      ]
     },
     {
       "id": "N10-009-1.7-0112",
@@ -3911,7 +4231,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "IP addressing & subnetting"
+      "domain": "IP addressing & subnetting",
+      "hint": "Classful masks fall on octet boundaries; this class uses the first two octets.",
+      "deepExplanation": "In classful addressing, each class has a default mask. This class uses two octets for the network.",
+      "wrongReasons": [
+        "This is Class A.",
+        "This is Class C.",
+        "",
+        "This is a small subnet mask."
+      ]
     },
     {
       "id": "N10-009-1.7-0113",
@@ -3931,7 +4259,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "IP addressing & subnetting"
+      "domain": "IP addressing & subnetting",
+      "hint": "Classful ranges are split by the first octet; this class starts just after the previous one's upper limit.",
+      "deepExplanation": "Classful addressing divides addresses by first octet. This class follows the range of the previous class.",
+      "wrongReasons": [
+        "This is Class A.",
+        "",
+        "This is Class B.",
+        "This is multicast."
+      ]
     },
     {
       "id": "N10-009-1.7-0114",
@@ -3951,7 +4287,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "IP addressing & subnetting"
+      "domain": "IP addressing & subnetting",
+      "hint": "Think of the address with every bit set to one, sent to all hosts on the local network.",
+      "deepExplanation": "The limited broadcast goes to every host on the local link and is not forwarded by routers.",
+      "wrongReasons": [
+        "This is unspecified.",
+        "",
+        "This is loopback.",
+        "This is the broadcast of the link-local range."
+      ]
     },
     {
       "id": "N10-009-1.7-0115",
@@ -3971,7 +4315,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "IP addressing & subnetting"
+      "domain": "IP addressing & subnetting",
+      "hint": "Find the host bits, compute the block size, and subtract two.",
+      "deepExplanation": "Usable hosts equal two raised to the host bits, minus two.",
+      "wrongReasons": [
+        "This is the total block size.",
+        "",
+        "This is for a larger block.",
+        "This is for a smaller block."
+      ]
     },
     {
       "id": "N10-009-1.7-0116",
@@ -3991,7 +4343,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "IP addressing & subnetting"
+      "domain": "IP addressing & subnetting",
+      "hint": "A full last octet gives 256 addresses; subtract the network and broadcast.",
+      "deepExplanation": "With eight host bits there are 256 addresses, and two are reserved.",
+      "wrongReasons": [
+        "",
+        "This is the total.",
+        "This is one less than the total.",
+        "This is half."
+      ]
     },
     {
       "id": "N10-009-1.7-0117",
@@ -4011,7 +4371,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "IP addressing & subnetting"
+      "domain": "IP addressing & subnetting",
+      "hint": "Block size is 256 divided by the number of subnets created in the last octet.",
+      "deepExplanation": "The block size is the gap between subnet starts. It equals two raised to the host bits.",
+      "wrongReasons": [
+        "This is the block size of a longer prefix.",
+        "This is the block size of a shorter prefix.",
+        "This is the block size of a longer prefix.",
+        ""
+      ]
     },
     {
       "id": "N10-009-1.7-0118",
@@ -4031,7 +4399,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "IP addressing & subnetting"
+      "domain": "IP addressing & subnetting",
+      "hint": "Find the block size and round the host down to the nearest block start.",
+      "deepExplanation": "Subnet boundaries are multiples of the block size.",
+      "wrongReasons": [
+        "",
+        "This is the start of the range.",
+        "This is the host itself.",
+        "This is the next block."
+      ]
     },
     {
       "id": "N10-009-1.7-0119",
@@ -4051,7 +4427,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "IP addressing & subnetting"
+      "domain": "IP addressing & subnetting",
+      "hint": "Find the block containing the host and take its last address.",
+      "deepExplanation": "The broadcast is the last address of the subnet block.",
+      "wrongReasons": [
+        "This is the broadcast of the first block.",
+        "This is a block boundary, not this subnet's broadcast.",
+        "This is not within this block.",
+        ""
+      ]
     },
     {
       "id": "N10-009-1.7-0120",
@@ -4071,7 +4455,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "IP addressing & subnetting"
+      "domain": "IP addressing & subnetting",
+      "hint": "Splitting into four equal parts borrows two bits.",
+      "deepExplanation": "Each borrowed bit doubles the number of subnets. Borrowing enough bits for the requested count gives the new prefix.",
+      "wrongReasons": [
+        "This borrows only one bit.",
+        "This borrows more bits than needed.",
+        "",
+        "This borrows too many bits."
+      ]
     },
     {
       "id": "N10-009-1.7-0121",
@@ -4091,7 +4483,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "IP addressing & subnetting"
+      "domain": "IP addressing & subnetting",
+      "hint": "A block of four addresses leaves exactly two usable.",
+      "deepExplanation": "Point-to-point links need only two host addresses. The smallest practical subnet leaves exactly two usable.",
+      "wrongReasons": [
+        "This leaves more.",
+        "This leaves more.",
+        "",
+        "This leaves many more."
+      ]
     },
     {
       "id": "N10-009-1.7-0122",
@@ -4111,7 +4511,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "IP addressing & subnetting"
+      "domain": "IP addressing & subnetting",
+      "hint": "The first and last addresses of every subnet have special roles.",
+      "deepExplanation": "Each subnet reserves its first address to identify the subnet and its last for broadcast. Neither can be assigned to a host.",
+      "wrongReasons": [
+        "Only one gateway is typical, not two reserved addresses.",
+        "DHCP does not reserve two addresses by definition.",
+        "",
+        "The mask defines size, not the subtraction."
+      ]
     },
     {
       "id": "N10-009-1.7-0123",
@@ -4131,7 +4539,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "IP addressing & subnetting"
+      "domain": "IP addressing & subnetting",
+      "hint": "Direct communication requires the destinations to be on the same local network.",
+      "deepExplanation": "Hosts send directly to destinations in their own subnet using ARP. Other destinations go through a router.",
+      "wrongReasons": [
+        "Duplicate MACs cause problems.",
+        "Gateways are for remote destinations.",
+        "",
+        "Different VLANs are separate networks."
+      ]
     },
     {
       "id": "N10-009-1.6-0124",
@@ -4263,7 +4679,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Network services (DNS, DHCP, routing)"
+      "domain": "Network services (DNS, DHCP, routing)",
+      "hint": "The simplest record type, named with just one letter, maps names to the older address family.",
+      "deepExplanation": "The basic address record maps a hostname to an IPv4 address.",
+      "wrongReasons": [
+        "This is for IPv6.",
+        "This is an alias.",
+        "This is for mail.",
+        ""
+      ]
     },
     {
       "id": "N10-009-1.6-0129",
@@ -4283,7 +4707,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Network services (DNS, DHCP, routing)"
+      "domain": "Network services (DNS, DHCP, routing)",
+      "hint": "Think of the record whose name means canonical name, pointing one name at another.",
+      "deepExplanation": "An alias record lets one name point to another name instead of an address.",
+      "wrongReasons": [
+        "This maps to IPv4.",
+        "",
+        "This is reverse lookup.",
+        "This lists name servers."
+      ]
     },
     {
       "id": "N10-009-1.6-0130",
@@ -4303,7 +4735,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Network services (DNS, DHCP, routing)"
+      "domain": "Network services (DNS, DHCP, routing)",
+      "hint": "Think of the record that lists which servers are authoritative for a zone.",
+      "deepExplanation": "Name server records identify the servers responsible for a zone.",
+      "wrongReasons": [
+        "This is for mail.",
+        "This holds text.",
+        "",
+        "This maps to IPv4."
+      ]
     },
     {
       "id": "N10-009-1.6-0131",
@@ -4323,7 +4763,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Network services (DNS, DHCP, routing)"
+      "domain": "Network services (DNS, DHCP, routing)",
+      "hint": "Think of the record that stores free-form strings.",
+      "deepExplanation": "Text records store arbitrary strings, often for domain verification or email authentication.",
+      "wrongReasons": [
+        "This is reverse lookup.",
+        "This is an alias.",
+        "",
+        "This is IPv6."
+      ]
     },
     {
       "id": "N10-009-1.6-0132",
@@ -4343,7 +4791,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Network services (DNS, DHCP, routing)"
+      "domain": "Network services (DNS, DHCP, routing)",
+      "hint": "Clients need more than an address to communicate beyond their local network and resolve names.",
+      "deepExplanation": "DHCP also supplies the mask, the router to use, and name servers, among other options.",
+      "wrongReasons": [
+        "MAC addresses belong to the client hardware.",
+        "VLANs are configured on switches.",
+        "",
+        "Routing protocols run on routers."
+      ]
     },
     {
       "id": "N10-009-1.6-0133",
@@ -4363,7 +4819,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Network services (DNS, DHCP, routing)"
+      "domain": "Network services (DNS, DHCP, routing)",
+      "hint": "The client does not yet know a server, so it broadcasts to find one.",
+      "deepExplanation": "The first DHCP message is a broadcast from the client looking for servers.",
+      "wrongReasons": [
+        "",
+        "This is the server's reply.",
+        "This comes later.",
+        "This is the final confirmation."
+      ]
     },
     {
       "id": "N10-009-1.6-0134",
@@ -4383,7 +4847,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Network services (DNS, DHCP, routing)"
+      "domain": "Network services (DNS, DHCP, routing)",
+      "hint": "Address-assignment broadcasts do not cross routers, so something must forward them.",
+      "deepExplanation": "A relay agent on the router or VLAN interface forwards client broadcasts to a DHCP server on another subnet.",
+      "wrongReasons": [
+        "Cable type is unrelated.",
+        "",
+        "This is a DNS alias.",
+        "This speeds up port startup."
+      ]
     },
     {
       "id": "N10-009-1.6-0135",
@@ -4683,7 +5155,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Switching, VLANs & STP"
+      "domain": "Switching, VLANs & STP",
+      "hint": "Blocked ports are backups, so they can take over when needed.",
+      "deepExplanation": "Spanning tree keeps redundant ports blocked. If the active path fails, a blocked port can transition to forwarding.",
+      "wrongReasons": [
+        "",
+        "Blocked ports are not permanent.",
+        "Port role does not change to trunk.",
+        "No admin action is required."
+      ]
     },
     {
       "id": "N10-009-2.3-0146",
@@ -4955,7 +5435,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Troubleshooting methodology"
+      "domain": "Troubleshooting methodology",
+      "hint": "The physical layer is the bottom of the OSI model.",
+      "deepExplanation": "Starting with cables and link lights and moving up the layers is named for going from the bottom upward.",
+      "wrongReasons": [
+        "This starts at the application layer.",
+        "This splits the stack in the middle.",
+        "Troubleshooting is systematic, not random.",
+        ""
+      ]
     },
     {
       "id": "N10-009-5.5-0156",
@@ -4975,7 +5463,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Troubleshooting tools"
+      "domain": "Troubleshooting tools",
+      "hint": "Linux uses the full word for this tool, while Windows shortens it.",
+      "deepExplanation": "The Linux path-tracing command lists each hop toward a destination.",
+      "wrongReasons": [
+        "",
+        "This is the Windows version.",
+        "This shows Windows IP settings.",
+        "This queries DNS."
+      ]
     },
     {
       "id": "N10-009-5.5-0157",
@@ -4995,7 +5491,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Troubleshooting tools"
+      "domain": "Troubleshooting tools",
+      "hint": "Giving up the current lease and asking for a new one takes two commands.",
+      "deepExplanation": "Windows can release the current DHCP lease and then request a new one.",
+      "wrongReasons": [
+        "This only displays details.",
+        "This shows ARP entries.",
+        "This shows connections.",
+        ""
+      ]
     },
     {
       "id": "N10-009-5.5-0158",
@@ -5015,7 +5519,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Troubleshooting tools"
+      "domain": "Troubleshooting tools",
+      "hint": "Look for the tools that list sockets and the ports they use.",
+      "deepExplanation": "Connection listing tools show active sessions and listening ports.",
+      "wrongReasons": [
+        "This tests reachability.",
+        "This queries DNS.",
+        "",
+        "This shows disk usage."
+      ]
     },
     {
       "id": "N10-009-5.5-0159",
@@ -5035,7 +5547,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Troubleshooting tools"
+      "domain": "Troubleshooting tools",
+      "hint": "Look for the tools that display the neighbor or address resolution cache.",
+      "deepExplanation": "The ARP cache maps IP addresses to MAC addresses on the local network.",
+      "wrongReasons": [
+        "This tests reachability.",
+        "This traces hops.",
+        "",
+        "This changes file permissions."
+      ]
     },
     {
       "id": "N10-009-5.5-0160",
@@ -5055,7 +5575,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Troubleshooting tools"
+      "domain": "Troubleshooting tools",
+      "hint": "A tone generator sends a signal, and a detector hears it at the other end.",
+      "deepExplanation": "A tone and probe set helps locate a cable among many.",
+      "wrongReasons": [
+        "",
+        "This captures packets.",
+        "This finds fiber breaks.",
+        "This measures throughput."
+      ]
     },
     {
       "id": "N10-009-5.5-0161",
@@ -5075,7 +5603,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Troubleshooting tools"
+      "domain": "Troubleshooting tools",
+      "hint": "Look for the command named after the physical connection.",
+      "deepExplanation": "Switch interface commands show link status, speed, duplex, and error counters.",
+      "wrongReasons": [
+        "This lists VLANs.",
+        "This shows ARP entries.",
+        "",
+        "This shows routes."
+      ]
     },
     {
       "id": "N10-009-5.2-0162",
@@ -5095,7 +5631,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Common network faults"
+      "domain": "Common network faults",
+      "hint": "No link light is a physical layer symptom.",
+      "deepExplanation": "Link lights depend on a working cable, connector, or optic and powered ports.",
+      "wrongReasons": [
+        "DNS is higher layer.",
+        "Certificates are higher layer.",
+        "",
+        "DHCP scope does not affect link lights."
+      ]
     },
     {
       "id": "N10-009-5.2-0163",
@@ -5115,7 +5659,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Common network faults"
+      "domain": "Common network faults",
+      "hint": "Errors on an active link point to signal quality or how the two ends share transmitting.",
+      "deepExplanation": "A link that is up but erroring often has a duplex mismatch, damaged cable, or dirty fiber.",
+      "wrongReasons": [
+        "Mail records are unrelated.",
+        "Wireless names are unrelated.",
+        "Leases are unrelated.",
+        ""
+      ]
     },
     {
       "id": "N10-009-5.3-0164",
@@ -5135,7 +5687,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Common network faults"
+      "domain": "Common network faults",
+      "hint": "Connectivity by address works, so the problem is turning names into addresses.",
+      "deepExplanation": "If the host has an address and reaches its gateway but cannot resolve names, name resolution is the likely issue.",
+      "wrongReasons": [
+        "",
+        "The cable works since pings succeed.",
+        "DHCP already gave an address.",
+        "Power budgets are unrelated."
+      ]
     },
     {
       "id": "N10-009-5.4-0165",
@@ -5155,7 +5715,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Common network faults"
+      "domain": "Common network faults",
+      "hint": "Look at Layer 2 separation or loop prevention holding a link inactive.",
+      "deepExplanation": "Hosts on the same switch may be isolated by VLAN or by a spanning tree port in blocking state.",
+      "wrongReasons": [
+        "Display settings are unrelated.",
+        "Small clock differences do not block traffic.",
+        "Browsers are unrelated.",
+        ""
+      ]
     },
     {
       "id": "N10-009-5.2-0166",
@@ -5175,7 +5743,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Common network faults"
+      "domain": "Common network faults",
+      "hint": "The transmit side must reach the receive side at the other end.",
+      "deepExplanation": "If the fiber strands are reversed, flipping the pair at one end corrects it.",
+      "wrongReasons": [
+        "",
+        "Masks are unrelated.",
+        "Leases are unrelated.",
+        "DNS is unrelated."
+      ]
     },
     {
       "id": "N10-009-5.2-0167",
@@ -5195,7 +5771,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Common network faults"
+      "domain": "Common network faults",
+      "hint": "Start at Layer 1, with the cabling itself, for intermittent problems.",
+      "deepExplanation": "Loose or poorly crimped cables commonly cause intermittent connections.",
+      "wrongReasons": [
+        "Reinstalling is drastic.",
+        "Replacing the router is premature.",
+        "",
+        "DNS changes do not fix physical issues."
+      ]
     },
     {
       "id": "220-1201-3.1-0028",
@@ -7415,7 +7999,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Cabling & physical layer"
+      "domain": "Cabling & physical layer",
+      "hint": "Look for the gigabit standard whose letter indicates short wavelength over fiber.",
+      "deepExplanation": "Gigabit Ethernet over multimode fiber uses short-wavelength optics.",
+      "wrongReasons": [
+        "This is 100 Mbps copper.",
+        "",
+        "This is 10G copper.",
+        "This is gigabit copper."
+      ]
     },
     {
       "id": "N10-009-1.5-0177",
@@ -7435,7 +8027,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Cabling & physical layer"
+      "domain": "Cabling & physical layer",
+      "hint": "Look for the tool that maps each pin to its counterpart.",
+      "deepExplanation": "A wire mapper checks that each pin connects to the correct pin.",
+      "wrongReasons": [
+        "Tone generators locate cables.",
+        "This tests fiber.",
+        "This measures optical power.",
+        ""
+      ]
     },
     {
       "id": "N10-009-1.5-0178",
@@ -7455,7 +8055,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Cabling & physical layer"
+      "domain": "Cabling & physical layer",
+      "hint": "Look for the tool that presses connector pins into the wires.",
+      "deepExplanation": "Attaching modular plugs to cable ends uses a dedicated pressing tool.",
+      "wrongReasons": [
+        "",
+        "This loops signals.",
+        "This seats wires into jacks and panels.",
+        "Stripping only removes the jacket."
+      ]
     },
     {
       "id": "N10-009-1.5-0179",
@@ -7475,7 +8083,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Cabling & physical layer"
+      "domain": "Cabling & physical layer",
+      "hint": "Bending fiber too sharply lets light escape.",
+      "deepExplanation": "Exceeding the bend radius causes large-scale bending loss.",
+      "wrongReasons": [
+        "This is a duplex setting.",
+        "This is a copper wiring error.",
+        "This is interference between copper pairs.",
+        ""
+      ]
     },
     {
       "id": "N10-009-1.5-0180",
@@ -7495,7 +8111,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Networking concepts"
+      "domain": "Networking concepts",
+      "hint": "Look for a device that changes the signal from one medium to another.",
+      "deepExplanation": "A device that converts between fiber and copper lets different media connect.",
+      "wrongReasons": [
+        "This is a cabling fault.",
+        "This terminates cables.",
+        "This adds power.",
+        ""
+      ]
     },
     {
       "id": "N10-009-1.8-0181",
@@ -7655,7 +8279,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "IP addressing & subnetting"
+      "domain": "IP addressing & subnetting",
+      "hint": "Four bits in the last octet are host bits, so the mask value is 256 minus the block size.",
+      "deepExplanation": "The prefix length determines how many bits are set in the mask.",
+      "wrongReasons": [
+        "",
+        "This is a longer prefix.",
+        "This is a shorter prefix.",
+        "This is a shorter prefix."
+      ]
     },
     {
       "id": "N10-009-1.7-0187",
@@ -7675,7 +8307,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "IP addressing & subnetting"
+      "domain": "IP addressing & subnetting",
+      "hint": "This prefix splits the last octet in half; find which half the host is in and take its last address.",
+      "deepExplanation": "The broadcast is the last address in the block. With this prefix the last octet is split into two halves, so the upper half ends at the top of the octet.",
+      "wrongReasons": [
+        "",
+        "This is the last usable host.",
+        "This is in the lower half.",
+        "This is the broadcast of the lower half."
+      ]
     },
     {
       "id": "N10-009-1.7-0188",
@@ -7695,7 +8335,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "IP addressing & subnetting"
+      "domain": "IP addressing & subnetting",
+      "hint": "Compute the block size from the host bits and subtract two.",
+      "deepExplanation": "A /26 leaves six host bits, so each subnet holds 64 addresses. The first is the network address and the last is the broadcast, leaving 62 usable host addresses.",
+      "wrongReasons": [
+        "This is twice as many.",
+        "This is the block size.",
+        "This is for a smaller block.",
+        ""
+      ]
     },
     {
       "id": "N10-009-1.7-0189",
@@ -7715,7 +8363,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "IP addressing & subnetting"
+      "domain": "IP addressing & subnetting",
+      "hint": "Multicast is the former Class D range.",
+      "deepExplanation": "IPv4 multicast uses a specific range starting above the unicast classes.",
+      "wrongReasons": [
+        "This is reserved.",
+        "This is shared address space.",
+        "This is link-local.",
+        ""
+      ]
     },
     {
       "id": "N10-009-1.7-0190",
@@ -7735,7 +8391,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "IP addressing & subnetting"
+      "domain": "IP addressing & subnetting",
+      "hint": "The first usable host is one more than the network address.",
+      "deepExplanation": "The network address cannot be assigned, so the next address is the first host.",
+      "wrongReasons": [
+        "",
+        "This is not in this subnet.",
+        "This is the network address.",
+        "This is before the subnet."
+      ]
     },
     {
       "id": "N10-009-2.1-0191",
@@ -7867,7 +8531,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Network services (DNS, DHCP, routing)"
+      "domain": "Network services (DNS, DHCP, routing)",
+      "hint": "Think of the protocol that synchronizes clocks across devices.",
+      "deepExplanation": "Accurate time matters for logs, authentication, and certificates. A dedicated protocol keeps clocks synchronized.",
+      "wrongReasons": [
+        "",
+        "This collects log messages.",
+        "This is a directory protocol.",
+        "This is for monitoring."
+      ]
     },
     {
       "id": "N10-009-2.2-0196",
@@ -7887,7 +8559,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Switching, VLANs & STP"
+      "domain": "Switching, VLANs & STP",
+      "hint": "Untagged traffic is assigned to whichever untagged group each end expects.",
+      "deepExplanation": "If the two ends disagree on the untagged VLAN, untagged frames can end up in different VLANs, and switches log a mismatch.",
+      "wrongReasons": [
+        "Root election is unrelated.",
+        "",
+        "Tags are not doubled.",
+        "The trunk usually stays up."
+      ]
     },
     {
       "id": "N10-009-2.2-0197",
@@ -7907,7 +8587,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Switching, VLANs & STP"
+      "domain": "Switching, VLANs & STP",
+      "hint": "Think of bundling links together, often negotiated with a control protocol.",
+      "deepExplanation": "Multiple physical links can act as one logical link, increasing bandwidth and providing redundancy.",
+      "wrongReasons": [
+        "This copies traffic.",
+        "This limits MAC addresses.",
+        "",
+        "This limits VLANs on trunks."
+      ]
     },
     {
       "id": "N10-009-2.2-0198",
@@ -7927,7 +8615,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Switching, VLANs & STP"
+      "domain": "Switching, VLANs & STP",
+      "hint": "Think of the feature that restricts which or how many hardware addresses one connection learns.",
+      "deepExplanation": "A switch can limit the number of MAC addresses learned on a port and act when exceeded.",
+      "wrongReasons": [
+        "This prioritizes traffic.",
+        "This blocks rogue DHCP servers.",
+        "This blocks BPDUs.",
+        ""
+      ]
     },
     {
       "id": "N10-009-2.2-0199",
@@ -7947,7 +8643,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Network implementation"
+      "domain": "Network implementation",
+      "hint": "Think of the protection that reacts when an edge port hears spanning tree messages.",
+      "deepExplanation": "Edge ports should not receive BPDUs. A guard disables the port if one arrives.",
+      "wrongReasons": [
+        "This prevents a port from becoming root.",
+        "This limits floods.",
+        "",
+        "This limits MAC addresses."
+      ]
     },
     {
       "id": "N10-009-2.2-0200",
@@ -7967,7 +8671,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Network implementation"
+      "domain": "Network implementation",
+      "hint": "Look for the vendor-neutral neighbor discovery protocol.",
+      "deepExplanation": "An IEEE standard protocol lets devices advertise identity to neighbors regardless of vendor.",
+      "wrongReasons": [
+        "This is time sync.",
+        "This is monitoring.",
+        "",
+        "This is Cisco proprietary."
+      ]
     },
     {
       "id": "N10-009-2.3-0201",
@@ -7987,7 +8699,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Wireless"
+      "domain": "Wireless",
+      "hint": "Wireless generations are numbered in order; this one came after the 802.11n generation.",
+      "deepExplanation": "The Wi-Fi Alliance renamed standards with generation numbers.",
+      "wrongReasons": [
+        "This is 802.11n.",
+        "This is 802.11be.",
+        "This is 802.11ax.",
+        ""
+      ]
     },
     {
       "id": "N10-009-2.3-0202",
@@ -8007,7 +8727,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Wireless"
+      "domain": "Wireless",
+      "hint": "This standard followed the previous generation and improved efficiency in crowded areas.",
+      "deepExplanation": "The Wi-Fi Alliance generation names map standards to numbers.",
+      "wrongReasons": [
+        "This is 802.11ac.",
+        "",
+        "This is 802.11n.",
+        "This is 802.11be."
+      ]
     },
     {
       "id": "N10-009-2.3-0203",
@@ -8027,7 +8755,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Wireless"
+      "domain": "Wireless",
+      "hint": "The extension opened a newer, higher band beyond the two older ones.",
+      "deepExplanation": "An extension of the latest generation added access to a newly opened band.",
+      "wrongReasons": [
+        "This is used by 802.11ad.",
+        "This is an older band.",
+        "This is an existing band.",
+        ""
+      ]
     },
     {
       "id": "N10-009-2.3-0204",
@@ -8047,7 +8783,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Wireless"
+      "domain": "Wireless",
+      "hint": "Think of the gigabit wireless standard in the millimeter-wave band, sometimes called WiGig.",
+      "deepExplanation": "A 60 GHz standard offers very high speeds over short distances.",
+      "wrongReasons": [
+        "",
+        "This is older 2.4 GHz.",
+        "This is 2.4 GHz.",
+        "This is 5 GHz."
+      ]
     },
     {
       "id": "N10-009-2.3-0205",
@@ -8067,7 +8811,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Wireless"
+      "domain": "Wireless",
+      "hint": "Enterprise wireless uses a central authentication server common in AAA.",
+      "deepExplanation": "Enterprise Wi-Fi authenticates users through a central AAA server.",
+      "wrongReasons": [
+        "",
+        "This resolves names.",
+        "This assigns addresses.",
+        "This syncs time."
+      ]
     },
     {
       "id": "N10-009-2.3-0206",
@@ -8087,7 +8839,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Wireless"
+      "domain": "Wireless",
+      "hint": "Look for the process of walking a building and measuring wireless coverage.",
+      "deepExplanation": "Measuring signal strength and channels across a space is done with wireless analysis tools.",
+      "wrongReasons": [
+        "This traces cables.",
+        "",
+        "This tests ports.",
+        "This certifies cables."
+      ]
     },
     {
       "id": "N10-009-3.1-0207",
@@ -8107,7 +8867,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Network services (DNS, DHCP, routing)"
+      "domain": "Network services (DNS, DHCP, routing)",
+      "hint": "Think of the visual map of devices and links.",
+      "deepExplanation": "Documentation that shows how the network is laid out and connected is a map.",
+      "wrongReasons": [
+        "This records an incident.",
+        "This is a policy.",
+        "This proposes a change.",
+        ""
+      ]
     },
     {
       "id": "N10-009-3.1-0208",
@@ -8127,7 +8895,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Network services (DNS, DHCP, routing)"
+      "domain": "Network services (DNS, DHCP, routing)",
+      "hint": "IP address management is about tracking address usage.",
+      "deepExplanation": "IPAM tools track which addresses are used, reserved, or available.",
+      "wrongReasons": [
+        "This copies traffic.",
+        "",
+        "This distributes load.",
+        "This records packets."
+      ]
     },
     {
       "id": "N10-009-3.2-0209",
@@ -8147,7 +8923,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Network implementation"
+      "domain": "Network implementation",
+      "hint": "Earlier versions sent community strings in clear text; the newest adds security.",
+      "deepExplanation": "The latest SNMP version adds authentication and encryption.",
+      "wrongReasons": [
+        "This is the oldest.",
+        "",
+        "This uses community strings.",
+        "Traps are notifications, not a secure version."
+      ]
     },
     {
       "id": "N10-009-3.2-0210",
@@ -8167,7 +8951,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Network implementation"
+      "domain": "Network implementation",
+      "hint": "Think of flow records exported by routers and switches.",
+      "deepExplanation": "Flow export technologies summarize conversations between hosts.",
+      "wrongReasons": [
+        "This sends log messages.",
+        "",
+        "These are alerts.",
+        "This is neighbor discovery."
+      ]
     },
     {
       "id": "N10-009-3.3-0211",
@@ -8187,7 +8979,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Network implementation"
+      "domain": "Network implementation",
+      "hint": "Think of how far back in time data loss is acceptable.",
+      "deepExplanation": "This metric measures acceptable data loss in time, such as hours since the last backup.",
+      "wrongReasons": [
+        "This is recovery time.",
+        "",
+        "This is repair time.",
+        "This is time between failures."
+      ]
     },
     {
       "id": "N10-009-3.3-0212",
@@ -8207,7 +9007,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Network implementation"
+      "domain": "Network implementation",
+      "hint": "Think of how quickly service must be restored.",
+      "deepExplanation": "This metric is the target time to restore service.",
+      "wrongReasons": [
+        "This is an availability commitment.",
+        "",
+        "This is time between failures.",
+        "This is acceptable data loss."
+      ]
     },
     {
       "id": "N10-009-3.3-0213",
@@ -8227,7 +9035,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Network implementation"
+      "domain": "Network implementation",
+      "hint": "A recovery location with only facilities and no equipment takes longest to bring up.",
+      "deepExplanation": "Recovery sites are classed by readiness. One with only space and utilities is the least ready.",
+      "wrongReasons": [
+        "This is an active cluster.",
+        "This has some equipment.",
+        "",
+        "This is fully equipped and ready."
+      ]
     },
     {
       "id": "N10-009-3.4-0214",
@@ -8247,7 +9063,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Network services (DNS, DHCP, routing)"
+      "domain": "Network services (DNS, DHCP, routing)",
+      "hint": "Think of remote-access tunnels that use web-style encryption on the common secure web port.",
+      "deepExplanation": "VPNs that use TLS over the HTTPS port pass through most firewalls.",
+      "wrongReasons": [
+        "This is an older VPN protocol.",
+        "This uses ESP.",
+        "This is a tunneling protocol without encryption.",
+        ""
+      ]
     },
     {
       "id": "N10-009-3.4-0215",
@@ -8267,7 +9091,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Network services (DNS, DHCP, routing)"
+      "domain": "Network services (DNS, DHCP, routing)",
+      "hint": "IKE uses one datagram port, and NAT traversal moves to another datagram port.",
+      "deepExplanation": "IPsec negotiation and NAT traversal use specific UDP ports.",
+      "wrongReasons": [
+        "",
+        "This is PPTP.",
+        "This is HTTPS.",
+        "This is L2TP."
+      ]
     },
     {
       "id": "N10-009-3.4-0216",
@@ -8287,7 +9119,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Network services (DNS, DHCP, routing)"
+      "domain": "Network services (DNS, DHCP, routing)",
+      "hint": "Think of the device that distributes client requests among servers.",
+      "deepExplanation": "Distributing requests across servers improves capacity and availability.",
+      "wrongReasons": [
+        "This stores copies.",
+        "",
+        "This resolves names.",
+        "This is an admin access host."
+      ]
     },
     {
       "id": "N10-009-4.1-0217",
@@ -8503,7 +9343,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Troubleshooting methodology"
+      "domain": "Troubleshooting methodology",
+      "hint": "After proposing an explanation, check whether it is actually right.",
+      "deepExplanation": "The step after forming a theory is to test it. Testing confirms or rules out the suspected cause before any fix is planned or applied.",
+      "wrongReasons": [
+        "Verification comes after the fix.",
+        "",
+        "Documentation is last.",
+        "Implementation comes after planning."
+      ]
     },
     {
       "id": "N10-009-5.2-0225",
@@ -8523,7 +9371,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Common network faults"
+      "domain": "Common network faults",
+      "hint": "CRC errors and late collisions often come from mismatched settings or bad cabling.",
+      "deepExplanation": "Late collisions and CRC errors commonly indicate duplex mismatch or cable damage.",
+      "wrongReasons": [
+        "DNS is unrelated.",
+        "",
+        "Leases are unrelated.",
+        "Routes are unrelated."
+      ]
     },
     {
       "id": "N10-009-5.2-0226",
@@ -8543,7 +9399,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Common network faults"
+      "domain": "Common network faults",
+      "hint": "Two devices claiming the same address confuse the network.",
+      "deepExplanation": "Duplicate addresses cause connectivity to drop on and off for the affected hosts.",
+      "wrongReasons": [
+        "Latency alone is not typical.",
+        "",
+        "Link lights stay on.",
+        "DNS is not the main symptom."
+      ]
     },
     {
       "id": "N10-009-5.3-0227",
@@ -8563,7 +9427,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Network troubleshooting"
+      "domain": "Network troubleshooting",
+      "hint": "Reaching by address works, but name lookups time out.",
+      "deepExplanation": "If nslookup times out and IP access works, name resolution is failing.",
+      "wrongReasons": [
+        "Gateway issues would block IP access.",
+        "Loops affect all traffic.",
+        "Duplex affects all traffic.",
+        ""
+      ]
     },
     {
       "id": "N10-009-5.3-0228",
@@ -8583,7 +9455,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Network troubleshooting"
+      "domain": "Network troubleshooting",
+      "hint": "An unauthorized device handing out addresses causes wrong settings.",
+      "deepExplanation": "An unauthorized DHCP server can give clients wrong addresses and gateways.",
+      "wrongReasons": [
+        "",
+        "Fiber affects link.",
+        "VLAN mismatch is different.",
+        "DNS cache is unrelated."
+      ]
     },
     {
       "id": "N10-009-5.4-0229",
@@ -8603,7 +9483,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Network troubleshooting"
+      "domain": "Network troubleshooting",
+      "hint": "Neighboring access points on the same frequency interfere.",
+      "deepExplanation": "Access points on overlapping channels interfere, causing drops.",
+      "wrongReasons": [
+        "Mask is unrelated.",
+        "",
+        "Gateway is unrelated.",
+        "Certificates are unrelated."
+      ]
     },
     {
       "id": "N10-009-5.4-0230",
@@ -8623,7 +9511,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Network troubleshooting"
+      "domain": "Network troubleshooting",
+      "hint": "Strong signal but poor speed with many clients suggests capacity limits.",
+      "deepExplanation": "An access point serving too many clients can have low throughput despite strong signal.",
+      "wrongReasons": [
+        "",
+        "Relay issues affect addressing.",
+        "Suffix is unrelated.",
+        "Duplicate MAC causes intermittent issues."
+      ]
     },
     {
       "id": "N10-009-5.5-0231",
@@ -8643,7 +9539,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Troubleshooting tools"
+      "domain": "Troubleshooting tools",
+      "hint": "Look for tools that try to open a TCP connection to a port.",
+      "deepExplanation": "Some tools test whether a specific TCP port accepts connections.",
+      "wrongReasons": [
+        "This clears DNS cache.",
+        "This shows ARP.",
+        "",
+        "This shows routes."
+      ]
     },
     {
       "id": "N10-009-5.5-0232",
@@ -8663,7 +9567,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Troubleshooting tools"
+      "domain": "Troubleshooting tools",
+      "hint": "Look for the tool that measures a run's performance against its category standards.",
+      "deepExplanation": "Certification verifies that a cable meets performance specifications.",
+      "wrongReasons": [
+        "This measures voltage.",
+        "This loops signals.",
+        "",
+        "This traces cables."
+      ]
     },
     {
       "id": "220-1201-2.2-0071",

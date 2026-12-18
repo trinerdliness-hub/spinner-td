@@ -5,7 +5,7 @@
 (function () {
 // ============================================================ constants & data
 const SAVE_VER = 4, COLS = 9, ROWS = 12, STEP = 1 / 60, DAY_MS = 86400000;
-const APP_VERSION = '4.5.6', BACKUP_SLOTS = 5, BACKUP_MIN_GAP = 10 * 60000;
+const APP_VERSION = '4.5.7', BACKUP_SLOTS = 5, BACKUP_MIN_GAP = 10 * 60000;
 const SRS_DAYS = [1, 3, 7, 14], MASTER_DAYS = 30;
 const DPR = Math.min(2, window.devicePixelRatio || 1);
 const CHARGE_CAP = 20, CHARGE_MAX_T = 5, OD_BASE = 5;
@@ -1801,7 +1801,7 @@ function answerQ(i) {
   if (hb && !QA.hintUsed) hb.hidden = true;
   const ms = Math.max(0, Math.round(performance.now() - (QA.shownAt || performance.now())));
   QA.metricAt = Date.now();
-  logStudyMetric454({ id: QA.q.id, ok: QA.correct, ms, guessed: false, hintUsed: !!QA.hintUsed, at: QA.metricAt });
+  if (!isAslQ457(QA.q)) logStudyMetric454({ id: QA.q.id, ok: QA.correct, ms, guessed: false, hintUsed: !!QA.hintUsed, at: QA.metricAt });
   recordAnswer(QA.q, QA.correct);
   if (!QA.correct && G && !G.atk) {
     G.missedQueue = G.missedQueue || [];
@@ -2163,7 +2163,7 @@ function watchReg(reg) {
 }
 function setupUpdates() {
   if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloading) return; reloading = true; saveNow(); location.reload(); });
+  // v4.5.7: controllerchange is handled by the guarded listener in the v4.5.7 section (never reloads mid-run).
   navigator.serviceWorker.register('sw.js').then((reg) => {
     watchReg(reg);
     const check = () => reg.update().catch(() => {});
@@ -5630,10 +5630,129 @@ restoreFromShot452 = function () {
   if (eyeStrip453) { eyeStrip453.remove(); eyeStrip453 = null; }
 };
 
+
+// ============================================================ v4.5.7: optional ASL Study Pack (off by default, kept apart from CompTIA)
+let ASL_PACK457 = null, ASL_QS457 = [], aslDrillIdx457 = 0;
+function isAslQ457(q) { return !!q && q.pack === 'asl'; }
+const aslOn457 = () => !!(P && P.settings && P.settings.aslPack === true) && ASL_QS457.length > 0;
+async function loadAslPack457() {
+  try {
+    const r = await fetch('pack-asl.json', { cache: 'no-cache' });
+    if (!r.ok) throw new Error('pack-asl ' + r.status);
+    ASL_PACK457 = await r.json();
+    ASL_QS457 = (ASL_PACK457.questions || []).filter((q) => q && q.id && Array.isArray(q.choices) && Number.isInteger(q.answerIndex));
+  } catch (e) { ASL_PACK457 = null; ASL_QS457 = []; console.warn('ASL pack not loaded', e); }
+}
+const ASL_MIX457 = 0.2;
+const _pickQuestion457 = pickQuestion;
+pickQuestion = function (tags, opts) {
+  if (aslOn457() && !(opts && (opts.forceQuestion || opts.objectiveFilter || opts.mandatoryEnd)) && Math.random() < ASL_MIX457) {
+    const q = ASL_QS457[(Math.random() * ASL_QS457.length) | 0];
+    lastPickRematch454 = false; lastQid = q.id; return q;
+  }
+  return _pickQuestion457(tags, opts);
+};
+const _bzPool457 = bzPool;
+bzPool = function () {
+  const p = _bzPool457();
+  return aslOn457() ? p.concat(ASL_QS457) : p;
+};
+const ASL_AR457 = {"A": "322.782/424.000", "B": "197.507/447.901", "C": "415.831/448.235", "D": "242.375/491.249", "E": "286.335/439.680", "F": "243.996/495.455", "G": "491.338/261.422", "H": "504.174/234.910", "I": "285.687/499.612", "J": "465.875/432.780", "K": "283.498/511.261", "L": "387.383/526.119", "M": "310.294/467.161", "N": "305.111/469.893", "O": "353.416/462.145", "P": "529.673/316.219", "Q": "383.603/485.709", "R": "232.667/478.116", "S": "335.812/438.087", "T": "341.451/450.062", "U": "245.914/533.672", "V": "248.882/515.972", "W": "280.425/550.257", "X": "362.125/521.563", "Y": "516.979/431.842", "Z": "367.757/561.500"};
+function aslArrow457(letter) {
+  // Overlays use each image's own pixel coordinates so the arrow follows the fingertip path.
+  if (letter === 'J') {
+    // J image 466x433: pinky starts up at upper left, sweeps down and around to the right.
+    return '<svg class="aslArrow" data-letter="J" viewBox="0 0 466 433" preserveAspectRatio="xMidYMid meet" aria-label="Motion arrow for J">' +
+      '<path d="M30 150 C22 260 40 380 150 392 C250 402 320 330 330 250" />' +
+      '<path class="hd" d="M330 250 L306 272 M330 250 L352 276" /></svg>';
+  }
+  // Z image 368x562: index finger points up; Z is traced in the air in front of the fingertip.
+  return '<svg class="aslArrow" data-letter="Z" viewBox="0 0 368 562" preserveAspectRatio="xMidYMid meet" aria-label="Motion arrow for Z">' +
+    '<path d="M150 70 L300 70 L150 190 L300 190" />' +
+    '<path class="hd" d="M300 190 L272 172 M300 190 L272 208" /></svg>';
+}
+function aslVisual457(q) {
+  if (!isAslQ457(q) || !q.image) return '';
+  const arrow = q.motion ? aslArrow457(q.motion) : '';
+  return '<div class="aslFig" data-letter="' + esc(q.letter || '') + '" style="aspect-ratio:' + (ASL_AR457[q.letter] || 'auto') + '"><img src="' + esc(q.image) + '" alt="ASL fingerspelling handshape" draggable="false">' + arrow + '</div>' +
+    (q.motion ? '<div class="aslMotionNote">Arrow: ' + esc((ASL_PACK457 && ASL_PACK457.motion && ASL_PACK457.motion[q.motion]) || 'direction of movement') + '</div>' : '');
+}
+const _askQuestion457 = askQuestion;
+askQuestion = function (opts, cb) {
+  const r = _askQuestion457(opts, cb);
+  try {
+    if (QA && isAslQ457(QA.q)) {
+      const badge = modalCard.querySelector('.badge.acc');
+      if (badge) badge.textContent = 'ASL · ' + (QA.q.objective === 'FS' ? 'Fingerspelling' : 'Workplace & Deaf culture') + ' · not counted in CompTIA stats';
+      const qt = modalCard.querySelector('.qtext');
+      const vis = aslVisual457(QA.q);
+      if (qt && vis) qt.insertAdjacentHTML('beforebegin', vis);
+    }
+  } catch (e) { /* visual is optional */ }
+  return r;
+};
+function drillAsl457() {
+  if (!aslOn457()) { toast('Turn on the ASL Study Pack in Settings first', '#ffe28a'); return; }
+  const q = ASL_QS457[aslDrillIdx457 % ASL_QS457.length];
+  aslDrillIdx457++;
+  askQuestion({ title: 'ASL Drill', note: 'ASL practice is not counted in CompTIA stats.', allowHint: true, forceQuestion: q }, () => showScreen('study'));
+}
+function aslSettingsHtml457() {
+  const on = !!(P.settings && P.settings.aslPack === true);
+  const credit = ASL_PACK457 ? ASL_PACK457.credit : 'ASL pack file not loaded.';
+  return '<div class="set" id="setAsl"><div class="lbl">Optional Study Packs</div>' +
+    '<div class="row" style="justify-content:space-between;gap:8px"><span>ASL Fingerspelling &amp; Basics</span>' +
+    '<span class="seg"><button class="' + (!on ? 'on' : '') + '" data-a="aslpack" data-v="false">Off</button><button class="' + (on ? 'on' : '') + '" data-a="aslpack" data-v="true">On</button></span></div>' +
+    '<div class="hint">Off by default · excluded from CompTIA A+/Network+ stats. When on, ASL questions can mix into study breaks and Study Blitz, or use Drill ASL.</div>' +
+    (on ? '<div class="btns"><button data-a="asldrill">Drill ASL</button></div>' : '') +
+    '<div class="hint" style="font-size:11px">' + esc(credit) + ' Motion arrows for J and Z are added by Spinner TD.</div></div>';
+}
+const _showScreen457 = showScreen;
+showScreen = function (s) {
+  const g = _showScreen457(s);
+  if (s === 'settings') screenEl.insertAdjacentHTML('beforeend', aslSettingsHtml457());
+  if (s === 'study' && aslOn457()) {
+    const b = document.createElement('div'); b.className = 'card'; b.style.marginTop = '10px'; b.id = 'aslStudyCard';
+    b.innerHTML = '<div class="kv"><span>ASL Fingerspelling &amp; Basics</span><b>' + ASL_QS457.length + ' questions</b></div><div class="btns"><button data-a="asldrill">Drill ASL</button></div><div class="hint">Excluded from CompTIA A+/Network+ stats.</div>';
+    screenEl.appendChild(b);
+  }
+  return g;
+};
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-a="aslpack"],[data-a="asldrill"]');
+  if (!b) return;
+  ev.stopPropagation();
+  if (b.dataset.a === 'aslpack') { P.settings.aslPack = b.dataset.v === 'true'; saveNow(); showScreen('settings'); }
+  else drillAsl457();
+}, true);
+// v4.5.7: if a new service worker takes control during an active run, wait until the run is over before reloading.
+let pendingReload457 = false;
+function runActive457() { return !!(G && G.state && G.state !== 'done' && screenEl.hidden); }
+function flushPendingReload457() {
+  if (!pendingReload457 || runActive457()) return;
+  pendingReload457 = false; reloading = true; saveNow(); location.reload();
+}
+navigator.serviceWorker && navigator.serviceWorker.addEventListener('controllerchange', () => {
+  if (reloading) return;
+  if (runActive457()) {
+    pendingReload457 = true;
+    const bar = $('#updBar'); if (bar) { bar.hidden = false; bar.textContent = 'Update ready · reloads after this run'; }
+    return;
+  }
+  reloading = true; saveNow(); location.reload();
+});
+setInterval(flushPendingReload457, 1500);
+Object.assign(window.__TD, {
+  asl: () => ({ loaded: ASL_QS457.length, on: aslOn457(), setting: !!(P.settings && P.settings.aslPack), ids: ASL_QS457.map((q) => q.id) }),
+  aslDrill: () => drillAsl457(), pickQuestion: (o) => pickQuestion(null, o || {}), bzPoolIds: () => bzPool().map((q) => q.id), pendingReload: () => pendingReload457,
+  comptiaIds: () => QUESTIONS.map((q) => q.id), metrics: () => { try { return JSON.parse(localStorage.getItem(STUDY_METRICS_KEY454) || '[]'); } catch (e) { return []; } },
+});
+
 async function boot() {
   await loadSave();
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   await loadQuestions();
+  await loadAslPack457();
   applyQuality(); refreshDaily();
   layout(); updateHud(true); refreshAutoOdBtn(); showScreen('home');
   if (dailyState().loginClaimed !== dailyState().day) setTimeout(() => { if (!screenEl.hidden && curScreen === 'home') rewardPop('Daily streak reward ready in Quests'); }, 800);

@@ -1,14 +1,12 @@
 // Spinner TD service worker: offline-first app shell, stale-while-revalidate updates.
-const CACHE = 'spinner-td-v4-5-6';
-const ASSETS = ['./', 'index.html', 'themes.js', 'game.js', 'questions.json', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
+const CACHE = 'spinner-td-v4-5-7';
+const ASSETS = ["./", "index.html", "themes.js", "game.js", "questions.json", "pack-asl.json", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "assets/asl/asl-A.svg", "assets/asl/asl-B.svg", "assets/asl/asl-C.svg", "assets/asl/asl-D.svg", "assets/asl/asl-E.svg", "assets/asl/asl-F.svg", "assets/asl/asl-G.svg", "assets/asl/asl-H.svg", "assets/asl/asl-I.svg", "assets/asl/asl-J.svg", "assets/asl/asl-K.svg", "assets/asl/asl-L.svg", "assets/asl/asl-M.svg", "assets/asl/asl-N.svg", "assets/asl/asl-O.svg", "assets/asl/asl-P.svg", "assets/asl/asl-Q.svg", "assets/asl/asl-R.svg", "assets/asl/asl-S.svg", "assets/asl/asl-T.svg", "assets/asl/asl-U.svg", "assets/asl/asl-V.svg", "assets/asl/asl-W.svg", "assets/asl/asl-X.svg", "assets/asl/asl-Y.svg", "assets/asl/asl-Z.svg"];
 
 self.addEventListener('install', (e) => {
-  // First install (nothing controls the page yet) activates right away. An update waits for the page
-  // to ask, so the app can show "Update available, tap to reload" instead of swapping files mid-session.
-  e.waitUntil(caches.open(CACHE).then((c) => Promise.all(ASSETS.map((u) => fetch(new Request(u, { cache: 'reload' })).then((r) => { if (!r.ok) throw new Error('precache ' + u); return c.put(u, r); })))).then(() =>
-    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((cs) => {
-      if (!cs.length) return self.skipWaiting();
-    })));
+  // v4.5.7: precache, then activate right away (skipWaiting) so phones do not stay on an old version
+  // waiting for an update tap. The page reloads on controllerchange, but never mid-run.
+  // Optional ASL files never block install if one is missing.
+  e.waitUntil(caches.open(CACHE).then((c) => Promise.all(ASSETS.map((u) => fetch(new Request(u, { cache: 'reload' })).then((r) => { if (!r.ok) throw new Error('precache ' + u); return c.put(u, r); }).catch((err) => { if (u.indexOf('assets/asl/') === 0 || u === 'pack-asl.json') return; throw err; })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('message', (e) => {
@@ -16,6 +14,7 @@ self.addEventListener('message', (e) => {
 });
 
 self.addEventListener('activate', (e) => {
+  // Delete every old Spinner TD cache, then take control of open pages.
   e.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
@@ -39,5 +38,3 @@ self.addEventListener('fetch', (e) => {
     })
   );
 });
-
-// test update 1797485892.9590716

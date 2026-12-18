@@ -1,0 +1,1365 @@
+{
+  "id": "asl",
+  "title": "ASL Fingerspelling & Basics",
+  "defaultEnabled": false,
+  "note": "Off by default \u00b7 excluded from CompTIA A+/Network+ stats",
+  "credit": "ASL alphabet handshapes: \"Sign language A\u2013Z.svg\" by wpclipart.com, via Wikimedia Commons, public domain.",
+  "motion": {
+    "J": "Pinky traces a J curve: down, around, and slightly up.",
+    "Z": "Index finger traces a Z: across, diagonally down, across."
+  },
+  "letters": {
+    "A": {
+      "src": "assets/asl/asl-A.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Sign_language_A.svg",
+      "license": "Public domain",
+      "author": "wpclipart.com"
+    },
+    "B": {
+      "src": "assets/asl/asl-B.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Sign_language_B.svg",
+      "license": "Public domain",
+      "author": "wpclipart.com"
+    },
+    "C": {
+      "src": "assets/asl/asl-C.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Sign_language_C.svg",
+      "license": "Public domain",
+      "author": "wpclipart.com"
+    },
+    "D": {
+      "src": "assets/asl/asl-D.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Sign_language_D.svg",
+      "license": "Public domain",
+      "author": "wpclipart.com"
+    },
+    "E": {
+      "src": "assets/asl/asl-E.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Sign_language_E.svg",
+      "license": "Public domain",
+      "author": "wpclipart.com"
+    },
+    "F": {
+      "src": "assets/asl/asl-F.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Sign_language_F.svg",
+      "license": "Public domain",
+      "author": "wpclipart.com"
+    },
+    "G": {
+      "src": "assets/asl/asl-G.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Sign_language_G.svg",
+      "license": "Public domain",
+      "author": "wpclipart.com"
+    },
+    "H": {
+      "src": "assets/asl/asl-H.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Sign_language_H.svg",
+      "license": "Public domain",
+      "author": "wpclipart.com"
+    },
+    "I": {
+      "src": "assets/asl/asl-I.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Sign_language_I.svg",
+      "license": "Public domain",
+      "author": "wpclipart.com"
+    },
+    "J": {
+      "src": "assets/asl/asl-J.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Sign_language_J.svg",
+      "license": "Public domain",
+      "author": "wpclipart.com"
+    },
+    "K": {
+      "src": "assets/asl/asl-K.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Sign_language_K.svg",
+      "license": "Public domain",
+      "author": "wpclipart.com"
+    },
+    "L": {
+      "src": "assets/asl/asl-L.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Sign_language_L.svg",
+      "license": "Public domain",
+      "author": "wpclipart.com"
+    },
+    "M": {
+      "src": "assets/asl/asl-M.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Sign_language_M.svg",
+      "license": "Public domain",
+      "author": "wpclipart.com"
+    },
+    "N": {
+      "src": "assets/asl/asl-N.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Sign_language_N.svg",
+      "license": "Public domain",
+      "author": "wpclipart.com"
+    },
+    "O": {
+      "src": "assets/asl/asl-O.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Sign_language_O.svg",
+      "license": "Public domain",
+      "author": "wpclipart.com"
+    },
+    "P": {
+      "src": "assets/asl/asl-P.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Sign_language_P.svg",
+      "license": "Public domain",
+      "author": "wpclipart.com"
+    },
+    "Q": {
+      "src": "assets/asl/asl-Q.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Sign_language_Q.svg",
+      "license": "Public domain",
+      "author": "wpclipart.com"
+    },
+    "R": {
+      "src": "assets/asl/asl-R.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Sign_language_R.svg",
+      "license": "Public domain",
+      "author": "wpclipart.com"
+    },
+    "S": {
+      "src": "assets/asl/asl-S.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Sign_language_S.svg",
+      "license": "Public domain",
+      "author": "wpclipart.com"
+    },
+    "T": {
+      "src": "assets/asl/asl-T.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Sign_language_T.svg",
+      "license": "Public domain",
+      "author": "wpclipart.com"
+    },
+    "U": {
+      "src": "assets/asl/asl-U.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Sign_language_U.svg",
+      "license": "Public domain",
+      "author": "wpclipart.com"
+    },
+    "V": {
+      "src": "assets/asl/asl-V.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Sign_language_V.svg",
+      "license": "Public domain",
+      "author": "wpclipart.com"
+    },
+    "W": {
+      "src": "assets/asl/asl-W.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Sign_language_W.svg",
+      "license": "Public domain",
+      "author": "wpclipart.com"
+    },
+    "X": {
+      "src": "assets/asl/asl-X.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Sign_language_X.svg",
+      "license": "Public domain",
+      "author": "wpclipart.com"
+    },
+    "Y": {
+      "src": "assets/asl/asl-Y.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Sign_language_Y.svg",
+      "license": "Public domain",
+      "author": "wpclipart.com"
+    },
+    "Z": {
+      "src": "assets/asl/asl-Z.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Sign_language_Z.svg",
+      "license": "Public domain",
+      "author": "wpclipart.com"
+    }
+  },
+  "questions": [
+    {
+      "id": "ASL-FS-A",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "FS",
+      "domain": "ASL fingerspelling",
+      "question": "Which ASL fingerspelled letter does this handshape show?",
+      "choices": [
+        "M",
+        "A",
+        "N",
+        "S"
+      ],
+      "answerIndex": 1,
+      "explanation": "The handshape shown is the ASL fingerspelled letter A.",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "fingerspelling"
+      ],
+      "image": "assets/asl/asl-A.svg",
+      "letter": "A",
+      "hint": "Look at the closed fist and where the thumb rests.",
+      "deepExplanation": "A is a closed fist with the thumb straight up alongside the index finger.",
+      "wrongReasons": [
+        "M folds three fingers over a tucked thumb; A keeps the thumb up at the side.",
+        "",
+        "N folds two fingers over a tucked thumb; A keeps the thumb up at the side.",
+        "S wraps the thumb across the front of the fingers; in A the thumb stands beside them."
+      ]
+    },
+    {
+      "id": "ASL-FS-B",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "FS",
+      "domain": "ASL fingerspelling",
+      "question": "Which ASL fingerspelled letter does this handshape show?",
+      "choices": [
+        "B",
+        "P",
+        "M",
+        "T"
+      ],
+      "answerIndex": 0,
+      "explanation": "The handshape shown is the ASL fingerspelled letter B.",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "fingerspelling"
+      ],
+      "image": "assets/asl/asl-B.svg",
+      "letter": "B",
+      "hint": "Look at the flat upright palm and where the thumb is tucked.",
+      "deepExplanation": "B is a flat hand with all four fingers straight up and together, and the thumb folded across the palm.",
+      "wrongReasons": [
+        "",
+        "P uses the K handshape pointed downward.",
+        "M is a fist with three fingers folded over the thumb.",
+        "T is a fist with the thumb poking out between the index and middle fingers."
+      ]
+    },
+    {
+      "id": "ASL-FS-C",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "FS",
+      "domain": "ASL fingerspelling",
+      "question": "Which ASL fingerspelled letter does this handshape show?",
+      "choices": [
+        "G",
+        "O",
+        "C",
+        "E"
+      ],
+      "answerIndex": 2,
+      "explanation": "The handshape shown is the ASL fingerspelled letter C.",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "fingerspelling"
+      ],
+      "image": "assets/asl/asl-C.svg",
+      "letter": "C",
+      "hint": "Look at the curved shape of the whole hand.",
+      "deepExplanation": "C curves the whole hand into the shape of the letter C, with the thumb below.",
+      "wrongReasons": [
+        "G points the index finger and thumb sideways.",
+        "O brings the fingertips and thumb together into a closed circle.",
+        "",
+        "E curls the fingertips down to touch the thumb."
+      ]
+    },
+    {
+      "id": "ASL-FS-D",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "FS",
+      "domain": "ASL fingerspelling",
+      "question": "Which ASL fingerspelled letter does this handshape show?",
+      "choices": [
+        "Q",
+        "C",
+        "E",
+        "D"
+      ],
+      "answerIndex": 3,
+      "explanation": "The handshape shown is the ASL fingerspelled letter D.",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "fingerspelling"
+      ],
+      "image": "assets/asl/asl-D.svg",
+      "letter": "D",
+      "hint": "Look at which finger points up and what the others do.",
+      "deepExplanation": "D points the index finger straight up; the other fingers and thumb meet in a small circle.",
+      "wrongReasons": [
+        "Q points the index finger and thumb downward; D points the index finger straight up.",
+        "C curves all the fingers into an open C shape.",
+        "E curls all the fingertips down to the thumb, with no finger pointing up.",
+        ""
+      ]
+    },
+    {
+      "id": "ASL-FS-E",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "FS",
+      "domain": "ASL fingerspelling",
+      "question": "Which ASL fingerspelled letter does this handshape show?",
+      "choices": [
+        "C",
+        "B",
+        "E",
+        "O"
+      ],
+      "answerIndex": 2,
+      "explanation": "The handshape shown is the ASL fingerspelled letter E.",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "fingerspelling"
+      ],
+      "image": "assets/asl/asl-E.svg",
+      "letter": "E",
+      "hint": "Look at how the fingers curl down toward the palm.",
+      "deepExplanation": "E curls all four fingertips down to rest on the thumb, which is tucked across the palm.",
+      "wrongReasons": [
+        "C keeps the fingers curved open in a C shape.",
+        "B holds the fingers straight up.",
+        "",
+        "O forms a rounded circle with the fingertips touching the thumb."
+      ]
+    },
+    {
+      "id": "ASL-FS-F",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "FS",
+      "domain": "ASL fingerspelling",
+      "question": "Which ASL fingerspelled letter does this handshape show?",
+      "choices": [
+        "W",
+        "I",
+        "V",
+        "F"
+      ],
+      "answerIndex": 3,
+      "explanation": "The handshape shown is the ASL fingerspelled letter F.",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "fingerspelling"
+      ],
+      "image": "assets/asl/asl-F.svg",
+      "letter": "F",
+      "hint": "Look at the circle made by the thumb and one finger, with the others raised.",
+      "deepExplanation": "F touches the thumb and index finger to form a circle; the other three fingers stand up straight.",
+      "wrongReasons": [
+        "W raises three spread fingers.",
+        "I raises only the pinky.",
+        "V raises two spread fingers.",
+        ""
+      ]
+    },
+    {
+      "id": "ASL-FS-G",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "FS",
+      "domain": "ASL fingerspelling",
+      "question": "Which ASL fingerspelled letter does this handshape show?",
+      "choices": [
+        "L",
+        "F",
+        "J",
+        "G"
+      ],
+      "answerIndex": 3,
+      "explanation": "The handshape shown is the ASL fingerspelled letter G.",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "fingerspelling"
+      ],
+      "image": "assets/asl/asl-G.svg",
+      "letter": "G",
+      "hint": "Look at the sideways direction of the pointing finger.",
+      "deepExplanation": "G points the index finger and thumb sideways, parallel to each other, like a sideways pinch.",
+      "wrongReasons": [
+        "L points the index finger up, with the thumb out to the side.",
+        "F makes a circle with the thumb and index finger.",
+        "J uses the pinky and traces a J curve.",
+        ""
+      ]
+    },
+    {
+      "id": "ASL-FS-H",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "FS",
+      "domain": "ASL fingerspelling",
+      "question": "Which ASL fingerspelled letter does this handshape show?",
+      "choices": [
+        "V",
+        "K",
+        "H",
+        "U"
+      ],
+      "answerIndex": 2,
+      "explanation": "The handshape shown is the ASL fingerspelled letter H.",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "fingerspelling"
+      ],
+      "image": "assets/asl/asl-H.svg",
+      "letter": "H",
+      "hint": "Look at the two fingers held out sideways together.",
+      "deepExplanation": "H holds the index and middle fingers out together, sideways.",
+      "wrongReasons": [
+        "V spreads the two fingers apart and points them up.",
+        "K points two fingers up with the thumb between them.",
+        "",
+        "U holds the two fingers together but pointing up."
+      ]
+    },
+    {
+      "id": "ASL-FS-I",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "FS",
+      "domain": "ASL fingerspelling",
+      "question": "Which ASL fingerspelled letter does this handshape show?",
+      "choices": [
+        "K",
+        "L",
+        "I",
+        "J"
+      ],
+      "answerIndex": 2,
+      "explanation": "The handshape shown is the ASL fingerspelled letter I.",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "fingerspelling"
+      ],
+      "image": "assets/asl/asl-I.svg",
+      "letter": "I",
+      "hint": "Look at which finger is raised while the rest make a fist.",
+      "deepExplanation": "I raises only the pinky from a fist; the thumb holds the other fingers down.",
+      "wrongReasons": [
+        "K raises the index and middle fingers with the thumb between them.",
+        "L raises the index finger with the thumb out to the side.",
+        "",
+        "J raises the pinky too, but the pinky traces a J curve; I stays still."
+      ]
+    },
+    {
+      "id": "ASL-FS-J",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "FS",
+      "domain": "ASL fingerspelling",
+      "question": "Which ASL fingerspelled letter does this handshape show? The blue overlay arrow shows how the finger moves.",
+      "choices": [
+        "G",
+        "C",
+        "J",
+        "Z"
+      ],
+      "answerIndex": 2,
+      "explanation": "The handshape shown is the ASL fingerspelled letter J. It starts as the handshape for I, pinky up, and the pinky traces a curve down and back up, like the shape of the letter.",
+      "difficulty": 2,
+      "tags": [
+        "asl",
+        "fingerspelling"
+      ],
+      "image": "assets/asl/asl-J.svg",
+      "letter": "J",
+      "hint": "Look at the small finger and the curved path drawn beside the hand.",
+      "deepExplanation": "J starts as the I handshape (pinky up), then the pinky traces a J: down, around, and slightly up.",
+      "wrongReasons": [
+        "G points the index finger sideways and does not move.",
+        "C is a curved open hand with no motion.",
+        "",
+        "Z uses the index finger to trace a zigzag."
+      ],
+      "motion": "J"
+    },
+    {
+      "id": "ASL-FS-K",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "FS",
+      "domain": "ASL fingerspelling",
+      "question": "Which ASL fingerspelled letter does this handshape show?",
+      "choices": [
+        "H",
+        "V",
+        "K",
+        "U"
+      ],
+      "answerIndex": 2,
+      "explanation": "The handshape shown is the ASL fingerspelled letter K.",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "fingerspelling"
+      ],
+      "image": "assets/asl/asl-K.svg",
+      "letter": "K",
+      "hint": "Look at the raised fingers and where the thumb sits between them.",
+      "deepExplanation": "K points the index finger up and the middle finger forward, with the thumb resting between them.",
+      "wrongReasons": [
+        "H holds two fingers out sideways.",
+        "V spreads two fingers apart with no thumb between them.",
+        "",
+        "U holds two fingers together with no thumb between them."
+      ]
+    },
+    {
+      "id": "ASL-FS-L",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "FS",
+      "domain": "ASL fingerspelling",
+      "question": "Which ASL fingerspelled letter does this handshape show?",
+      "choices": [
+        "L",
+        "I",
+        "J",
+        "T"
+      ],
+      "answerIndex": 0,
+      "explanation": "The handshape shown is the ASL fingerspelled letter L.",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "fingerspelling"
+      ],
+      "image": "assets/asl/asl-L.svg",
+      "letter": "L",
+      "hint": "Look at the angle formed by the thumb and index finger.",
+      "deepExplanation": "L makes an L shape: the index finger points up and the thumb sticks straight out to the side.",
+      "wrongReasons": [
+        "",
+        "I raises only the pinky.",
+        "J raises the pinky and traces a curve.",
+        "T is a fist with the thumb poking out between the fingers."
+      ]
+    },
+    {
+      "id": "ASL-FS-M",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "FS",
+      "domain": "ASL fingerspelling",
+      "question": "Which ASL fingerspelled letter does this handshape show?",
+      "choices": [
+        "T",
+        "S",
+        "A",
+        "M"
+      ],
+      "answerIndex": 3,
+      "explanation": "The handshape shown is the ASL fingerspelled letter M.",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "fingerspelling"
+      ],
+      "image": "assets/asl/asl-M.svg",
+      "letter": "M",
+      "hint": "Count how many fingers fold over the thumb.",
+      "deepExplanation": "M folds three fingers (index, middle, ring) down over the thumb.",
+      "wrongReasons": [
+        "T is a fist with the thumb poking out between the index and middle fingers.",
+        "S is a fist with the thumb wrapped across the front.",
+        "A is a fist with the thumb straight up at the side.",
+        ""
+      ]
+    },
+    {
+      "id": "ASL-FS-N",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "FS",
+      "domain": "ASL fingerspelling",
+      "question": "Which ASL fingerspelled letter does this handshape show?",
+      "choices": [
+        "N",
+        "S",
+        "A",
+        "M"
+      ],
+      "answerIndex": 0,
+      "explanation": "The handshape shown is the ASL fingerspelled letter N.",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "fingerspelling"
+      ],
+      "image": "assets/asl/asl-N.svg",
+      "letter": "N",
+      "hint": "Count how many fingers fold over the thumb.",
+      "deepExplanation": "N folds two fingers (index and middle) down over the thumb.",
+      "wrongReasons": [
+        "",
+        "S is a fist with the thumb wrapped across the front.",
+        "A is a fist with the thumb straight up at the side.",
+        "M folds three fingers over the thumb; N folds only two."
+      ]
+    },
+    {
+      "id": "ASL-FS-O",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "FS",
+      "domain": "ASL fingerspelling",
+      "question": "Which ASL fingerspelled letter does this handshape show?",
+      "choices": [
+        "C",
+        "O",
+        "E",
+        "R"
+      ],
+      "answerIndex": 1,
+      "explanation": "The handshape shown is the ASL fingerspelled letter O.",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "fingerspelling"
+      ],
+      "image": "assets/asl/asl-O.svg",
+      "letter": "O",
+      "hint": "Look at the rounded shape made by all the fingers.",
+      "deepExplanation": "O curves all the fingers and the thumb together into a round O shape.",
+      "wrongReasons": [
+        "C is a more open curve, like the letter C.",
+        "",
+        "E curls the fingertips down onto the thumb.",
+        "R crosses the index and middle fingers."
+      ]
+    },
+    {
+      "id": "ASL-FS-P",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "FS",
+      "domain": "ASL fingerspelling",
+      "question": "Which ASL fingerspelled letter does this handshape show?",
+      "choices": [
+        "K",
+        "B",
+        "P",
+        "I"
+      ],
+      "answerIndex": 2,
+      "explanation": "The handshape shown is the ASL fingerspelled letter P.",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "fingerspelling"
+      ],
+      "image": "assets/asl/asl-P.svg",
+      "letter": "P",
+      "hint": "This looks like another letter, but the hand points downward.",
+      "deepExplanation": "P uses the K handshape turned to point downward.",
+      "wrongReasons": [
+        "K uses the same handshape but points upward; P points down.",
+        "B is a flat hand with four fingers up.",
+        "",
+        "I raises only the pinky."
+      ]
+    },
+    {
+      "id": "ASL-FS-Q",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "FS",
+      "domain": "ASL fingerspelling",
+      "question": "Which ASL fingerspelled letter does this handshape show?",
+      "choices": [
+        "X",
+        "D",
+        "Q",
+        "V"
+      ],
+      "answerIndex": 2,
+      "explanation": "The handshape shown is the ASL fingerspelled letter Q.",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "fingerspelling"
+      ],
+      "image": "assets/asl/asl-Q.svg",
+      "letter": "Q",
+      "hint": "This looks like another letter, but the hand points downward.",
+      "deepExplanation": "Q uses the G handshape (index finger and thumb) turned to point downward.",
+      "wrongReasons": [
+        "X hooks the index finger.",
+        "D points the index finger up, with the other fingers forming a circle.",
+        "",
+        "V raises two spread fingers."
+      ]
+    },
+    {
+      "id": "ASL-FS-R",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "FS",
+      "domain": "ASL fingerspelling",
+      "question": "Which ASL fingerspelled letter does this handshape show?",
+      "choices": [
+        "R",
+        "K",
+        "H",
+        "U"
+      ],
+      "answerIndex": 0,
+      "explanation": "The handshape shown is the ASL fingerspelled letter R.",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "fingerspelling"
+      ],
+      "image": "assets/asl/asl-R.svg",
+      "letter": "R",
+      "hint": "Look at how the two raised fingers overlap.",
+      "deepExplanation": "R crosses the index and middle fingers, like crossing your fingers for luck.",
+      "wrongReasons": [
+        "",
+        "K points two fingers up with the thumb between them, not crossed.",
+        "H holds two fingers out sideways, not crossed.",
+        "U holds two fingers together, not crossed."
+      ]
+    },
+    {
+      "id": "ASL-FS-S",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "FS",
+      "domain": "ASL fingerspelling",
+      "question": "Which ASL fingerspelled letter does this handshape show?",
+      "choices": [
+        "M",
+        "T",
+        "S",
+        "N"
+      ],
+      "answerIndex": 2,
+      "explanation": "The handshape shown is the ASL fingerspelled letter S.",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "fingerspelling"
+      ],
+      "image": "assets/asl/asl-S.svg",
+      "letter": "S",
+      "hint": "Look at the fist and where the thumb crosses in front.",
+      "deepExplanation": "S is a closed fist with the thumb wrapped across the front of the fingers.",
+      "wrongReasons": [
+        "M folds three fingers over the thumb.",
+        "T is a fist with the thumb poking out between the index and middle fingers.",
+        "",
+        "N folds two fingers over the thumb."
+      ]
+    },
+    {
+      "id": "ASL-FS-T",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "FS",
+      "domain": "ASL fingerspelling",
+      "question": "Which ASL fingerspelled letter does this handshape show?",
+      "choices": [
+        "T",
+        "N",
+        "S",
+        "M"
+      ],
+      "answerIndex": 0,
+      "explanation": "The handshape shown is the ASL fingerspelled letter T.",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "fingerspelling"
+      ],
+      "image": "assets/asl/asl-T.svg",
+      "letter": "T",
+      "hint": "Look at where the thumb pokes out between the fingers.",
+      "deepExplanation": "T is a closed fist with the thumb poking out between the index and middle fingers.",
+      "wrongReasons": [
+        "",
+        "N folds two fingers over the thumb.",
+        "S wraps the thumb across the front of the fist.",
+        "M folds three fingers over the thumb."
+      ]
+    },
+    {
+      "id": "ASL-FS-U",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "FS",
+      "domain": "ASL fingerspelling",
+      "question": "Which ASL fingerspelled letter does this handshape show?",
+      "choices": [
+        "U",
+        "R",
+        "H",
+        "K"
+      ],
+      "answerIndex": 0,
+      "explanation": "The handshape shown is the ASL fingerspelled letter U.",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "fingerspelling"
+      ],
+      "image": "assets/asl/asl-U.svg",
+      "letter": "U",
+      "hint": "Look at the two raised fingers held together.",
+      "deepExplanation": "U points the index and middle fingers straight up, held together.",
+      "wrongReasons": [
+        "",
+        "R crosses the two fingers.",
+        "H holds the two fingers sideways.",
+        "K puts the thumb between the two fingers."
+      ]
+    },
+    {
+      "id": "ASL-FS-V",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "FS",
+      "domain": "ASL fingerspelling",
+      "question": "Which ASL fingerspelled letter does this handshape show?",
+      "choices": [
+        "K",
+        "R",
+        "H",
+        "V"
+      ],
+      "answerIndex": 3,
+      "explanation": "The handshape shown is the ASL fingerspelled letter V.",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "fingerspelling"
+      ],
+      "image": "assets/asl/asl-V.svg",
+      "letter": "V",
+      "hint": "Look at the two raised fingers spread apart.",
+      "deepExplanation": "V points the index and middle fingers up and spread apart, like a peace sign.",
+      "wrongReasons": [
+        "K puts the thumb between the two fingers.",
+        "R crosses the two fingers.",
+        "H holds the two fingers together, sideways.",
+        ""
+      ]
+    },
+    {
+      "id": "ASL-FS-W",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "FS",
+      "domain": "ASL fingerspelling",
+      "question": "Which ASL fingerspelled letter does this handshape show?",
+      "choices": [
+        "Z",
+        "F",
+        "E",
+        "W"
+      ],
+      "answerIndex": 3,
+      "explanation": "The handshape shown is the ASL fingerspelled letter W.",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "fingerspelling"
+      ],
+      "image": "assets/asl/asl-W.svg",
+      "letter": "W",
+      "hint": "Count the raised fingers spread apart.",
+      "deepExplanation": "W raises three spread fingers: index, middle, and ring.",
+      "wrongReasons": [
+        "Z uses only the index finger and traces a zigzag.",
+        "F raises three fingers but makes a circle with the thumb and index finger.",
+        "E curls all the fingertips down to the thumb.",
+        ""
+      ]
+    },
+    {
+      "id": "ASL-FS-X",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "FS",
+      "domain": "ASL fingerspelling",
+      "question": "Which ASL fingerspelled letter does this handshape show?",
+      "choices": [
+        "X",
+        "Y",
+        "R",
+        "A"
+      ],
+      "answerIndex": 0,
+      "explanation": "The handshape shown is the ASL fingerspelled letter X.",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "fingerspelling"
+      ],
+      "image": "assets/asl/asl-X.svg",
+      "letter": "X",
+      "hint": "Look at the bent, hooked finger.",
+      "deepExplanation": "X raises the index finger and bends it into a hook.",
+      "wrongReasons": [
+        "",
+        "Y extends the thumb and pinky.",
+        "R crosses two fingers.",
+        "A is a closed fist with the thumb at the side."
+      ]
+    },
+    {
+      "id": "ASL-FS-Y",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "FS",
+      "domain": "ASL fingerspelling",
+      "question": "Which ASL fingerspelled letter does this handshape show?",
+      "choices": [
+        "V",
+        "X",
+        "Y",
+        "N"
+      ],
+      "answerIndex": 2,
+      "explanation": "The handshape shown is the ASL fingerspelled letter Y.",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "fingerspelling"
+      ],
+      "image": "assets/asl/asl-Y.svg",
+      "letter": "Y",
+      "hint": "Look at which two parts stick out on opposite sides.",
+      "deepExplanation": "Y sticks out the thumb and pinky, with the other three fingers folded into the palm.",
+      "wrongReasons": [
+        "V raises the index and middle fingers spread apart.",
+        "X bends only the index finger into a hook.",
+        "",
+        "N is a fist with two fingers folded over the thumb."
+      ]
+    },
+    {
+      "id": "ASL-FS-Z",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "FS",
+      "domain": "ASL fingerspelling",
+      "question": "Which ASL fingerspelled letter does this handshape show? The blue overlay arrow shows how the finger moves.",
+      "choices": [
+        "E",
+        "C",
+        "M",
+        "Z"
+      ],
+      "answerIndex": 3,
+      "explanation": "The handshape shown is the ASL fingerspelled letter Z. The index finger traces three strokes in the air: across, diagonally down, and across again.",
+      "difficulty": 2,
+      "tags": [
+        "asl",
+        "fingerspelling"
+      ],
+      "image": "assets/asl/asl-Z.svg",
+      "letter": "Z",
+      "hint": "Look at which finger points out and the zigzag path drawn near it.",
+      "deepExplanation": "Z points the index finger out and traces a Z zigzag in the air: across, diagonally down, and across again.",
+      "wrongReasons": [
+        "E curls all four fingertips down onto the thumb with no motion.",
+        "C curves the whole hand into an open C shape with no motion.",
+        "M is a fist with three fingers folded over the thumb.",
+        ""
+      ],
+      "motion": "Z"
+    },
+    {
+      "id": "ASL-WK-001",
+      "question": "A deaf coworker is focused on a task and you need to get their attention politely. Which is usually appropriate?",
+      "choices": [
+        "Shout loudly from behind them",
+        "Wave your hand in their line of sight, or lightly tap their shoulder",
+        "Grab their arm suddenly",
+        "Keep trying to talk until they notice"
+      ],
+      "answerIndex": 1,
+      "explanation": "Deaf people commonly get attention by waving in the person's field of vision or with a light shoulder tap; flicking the lights is also used in some places.",
+      "hint": "Think about attention-getting that does not rely on sound.",
+      "deepExplanation": "Attention-getting in Deaf culture relies on visual or tactile signals. A wave where the person can see it, a light tap on the shoulder, or flicking the room lights are common. A sudden grab can startle someone, and voice alone does not reach a person who cannot hear it.",
+      "wrongReasons": [
+        "Shouting does not reach someone who cannot hear.",
+        "",
+        "A sudden grab can startle someone or feel aggressive.",
+        "Continuing to talk relies on hearing and may not work."
+      ],
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "WK",
+      "domain": "ASL workplace & deaf culture",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "workplace"
+      ]
+    },
+    {
+      "id": "ASL-WK-002",
+      "question": "What does the ASL sign for THANK YOU look like?",
+      "choices": [
+        "A fist circles on the chest",
+        "An open hand waves side to side overhead",
+        "A flat hand starts at the lips or chin and moves forward toward the person",
+        "An index finger taps the nose"
+      ],
+      "answerIndex": 2,
+      "explanation": "THANK YOU is a flat hand that starts at or near the lips or chin and moves forward toward the person being thanked.",
+      "hint": "The movement starts near the face and goes outward toward the other person.",
+      "deepExplanation": "THANK YOU starts with the fingertips of a flat hand touching or near the lips or chin. The hand then moves forward and slightly down toward the other person, a bit like blowing a kiss.",
+      "wrongReasons": [
+        "Circling on the chest is used for other signs, depending on the handshape.",
+        "Waving overhead is more often used to get attention or greet.",
+        "",
+        "Tapping the nose is not this sign."
+      ],
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "WK",
+      "domain": "ASL workplace & deaf culture",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "workplace"
+      ]
+    },
+    {
+      "id": "ASL-WK-003",
+      "question": "How is PLEASE signed in ASL?",
+      "choices": [
+        "A flat open hand rubs in a circle on the chest",
+        "A fist taps the chin twice",
+        "A flat hand moves from the lips forward",
+        "Both hands clap together"
+      ],
+      "answerIndex": 0,
+      "explanation": "PLEASE is signed by rubbing a flat open hand in a circle on the chest.",
+      "hint": "Compare this chest motion with SORRY: the handshape is what tells them apart.",
+      "deepExplanation": "PLEASE uses a flat, open hand moving in a circle on the chest. SORRY uses a similar circular motion on the chest but with a closed fist, so the handshape tells the two apart.",
+      "wrongReasons": [
+        "",
+        "This is not the sign for please.",
+        "Moving a flat hand forward from the lips is thank you.",
+        "Clapping is applause, not please."
+      ],
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "WK",
+      "domain": "ASL workplace & deaf culture",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "workplace"
+      ]
+    },
+    {
+      "id": "ASL-WK-004",
+      "question": "How is SORRY signed in ASL?",
+      "choices": [
+        "A flat open hand rubs a circle on the chest",
+        "A closed fist rubs in a circle on the chest",
+        "An index finger draws on the palm",
+        "Both thumbs point downward"
+      ],
+      "answerIndex": 1,
+      "explanation": "SORRY uses a closed fist (an S handshape) circling on the chest; PLEASE uses an open flat hand for a similar circle.",
+      "hint": "Compare this chest motion with PLEASE: the handshape is what tells them apart.",
+      "deepExplanation": "SORRY is made with the fist of the S handshape rubbing a circle on the chest. PLEASE uses the same location and motion but with a flat open hand, so watch the handshape.",
+      "wrongReasons": [
+        "An open flat hand circling on the chest means please.",
+        "",
+        "This is not the sign for sorry.",
+        "This is not the sign for sorry."
+      ],
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "WK",
+      "domain": "ASL workplace & deaf culture",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "workplace"
+      ]
+    },
+    {
+      "id": "ASL-WK-005",
+      "question": "In ASL, one hand rests palm-up while the other hand, a fist with the thumb up, sits on that palm, and both hands rise together. Which sign is this?",
+      "choices": [
+        "THANK YOU",
+        "STOP",
+        "HELP",
+        "YES"
+      ],
+      "answerIndex": 2,
+      "explanation": "HELP is commonly signed by placing a thumbs-up fist on the flat palm of the other hand and lifting both hands together.",
+      "hint": "One hand supports and lifts the other, like giving a boost.",
+      "deepExplanation": "In HELP, the flat palm acts like a support under the other hand, which is held as a fist with the thumb up. Both hands move upward together, suggesting lifting or supporting someone.",
+      "wrongReasons": [
+        "Thank you moves forward from the lips or chin.",
+        "Stop is a chopping motion of one hand onto the other palm.",
+        "",
+        "Yes is a fist nodding up and down."
+      ],
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "WK",
+      "domain": "ASL workplace & deaf culture",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "workplace"
+      ]
+    },
+    {
+      "id": "ASL-WK-006",
+      "question": "How is YES commonly signed in ASL?",
+      "choices": [
+        "The index and middle fingers close down onto the thumb",
+        "An open hand shakes side to side",
+        "A fist nods up and down at the wrist, like a head nodding",
+        "A fist circles on the chest"
+      ],
+      "answerIndex": 2,
+      "explanation": "YES is signed with an S-handshape fist that bends up and down at the wrist, like a nodding head.",
+      "hint": "Think of a gesture people make to agree.",
+      "deepExplanation": "YES uses a closed fist that nods up and down from the wrist. The motion resembles a person nodding their head to say yes.",
+      "wrongReasons": [
+        "Closing two fingers onto the thumb is no.",
+        "This is not the usual sign for yes.",
+        "",
+        "This is not the usual sign for yes."
+      ],
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "WK",
+      "domain": "ASL workplace & deaf culture",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "workplace"
+      ]
+    },
+    {
+      "id": "ASL-WK-007",
+      "question": "How is NO commonly signed in ASL?",
+      "choices": [
+        "A fist nods up and down",
+        "The index and middle fingers close down onto the thumb",
+        "A flat hand circles on the chest",
+        "Both hands clap"
+      ],
+      "answerIndex": 1,
+      "explanation": "NO is signed by bringing the index and middle fingers down to meet the thumb.",
+      "hint": "Think of a gesture that can look like a mouth snapping shut.",
+      "deepExplanation": "NO uses the index and middle fingers extended with the thumb out; the two fingers then snap down to meet the thumb. It can look a little like a mouth closing.",
+      "wrongReasons": [
+        "A nodding fist means yes.",
+        "",
+        "Circling a flat hand on the chest means please.",
+        "Clapping is applause."
+      ],
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "WK",
+      "domain": "ASL workplace & deaf culture",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "workplace"
+      ]
+    },
+    {
+      "id": "ASL-WK-008",
+      "question": "When talking with a deaf coworker through a sign language interpreter, where should you look while speaking?",
+      "choices": [
+        "Only at the interpreter",
+        "At the deaf person you are talking with",
+        "At your phone",
+        "Away from everyone"
+      ],
+      "answerIndex": 1,
+      "explanation": "Speak directly to the deaf person and keep eye contact with them; the interpreter facilitates but is not the person being addressed.",
+      "hint": "Remember that the interpreter is only helping relay the conversation.",
+      "deepExplanation": "An interpreter relays the conversation, but the deaf person is the one you are communicating with. Face and address them directly, speak at a normal pace, and let the interpreter keep up.",
+      "wrongReasons": [
+        "Addressing only the interpreter can feel excluding.",
+        "",
+        "Looking at a phone shows you are not engaged.",
+        "Avoiding eye contact makes communication harder."
+      ],
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "WK",
+      "domain": "ASL workplace & deaf culture",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "workplace"
+      ]
+    },
+    {
+      "id": "ASL-WK-009",
+      "question": "Which statement about lipreading is accurate?",
+      "choices": [
+        "Lipreading lets most people understand nearly all speech",
+        "Lipreading works equally well in dim light",
+        "Only part of speech is visible on the lips, and many sounds look alike, so lipreading is hard",
+        "Lipreading removes any need for signing, writing, or captions"
+      ],
+      "answerIndex": 2,
+      "explanation": "Many speech sounds look the same on the lips, so lipreading gives only partial information and depends on good visibility.",
+      "hint": "Think about how much of spoken sound can actually be seen.",
+      "deepExplanation": "Sounds such as p, b, and m look very similar on the lips, and much of speech happens inside the mouth. Lipreading is tiring and incomplete, so other supports such as ASL, written notes, gestures, or captions help.",
+      "wrongReasons": [
+        "Lipreading is not fully reliable.",
+        "Lipreading needs good lighting and a clear view.",
+        "",
+        "It does not replace other communication supports."
+      ],
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "WK",
+      "domain": "ASL workplace & deaf culture",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "workplace"
+      ]
+    },
+    {
+      "id": "ASL-WK-010",
+      "question": "How is STOP commonly signed in ASL?",
+      "choices": [
+        "A fist nods up and down",
+        "An index finger points to the ceiling",
+        "The edge of one flat hand chops down onto the palm of the other flat hand",
+        "Both hands wave"
+      ],
+      "answerIndex": 2,
+      "explanation": "STOP is signed by bringing the little-finger edge of one flat hand down onto the palm of the other flat hand.",
+      "hint": "Think of a chopping motion between the two hands.",
+      "deepExplanation": "For STOP, one hand is held flat, palm up. The other flat hand comes down so its edge meets that palm, like a chop.",
+      "wrongReasons": [
+        "A nodding fist means yes.",
+        "Pointing up is not stop.",
+        "",
+        "Waving is not stop."
+      ],
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "WK",
+      "domain": "ASL workplace & deaf culture",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "workplace"
+      ]
+    },
+    {
+      "id": "ASL-WK-011",
+      "question": "A deaf coworker is across a noisy warehouse floor and you need their attention. What is a respectful approach?",
+      "choices": [
+        "Wave within their field of vision, or ask someone closer to tap their shoulder",
+        "Whistle as loudly as possible",
+        "Toss a small object toward them",
+        "Bang on equipment behind them"
+      ],
+      "answerIndex": 0,
+      "explanation": "Visual signals such as waving in the person's line of sight, or asking a nearby person to give a light shoulder tap, are respectful ways to get attention.",
+      "hint": "Think about attention-getting that does not rely on sound, even in a noisy space.",
+      "deepExplanation": "Noise level does not matter to someone who cannot hear it, so sound-based signals are unreliable. Waving where the person can see you, or having a nearby coworker tap their shoulder, gets attention respectfully.",
+      "wrongReasons": [
+        "",
+        "Whistling depends on hearing.",
+        "Throwing objects is disrespectful and unsafe.",
+        "Banging behind someone can startle them and still may not be noticed."
+      ],
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "WK",
+      "domain": "ASL workplace & deaf culture",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "workplace"
+      ]
+    },
+    {
+      "id": "ASL-WK-012",
+      "question": "Which practice best supports clear communication with a deaf coworker during a team huddle?",
+      "choices": [
+        "Speak while facing away so they can read your lips from the side",
+        "Rely only on announcements over the loudspeaker",
+        "Turn off the lights to reduce distractions",
+        "Make sure they can see the signer or interpreter, and share written notes or captions when available"
+      ],
+      "answerIndex": 3,
+      "explanation": "Deaf coworkers need a clear view of the signer or interpreter, and written notes or captions help make sure information is shared.",
+      "hint": "Think about what makes the message visible and accessible.",
+      "deepExplanation": "Visual access matters most. Make sure the deaf coworker can see whoever is signing, keep lighting good, and provide written summaries or captions for details like schedules or safety notices.",
+      "wrongReasons": [
+        "Facing away blocks lipreading and visual cues.",
+        "Loudspeaker announcements are audio only.",
+        "Turning off lights removes visual access.",
+        ""
+      ],
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "WK",
+      "domain": "ASL workplace & deaf culture",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "workplace"
+      ]
+    }
+  ]
+}
