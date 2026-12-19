@@ -41,7 +41,7 @@
     if (!d) return;
     p.heroShardsA2 = Math.max(0, (p.heroShardsA2 || 0) + d);
     GB.banked = rs; save();
-    const el = document.getElementById('gbShardTxt'); if (el) el.textContent = '\u{1F48E} ' + shards() + ' Shards';
+    const el = document.getElementById('gbShardTxt'); if (el) { const nEl = document.getElementById('gbShardNumA11'); if (nEl) nEl.textContent = shards(); else el.textContent = '\u{1F48E} ' + shards(); }
   }
   const addShards = (n) => { const p = P(); if (p) p.heroShardsA2 = (p.heroShardsA2 || 0) + n; };
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -70,13 +70,15 @@
 "#coreExpeditionA4 .expGridA4{padding-bottom:28px}","#gbOverlayA5{position:fixed;inset:0;z-index:70;background:#0b1020;color:#e5e7eb;font-family:inherit;overflow:hidden}",
 "#gbOverlayA5[hidden]{display:none}",
 ".gbWrapA5{position:absolute;inset:0;display:flex;flex-direction:column;max-width:480px;margin:0 auto}",
-".gbTopA5{display:flex;align-items:center;gap:6px;padding:8px 10px 6px;font-weight:800;font-size:13px}",
-".gbTopA5 .pill{background:#172042;border:1px solid #33427a;border-radius:999px;padding:5px 10px;white-space:nowrap}",
-".gbTopA5 .hp{flex:1;position:relative;height:24px;border-radius:999px;background:#2a1530;border:1px solid #7f1d3a;overflow:hidden}",
+".gbTopA5{display:flex;align-items:center;gap:3px;padding:8px 4px 6px;font-weight:800;font-size:11px;overflow:hidden}",
+".gbTopA5>*{flex-shrink:0;white-space:nowrap}",
+".gbTopA5 .gbShardLblA11{font-size:9px;letter-spacing:.2px;opacity:.85;margin-left:2px}",
+".gbTopA5 .pill{background:#172042;border:1px solid #33427a;border-radius:999px;padding:5px 5px;white-space:nowrap;flex-shrink:0;font-size:11px}",
+".gbTopA5 .hp{flex:1 0 56px;min-width:56px;position:relative;height:24px;border-radius:999px;background:#2a1530;border:1px solid #7f1d3a;overflow:hidden}",
 ".gbTopA5 .hp i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#ef4444,#fb7185)}",
 ".gbTopA5 .hp span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px}",
-".gbTopA5 button{min-width:40px;min-height:34px;border-radius:9px;border:1px solid #33427a;background:#172042;color:#e5e7eb;font-weight:800;cursor:pointer}",
-"#gbOverlayA5 .gbTopA5 button.gbHomeA10{min-width:76px;min-height:38px;padding:4px 10px;border-radius:999px;border:2px solid #e5e7eb;background:#1f2a52;color:#fff;font-size:14px;font-weight:900;white-space:nowrap}","#gbCanvasA5{flex:1;width:100%;display:block;touch-action:manipulation}",
+".gbTopA5 button{min-width:30px;min-height:34px;padding:0 4px;border-radius:9px;border:1px solid #33427a;background:#172042;color:#e5e7eb;font-weight:800;cursor:pointer;flex-shrink:0}",
+"#gbOverlayA5 .gbTopA5 button.gbHomeA10{min-width:58px;min-height:36px;padding:3px 5px;font-size:12px;border-radius:999px;border:2px solid #e5e7eb;background:#1f2a52;color:#fff;font-size:14px;font-weight:900;white-space:nowrap}","#gbCanvasA5{flex:1;width:100%;display:block;touch-action:manipulation}",
 ".gbBottomA5{padding:6px 10px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(8,12,26,.92);border-top:1px solid #26325c}",
 ".gbHandA5{display:flex;gap:7px;overflow-x:auto;padding:2px 0 6px;min-height:78px}",
 ".gbCardA5{flex:0 0 92px;min-height:74px;border-radius:11px;border:2px solid #33427a;background:#121a36;color:#e5e7eb;padding:5px 4px;text-align:center;cursor:pointer;font-size:11px;font-weight:800}",
@@ -142,8 +144,8 @@
         '<div class="gbTopA5">' +
           '<button data-gb="exit" class="gbHomeA10" aria-label="Home">\u2190 Home</button>' +
           '<div class="hp"><i id="gbHpFill"></i><span id="gbHpTxt">\u2764 100</span></div>' +
-          '<div class="pill" id="gbDayTxt">Day 1 / 10</div>' +
-          '<div class="pill" id="gbShardTxt" title="Shards (saved)">\u{1F48E} 0 Shards</div>' +
+          '<div class="pill" id="gbDayTxt" title="Day 1 of 10">D1/10</div>' +
+          '<div class="pill" id="gbShardTxt" title="Shards (saved)">\u{1F48E} <span id="gbShardNumA11">0</span><small class="gbShardLblA11">SHARDS</small></div>' +
           '<button data-gb="speed" id="gbSpeedBtn">1x</button>' +
           '<button data-gb="skin" id="gbSkinBtn" title="Notebook / Cyber">\u{1F4D3}</button>' +
         '</div>' +
@@ -182,12 +184,17 @@
     let last = performance.now();
     const tick = (now) => {
       if (!GB) return;
+      try {
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
       if (GB.phase === 'fight') { let n = GB.speed; while (n-- > 0 && GB.phase === 'fight') stepFight(dt); }
       GB.t += dt;
       if (GB.phase === 'fight') { const mm = document.getElementById('gbModalA5'); if (mm && (!mm.hidden || mm.classList.contains('peek')) && !(GB.modal && GB.modal.type === 'end')) hideGridModalA10(true); }
       drawGrid();
-      gbRaf = requestAnimationFrame(tick);
+      } catch (err) {
+        // v5.0.0-alpha.11: one bad frame can never kill the loop (freeze/crash on mobile); log at most 5 times.
+        if (GB) { GB.frameErrsA11 = (GB.frameErrsA11 || 0) + 1; if (GB.frameErrsA11 <= 5) console.error('[GridBattler frame]', err); }
+      }
+      if (GB) gbRaf = requestAnimationFrame(tick);
     };
     gbRaf = requestAnimationFrame(tick);
   }
@@ -227,9 +234,9 @@
     const f = document.getElementById('gbHpFill'), t = document.getElementById('gbHpTxt');
     if (f) f.style.width = Math.max(0, GB.hp / GB.maxHp * 100) + '%';
     if (t) t.textContent = '\u2764 ' + Math.ceil(GB.hp);
-    const d = document.getElementById('gbDayTxt'); if (d) d.textContent = 'Day ' + Math.min(GB.day, DAYS) + ' / ' + DAYS;
+    const d = document.getElementById('gbDayTxt'); if (d) d.textContent = 'D' + Math.min(GB.day, DAYS) + '/' + DAYS; d.title = 'Day ' + Math.min(GB.day, DAYS) + ' of ' + DAYS;
     const s = document.getElementById('gbShardTxt'); bankShards();
-    if (s) { s.textContent = '\u{1F48E} ' + shards() + ' Shards'; s.title = 'Shards (saved)'; }
+    if (s) { const nEl = document.getElementById('gbShardNumA11'); if (nEl) nEl.textContent = shards(); else s.textContent = '\u{1F48E} ' + shards(); s.title = 'Shards (saved)'; }
     const sp = document.getElementById('gbSpeedBtn'); if (sp) sp.textContent = GB.speed + 'x';
     const sk = document.getElementById('gbSkinBtn'); if (sk) sk.textContent = GB.skin === 'cyber' ? '\u{1F4BB}' : '\u{1F4D3}';
     const fb = document.getElementById('gbFightBtn');
@@ -332,6 +339,9 @@
     return { minX: L.x0 + c0 * L.cell + inset, maxX: L.x0 + (c1 + 1) * L.cell - inset, c0, c1 };
   }
 
+  // v5.0.0-alpha.11: spawn gap 1.20s on Day 1, easing down ~0.05s per day to a 0.80s floor (was 0.67s -> 0.40s).
+  function spawnGapA11(day) { return Math.max(0.80, 1.25 - 0.05 * day); }
+
   function spawnEnemy(type) {
     const L = GB.layout;
     // v5.0.0-alpha.7: spawn strictly inside the active (unlocked) grid columns
@@ -340,9 +350,11 @@
     const day = GB.day;
     // v5.0.0-alpha.9: enemy HP scale 0.60 / 0.70 / 0.80 / 0.88 / 0.94 on Days 1-5, old scale from Day 6
     const hpScaleA9 = [1, 0.60, 0.70, 0.80, 0.88, 0.94][day] || 1;
-    const base = { grunt: 70, ranged: 55, reflect: 90, boss: 900 }[type] * (1 + 0.22 * (day - 1)) * hpScaleA9;
+    let base = { grunt: 70, ranged: 55, reflect: 90, boss: 900 }[type] * (1 + 0.22 * (day - 1)) * hpScaleA9;
+    // v5.0.0-alpha.11: Day 5 boss 1591 -> ~748 HP (x0.47), Day 10 boss x0.75 so a normal board can finish it.
+    if (type === 'boss') base *= day <= 5 ? 0.47 : 0.75;
     GB.enemies.push({ type, x, y: L.y0 - 26 - Math.random() * 20, hp: base, maxHp: base, r: type === 'boss' ? 24 : 11,
-      spd: type === 'boss' ? 11 : (type === 'ranged' ? 17 : 21), dmg: (type === 'boss' ? 9 : 5) * (1 + 0.12 * day) * ([1, 0.7, 0.8, 0.85, 0.9, 0.95][day] || 1), atkT: 0.5, reflect: type === 'reflect' });
+      spd: type === 'boss' ? (day <= 5 ? 8 : 10) : (type === 'ranged' ? 17 : 21), /* v5.0.0-alpha.11: slower boss (was 11) */ dmg: (type === 'boss' ? 9 : 5) * (1 + 0.12 * day) * ([1, 0.7, 0.8, 0.85, 0.9, 0.95][day] || 1), atkT: 0.5, reflect: type === 'reflect' });
     if (type === 'reflect' && !GB.reflectSeen) { GB.reflectSeen = true; GB.reflectBanner = 3.2; }
   }
 
@@ -367,7 +379,7 @@
     GB.fightT += dt;
     if (GB.reflectBanner > 0) GB.reflectBanner -= dt;
     GB.spawnT -= dt;
-    if (GB.queue.length && GB.spawnT <= 0) { spawnEnemy(GB.queue.shift()); GB.spawnT = Math.max(0.3, 0.7 - GB.day * 0.03); }
+    if (GB.queue.length && GB.spawnT <= 0) { spawnEnemy(GB.queue.shift()); GB.spawnT = spawnGapA11(GB.day); } // v5.0.0-alpha.11: readable spacing
 
     for (const k in GB.cells) {
       const cl = GB.cells[k];
@@ -481,14 +493,20 @@
       }
       if (e.y >= cy - 16) { // v5.0.0-alpha.10: the ONLY place Castle HP is reduced
         GB.hp = Math.max(0, GB.hp - (e.type === 'boss' ? 30 : (GB.day <= 3 ? 5 : 8))); // v5.0.0-alpha.9: leaks cost 5 on Days 1-3
-        (GB.hpLogA10 = GB.hpLogA10 || []).push({ y: Math.round(e.y), line: Math.round(cy - 16), day: GB.day });
+        { const lg = (GB.hpLogA10 = GB.hpLogA10 || []); if (lg.length < 50) lg.push({ y: Math.round(e.y), line: Math.round(cy - 16), day: GB.day }); } // v5.0.0-alpha.11: capped
         e.hp = 0;
         GB.fx.push({ boom: true, x: e.x, y: cy - 10, t: 0.35, col: '#ef4444' });
       }
     }
 
-    GB.enemies = GB.enemies.filter((e) => e.hp > 0);
-    GB.units = GB.units.filter((u) => u.hp > 0);
+    // v5.0.0-alpha.11: drop NaN/Infinity entities so a bad number can never poison positions or loops
+    const finA11 = (o) => Number.isFinite(o.x) && Number.isFinite(o.y) && Number.isFinite(o.hp);
+    GB.enemies = GB.enemies.filter((e) => e.hp > 0 && finA11(e));
+    GB.units = GB.units.filter((u) => u.hp > 0 && finA11(u));
+    if (GB.shots.length > 300) GB.shots.splice(0, GB.shots.length - 300);
+    if (GB.pops.length > 80) GB.pops.splice(0, GB.pops.length - 80);
+    if (GB.fx.length > 240) GB.fx.splice(0, GB.fx.length - 240);
+    if (!Number.isFinite(GB.hp)) GB.hp = GB.maxHp;
     for (let i = GB.pops.length - 1; i >= 0; i--) { const q = GB.pops[i]; q.t -= dt; q.y -= 26 * dt; if (q.t <= 0) GB.pops.splice(i, 1); }
     for (let i = GB.fx.length - 1; i >= 0; i--) { const q = GB.fx[i]; q.t -= dt; if (!q.boom) { q.x += q.vx * dt; q.y += q.vy * dt; } if (q.t <= 0) GB.fx.splice(i, 1); }
 
