@@ -19,7 +19,7 @@
     { id: 'damage', icon: '\u{1F4A5}', name: 'Damage Rune',  desc: '2\u00D7 unit DMG.' },
     { id: 'units',  icon: '\u{1F465}', name: 'Units Rune',   desc: 'Doubles units in 1 random cell.' },
     { id: 'shards', icon: '\u{1F48E}', name: 'Shards Rune',  desc: '+5 Shards.' },
-    { id: 'bounty', icon: '\u{1F4B0}', name: 'Bounty Deal',  desc: 'Consume shards for +25% DMG per shard.' },
+    { id: 'bounty', icon: '\u{1F4B0}', name: 'Bounty Deal',  desc: 'Spend up to 5 \u{1F48E} Shards (+25% DMG each).' },
   ];
   const RUNE_DAYS = [2, 4, 6, 8];
 
@@ -41,7 +41,7 @@
     if (!d) return;
     p.heroShardsA2 = Math.max(0, (p.heroShardsA2 || 0) + d);
     GB.banked = rs; save();
-    const el = document.getElementById('gbShardTxt'); if (el) el.textContent = '\u{1F48E} ' + shards();
+    const el = document.getElementById('gbShardTxt'); if (el) el.textContent = '\u{1F48E} ' + shards() + ' Shards';
   }
   const addShards = (n) => { const p = P(); if (p) p.heroShardsA2 = (p.heroShardsA2 || 0) + n; };
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -76,7 +76,7 @@
 ".gbTopA5 .hp i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#ef4444,#fb7185)}",
 ".gbTopA5 .hp span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px}",
 ".gbTopA5 button{min-width:40px;min-height:34px;border-radius:9px;border:1px solid #33427a;background:#172042;color:#e5e7eb;font-weight:800;cursor:pointer}",
-"#gbCanvasA5{flex:1;width:100%;display:block;touch-action:manipulation}",
+"#gbOverlayA5 .gbTopA5 button.gbHomeA10{min-width:76px;min-height:38px;padding:4px 10px;border-radius:999px;border:2px solid #e5e7eb;background:#1f2a52;color:#fff;font-size:14px;font-weight:900;white-space:nowrap}","#gbCanvasA5{flex:1;width:100%;display:block;touch-action:manipulation}",
 ".gbBottomA5{padding:6px 10px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(8,12,26,.92);border-top:1px solid #26325c}",
 ".gbHandA5{display:flex;gap:7px;overflow-x:auto;padding:2px 0 6px;min-height:78px}",
 ".gbCardA5{flex:0 0 92px;min-height:74px;border-radius:11px;border:2px solid #33427a;background:#121a36;color:#e5e7eb;padding:5px 4px;text-align:center;cursor:pointer;font-size:11px;font-weight:800}",
@@ -140,10 +140,10 @@
     ov.innerHTML =
       '<div class="gbWrapA5">' +
         '<div class="gbTopA5">' +
-          '<button data-gb="exit" aria-label="Exit">\u2190</button>' +
+          '<button data-gb="exit" class="gbHomeA10" aria-label="Home">\u2190 Home</button>' +
           '<div class="hp"><i id="gbHpFill"></i><span id="gbHpTxt">\u2764 100</span></div>' +
           '<div class="pill" id="gbDayTxt">Day 1 / 10</div>' +
-          '<div class="pill" id="gbShardTxt">\u{1F48E} 0</div>' +
+          '<div class="pill" id="gbShardTxt" title="Shards (saved)">\u{1F48E} 0 Shards</div>' +
           '<button data-gb="speed" id="gbSpeedBtn">1x</button>' +
           '<button data-gb="skin" id="gbSkinBtn" title="Notebook / Cyber">\u{1F4D3}</button>' +
         '</div>' +
@@ -185,12 +185,20 @@
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
       if (GB.phase === 'fight') { let n = GB.speed; while (n-- > 0 && GB.phase === 'fight') stepFight(dt); }
       GB.t += dt;
+      if (GB.phase === 'fight') { const mm = document.getElementById('gbModalA5'); if (mm && (!mm.hidden || mm.classList.contains('peek')) && !(GB.modal && GB.modal.type === 'end')) hideGridModalA10(true); }
       drawGrid();
       gbRaf = requestAnimationFrame(tick);
     };
     gbRaf = requestAnimationFrame(tick);
   }
 
+  // v5.0.0-alpha.10: Home closes Grid-Battler and lands on the Home screen (home_a6), clearing stuck overlays.
+  function goHomeA10() {
+    exitGrid();
+    const pm = document.getElementById('patrolModalA5'); if (pm) pm.hidden = true;
+    try { if (window.__TD && window.__TD.homeA6 && window.__TD.homeA6.render) window.__TD.homeA6.render(); } catch (e) {}
+    // leave the pushed tdGridA5 history entry: popping it would fire game.js's Back handler and could exit the PWA.
+  }
   function exitGrid() {
     bankShards(); // v5.0.0-alpha.9: keep any un-mirrored run Shards when leaving mid-run
     if (gbRaf) cancelAnimationFrame(gbRaf); gbRaf = 0;
@@ -221,7 +229,7 @@
     if (t) t.textContent = '\u2764 ' + Math.ceil(GB.hp);
     const d = document.getElementById('gbDayTxt'); if (d) d.textContent = 'Day ' + Math.min(GB.day, DAYS) + ' / ' + DAYS;
     const s = document.getElementById('gbShardTxt'); bankShards();
-    if (s) { s.textContent = '\u{1F48E} ' + shards(); s.title = 'Shards (saved)'; }
+    if (s) { s.textContent = '\u{1F48E} ' + shards() + ' Shards'; s.title = 'Shards (saved)'; }
     const sp = document.getElementById('gbSpeedBtn'); if (sp) sp.textContent = GB.speed + 'x';
     const sk = document.getElementById('gbSkinBtn'); if (sk) sk.textContent = GB.skin === 'cyber' ? '\u{1F4BB}' : '\u{1F4D3}';
     const fb = document.getElementById('gbFightBtn');
@@ -273,8 +281,15 @@
   }
   function mirrorAdjacent(c, r) { return neighbors(c, r).some(([x, y]) => GB.cells[key(x, y)].card === 'mirror'); }
 
+  // v5.0.0-alpha.10: hard-close the card/rune modal (also clears the Peek ghost state)
+  function hideGridModalA10(clearState) {
+    const m = document.getElementById('gbModalA5');
+    if (m) { m.classList.remove('peek'); m.hidden = true; m.style.display = 'none'; }
+    if (clearState && GB && GB.modal && GB.modal.type !== 'end') GB.modal = null;
+  }
   function startFight() {
     if (!GB || GB.phase !== 'place') return;
+    hideGridModalA10(true);
     GB.phase = 'fight'; GB.sellMode = false; GB.sel = -1; GB.fightT = 0; GB.spawnT = 0.3;
     GB.units = []; GB.enemies = []; GB.shots = []; GB.pops = []; GB.fx = [];
     for (const k in GB.cells) { const cl = GB.cells[k]; cl.atkBonus = cl.card && cl.card !== 'smith' ? smithBonusFor(cl.c, cl.r) : 0; cl.beam = null; }
@@ -335,7 +350,10 @@
 
   function hitEnemy(e, dmg, col, fromProjectile) {
     if (e.hp <= 0) return;
-    if (e.reflect && fromProjectile) { const back = dmg * 0.3; dmg *= 0.7; GB.hp = Math.max(0, GB.hp - back * 0.25); }
+    // v5.0.0-alpha.10: Reflect enemies used to subtract reflected damage straight from the Castle HP (GB.hp),
+    // wherever they were. Now a Reflect enemy only shrugs off 30% of projectile damage (spark fx only); the Castle
+    // loses HP ONLY when an enemy physically reaches the Castle line (leak check in stepFight).
+    if (e.reflect && fromProjectile) { dmg *= 0.7; GB.fx.push({ x: e.x, y: e.y, vx: 0, vy: 0, t: 0.18, col: '#67e8f9' }); }
     e.hp -= dmg; e.hitT = 0.12;
     pop(e.x + (Math.random() - 0.5) * 10, e.y - e.r - 4, String(Math.round(dmg)), col || '#fff', dmg >= 14 || e.type === 'boss' && dmg >= 10);
     if (e.hp <= 0) {
@@ -461,8 +479,9 @@
           e.x += (want - e.x) * Math.min(1, dt * 0.6);
         }
       }
-      if (e.y >= cy - 16) {
+      if (e.y >= cy - 16) { // v5.0.0-alpha.10: the ONLY place Castle HP is reduced
         GB.hp = Math.max(0, GB.hp - (e.type === 'boss' ? 30 : (GB.day <= 3 ? 5 : 8))); // v5.0.0-alpha.9: leaks cost 5 on Days 1-3
+        (GB.hpLogA10 = GB.hpLogA10 || []).push({ y: Math.round(e.y), line: Math.round(cy - 16), day: GB.day });
         e.hp = 0;
         GB.fx.push({ boom: true, x: e.x, y: cy - 10, t: 0.35, col: '#ef4444' });
       }
@@ -500,8 +519,10 @@
 
   function renderGridModal() {
     const m = document.getElementById('gbModalA5'); if (!m || !GB) return;
-    if (!GB.modal) { m.hidden = true; m.classList.remove('peek'); return; }
-    m.hidden = false;
+    if (!GB.modal) { m.hidden = true; m.style.display = 'none'; m.classList.remove('peek'); return; }
+    // v5.0.0-alpha.10: never show a card/rune draft while combat is running
+    if (GB.phase === 'fight' && GB.modal.type !== 'end') { GB.modal = null; m.hidden = true; m.style.display = 'none'; m.classList.remove('peek'); return; }
+    m.hidden = false; m.style.display = '';
     const mo = GB.modal;
     if (mo.type === 'end') {
       m.classList.remove('peek');
@@ -540,7 +561,7 @@
       const occ = Object.values(GB.cells).filter((c) => c.card === 'warriors' || c.card === 'archers');
       if (occ.length) rnd(occ).dbl = 2;
     } else if (rn.id === 'shards') { GB.runShards += 5; bankShards(); }
-    else if (rn.id === 'bounty') { const n = Math.min(4, GB.runShards); GB.dmgMul *= 1 + 0.25 * n; GB.runShards -= n; bankShards(); }
+    else if (rn.id === 'bounty') { const n = Math.max(0, Math.min(5, Math.floor(GB.runShards), Math.floor(shards()))); /* v5.0.0-alpha.10: cap 5 */ GB.dmgMul *= 1 + 0.25 * n; GB.runShards -= n; bankShards(); }
   }
 
   function expandGrid(n) {
@@ -685,8 +706,8 @@
     const pick = t.closest('[data-gb-pick]');
     if (pick && GB.modal && (GB.modal.type === 'card' || GB.modal.type === 'rune')) {
       const i = +pick.dataset.gbPick, mo = GB.modal;
-      if (mo.type === 'card') { GB.hand.push(mo.opts[i]); GB.modal = null; afterCardPick(); }
-      else { applyRune(mo.opts[i]); GB.modal = null; renderGridModal(); GB.phase = 'place'; hint('Day ' + GB.day + ' \u00B7 ' + mo.opts[i].name + ' applied!'); renderHand(); }
+      if (mo.type === 'card') { GB.hand.push(mo.opts[i]); GB.modal = null; const mm = document.getElementById('gbModalA5'); if (mm) mm.classList.remove('peek'); afterCardPick(); }
+      else { applyRune(mo.opts[i]); GB.modal = null; hideGridModalA10(false); renderGridModal(); GB.phase = 'place'; hint('Day ' + GB.day + ' \u00B7 ' + mo.opts[i].name + ' applied!'); renderHand(); }
       return;
     }
     const b = t.closest('[data-gb]');
@@ -696,7 +717,7 @@
     else if (a === 'sell') { if (GB.phase === 'place') { GB.sellMode = !GB.sellMode; GB.sel = -1; hint(GB.sellMode ? 'Sell mode: tap a placed card to sell it for shards.' : 'Tap a card, then tap a grid cell.'); renderHand(); } }
     else if (a === 'speed') { GB.speed = GB.speed === 1 ? 2 : 1; updateHud(); }
     else if (a === 'skin') { GB.skin = GB.skin === 'cyber' ? 'notebook' : 'cyber'; updateHud(); }
-    else if (a === 'exit' || a === 'close') exitGrid();
+    else if (a === 'exit' || a === 'close') goHomeA10();
     else if (a === 'again') { const sk = GB.skin; startGrid({ skin: sk }); }
     else if (a === 'peek') { const m = document.getElementById('gbModalA5'); m.classList.toggle('peek'); b.textContent = m.classList.contains('peek') ? '\u{1F441} Show' : '\u{1F441} Peek'; }
     else if (a === 'reroll' && GB.modal) {
@@ -843,7 +864,7 @@
       state: () => GB ? { day: GB.day, phase: GB.phase, hp: GB.hp, shards: GB.runShards, unlocked: unlockedCount(), hand: GB.hand.slice(), speed: GB.speed, skin: GB.skin,
         units: GB.units.length, enemies: GB.enemies.length, queued: GB.queue.length, modal: GB.modal ? GB.modal.type : null, modalOpts: GB.modal && GB.modal.opts ? GB.modal.opts.map((o) => o.id || o) : null,
         cells: Object.values(GB.cells).filter((c) => c.card).map((c) => ({ c: c.c, r: c.r, card: c.card, stars: c.stars, atkBonus: +c.atkBonus.toFixed(2) })), dmgMul: GB.dmgMul, won: GB.won,
-        modalOpen: !document.getElementById('gbModalA5').hidden } : null,
+        modalOpen: !document.getElementById('gbModalA5').hidden, hpLog: (GB.hpLogA10 || []).slice(), enemyTypes: GB.enemies.map((e) => e.type), queued: GB.queue.length } : null,
       place: (handIdx, c, r) => { if (!GB) return false; GB.sel = handIdx; const p = cellCenter(c, r), rect = GB.canvas.getBoundingClientRect(); onGridTap({ clientX: rect.left + p.x * rect.width / GB.W, clientY: rect.top + p.y * rect.height / GB.H }); return true; },
       setHand: (ids) => { if (GB) { GB.hand = ids.slice(); renderHand(); } },
       fight: () => startFight(),
