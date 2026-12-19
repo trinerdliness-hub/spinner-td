@@ -2128,7 +2128,9 @@
       if (Math.random() < 0.5) {
         e.catKind = 'bonus'; e.hp *= 0.6; e.maxHp = Math.max(e.hp, e.maxHp * 0.6);
         CD.bw = Math.min(999, CD.bw + 5);
-        addPop(e.x, e.y - e.r - 16, 'MEOW +SHARD', '#fde047');
+        // v5.0.0-alpha.9: MEOW +SHARD now really awards 1 Shard (was +5 BW only)
+        { const Pc = getP(); if (Pc) { Pc.heroShardsA2 = (Pc.heroShardsA2 || 0) + 1; saveP(); } }
+        addPop(e.x, e.y - e.r - 16, 'MEOW +1 \u{1F48E} SHARD', '#fde047');
       } else {
         e.catKind = 'spicy'; e.spd *= 1.7;
         addPop(e.x, e.y - e.r - 16, 'SPICY CAT!', '#fb7185');

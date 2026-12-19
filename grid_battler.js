@@ -31,6 +31,18 @@
     p.xp = (p.xp || 0) + n; p.totalXp = (p.totalXp || 0) + n;
   };
   const shards = () => { const p = P(); return p ? (p.heroShardsA2 || 0) : 0; };
+  // v5.0.0-alpha.9: run shards are REAL Shards (P.heroShardsA2). Every change to GB.runShards is mirrored into the
+  // saved Shard pool immediately (GB.banked = amount of this run already credited), so the HUD, the end screen and home agree.
+  function bankShards() {
+    if (!GB) return;
+    const p = P(); if (!p) return;
+    const rs = Math.max(0, Math.floor(GB.runShards));
+    const d = rs - (GB.banked || 0);
+    if (!d) return;
+    p.heroShardsA2 = Math.max(0, (p.heroShardsA2 || 0) + d);
+    GB.banked = rs; save();
+    const el = document.getElementById('gbShardTxt'); if (el) el.textContent = '\u{1F48E} ' + shards();
+  }
   const addShards = (n) => { const p = P(); if (p) p.heroShardsA2 = (p.heroShardsA2 || 0) + n; };
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const stars = (n) => '\u2605'.repeat(Math.max(1, Math.min(3, n)));
@@ -147,12 +159,22 @@
     const canvas = ov.querySelector('#gbCanvasA5');
     GB = {
       ov, canvas, ctx: canvas.getContext('2d'), cells: newGrid(), day: 1, phase: 'place', hp: 100, maxHp: 100,
-      runShards: 3, speed: 1, skin: (opts && opts.skin) || 'notebook', hand: [], sel: -1, sellMode: false, selCell: null,
+      runShards: 3, banked: 0, speed: 1, skin: (opts && opts.skin) || 'notebook', hand: [], sel: -1, sellMode: false, selCell: null,
       units: [], enemies: [], shots: [], pops: [], fx: [], queue: [], spawnT: 0, t: 0, fightT: 0,
       dmgMul: 1, spawnMul: 1, reflectSeen: false, reflectBanner: 0, modal: null, won: false, kills: 0,
       W: 390, H: 600, layout: null,
     };
+    // v5.0.0-alpha.9: starting hand always has at least 2 fighting cards (units/towers), never 3 buffs.
     GB.hand = shuffle(CARD_IDS).slice(0, 3);
+    const fighters = ['warriors', 'archers', 'cannon', 'laser'];
+    let guard = 0;
+    while (GB.hand.filter((id) => fighters.includes(id)).length < 2 && guard++ < 20) {
+      const bi = GB.hand.findIndex((id) => !fighters.includes(id));
+      const pool = fighters.filter((id) => !GB.hand.includes(id));
+      if (bi < 0 || !pool.length) break;
+      GB.hand[bi] = rnd(pool);
+    }
+    bankShards(); // credit the 3 starting Shards
     resizeGrid();
     canvas.addEventListener('pointerdown', onGridTap);
     renderHand(); updateHud();
@@ -170,6 +192,7 @@
   }
 
   function exitGrid() {
+    bankShards(); // v5.0.0-alpha.9: keep any un-mirrored run Shards when leaving mid-run
     if (gbRaf) cancelAnimationFrame(gbRaf); gbRaf = 0;
     const ov = document.getElementById('gbOverlayA5'); if (ov) ov.remove();
     GB = null;
@@ -197,7 +220,8 @@
     if (f) f.style.width = Math.max(0, GB.hp / GB.maxHp * 100) + '%';
     if (t) t.textContent = '\u2764 ' + Math.ceil(GB.hp);
     const d = document.getElementById('gbDayTxt'); if (d) d.textContent = 'Day ' + Math.min(GB.day, DAYS) + ' / ' + DAYS;
-    const s = document.getElementById('gbShardTxt'); if (s) s.textContent = '\u{1F48E} ' + GB.runShards;
+    const s = document.getElementById('gbShardTxt'); bankShards();
+    if (s) { s.textContent = '\u{1F48E} ' + shards(); s.title = 'Shards (saved)'; }
     const sp = document.getElementById('gbSpeedBtn'); if (sp) sp.textContent = GB.speed + 'x';
     const sk = document.getElementById('gbSkinBtn'); if (sk) sk.textContent = GB.skin === 'cyber' ? '\u{1F4BB}' : '\u{1F4D3}';
     const fb = document.getElementById('gbFightBtn');
@@ -227,7 +251,7 @@
     const cell = GB.cells[key(c, r)];
     if (!cell.unlocked) { hint('Locked cell. Pick an Expand Rune to unlock more cells!'); return; }
     if (GB.sellMode) {
-      if (cell.card) { GB.runShards += cell.stars; cell.card = null; cell.stars = 0; cell.dbl = 1; hint('Sold for shards.'); }
+      if (cell.card) { GB.runShards += cell.stars; bankShards(); cell.card = null; cell.stars = 0; cell.dbl = 1; hint('Sold for shards.'); }
       GB.selCell = null; renderHand(); return;
     }
     GB.selCell = key(c, r);
@@ -269,11 +293,13 @@
     }
     for (const k in GB.cells) GB.cells[k].fireT = 0.6;
     GB.queue = [];
-    const day = GB.day, cnt = 5 + day * 2;
+    const day = GB.day;
+      // v5.0.0-alpha.9: smaller early waves (Day 1: 4, Day 2: 6, Day 3: 7, Day 4: 9, Day 5: 10), ramping to the old count by Day 8+
+      const cnt = day <= 5 ? [0, 4, 6, 7, 9, 10][day] : (day < 8 ? 4 + day * 2 : 5 + day * 2);
     for (let i = 0; i < cnt; i++) {
       let type = 'grunt';
       if (day >= 2 && i % 3 === 2) type = 'ranged';
-      if (day >= 3 && i % 4 === 3) type = 'reflect';
+      if (day >= 4 && i % 4 === 3) type = 'reflect'; // v5.0.0-alpha.9: reflect enemies start Day 4
       GB.queue.push(type);
     }
     if (day === 5 || day === 10) GB.queue.push('boss');
@@ -297,9 +323,11 @@
     const B = activeBoundsA7();
     const x = B.minX + Math.random() * Math.max(1, B.maxX - B.minX);
     const day = GB.day;
-    const base = { grunt: 70, ranged: 55, reflect: 90, boss: 900 }[type] * (1 + 0.22 * (day - 1));
+    // v5.0.0-alpha.9: enemy HP scale 0.60 / 0.70 / 0.80 / 0.88 / 0.94 on Days 1-5, old scale from Day 6
+    const hpScaleA9 = [1, 0.60, 0.70, 0.80, 0.88, 0.94][day] || 1;
+    const base = { grunt: 70, ranged: 55, reflect: 90, boss: 900 }[type] * (1 + 0.22 * (day - 1)) * hpScaleA9;
     GB.enemies.push({ type, x, y: L.y0 - 26 - Math.random() * 20, hp: base, maxHp: base, r: type === 'boss' ? 24 : 11,
-      spd: type === 'boss' ? 11 : (type === 'ranged' ? 17 : 21), dmg: (type === 'boss' ? 9 : 5) * (1 + 0.12 * day), atkT: 0.5, reflect: type === 'reflect' });
+      spd: type === 'boss' ? 11 : (type === 'ranged' ? 17 : 21), dmg: (type === 'boss' ? 9 : 5) * (1 + 0.12 * day) * ([1, 0.7, 0.8, 0.85, 0.9, 0.95][day] || 1), atkT: 0.5, reflect: type === 'reflect' });
     if (type === 'reflect' && !GB.reflectSeen) { GB.reflectSeen = true; GB.reflectBanner = 3.2; }
   }
 
@@ -311,7 +339,7 @@
     e.hp -= dmg; e.hitT = 0.12;
     pop(e.x + (Math.random() - 0.5) * 10, e.y - e.r - 4, String(Math.round(dmg)), col || '#fff', dmg >= 14 || e.type === 'boss' && dmg >= 10);
     if (e.hp <= 0) {
-      GB.kills++; GB.runShards += e.type === 'boss' ? 3 : (Math.random() < 0.25 ? 1 : 0);
+      GB.kills++; GB.runShards += e.type === 'boss' ? 3 : (Math.random() < 0.25 ? 1 : 0); bankShards();
       for (let i = 0; i < 8; i++) GB.fx.push({ x: e.x, y: e.y, vx: (Math.random() - 0.5) * 120, vy: (Math.random() - 0.5) * 120, t: 0.45, col: e.reflect ? '#67e8f9' : '#f87171' });
     }
   }
@@ -434,7 +462,7 @@
         }
       }
       if (e.y >= cy - 16) {
-        GB.hp = Math.max(0, GB.hp - (e.type === 'boss' ? 30 : 8));
+        GB.hp = Math.max(0, GB.hp - (e.type === 'boss' ? 30 : (GB.day <= 3 ? 5 : 8))); // v5.0.0-alpha.9: leaks cost 5 on Days 1-3
         e.hp = 0;
         GB.fx.push({ boom: true, x: e.x, y: cy - 10, t: 0.35, col: '#ef4444' });
       }
@@ -451,7 +479,7 @@
   }
 
   function waveCleared() {
-    GB.runShards += 2;
+    GB.runShards += 2; bankShards();
     if (GB.day >= DAYS) { endGridRun(true); return; }
     GB.day += 1;
     GB.phase = 'draft';
@@ -511,8 +539,8 @@
     else if (rn.id === 'units') {
       const occ = Object.values(GB.cells).filter((c) => c.card === 'warriors' || c.card === 'archers');
       if (occ.length) rnd(occ).dbl = 2;
-    } else if (rn.id === 'shards') GB.runShards += 5;
-    else if (rn.id === 'bounty') { const n = Math.min(4, GB.runShards); GB.dmgMul *= 1 + 0.25 * n; GB.runShards -= n; }
+    } else if (rn.id === 'shards') { GB.runShards += 5; bankShards(); }
+    else if (rn.id === 'bounty') { const n = Math.min(4, GB.runShards); GB.dmgMul *= 1 + 0.25 * n; GB.runShards -= n; bankShards(); }
   }
 
   function expandGrid(n) {
@@ -532,8 +560,10 @@
   function endGridRun(won) {
     GB.phase = 'end'; GB.won = won;
     const reached = won ? DAYS : GB.day;
-    const rw = { shards: GB.runShards + (won ? 6 : 1), xp: (won ? 80 : 20) + reached * 6 };
-    addShards(rw.shards); gainXp(rw.xp);
+    bankShards();
+    const bonusEnd = won ? 6 : 1;
+    const rw = { shards: Math.max(0, Math.floor(GB.runShards)) + bonusEnd, xp: (won ? 80 : 20) + reached * 6 };
+    addShards(bonusEnd); gainXp(rw.xp);
     const p = P();
     if (p) p.gridBestStage = Math.max(p.gridBestStage || 0, won ? DAYS : Math.max(0, GB.day - 1));
     save();
