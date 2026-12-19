@@ -5,7 +5,7 @@
 (function () {
 // ============================================================ constants & data
 const SAVE_VER = 4, COLS = 9, ROWS = 12, STEP = 1 / 60, DAY_MS = 86400000;
-const APP_VERSION = '5.0.0-alpha.3', BACKUP_SLOTS = 5, BACKUP_MIN_GAP = 10 * 60000;
+const APP_VERSION = '5.0.0-alpha.4', BACKUP_SLOTS = 5, BACKUP_MIN_GAP = 10 * 60000;
 const SRS_DAYS = [1, 3, 7, 14], MASTER_DAYS = 30;
 const DPR = Math.min(2, window.devicePixelRatio || 1);
 const CHARGE_CAP = 20, CHARGE_MAX_T = 5, OD_BASE = 5;
@@ -229,6 +229,14 @@ function migrateProfile(o) {
   if (p.settings.testMode === undefined) p.settings.testMode = false;
   p.storyCleared = Object.assign({}, (o && o.storyCleared) || {});
   p.storyArcs = JSON.parse(JSON.stringify((o && o.storyArcs) || {}));
+  if (o && o.coreLoadouts) p.coreLoadouts = JSON.parse(JSON.stringify(o.coreLoadouts));
+  if (o && o.coreCardsOwned) p.coreCardsOwned = Object.assign({}, o.coreCardsOwned);
+  if (o && typeof o.coreRow2Unlocked === 'boolean') p.coreRow2Unlocked = o.coreRow2Unlocked;
+  if (o && o.coreStage) p.coreStage = Object.assign({}, o.coreStage);
+  if (o && o.coreModules) p.coreModules = JSON.parse(JSON.stringify(o.coreModules));
+  if (o && Array.isArray(o.coreChips)) p.coreChips = JSON.parse(JSON.stringify(o.coreChips));
+  if (o && o.corePity) p.corePity = Object.assign({}, o.corePity);
+  if (o && typeof o.coreStudyKeys === 'number') p.coreStudyKeys = o.coreStudyKeys;
   for (const k in p.storyCleared) { if (p.storyCleared[k] && (!p.storyArcs[k] || !p.storyArcs[k][1])) { p.storyArcs[k] = p.storyArcs[k] || {}; p.storyArcs[k][1] = { clears: 1, stars: 1 }; } }
   if (o && o.selectedTheme && !THEME_BY_ID[o.selectedTheme]) p.selectedTheme = THEMES[0].id;
   if (p.settings && p.settings.theme && p.settings.theme !== 'auto' && !THEME_BY_ID[p.settings.theme]) p.settings.theme = 'auto';
@@ -659,7 +667,7 @@ function startMission(m, snap, side) {
     charge: 0, od: 0, odMul: 0, odTotal: 1, failoverUsed: false, reviveUsed: false, studyUsed: false,
     kills: 0, shake: 0, flash: 0, sel: null, selTower: null, armed: null, path: setupPath(m), dirtyUi: true, spinV: 0.6, spinA: 0, fpsT: 0, fpsN: 0, fps: 0,
     buffs: {}, enemyBuffs: {}, tier: { basic: 0, fast: 0, heavy: 0, ghost: 0, sapper: 0 }, selType: 'basic', aiCd: 0, aiPlan: [], aiIdx: 0, deployed: 0, spawnedN: 0,
-    recentDead: [], towersKilled: 0, armorStripped: false, baseDmg: 0 };
+    recentDead: [], towersKilled: 0, armorStripped: false, baseDmg: 0, towerDmg2d: {} };
   if (sigHero500) { G.storyHero = sigHero500; G.storyTwistShown = false; }
   if (snap) {
     G.wave = snap.wave; G.coins = snap.coins; G.lives = snap.lives; G.startLives = snap.startLives; G.livesLost = snap.livesLost;
@@ -669,7 +677,8 @@ function startMission(m, snap, side) {
   } else if (atk) { buildAiDefense(); }
   startMissionV4(snap);
   applyThemeChrome();
-  screenEl.hidden = true; closeModal();
+  screenEl.hidden = true;
+  if (window.__TD && __TD.core && __TD.core.syncNav) __TD.core.syncNav('play'); closeModal();
   layout(); bakeBg(); takeSnapshot(); saveNow();
   updateBanner(); rebuildActions(); updateHud(true); refreshAutoOdBtn();
   toast(String(m.id).startsWith('sig_') ? m.name.split(':')[0] + (m.storyStageA3 ? ' · Stage ' + m.storyStageA3 : '') + (atk ? ' · Attack' : ' · Defend') : m.name + (atk ? ' · Attack' : ''), '#9fe6ff');
@@ -849,6 +858,7 @@ function floatText(x, y, s, color) {
 }
 
 // ---------- combat
+let dmgCredit2d = null;
 function hurt(e, dmg, pierce, dtype) {
   if (!e.active) return;
   dmg = bossDamageFilter(e, dmg, dtype || 'kinetic');
@@ -856,6 +866,7 @@ function hurt(e, dmg, pierce, dtype) {
   const armor = G.armorStripped && !G.atk ? 0 : e.armor;
   let d = pierce ? dmg : Math.max(dmg * 0.25, dmg - armor);
   if (e.marked > 0 && G.od > 0) d *= 1 + e.marked;
+  if (G && dmgCredit2d) { G.towerDmg2d = G.towerDmg2d || {}; const dealt2d = Math.max(0, Math.min(d, e.hp)); G.towerDmg2d[dmgCredit2d] = (G.towerDmg2d[dmgCredit2d] || 0) + dealt2d; }
   e.hp -= d; if (!pierce) e.hitT = 0.07;
   if (e.boss && !G.atk && e.maxHp > 0) {
     const bucket = Math.max(0, Math.ceil((Math.max(0, e.hp) / e.maxHp) * 10));
@@ -988,7 +999,7 @@ function update(dt) {
     if (bt) {
       bt.hp -= e.atk * dt;
       if (bt.branch === 'thorns') { hurt(e, e.atk * dt * BRANCH_BY_ID.thorns.reflect * dmgMul(), true, 'kinetic'); if (!e.active) continue; }
-      hurt(e, UNITS.tank.dps[bt.tier] * dmgMul() * (G.atk ? 0.85 : 1) * dt, true, 'kinetic');
+      dmgCredit2d = 'tank'; hurt(e, UNITS.tank.dps[bt.tier] * dmgMul() * (G.atk ? 0.85 : 1) * dt, true, 'kinetic'); dmgCredit2d = null;
       if (bt.hp <= 0 && bt.dead <= 0) tankDown(bt);
       continue;
     }
@@ -1013,7 +1024,7 @@ function update(dt) {
       const tgt = s.target, ok = tgt.active && tgt.uid === s.tuid;
       if (ok) { s.tx = tgt.x; s.ty = tgt.y; }
       const dx = s.tx - s.x, dy = s.ty - s.y, d = Math.hypot(dx, dy), stp = s.speed * dt;
-      if (d <= stp + 0.12) { s.active = false; if (ok) { const rr = s.src ? d20Attack(s.src, enemyArmor(tgt), tgt.x, tgt.y, tgt.boss) : { hit: true, mul: 1 }; if (!rr.hit) d20MissFx(tgt.x, tgt.y); else { hurt(tgt, s.dmg * (rr.mul || 1), !!s.pierce, s.dtype); d20Apply(tgt, rr); } sparks(s.tx, s.ty, s.color, 3); if (FXQ.high) sparkLine(s.x, s.y, s.tx, s.ty, s.color); } }
+      if (d <= stp + 0.12) { s.active = false; if (ok) { const rr = s.src ? d20Attack(s.src, enemyArmor(tgt), tgt.x, tgt.y, tgt.boss) : { hit: true, mul: 1 }; if (!rr.hit) d20MissFx(tgt.x, tgt.y); else { dmgCredit2d = s.src ? s.src.type : null; hurt(tgt, s.dmg * (rr.mul || 1), !!s.pierce, s.dtype); dmgCredit2d = null; d20Apply(tgt, rr); } sparks(s.tx, s.ty, s.color, 3); if (FXQ.high) sparkLine(s.x, s.y, s.tx, s.ty, s.color); } }
       else { s.x += dx / d * stp; s.y += dy / d * stp; }
     } else {
       s.t += dt;
@@ -1023,7 +1034,7 @@ function update(dt) {
         const pt = s.target && s.target.active && s.target.uid === s.tuid ? s.target : null;
         const rs = s.src ? d20Attack(s.src, pt ? enemyArmor(pt) : 2, s.tx, s.ty, !!(pt && pt.boss)) : { hit: true, mul: 1 };
         if (!rs.hit) d20MissFx(s.tx, s.ty);
-        else for (let j = 0; j < enemies.length; j++) { const e = enemies[j]; if (!e.active) continue; const dx = e.x - s.tx, dy = e.y - s.ty; if (dx * dx + dy * dy <= r2) { hurt(e, s.dmg * (rs.mul || 1), !!s.pierce, s.dtype || 'fire'); d20Apply(e, rs); } }
+        else for (let j = 0; j < enemies.length; j++) { const e = enemies[j]; if (!e.active) continue; const dx = e.x - s.tx, dy = e.y - s.ty; if (dx * dx + dy * dy <= r2) { dmgCredit2d = s.src ? s.src.type : null; hurt(e, s.dmg * (rs.mul || 1), !!s.pierce, s.dtype || 'fire'); dmgCredit2d = null; d20Apply(e, rs); } }
         ring(s.tx, s.ty, s.radius, s.color); sparks(s.tx, s.ty, s.color, 8);
       }
     }
@@ -1055,7 +1066,7 @@ function updTower(t, dt) {
   if (t.type === 'tank') { if (t.locked > 0) t.locked -= dt; if (t.dead > 0) { t.dead -= dt; if (t.dead <= 0) { t.dead = 0; t.destroyed = false; t.hp = t.maxHp; t.pop = 0.3; ring(t.x, t.y, 0.7, uSkin('tank').color); } } return; }
   if (t.destroyed) { t.dead -= dt; if (t.dead <= 0) { t.destroyed = false; t.dead = 0; t.hp = t.maxHp; t.pop = 0.3; ring(t.x, t.y, 0.7, '#ffffff'); } return; }
   if (t.locked > 0) { t.locked -= dt; return; }
-  t.cd -= dt * rateMul();
+  t.cd -= dt * rateMul() * (serverLinked2d(t) ? 1.15 : 1);
   if (t.cd > 0) return;
   const u = UNITS[t.type], range = u.range[t.tier] * rangeMul();
   if (t.type === 'slow') {
@@ -1383,6 +1394,7 @@ function render() {
     else if (!t && G.armed && G.armed !== 'tank') { const ru = UNITS[G.armed] || V4_UNITS[G.armed]; rng = (ru && ru.range ? ru.range[0] : 0.9) * rangeMul(); col = uSkin(G.armed).color; }
     if (rng) { ctx.beginPath(); ctx.arc((c + 0.5) * T, (r + 0.5) * T, rng * T, 0, 7); ctx.fillStyle = 'rgba(255,255,255,.05)'; ctx.fill(); ctx.strokeStyle = col; ctx.globalAlpha = 0.6; ctx.setLineDash([5, 5]); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1; }
   }
+  drawServerLinks2d(T);
   // towers
   const odOn = G.od > 0;
   for (let k = 0; k < G.towers.length; k++) {
@@ -1962,6 +1974,50 @@ function cardResultHtml(r) {
 function paintHeroCanvases(root) {
   (root || document).querySelectorAll('canvas[data-hero]').forEach((c) => { const x = c.getContext('2d'); const sz = c.width / DPR; x.setTransform(DPR, 0, 0, DPR, 0, 0); drawHeroArt(x, sz, HERO_BY_ID[c.dataset.hero], c.dataset.locked === '1'); });
 }
+
+// ---- v5.0.0-alpha.4 shared rule: 2D Adjacent Server Link ----
+function serverLinks2d() {
+  if (!G || G.atk) return [];
+  const ts = G.towers.filter((t) => !(t.dead > 0) && !t.destroyed);
+  const links = [];
+  for (let i = 0; i < ts.length; i++) for (let j = i + 1; j < ts.length; j++) {
+    const a = ts[i], b = ts[j];
+    const dc = Math.abs(a.c - b.c), dr = Math.abs(a.r - b.r);
+    if (dc <= 1 && dr <= 1 && dc + dr > 0) links.push([a, b]);
+  }
+  return links;
+}
+function serverLinked2d(t) {
+  if (!G || G.atk || !t || t.type === 'tank') return false;
+  return G.towers.some((o) => o !== t && !(o.dead > 0) && !o.destroyed && Math.abs(o.c - t.c) <= 1 && Math.abs(o.r - t.r) <= 1);
+}
+function drawServerLinks2d(T) {
+  const links = serverLinks2d();
+  if (!links.length) return;
+  ctx.save(); ctx.lineCap = 'round';
+  for (const [a, b] of links) {
+    const g = ctx.createLinearGradient(a.x * T, a.y * T, b.x * T, b.y * T);
+    g.addColorStop(0, '#22d3ee'); g.addColorStop(1, '#34d399');
+    ctx.strokeStyle = 'rgba(34,211,238,0.28)'; ctx.lineWidth = Math.max(6, T * 0.2);
+    ctx.beginPath(); ctx.moveTo(a.x * T, a.y * T); ctx.lineTo(b.x * T, b.y * T); ctx.stroke();
+    ctx.strokeStyle = g; ctx.lineWidth = Math.max(2.5, T * 0.08);
+    ctx.setLineDash([T * 0.22, T * 0.16]); ctx.lineDashOffset = -(G.t || 0) * T * 1.2;
+    ctx.beginPath(); ctx.moveTo(a.x * T, a.y * T); ctx.lineTo(b.x * T, b.y * T); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  ctx.restore();
+}
+function fmtDmg2d(n) { n = Math.round(n || 0); return n >= 1000 ? (n / 1000).toFixed(1) + 'K' : String(n); }
+function dmgTable2dHtml() {
+  const dmg = (G && G.towerDmg2d) || {};
+  const secs = Math.max(1, (G && G.t) || 1);
+  const rows = Object.keys(dmg).map((k) => ({ k, dmg: dmg[k] })).sort((a, b) => b.dmg - a.dmg);
+  const links = serverLinks2d().length;
+  const body = rows.length ? rows.map((r) => '<div class="r"><span>' + esc(uName(r.k)) + '</span><span>' + fmtDmg2d(r.dmg) + '</span><span>' + fmtDmg2d(r.dmg / secs) + '/s</span></div>').join('')
+    : '<div class="muted" style="font-size:12px">No tower damage recorded this run.</div>';
+  return '<div class="dmg2dA4" id="dmgTable2dA4"><div class="h"><span>TOWER DMG · ' + Math.round(secs) + 's</span><span>DMG</span><span>DPS</span></div>' + body +
+    '<div class="note">\u{1F5A5} Server Links: ' + links + (links ? ' · +15% fire rate on linked towers' : '') + '</div></div>';
+}
 function showResults() {
   const m = G.m, list = TH.missions, nx = list[list.indexOf(m) + 1], atk = R.atk;
   const st = (n) => '<div class="big-stars">' + [0, 1, 2].map((i) => i < n ? '\u2605' : '<span class="off">\u2605</span>').join('') + '</div>';
@@ -1971,12 +2027,23 @@ function showResults() {
     '<div class="kv"><span>Mission XP' + (R.first ? ' (first clear +50%)' : '') + (setXpBonus() ? ' (+' + setXpBonus() + '% sets)' : '') + '</span><b>+' + R.xp + '</b></div>' +
     (R.won ? '<div class="chest"><div class="ci">\u{1F381}</div><div class="grow"><b>Chest opened</b><div class="muted">+' + R.chestXp + ' XP' + (R.doubled ? ' \u00d72 (doubled!)' : '') + '</div></div>' +
       (!R.doubled && !R.tried && QUESTIONS.length ? '<button class="gold" data-a="modalbtn" data-v="double">Double</button>' : '') + '</div>' : '') +
+    (atk ? '' : dmgTable2dHtml()) +
+    (!atk && !R.study2x ? '<div class="btns"><button class="cdStudyBtnA4" data-a="modalbtn" data-v="study2x">📚 2\u00D7 Rewards (1 Study Q)</button></div>' : '') +
+    (!atk && R.study2x ? '<div class="kv"><span>📚 2\u00D7 Rewards</span><b>2\u00D7 Claimed!</b></div>' : '') +
     R.cards.map(cardResultHtml).join('') +
     R.goals.map((g) => '<div class="cardrow" style="border-color:var(--good)"><div style="font-size:26px">\u2705</div><div class="grow"><b>Goal: ' + esc(g.goal) + '</b><div class="muted">+' + g.xp + ' XP</div></div></div>').join('') +
     '<div class="kv"><span>Commander</span><b>Lv ' + P.level + ' · ' + P.xp + '/' + xpNeed(P.level) + '</b></div>' +
     (P.pendingPicks ? '<div class="kv"><span style="color:var(--gold)">\u2605 Perk pick ready</span><b>' + P.pendingPicks + '</b></div>' : '') +
     '<div class="btns">' + (R.won && nx ? '<button class="pri" data-a="modalbtn" data-v="next">Next: ' + esc(nx.name) + '</button>' : '') + '<button data-a="modalbtn" data-v="replay">' + (R.won ? 'Replay' : 'Retry') + '</button><button data-a="modalbtn" data-v="menu">Menu</button></div>',
   (v) => {
+    if (v === 'study2x') {
+      if (R.study2x) { showResults(); return; }
+      askQuestion({ title: '2\u00D7 Match Rewards', note: 'Answer 1 study question to double this mission\u2019s XP rewards.', tags: m.tags }, () => {
+        if (!R.study2x) { R.study2x = true; const bonus2x = (R.xp || 0) + (R.chestXp || 0); if (bonus2x > 0) gainXp(bonus2x); if (!R.doubled && R.won) R.doubled = true; saveNow(); }
+        showResults();
+      });
+      return;
+    }
     if (v === 'double') {
       R.tried = true;
       askQuestion({ title: 'Double the chest', note: 'Correct: chest XP doubled (+' + R.chestXp + ').', tags: m.tags }, (ok) => { if (ok) { R.doubled = true; gainXp(R.chestXp); saveNow(); } showResults(); });
@@ -2060,6 +2127,7 @@ function startFromMenu(m, side) {
 }
 function showScreen(s) {
   curScreen = s; screenEl.hidden = false; closeModal(); bannerEl.hidden = true;
+  if (window.__TD && __TD.core && __TD.core.syncNav) __TD.core.syncNav(s);
   const back = '<button class="ghost" data-a="nav" data-s="home" style="margin:-6px 0 6px -8px">\u2190 Back</button>';
   let h = '';
   if (s === 'home') {
@@ -2072,6 +2140,21 @@ function showScreen(s) {
     h = '<div class="brand"><svg width="54" height="54" viewBox="-30 -30 60 60"><g fill="' + t.palette.accent + '" stroke="' + t.palette.accent + '" stroke-width="9" stroke-linecap="round">' +
       [0, 120, 240].map((a) => { const r = a * Math.PI / 180 - Math.PI / 2, x = Math.cos(r) * 15, y = Math.sin(r) * 15; return '<line x1="0" y1="0" x2="' + x.toFixed(1) + '" y2="' + y.toFixed(1) + '"/><circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="8" stroke="none"/>'; }).join('') +
       '</g><circle r="6" fill="#ffd24a"/></svg><div><h1>Spinner TD</h1><div class="sub">' + esc(t.name) + ' · v' + APP_VERSION + '</div></div></div>' +
+      '<div class="quickNavA4" id="quickNavA4">' +
+        '<button data-a="nav" data-s="settings">\u2699 Settings</button>' +
+        '<button data-a="nav" data-s="study">\u26A1 Study</button>' +
+        '<button data-a="nav" data-s="binder">\u{1F0CF} Binder</button>' +
+        '<button data-a="coreloadout">\u{1F680} Loadout</button>' +
+      '</div>' +
+      '<div class="card coreCardA4" id="coreDefenseCardA4">' +
+        '<div class="coreCardTopA4"><b>\u{1F30C} Core Defense · 3D &amp; 4D</b><span class="dimBadgeA4 d4">NEW</span></div>' +
+        '<div class="muted" style="font-size:12px;margin:2px 0 8px">360\u00B0 Orbital Core &amp; 4D Hypercube Rift · 5 Weapons · 3-Normal-to-Super Cards</div>' +
+        '<div class="coreBtnsA4">' +
+          '<button class="pri" data-a="coreplay" data-mode="3d">\u{1F30D} 3D Orbital</button>' +
+          '<button class="d4btn" data-a="coreplay" data-mode="4d">\u{1F537} 4D Tesseract</button>' +
+          '<button data-a="coreloadout">\u{1F680} Cards</button>' +
+        '</div>' +
+      '</div>' +
       '<div class="card"><div class="row"><div class="grow"><b>Commander Lv ' + P.level + '</b> <span class="muted">' + P.xp + '/' + need + ' XP</span></div>' + (P.pendingPicks ? '<span class="badge" style="background:#4a3a08;color:#ffe28a">\u2605 ' + P.pendingPicks + ' perk pick</span>' : '') + '</div><div class="xpbar" style="margin-top:8px;height:7px"><i style="width:' + Math.min(100, P.xp / need * 100) + '%"></i></div></div>' +
       (snap && sm ? '<button class="pri" style="width:100%;margin-top:12px" data-a="continue">Resume ' + esc(sm.m.name) + ' · ' + (snap.side === 'atk' ? 'Attack' : 'Defend') + ' · wave ' + (snap.wave + 1) + '</button>' : '') +
       (P.flags.migrationCards && !P.flags.migrationSeen ? '<div class="card" style="margin-top:10px;border-color:var(--gold)"><b>Welcome to v3!</b><div class="muted">Your progress was kept. You got ' + P.flags.migrationCards.length + ' hero card(s) for missions you already cleared, plus starter heroes.</div><button data-a="migseen" style="margin-top:6px">Show me the binder</button></div>' : '') +
@@ -2081,8 +2164,9 @@ function showScreen(s) {
       heroChipHtml(t, side) +
       characterStoriesHtml500(t) +
       '<div class="homediff"><div class="lbl">Difficulty</div>' + seg('diff', [['relaxed', 'Relaxed'], ['normal', 'Normal'], ['veteran', 'Veteran']]) + '</div>' +
-      '<h2>' + esc(t.name) + ' · ' + (side === 'atk' ? 'Attack as ' + esc(t.attackerSide) : 'Defend as ' + esc(t.defenderSide)) + '</h2>' +
-      t.missions.map((m, i) => { const r = store[m.id], ok = unlocked(i); return '<div class="card mc' + (ok ? '' : ' locked') + '"><div class="day">' + m.day + '</div><div class="grow"><div class="nm">' + esc(m.name) + '</div><div class="ds">' + esc(m.blurb) + '</div><div class="ds">' + m.waves + (side === 'atk' ? ' pushes' : ' waves') + (m.day >= 7 ? ' · boss' : '') + '</div>' + (r && r.clears ? stars(r.stars) : '<span class="muted" style="font-size:12px">' + (ok ? 'Not cleared' : 'Clear the previous mission') + '</span>') + '</div>' + (ok ? '<button class="pri" data-a="play" data-m="' + m.id + '">' + (side === 'atk' ? 'Attack' : 'Play') + '</button>' : '<button disabled>\u{1F512}</button>') + '</div>'; }).join('') +
+      '<details class="campAccA4" id="campAccA4"><summary><span>\u{1F5FA} Campaign Missions (' + t.missions.length + ') · ' + (side === 'atk' ? 'Attack' : 'Defend') + '</span><span class="campSubA4">2D · 3D · 4D \u25BE</span></summary><div class="campBodyA4">' +
+      t.missions.map((m, i) => { const r = store[m.id], ok = unlocked(i); const dim = [3, 6, 9, 11].includes(m.day) ? '3d' : ([5, 8, 12].includes(m.day) ? '4d' : '2d'); const dimLbl = dim === '3d' ? '3D ORBITAL' : (dim === '4d' ? '4D TESSERACT' : '2D PATH'); const playAttr = dim === '2d' ? 'data-a="play" data-m="' + m.id + '"' : 'data-a="coreplay" data-mode="' + dim + '"'; return '<div class="card mc' + (ok ? '' : ' locked') + '"><div class="day">' + m.day + '</div><div class="grow"><div class="nm">' + esc(m.name) + ' <span class="dimBadgeA4 d' + dim[0] + '">' + dimLbl + '</span></div><div class="ds">' + esc(m.blurb) + '</div><div class="ds">' + m.waves + (side === 'atk' ? ' pushes' : ' waves') + (m.day >= 7 ? ' · boss' : '') + '</div>' + (r && r.clears ? stars(r.stars) : '<span class="muted" style="font-size:12px">' + (ok ? 'Not cleared' : 'Clear the previous mission') + '</span>') + '</div>' + (ok ? '<button class="pri" ' + playAttr + '>' + (side === 'atk' ? 'Attack' : 'Play') + '</button>' : '<button disabled>\u{1F512}</button>') + '</div>'; }).join('') +
+      '</div></details>' +
       '<div class="grid2" style="margin-top:12px"><button data-a="nav" data-s="binder">\u{1F0CF} Binder (' + owned + '/8)</button><button data-a="nav" data-s="goals">\u{1F3AF} Goals</button><button data-a="nav" data-s="perks">Perks' + (P.pendingPicks || P.unspent ? ' \u2605' : '') + '</button><button data-a="nav" data-s="study">Study</button><button data-a="nav" data-s="settings">Settings</button><button data-a="nav" data-s="save">\u{1F4BE} Save</button></div>' +
       '<div class="foot">No ads. No tracking. Works offline.<br>Difficulty: ' + diffName() + ' · Spin: ' + (P.settings.spin === 'auto' ? 'Auto' : 'Charge') + '</div>';
   } else if (s === 'binder') {
@@ -4925,7 +5009,7 @@ function bzRender() {
   } else {
     const q = BZ.pool[BZ.i % BZ.pool.length];
     h += '<div class="row" style="justify-content:space-between;font-weight:800;margin-bottom:6px"><span>Score ' + BZ.score + '</span><span>Streak ' + BZ.streak + ' \u00b7 x' + bzMul() + '</span><span id="bzT">' + (BZ.mode === 'time' ? Math.ceil(BZ.t) + 's' : (BZ.i + 1) + '/10') + '</span></div>' +
-      '<div class="muted" style="font-size:12px">' + esc((q.exam || '') + ' \u00b7 ' + (q.domain || '')) + '</div><div class="card" style="display:block;padding:12px;margin:6px 0;font-weight:700">' + esc(q.question) + '</div>' +
+      '<div class="muted" style="font-size:12px">' + esc((q.exam || '') + ' \u00b7 ' + (q.domain || '')) + '</div>' + (typeof aslVisual457 === 'function' ? aslVisual457(q) : '') + '<div class="card" style="display:block;padding:12px;margin:6px 0;font-weight:700">' + esc(q.question) + '</div>' +
       q.choices.map((c, k) => { let st = ''; if (BZ.phase === 'exp') { if (k === q.answerIndex) st = 'border-color:var(--good);box-shadow:0 0 0 2px var(--good) inset'; else if (k === BZ.pick) st = 'border-color:var(--bad);box-shadow:0 0 0 2px var(--bad) inset'; } return '<button class="chk" data-a="bzans" data-v="' + k + '" style="min-height:44px;' + st + '">' + esc(c) + '</button>'; }).join('');
     if (BZ.phase === 'exp') h += '<div class="card" style="display:block;padding:10px;margin-top:6px;font-size:13px"><b style="color:' + (BZ.pick === q.answerIndex ? 'var(--good)">Correct +' + BZ.last : 'var(--bad)">Not quite') + '</b><br>' + esc(q.explanation || '') + '</div><button class="pri" data-a="bznext" style="width:100%;min-height:44px;margin-top:8px">Next \u2192</button>';
   }
@@ -7860,6 +7944,8 @@ function cardBonusMulA2(stat) { try { return G && !G.atk && typeof window.__hero
     launchStoryStage: (id, st) => launchStoryStageA3(id, st || 1),
     triggerRivalInterrupt: (bossSoon) => showRivalInterruptA3(!!bossSoon),
     spawnRivalBoss: () => (G && G.atk ? spawnAttackerRivalBossA3() : spawnBoss()),
+    askStudyQ: (title, note, cb) => askQuestion({ title: title || 'Study Challenge', note: note || '', tags: [] }, cb),
+  openDailyPuzzle: () => { try { showScreen('puzzle'); } catch (e) {} },
     winMissionA3: () => { if (G) endMission(true); },
   });
 })();

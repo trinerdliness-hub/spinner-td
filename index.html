@@ -342,6 +342,125 @@ details.setcat500 > summary:after{content:'\25BE';color:var(--dim)}
 details.setcat500[open] > summary:after{content:'\25B4'}
 details.setcat500 .setgrp > h2{font-size:11.5px;margin:8px 0 2px}
 details.setcat500 details.advset{margin-top:8px}
+
+/* Planet Defense 5-System Polish (v5.0.0-alpha.4) */
+#modal { z-index: 90 !important; }
+#screen { padding-bottom: 84px; }
+.bottomNavA4 { position: fixed; left: 0; right: 0; bottom: 0; z-index: 65; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)); background: rgba(9, 15, 32, 0.96); border-top: 1px solid #284072; backdrop-filter: blur(8px); }
+.bottomNavA4[hidden] { display: none !important; }
+.bottomNavA4 button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 2px; border-radius: 10px; border: 1px solid transparent; background: transparent; color: #94a3b8; font-size: 10px; font-weight: 700; cursor: pointer; }
+.bottomNavA4 button span { font-size: 16px; line-height: 1; }
+.bottomNavA4 button.on { background: linear-gradient(180deg, #1b3160, #122042); border-color: #38bdf8; color: #e0f2fe; box-shadow: 0 0 12px rgba(56,189,248,.25); }
+
+.cdXpWrapA4 { display: flex; align-items: center; gap: 4px; background: #101d3b; border: 1px solid #2b4478; border-radius: 8px; padding: 3px 6px; font-size: 10px; font-weight: 800; color: #fde047; }
+.cdXpBarA4 { width: 34px; height: 6px; background: #070d1f; border-radius: 4px; overflow: hidden; }
+#cdXpFill { height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #facc15); transition: width .15s; }
+
+.cdBossBarA4 { position: absolute; left: 10px; right: 10px; top: 68px; z-index: 6; background: rgba(11, 16, 36, 0.9); border: 1px solid #f43f5e; border-radius: 10px; padding: 6px 9px; box-shadow: 0 4px 16px rgba(244,63,94,.28); }
+.cdBossBarA4[hidden] { display: none; }
+.cdBossHeadA4 { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.cdBossNameA4 { font-size: 12px; font-weight: 800; color: #fda4af; }
+.cdBossAffixesA4 { display: flex; gap: 4px; }
+.cdAffixA4 { background: #261436; border: 1px solid #a855f7; border-radius: 6px; padding: 1px 5px; font-size: 11px; }
+.cdBossTrackA4 { position: relative; height: 14px; border-radius: 7px; overflow: hidden; border: 1px solid rgba(255,255,255,.2); }
+.cdBossFillA4 { height: 100%; transition: width .12s; }
+.cdBossXA4 { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); font-size: 10px; font-weight: 900; color: #fff; text-shadow: 0 1px 2px #000; }
+
+.cdLevelUpCardA4 { max-width: 360px !important; width: 94%; }
+.cdLvBannerA4 { font-size: 15px; font-weight: 900; color: #fde047; letter-spacing: .5px; text-align: center; margin-bottom: 6px; }
+.cdLvStripA4 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 6px; }
+.cdLvWepA4 { background: #0f1b38; border: 1px solid #2a4173; border-radius: 8px; padding: 4px 2px; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.cdLvWepA4 small { font-size: 8px; color: #facc15; letter-spacing: -1px; }
+.cdDraftGridA4 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.cdDraftCardA4 { text-align: left; background: #101c3a; border: 1.5px solid #2b457a; border-radius: 11px; padding: 8px; color: #e2e8f0; cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
+.cdDraftCardA4.chain { border-color: #a855f7; background: linear-gradient(180deg, #1f143b, #121735); }
+.cdDraftCardA4.sel { border-color: #38bdf8; box-shadow: 0 0 0 2px rgba(56,189,248,.45); background: #152b54; }
+.cdDraftHeadA4 { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: 11px; font-weight: 800; color: #f8fafc; }
+.cdDraftTagA4 { font-size: 9px; padding: 1px 5px; border-radius: 5px; background: #263d6e; color: #7dd3fc; }
+.cdDraftCardA4.chain .cdDraftTagA4 { background: #4c1d95; color: #e9d5ff; }
+.cdDraftDescA4 { font-size: 10px; line-height: 1.3; color: #cbd5e1; }
+.cdStudyBtnA4 { background: linear-gradient(135deg, #7e22ce, #a855f7) !important; border: 1px solid #d8b4fe !important; color: #fff !important; font-weight: 800; border-radius: 10px; padding: 9px 12px; cursor: pointer; }
+.cdStudyBtnA4.claimed { opacity: 0.85; background: #1e3a5f !important; border-color: #38bdf8 !important; }
+
+.cdResCardA4 { max-width: 360px !important; width: 94%; }
+.cdRewRowA4 { display: flex; gap: 6px; justify-content: center; margin-bottom: 10px; flex-wrap: wrap; }
+.cdRewPillA4 { background: #101f40; border: 1px solid #304b86; border-radius: 9px; padding: 5px 9px; font-size: 11px; font-weight: 800; color: #e0f2fe; }
+.cdDmgHeadA4 { display: grid; grid-template-columns: 1fr 64px 64px; font-size: 10px; font-weight: 800; color: #94a3b8; padding: 0 6px 4px; text-align: right; }
+.cdDmgHeadA4 span:first-child { text-align: left; }
+.cdDmgTableA4 { display: flex; flex-direction: column; gap: 4px; max-height: 185px; overflow-y: auto; }
+.cdDmgRowA4 { display: grid; grid-template-columns: 1fr 64px 64px; align-items: center; background: #0d1730; border: 1px solid #223764; border-radius: 8px; padding: 6px 8px; font-size: 11px; text-align: right; }
+.cdDmgWepA4 { text-align: left; font-weight: 700; color: #f1f5f9; }
+.cdDmgValA4 { font-weight: 800; color: #38bdf8; }
+.cdDpsValA4 { font-weight: 700; color: #a5b4fc; }
+
+#coreRigA4, #coreArmoryA4, #coreExpeditionA4 { position: fixed; inset: 0; z-index: 55; background: #070d1f; overflow-y: auto; padding: 12px; }
+#coreRigA4[hidden], #coreArmoryA4[hidden], #coreExpeditionA4[hidden] { display: none; }
+.rigHeroGridA4 { display: grid; grid-template-columns: 142px 1fr; gap: 10px; margin-bottom: 10px; align-items: start; }
+.rigCorePaneA4 { background: #0d1733; border: 1px solid #2a4378; border-radius: 14px; padding: 8px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+#coreRigCanvasA4 { border-radius: 10px; display: block; }
+.rigPowerPillA4 { background: linear-gradient(135deg, #b45309, #eab308); color: #090d16; font-weight: 900; font-size: 12px; padding: 4px 10px; border-radius: 999px; }
+.rigModGridA4 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.rigModCardA4 { background: #101d3b; border: 1px solid #2c467e; border-radius: 10px; padding: 7px; text-align: left; color: #f1f5f9; cursor: pointer; }
+.rigModTopA4 { display: flex; justify-content: space-between; align-items: center; font-size: 15px; }
+.rigTierA4 { font-size: 10px; font-weight: 800; background: #1e3a6e; color: #7dd3fc; padding: 1px 5px; border-radius: 5px; }
+.rigModNameA4 { font-size: 11px; font-weight: 800; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rigModLvA4 { font-size: 10px; color: #94a3b8; margin-top: 2px; }
+.rigToastA4 { background: #12284a; border: 1px solid #38bdf8; color: #e0f2fe; border-radius: 10px; padding: 7px 10px; font-size: 12px; font-weight: 700; margin-bottom: 10px; }
+.rigSubBarA4 { display: flex; gap: 6px; margin-bottom: 10px; align-items: center; }
+.rigSubBtnA4 { flex: 1; padding: 8px; border-radius: 10px; background: #101b36; border: 1px solid #283f72; color: #cbd5e1; font-weight: 700; font-size: 12px; cursor: pointer; }
+.rigSubBtnA4.on { background: #1a3363; border-color: #38bdf8; color: #fff; }
+.rigMergeBtnA4 { flex: 0 0 auto; padding: 8px 11px; border-radius: 10px; background: linear-gradient(135deg, #0284c7, #38bdf8); border: none; color: #051124; font-weight: 900; font-size: 11px; cursor: pointer; }
+.rigChipGridA4 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+.rigChipCardA4 { background: #0e1934; border: 1.5px solid #38bdf8; border-radius: 11px; padding: 8px; text-align: center; }
+.rigChipCardA4.t2 { border-color: #c084fc; background: #1a1236; }
+.rigChipCardA4.t3 { border-color: #facc15; background: #261e0c; }
+.rigChipTierA4 { font-size: 10px; font-weight: 900; text-transform: uppercase; }
+.rigChipNameA4 { font-size: 11px; font-weight: 800; color: #f8fafc; margin: 3px 0; }
+.rigChipBonA4 { font-size: 10px; color: #cbd5e1; }
+.rigModListA4 { display: flex; flex-direction: column; gap: 7px; }
+.rigModRowA4 { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #0f1b38; border: 1px solid #284176; border-radius: 11px; padding: 9px 10px; }
+
+.armChestCardA4 { background: #0f1b38; border: 1.5px solid #2c4780; border-radius: 14px; padding: 12px; margin-bottom: 10px; }
+.armChestCardA4.nova { border-color: #38bdf8; background: linear-gradient(135deg, #0c1f3f, #102a52); }
+.armChestCardA4.omega { border-color: #c084fc; background: linear-gradient(135deg, #1d1138, #2b144f); }
+.armChestHeadA4 { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 10px; }
+.armChestTitleA4 { font-size: 15px; font-weight: 900; color: #f8fafc; }
+.armPityA4 { font-size: 10px; font-weight: 800; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.2); color: #fde047; padding: 3px 7px; border-radius: 999px; white-space: nowrap; }
+.armChestFootA4 { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+.expGridA4 { display: flex; flex-direction: column; gap: 10px; }
+.expCardA4 { background: #0f1b38; border: 1.5px solid #2b457c; border-radius: 14px; padding: 12px; }
+.expCardA4.boss { border-color: #f43f5e; background: linear-gradient(135deg, #270e20, #161433); }
+.expCardA4.orb { border-color: #38bdf8; }
+.expCardA4.tess { border-color: #c084fc; }
+.expCardA4 h3 { margin: 4px 0; font-size: 15px; }
+.expCardA4 p { margin: 0 0 10px; font-size: 12px; }
+.expBadgeA4 { display: inline-block; font-size: 10px; font-weight: 900; padding: 2px 7px; border-radius: 999px; background: rgba(255,255,255,.1); color: #fde047; }
+.expRow2A4 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+
+/* v5.0.0-alpha.4 cyber pass: full-width Core canvas, Core Rig margins, bottom-nav clearance, sockets */
+.cdArenaA4 { flex: 1 1 auto; display: flex; flex-direction: column; width: 100%; height: 100%; min-height: 0; position: relative; overflow: hidden; }
+#cdCanvasA4 { display: block; width: 100%; flex: 1 1 auto; min-height: 0; height: 0; }
+#coreRigA4, #coreArmoryA4, #coreExpeditionA4 { padding: 12px 12px 84px; box-sizing: border-box; }
+#coreRigA4 *, #coreArmoryA4 *, #coreExpeditionA4 * { box-sizing: border-box; }
+#coreRigA4 .cdShellA4, #coreArmoryA4 .cdShellA4, #coreExpeditionA4 .cdShellA4 { max-width: 430px; padding-bottom: 0; }
+.rigHeroGridA4 { grid-template-columns: 128px minmax(0, 1fr); }
+.rigModGridA4 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.rigModCardA4 { min-width: 0; }
+.cdThemeBtnA4 { font-size: 11px; padding: 4px 7px; white-space: nowrap; }
+.cdSockTrayA4 { display: grid; grid-template-columns: auto repeat(3, 1fr); gap: 5px; padding: 5px 6px; background: #070e22; border-top: 1px solid #1a2a52; align-items: stretch; }
+.cdBwPillA4 { display: flex; align-items: center; justify-content: center; padding: 0 8px; border-radius: 9px; background: #132044; border: 1px solid #facc15; color: #fde047; font-size: 11px; font-weight: 900; white-space: nowrap; }
+.cdSockBtnA4 { min-height: 36px; border-radius: 9px; border: 1.5px solid #2c4178; background: #101b3d; color: #e8eeff; font-size: 11px; font-weight: 800; padding: 3px 2px; }
+.cdSockBtnA4.on { border-color: #22d3ee; background: #123a55; box-shadow: 0 0 10px rgba(34,211,238,.35); }
+.cdSockBtnA4 small { display: block; font-size: 9px; color: #94a3b8; }
+.dmg2dA4 { margin: 8px 0; text-align: left; }
+.dmg2dA4 .h { display: grid; grid-template-columns: 1fr 60px 60px; font-size: 10px; font-weight: 800; color: #94a3b8; padding: 0 6px 3px; text-align: right; }
+.dmg2dA4 .h span:first-child { text-align: left; }
+.dmg2dA4 .r { display: grid; grid-template-columns: 1fr 60px 60px; background: #0d1730; border: 1px solid #223764; border-radius: 8px; padding: 5px 7px; font-size: 12px; text-align: right; margin-bottom: 3px; }
+.dmg2dA4 .r span:first-child { text-align: left; font-weight: 700; }
+.dmg2dA4 .note { font-size: 11px; color: #67e8f9; margin-top: 3px; }
+
 </style>
 <style id="asl457">
 .aslFig{position:relative;display:block;width:min(220px,60vw);max-height:34vh;margin:8px auto 6px;background:#fff;border-radius:12px;overflow:hidden}
@@ -470,6 +589,91 @@ canvas[data-hero] { border-radius: 8px; border: 2.5px solid #090E1A; box-sizing:
 .finalePillA3.gold { background: #FACC15; color: #090E1A; }
 .arcVsA3 { font-size: 11.5px; font-weight: 800; color: #f9a8d4; }
 #storyboardPanelsA3 .bubbleC, #rivalInterruptCard .bubbleC, #victoryFinaleCard .bubbleC { overflow-wrap: anywhere; line-height: 1.3; }
+
+/* v5.0.0-alpha.4: Top Quick-Nav, Collapsible Mixed 2D/3D/4D Campaign, ASL Blitz Media, Core Defense & Loadout */
+#screen .aslFig { max-height: 168px; margin: 6px auto 8px; }
+.quickNavA4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 8px 0; }
+.quickNavA4 button { min-height: 40px; padding: 6px 4px; font-size: 12px; font-weight: 800; border-radius: 10px; background: #141f42; border: 1.5px solid #2e4075; color: #e8eeff; white-space: nowrap; }
+.coreCardA4 { display: block !important; padding: 11px 12px !important; margin: 8px 0 10px !important; background: linear-gradient(135deg, #121c42, #1b1138) !important; border: 2px solid #38bdf8 !important; box-shadow: 0 4px 16px rgba(56,189,248,.18); }
+.coreCardTopA4 { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+.coreBtnsA4 { display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; }
+.coreBtnsA4 button { min-height: 40px; padding: 6px 8px; font-size: 12.5px; font-weight: 800; }
+.coreBtnsA4 .d4btn { background: linear-gradient(135deg, #6d28d9, #a21caf); border-color: #e879f9; color: #fff; }
+.campAccA4 { margin: 12px 0 6px; border: 1.5px solid var(--line); border-radius: 12px; background: rgba(16,24,52,.72); overflow: hidden; }
+.campAccA4 summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; padding: 11px 12px; font-weight: 800; font-size: 13.5px; }
+.campAccA4 summary::-webkit-details-marker { display: none; }
+.campSubA4 { font-size: 11.5px; color: #7dd3fc; font-weight: 800; }
+.campBodyA4 { padding: 0 8px 8px; display: flex; flex-direction: column; gap: 6px; }
+.dimBadgeA4 { display: inline-block; font-size: 9.5px; font-weight: 900; padding: 1px 6px; border-radius: 999px; letter-spacing: .4px; vertical-align: middle; margin-left: 4px; }
+.dimBadgeA4.d2 { background: #1e3a5f; color: #93c5fd; }
+.dimBadgeA4.d3 { background: #0c4a6e; color: #38bdf8; border: 1px solid #38bdf8; }
+.dimBadgeA4.d4 { background: #581c87; color: #f0abfc; border: 1px solid #e879f9; }
+/* Core Defense Fullscreen Overlay */
+#coreOverlayA4, #coreLoadoutOverlayA4 { position: fixed; inset: 0; z-index: 60; background: #050918; display: flex; flex-direction: column; }
+#coreOverlayA4[hidden], #coreLoadoutOverlayA4[hidden] { display: none; }
+.cdShellA4 { flex: 1; display: flex; flex-direction: column; max-width: 430px; width: 100%; margin: 0 auto; height: 100%; background: #050918; position: relative; }
+.cdHudTopA4 { display: flex; align-items: center; gap: 5px; padding: 6px 8px; background: rgba(8,14,34,.94); border-bottom: 1px solid #1e2d56; }
+.cdHpWrapA4 { flex: 1; position: relative; height: 22px; background: #111936; border: 1.5px solid #2b3e72; border-radius: 999px; overflow: hidden; }
+.cdHpFillA4 { height: 100%; background: linear-gradient(90deg, #ef4444, #22c55e); width: 100%; transition: width .15s; }
+.cdHpWrapA4 span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 900; text-shadow: 0 1px 2px #000; }
+.cdStagePillA4 { font-size: 11px; font-weight: 900; background: #1e293b; color: #38bdf8; padding: 4px 7px; border-radius: 8px; white-space: nowrap; }
+.cdMiniBtnA4 { min-height: 34px; padding: 4px 8px; font-size: 12px; font-weight: 800; border-radius: 8px; background: #132044; border: 1px solid #2c4178; color: #e8eeff; }
+.cdMiniBtnA4.exit { border-color: #f59e0b; color: #fde68a; }
+.cdHudSubA4 { display: flex; justify-content: space-between; align-items: center; padding: 4px 10px; font-size: 11.5px; font-weight: 800; color: #94a3b8; background: rgba(6,11,26,.9); border-bottom: 1px solid #152142; }
+.cdCanvasWrapA4 { flex: 1; position: relative; overflow: hidden; }
+#coreCanvasA4 { display: block; width: 100%; height: 100%; }
+.cdRightCtrlsA4 { position: absolute; right: 8px; bottom: 10px; display: flex; flex-direction: column; gap: 6px; z-index: 3; }
+.cdPillBtnA4 { min-width: 72px; min-height: 36px; border-radius: 999px; font-size: 11.5px; font-weight: 900; border: 2px solid #38bdf8; background: rgba(12,24,54,.88); color: #7dd3fc; }
+.cdPillBtnA4.on { background: #0369a1; color: #fff; }
+.cdPillBtnA4.full { border-color: #facc15; color: #fde047; }
+.cdPillBtnA4.full.ready { background: #eab308; color: #090E1A; box-shadow: 0 0 14px rgba(250,204,21,.6); }
+.cdWepBarA4 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; padding: 7px 6px calc(8px + env(safe-area-inset-bottom)); background: #081026; border-top: 1.5px solid #1d2d59; }
+.cdWepTileA4 { position: relative; overflow: hidden; min-height: 54px; border-radius: 10px; border: 2px solid var(--wc, #38bdf8); background: #101b3d; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px 2px; }
+.cdWepCd { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(2,6,23,.72); height: 0%; pointer-events: none; }
+.cdWepIc { font-size: 18px; position: relative; z-index: 1; }
+.cdWepNm { font-size: 10px; font-weight: 800; position: relative; z-index: 1; color: #e8eeff; }
+.cdModalA4 { position: absolute; inset: 0; background: rgba(4,8,20,.78); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
+.cdModalA4[hidden] { display: none; }
+.cdModalCardA4 { width: 100%; max-width: 340px; background: #111b3d; border: 2px solid #38bdf8; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px; text-align: center; }
+/* Weapon Card Loadout Screen */
+.cdLoadoutSheetA4 { flex: 1; overflow-y: auto; max-width: 430px; width: 100%; margin: 0 auto; padding: 10px 10px 24px; display: flex; flex-direction: column; gap: 8px; }
+.cdLTop { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.cdLTitle { font-weight: 900; font-size: 16px; }
+.cdShardPill { background: #172554; border: 1.5px solid #38bdf8; border-radius: 999px; padding: 3px 9px; font-size: 12px; font-weight: 800; }
+.cdTabsA4 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+.cdTabA4 { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; border-radius: 10px; border: 1.5px solid #243566; background: #101938; color: #cbd5e1; font-weight: 800; }
+.cdTabA4.on { border-color: #38bdf8; background: #172d5e; color: #fff; }
+.cdTabA4 small { font-size: 10px; }
+.cdWepSummaryA4 { background: #0f1838; border: 1.5px solid #38bdf8; border-radius: 10px; padding: 8px 10px; }
+.cdWepHead { display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-bottom: 2px; }
+.cdStatLine { font-size: 11.5px; color: #93c5fd; }
+.cdSecHdr { font-size: 10.5px; font-weight: 900; letter-spacing: .6px; color: #94a3b8; margin-top: 4px; }
+.cdGrid4A4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.cdSlotA4 { min-height: 76px; border-radius: 10px; padding: 5px 4px; display: flex; flex-direction: column; justify-content: space-between; text-align: center; border: 2px solid #38bdf8; background: #102044; color: #e8eeff; }
+.cdSlotA4.super { border-color: #c084fc; background: linear-gradient(180deg, #2e1065, #1b0b3d); box-shadow: 0 0 10px rgba(192,132,252,.28); }
+.cdSlotA4.superReady { border-color: #facc15; box-shadow: 0 0 12px rgba(250,204,21,.45); }
+.cdSlotA4.locked { opacity: .62; border-style: dashed; border-color: #475569; background: #0d1326; }
+.cdSlotTag { font-size: 8.5px; font-weight: 900; letter-spacing: .4px; color: #7dd3fc; }
+.cdSlotA4.super .cdSlotTag { color: #e879f9; }
+.cdSlotName { font-size: 10.5px; font-weight: 800; line-height: 1.15; }
+.cdSlotStat { font-size: 9px; color: #93c5fd; }
+.cdSlotEmpty { font-size: 10px; color: #94a3b8; font-weight: 700; }
+.cdSlotEmpty.readyTxt { color: #fde047; }
+.cdUnlockRowBtn { width: 100%; min-height: 38px; border-radius: 10px; background: #1e293b; border: 1.5px solid #facc15; color: #fde047; font-weight: 800; font-size: 12px; }
+.cdCollGridA4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+.cdCardTileA4 { position: relative; text-align: left; padding: 8px; border-radius: 10px; border: 2px solid #38bdf8; background: #111d42; color: #e8eeff; display: flex; flex-direction: column; gap: 3px; min-height: 76px; }
+.cdCardTileA4.super { border-color: #c084fc; background: linear-gradient(155deg, #2b1058, #140a30); }
+.cdCardTileA4.eq { box-shadow: 0 0 0 2px #4ade80 inset; }
+.cdCardTileA4.blocked, .cdCardTileA4.unowned { opacity: .82; }
+.cdCardTop { display: flex; justify-content: space-between; align-items: center; font-size: 9px; font-weight: 900; }
+.cdTypePill { color: #7dd3fc; }
+.cdCardTileA4.super .cdTypePill { color: #e879f9; }
+.cdEqPill { background: #166534; color: #bbf7d0; padding: 1px 5px; border-radius: 4px; }
+.cdCostPill { background: #3b0764; color: #fde047; padding: 1px 5px; border-radius: 4px; }
+.cdCardNm { font-size: 12px; font-weight: 900; }
+.cdCardSt { font-size: 11px; color: #cbd5e1; }
+.cdPreTag { font-size: 9.5px; color: #fde047; font-weight: 700; }
+.cdBlockOverlay { margin-top: 2px; font-size: 10px; font-weight: 800; color: #fda4af; background: rgba(9,14,26,.78); padding: 2px 5px; border-radius: 5px; }
 </style>
 </head>
 <body>
@@ -501,5 +705,6 @@ canvas[data-hero] { border-radius: 8px; border: 2.5px solid #090E1A; box-sizing:
 <div id="modal" hidden><div id="modalCard"></div></div>
 <script src="themes.js"></script>
 <script src="game.js"></script>
+<script src="core_defense.js"></script>
 </body>
 </html>
