@@ -1,0 +1,758 @@
+{
+  "id": "geometry",
+  "title": "Higher-D Geometry",
+  "defaultEnabled": false,
+  "note": "25 Higher-Dimensional Geometry questions. Off by default; excluded from CompTIA A+/Network+ stats.",
+  "questions": [
+    {
+      "id": "GEO-01",
+      "pack": "geometry",
+      "exam": "Higher-D Geometry",
+      "examCode": "GEO",
+      "objective": "GEO-1 Polytopes & Hypercubes",
+      "domain": "Higher-D Geometry",
+      "difficulty": 1,
+      "tags": [
+        "geometry",
+        "geo-1"
+      ],
+      "question": "How many vertices does an n-dimensional hypercube have?",
+      "choices": [
+        "2n",
+        "n^2",
+        "2^n",
+        "n!"
+      ],
+      "answerIndex": 2,
+      "explanation": "Each vertex is a choice of one of 2 coordinates in each of n dimensions, so there are 2^n vertices.",
+      "hint": "Each coordinate of a corner takes one of a pair of extreme values, independently of the others.",
+      "deepExplanation": "A vertex of the hypercube [0,1]^n is a vector whose entries are all 0 or 1. There are n independent binary choices, giving 2^n vertices. In code, these are exactly the n-bit strings.",
+      "wrongReasons": [
+        "This counts only a linear number and misses the combinations.",
+        "This grows too slowly; the count doubles with each added dimension.",
+        "",
+        "This counts orderings, not binary coordinate choices."
+      ]
+    },
+    {
+      "id": "GEO-02",
+      "pack": "geometry",
+      "exam": "Higher-D Geometry",
+      "examCode": "GEO",
+      "objective": "GEO-1 Polytopes & Hypercubes",
+      "domain": "Higher-D Geometry",
+      "difficulty": 2,
+      "tags": [
+        "geometry",
+        "geo-1"
+      ],
+      "question": "How many edges does an n-dimensional hypercube have?",
+      "choices": [
+        "n·2^(n−1)",
+        "2^n",
+        "n·2^n",
+        "2^(n−1)"
+      ],
+      "answerIndex": 0,
+      "explanation": "Pick the one dimension the edge runs along (n choices) and fix the other n−1 coordinates to 0 or 1, giving n·2^(n−1).",
+      "hint": "Count by choosing which direction an edge travels, then fixing the remaining coordinates.",
+      "deepExplanation": "An edge changes exactly one coordinate and fixes the rest. There are n choices for the varying coordinate and 2^(n−1) ways to fix the others, so the n-cube has n·2^(n−1) edges. For n = 4 this gives 32.",
+      "wrongReasons": [
+        "",
+        "This is the vertex count.",
+        "This double counts: it counts each edge once from each of its two endpoints.",
+        "This is only the choices for fixed coordinates."
+      ]
+    },
+    {
+      "id": "GEO-03",
+      "pack": "geometry",
+      "exam": "Higher-D Geometry",
+      "examCode": "GEO",
+      "objective": "GEO-1 Polytopes & Hypercubes",
+      "domain": "Higher-D Geometry",
+      "difficulty": 2,
+      "tags": [
+        "geometry",
+        "geo-1"
+      ],
+      "question": "How many square faces does a tesseract (4-cube) have?",
+      "choices": [
+        "16",
+        "24",
+        "32",
+        "8"
+      ],
+      "answerIndex": 1,
+      "explanation": "f_k = C(n,k)·2^(n−k): for n = 4 and k = 2, C(4,2)·2^2 = 6·4 = 24.",
+      "hint": "Choose which directions a face spans, then fix the remaining coordinates to either side.",
+      "deepExplanation": "A k-face of an n-cube chooses k of the n coordinates to vary and fixes each of the other n−k to 0 or 1. So f_k = C(n,k)·2^(n−k). The tesseract has 24 square faces, 16 vertices, 32 edges, and 8 cubic cells.",
+      "wrongReasons": [
+        "This is the vertex count.",
+        "",
+        "This is the edge count.",
+        "This is the number of cubic cells."
+      ]
+    },
+    {
+      "id": "GEO-04",
+      "pack": "geometry",
+      "exam": "Higher-D Geometry",
+      "examCode": "GEO",
+      "objective": "GEO-1 Polytopes & Hypercubes",
+      "domain": "Higher-D Geometry",
+      "difficulty": 1,
+      "tags": [
+        "geometry",
+        "geo-1"
+      ],
+      "question": "What are the vertices, edges, square faces, and cubic cells of a tesseract, in that order?",
+      "choices": [
+        "8, 24, 32, 16",
+        "16, 24, 32, 8",
+        "16, 32, 24, 8",
+        "32, 16, 24, 8"
+      ],
+      "answerIndex": 2,
+      "explanation": "A tesseract has 16 vertices, 32 edges, 24 square faces, and 8 cubic cells.",
+      "hint": "Start from the corner count of a 3D cube and think about how duplicating and joining it changes each count.",
+      "deepExplanation": "Extruding a cube into 4D duplicates its 8 vertices to give 16 and adds connecting edges. Counting with C(4,k)·2^(4−k) gives 16, 32, 24, 8 for k = 0, 1, 2, 3.",
+      "wrongReasons": [
+        "These are reversed.",
+        "Edges and faces are swapped.",
+        "",
+        "Vertices and edges are swapped."
+      ]
+    },
+    {
+      "id": "GEO-05",
+      "pack": "geometry",
+      "exam": "Higher-D Geometry",
+      "examCode": "GEO",
+      "objective": "GEO-1 Polytopes & Hypercubes",
+      "domain": "Higher-D Geometry",
+      "difficulty": 2,
+      "tags": [
+        "geometry",
+        "geo-1"
+      ],
+      "question": "What is the length of the longest diagonal (corner to opposite corner) of the unit n-cube [0,1]^n?",
+      "choices": [
+        "n",
+        "√n",
+        "n/2",
+        "2^n"
+      ],
+      "answerIndex": 1,
+      "explanation": "The diagonal vector is (1,1,...,1), whose Euclidean length is √(1+1+...+1) = √n.",
+      "hint": "Apply the distance formula to the vector joining opposite corners and count the terms.",
+      "deepExplanation": "Opposite corners differ by 1 in every coordinate. The squared distance is the sum of n ones, so the length is √n. It grows without bound even though every edge has length 1.",
+      "wrongReasons": [
+        "This sums the coordinate differences instead of using Euclidean distance.",
+        "",
+        "This has no geometric basis here.",
+        "This is the vertex count."
+      ]
+    },
+    {
+      "id": "GEO-06",
+      "pack": "geometry",
+      "exam": "Higher-D Geometry",
+      "examCode": "GEO",
+      "objective": "GEO-1 Polytopes & Hypercubes",
+      "domain": "Higher-D Geometry",
+      "difficulty": 2,
+      "tags": [
+        "geometry",
+        "geo-1"
+      ],
+      "question": "Salvador Dalí's painting Crucifixion (Corpus Hypercubus) shows the cross-shaped net of a tesseract. How many cubes make up that net?",
+      "choices": [
+        "6",
+        "4",
+        "12",
+        "8"
+      ],
+      "answerIndex": 3,
+      "explanation": "The net consists of one cube per cubic cell of the tesseract, and a tesseract has 8 cells.",
+      "hint": "A net unfolds the boundary, so count the boundary pieces of the tesseract that are one dimension lower.",
+      "deepExplanation": "Just as a cube unfolds into 6 squares, a tesseract unfolds into its cubic cells. It has 8 cells, so the cross-shaped net uses 8 cubes: one central cube, four attached to its sides, one above, and two more in a line.",
+      "wrongReasons": [
+        "This is the net of a 3D cube.",
+        "This is too few.",
+        "This is too many.",
+        ""
+      ]
+    },
+    {
+      "id": "GEO-07",
+      "pack": "geometry",
+      "exam": "Higher-D Geometry",
+      "examCode": "GEO",
+      "objective": "GEO-1 Polytopes & Hypercubes",
+      "domain": "Higher-D Geometry",
+      "difficulty": 2,
+      "tags": [
+        "geometry",
+        "geo-1"
+      ],
+      "question": "How many vertices does an n-simplex have (triangle for n = 2, tetrahedron for n = 3)?",
+      "choices": [
+        "n + 1",
+        "2^n",
+        "2n",
+        "n"
+      ],
+      "answerIndex": 0,
+      "explanation": "An n-simplex is the convex hull of n + 1 affinely independent points.",
+      "hint": "Look at how the count grows from a segment to a triangle to a tetrahedron.",
+      "deepExplanation": "A segment has 2 vertices, a triangle 3, a tetrahedron 4. Each dimension adds one new vertex joined to all previous ones, so an n-simplex has n + 1 vertices. The 4-simplex (5-cell) has 5.",
+      "wrongReasons": [
+        "",
+        "This is the hypercube vertex count.",
+        "This is the cross-polytope vertex count.",
+        "This is one short."
+      ]
+    },
+    {
+      "id": "GEO-08",
+      "pack": "geometry",
+      "exam": "Higher-D Geometry",
+      "examCode": "GEO",
+      "objective": "GEO-1 Polytopes & Hypercubes",
+      "domain": "Higher-D Geometry",
+      "difficulty": 3,
+      "tags": [
+        "geometry",
+        "geo-1"
+      ],
+      "question": "How many tetrahedral cells bound the 4-simplex?",
+      "choices": [
+        "4",
+        "6",
+        "5",
+        "10"
+      ],
+      "answerIndex": 2,
+      "explanation": "Each cell leaves out one of the 5 vertices, so there are C(5,4) = 5 tetrahedral cells.",
+      "hint": "Each boundary piece of a simplex is itself a simplex on a subset of the vertices.",
+      "deepExplanation": "A k-face of an n-simplex is the simplex spanned by k + 1 of its n + 1 vertices, so f_k = C(n+1, k+1). For the 5-cell, cells are tetrahedra: C(5,4) = 5. It also has 10 triangular faces and 10 edges.",
+      "wrongReasons": [
+        "This is one short.",
+        "This is too many.",
+        "",
+        "This counts triangular faces."
+      ]
+    },
+    {
+      "id": "GEO-09",
+      "pack": "geometry",
+      "exam": "Higher-D Geometry",
+      "examCode": "GEO",
+      "objective": "GEO-1 Polytopes & Hypercubes",
+      "domain": "Higher-D Geometry",
+      "difficulty": 2,
+      "tags": [
+        "geometry",
+        "geo-1"
+      ],
+      "question": "How many vertices does the n-dimensional cross-polytope (orthoplex) have, and how is it related to the hypercube?",
+      "choices": [
+        "n + 1 vertices; it is a simplex",
+        "2^n vertices; it is dual to the simplex",
+        "2n vertices; it is the dual of the n-cube",
+        "2n vertices; it is the dual of the simplex"
+      ],
+      "answerIndex": 2,
+      "explanation": "The cross-polytope is the convex hull of ±e_1, ..., ±e_n, so it has 2n vertices, and it is the dual of the hypercube.",
+      "hint": "Think of placing one vertex on each side of the origin along every coordinate axis.",
+      "deepExplanation": "The cross-polytope {x : |x_1| + ... + |x_n| ≤ 1} has vertices ±e_i, one per direction along each axis, giving 2n. Its dual is the hypercube: in 4D the 16-cell (8 vertices) is dual to the tesseract (8 cells).",
+      "wrongReasons": [
+        "That describes a simplex.",
+        "The vertex count and dual are both wrong.",
+        "",
+        "Its dual is the hypercube, not the simplex."
+      ]
+    },
+    {
+      "id": "GEO-10",
+      "pack": "geometry",
+      "exam": "Higher-D Geometry",
+      "examCode": "GEO",
+      "objective": "GEO-2 4D Regular Polychora & Topology",
+      "domain": "Higher-D Geometry",
+      "difficulty": 2,
+      "tags": [
+        "geometry",
+        "geo-2"
+      ],
+      "question": "How many convex regular polychora (regular 4-polytopes) are there?",
+      "choices": [
+        "5",
+        "6",
+        "3",
+        "Infinitely many"
+      ],
+      "answerIndex": 1,
+      "explanation": "There are six: the 5-cell, tesseract, 16-cell, 24-cell, 120-cell, and 600-cell.",
+      "hint": "Compare with the five Platonic solids and ask whether 4D adds any new ones.",
+      "deepExplanation": "4D has six convex regular polytopes. Five are analogs of the Platonic solids, and the 24-cell is unique to 4D. In every dimension n ≥ 5, only three remain: simplex, hypercube, and cross-polytope.",
+      "wrongReasons": [
+        "That is the 3D count of Platonic solids.",
+        "",
+        "That is the count for dimensions 5 and higher.",
+        "There are finitely many."
+      ]
+    },
+    {
+      "id": "GEO-11",
+      "pack": "geometry",
+      "exam": "Higher-D Geometry",
+      "examCode": "GEO",
+      "objective": "GEO-2 4D Regular Polychora & Topology",
+      "domain": "Higher-D Geometry",
+      "difficulty": 2,
+      "tags": [
+        "geometry",
+        "geo-2"
+      ],
+      "question": "What is special about the 24-cell?",
+      "choices": [
+        "It exists in every dimension",
+        "It is self-dual and has no regular analog in 3D or in dimensions above 4",
+        "It has 24 vertices and is dual to the tesseract",
+        "It is not convex"
+      ],
+      "answerIndex": 1,
+      "explanation": "The 24-cell is self-dual, regular, and exists only in 4D.",
+      "hint": "Think about which symmetric shape here has no counterpart among the Platonic solids.",
+      "deepExplanation": "The 24-cell has 24 octahedral cells and 24 vertices, and it is dual to itself. No other dimension has a regular polytope like it. It is the convex hull of the 24 roots of the D4 root system.",
+      "wrongReasons": [
+        "It is unique to 4D.",
+        "",
+        "It is self-dual, not dual to the tesseract.",
+        "It is convex."
+      ]
+    },
+    {
+      "id": "GEO-12",
+      "pack": "geometry",
+      "exam": "Higher-D Geometry",
+      "examCode": "GEO",
+      "objective": "GEO-2 4D Regular Polychora & Topology",
+      "domain": "Higher-D Geometry",
+      "difficulty": 1,
+      "tags": [
+        "geometry",
+        "geo-2"
+      ],
+      "question": "For dimensions n ≥ 5, which regular convex polytopes exist?",
+      "choices": [
+        "Only the simplex, hypercube, and cross-polytope",
+        "Five analogs of the Platonic solids",
+        "Six, including a 24-cell analog",
+        "Only the hypercube"
+      ],
+      "answerIndex": 0,
+      "explanation": "In every dimension 5 and above, there are exactly three regular convex polytopes.",
+      "hint": "The exceptional regular shapes of 3D and 4D do not continue into higher dimensions.",
+      "deepExplanation": "The classification of regular convex polytopes gives infinitely many regular polygons in 2D, 5 regular polyhedra in 3D, 6 regular polychora in 4D, and exactly 3 in every dimension n ≥ 5: the n-simplex, the n-cube, and the n-cross-polytope.",
+      "wrongReasons": [
+        "",
+        "The fivefold count is for 3D.",
+        "There is no higher-dimensional 24-cell analog.",
+        "The simplex and cross-polytope also exist."
+      ]
+    },
+    {
+      "id": "GEO-13",
+      "pack": "geometry",
+      "exam": "Higher-D Geometry",
+      "examCode": "GEO",
+      "objective": "GEO-2 4D Regular Polychora & Topology",
+      "domain": "Higher-D Geometry",
+      "difficulty": 3,
+      "tags": [
+        "geometry",
+        "geo-2"
+      ],
+      "question": "For the boundary of a convex 4-polytope, what is V − E + F − C?",
+      "choices": [
+        "2",
+        "1",
+        "0",
+        "−2"
+      ],
+      "answerIndex": 2,
+      "explanation": "The boundary is a 3-sphere, whose Euler characteristic is 0, and the tesseract gives 16 − 32 + 24 − 8 = 0.",
+      "hint": "Compute the alternating sum for the tesseract's known counts.",
+      "deepExplanation": "For a convex n-polytope, the alternating sum over the proper faces is Σ (−1)^k f_k = 1 − (−1)^n. For n = 4 this is 0; for n = 3 it is 2, the familiar V − E + F = 2.",
+      "wrongReasons": [
+        "That is the 3D value.",
+        "That would include the whole polytope as a face.",
+        "",
+        "That is for some non-spherical surfaces."
+      ]
+    },
+    {
+      "id": "GEO-14",
+      "pack": "geometry",
+      "exam": "Higher-D Geometry",
+      "examCode": "GEO",
+      "objective": "GEO-2 4D Regular Polychora & Topology",
+      "domain": "Higher-D Geometry",
+      "difficulty": 2,
+      "tags": [
+        "geometry",
+        "geo-2"
+      ],
+      "question": "The 16-cell is the dual of which 4-polytope?",
+      "choices": [
+        "5-cell",
+        "Tesseract",
+        "24-cell",
+        "120-cell"
+      ],
+      "answerIndex": 1,
+      "explanation": "The 16-cell (8 vertices, 16 cells) is dual to the tesseract (16 vertices, 8 cells).",
+      "hint": "Duality swaps vertices with cells; compare counts.",
+      "deepExplanation": "Duality exchanges k-faces with (3−k)-faces in 4D. The tesseract has 16 vertices and 8 cells; the 16-cell has 8 vertices and 16 cells. The 5-cell and 24-cell are self-dual, and the 120-cell is dual to the 600-cell.",
+      "wrongReasons": [
+        "The 5-cell is self-dual.",
+        "",
+        "The 24-cell is self-dual.",
+        "The 120-cell is dual to the 600-cell."
+      ]
+    },
+    {
+      "id": "GEO-15",
+      "pack": "geometry",
+      "exam": "Higher-D Geometry",
+      "examCode": "GEO",
+      "objective": "GEO-3 n-Spheres & High-D Volume",
+      "domain": "Higher-D Geometry",
+      "difficulty": 3,
+      "tags": [
+        "geometry",
+        "geo-3"
+      ],
+      "question": "The volume of the unit n-ball is largest at which dimension n?",
+      "choices": [
+        "n = 3",
+        "n = 5",
+        "n = 7",
+        "It keeps increasing"
+      ],
+      "answerIndex": 1,
+      "explanation": "The unit ball volume π^(n/2)/Γ(n/2+1) rises to about 5.264 at n = 5, then decreases toward 0.",
+      "hint": "Compute the volumes numerically for several dimensions and watch the trend.",
+      "deepExplanation": "V_n = π^(n/2)/Γ(n/2 + 1). Values: n=3 ≈ 4.189, n=4 ≈ 4.935, n=5 ≈ 5.264, n=6 ≈ 5.168. After n = 5 the volume falls and tends to 0 as n grows.",
+      "wrongReasons": [
+        "Volume still rises after 3D.",
+        "",
+        "That is where surface area peaks.",
+        "It eventually decreases."
+      ]
+    },
+    {
+      "id": "GEO-16",
+      "pack": "geometry",
+      "exam": "Higher-D Geometry",
+      "examCode": "GEO",
+      "objective": "GEO-3 n-Spheres & High-D Volume",
+      "domain": "Higher-D Geometry",
+      "difficulty": 3,
+      "tags": [
+        "geometry",
+        "geo-3"
+      ],
+      "question": "As n → ∞, what happens to the volume of the unit n-ball?",
+      "choices": [
+        "It approaches 0",
+        "It approaches 1",
+        "It approaches π",
+        "It grows without bound"
+      ],
+      "answerIndex": 0,
+      "explanation": "The unit ball volume tends to 0 as the dimension goes to infinity.",
+      "hint": "Look at the single-step ratio of successive volumes, which shrinks like 1/√n.",
+      "deepExplanation": "The ratio V_(n+2)/V_n = 2π/(n+2) drops below 1 for n > 4, so volumes shrink geometrically in the long run and approach 0.",
+      "wrongReasons": [
+        "",
+        "It does not settle at 1.",
+        "No such limit.",
+        "It peaks and then falls."
+      ]
+    },
+    {
+      "id": "GEO-17",
+      "pack": "geometry",
+      "exam": "Higher-D Geometry",
+      "examCode": "GEO",
+      "objective": "GEO-3 n-Spheres & High-D Volume",
+      "domain": "Higher-D Geometry",
+      "difficulty": 3,
+      "tags": [
+        "geometry",
+        "geo-3"
+      ],
+      "question": "The surface area of the unit (n−1)-sphere is largest at which dimension n?",
+      "choices": [
+        "n = 5",
+        "n = 3",
+        "n = 7",
+        "n = 10"
+      ],
+      "answerIndex": 2,
+      "explanation": "The surface area 2π^(n/2)/Γ(n/2) peaks at n = 7 (about 33.07).",
+      "hint": "Evaluate the areas numerically around the dimensions where the ball volume peaks.",
+      "deepExplanation": "Surface area values: n=6 ≈ 31.01, n=7 ≈ 33.07, n=8 ≈ 32.47. The maximum is at n = 7, two dimensions after the volume peak at n = 5.",
+      "wrongReasons": [
+        "That is the volume peak.",
+        "Too small.",
+        "",
+        "Too large."
+      ]
+    },
+    {
+      "id": "GEO-18",
+      "pack": "geometry",
+      "exam": "Higher-D Geometry",
+      "examCode": "GEO",
+      "objective": "GEO-3 n-Spheres & High-D Volume",
+      "domain": "Higher-D Geometry",
+      "difficulty": 3,
+      "tags": [
+        "geometry",
+        "geo-3"
+      ],
+      "question": "For points drawn uniformly in the unit n-ball, the fraction lying in the outer shell of relative thickness ε (radius between 1 − ε and 1) is:",
+      "choices": [
+        "ε",
+        "1 − (1 − ε)^n",
+        "(1 − ε)^n",
+        "1/n"
+      ],
+      "answerIndex": 1,
+      "explanation": "Volume scales as radius^n, so the inner ball of radius 1 − ε holds fraction (1 − ε)^n, leaving 1 − (1 − ε)^n in the shell.",
+      "hint": "Compare sizes of similar shapes, which scale as a power of the radius equal to the dimension.",
+      "deepExplanation": "The volume of a ball of radius r in n dimensions is proportional to r^n. So the fraction inside radius 1 − ε is (1 − ε)^n, and the shell fraction is 1 − (1 − ε)^n. For ε = 0.1 and n = 100 this is about 0.99997: almost all the volume sits near the surface.",
+      "wrongReasons": [
+        "That ignores the dimension.",
+        "",
+        "That is the inner fraction.",
+        "No such relation."
+      ]
+    },
+    {
+      "id": "GEO-19",
+      "pack": "geometry",
+      "exam": "Higher-D Geometry",
+      "examCode": "GEO",
+      "objective": "GEO-3 n-Spheres & High-D Volume",
+      "domain": "Higher-D Geometry",
+      "difficulty": 3,
+      "tags": [
+        "geometry",
+        "geo-3"
+      ],
+      "question": "Inside the hypercube [−2,2]^n, place 2^n unit spheres (radius 1) centered at (±1,...,±1) so every sphere stays inside the cube, plus a center sphere at the origin touching all of them. For which n does the center sphere first poke outside the cube?",
+      "choices": [
+        "n = 4",
+        "n = 5",
+        "n = 9",
+        "n = 10"
+      ],
+      "answerIndex": 3,
+      "explanation": "Each unit-sphere center (±1,...,±1) is √n from the origin, so the center sphere has radius √n − 1. It passes the cube's faces at distance 2 once √n − 1 > 2, i.e. n > 9, first at n = 10.",
+      "hint": "Find the center sphere's radius from the corner distance, then compare it with the distance from the origin to a face of the cube.",
+      "deepExplanation": "Every corner sphere centered at (±1,...,±1) with radius 1 stays completely inside [−2,2]^n and is tangent to the cube's faces. The center sphere tangent to all 2^n corner spheres has radius √n − 1, which equals 2 (just touching the faces) at n = 9 and exceeds 2 (about 2.162) at n = 10—even though every sphere trapping it stays inside the cube.",
+      "wrongReasons": [
+        "At n = 4 the center sphere has radius 1, well inside the faces at distance 2.",
+        "At n = 5 the center sphere has radius √5 − 1 ≈ 1.236, still inside the faces at distance 2.",
+        "At n = 9 the center sphere has radius √9 − 1 = 2, just touching the faces without poking outside.",
+        ""
+      ]
+    },
+    {
+      "id": "GEO-20",
+      "pack": "geometry",
+      "exam": "Higher-D Geometry",
+      "examCode": "GEO",
+      "objective": "GEO-4 Rotations, Slices & High-D CS",
+      "domain": "Higher-D Geometry",
+      "difficulty": 2,
+      "tags": [
+        "geometry",
+        "geo-4"
+      ],
+      "question": "How many coordinate planes are there in 4D space, i.e. how many independent rotation planes?",
+      "choices": [
+        "4",
+        "6",
+        "8",
+        "12"
+      ],
+      "answerIndex": 1,
+      "explanation": "A plane is chosen by 2 of the 4 axes: C(4,2) = 6 (xy, xz, xw, yz, yw, zw).",
+      "hint": "A rotation plane is determined by choosing a pair of axes.",
+      "deepExplanation": "In n dimensions there are C(n,2) coordinate planes. For n = 4, C(4,2) = 6. A general 4D rotation can rotate in two completely orthogonal planes at once.",
+      "wrongReasons": [
+        "This counts axes.",
+        "",
+        "This is too many.",
+        "This counts ordered pairs."
+      ]
+    },
+    {
+      "id": "GEO-21",
+      "pack": "geometry",
+      "exam": "Higher-D Geometry",
+      "examCode": "GEO",
+      "objective": "GEO-4 Rotations, Slices & High-D CS",
+      "domain": "Higher-D Geometry",
+      "difficulty": 3,
+      "tags": [
+        "geometry",
+        "geo-4"
+      ],
+      "question": "A double rotation in 4D that turns two orthogonal planes by nonzero angles fixes which set of points?",
+      "choices": [
+        "A line (axis)",
+        "A plane",
+        "Only the origin",
+        "Nothing"
+      ],
+      "answerIndex": 2,
+      "explanation": "Each planar rotation fixes only the origin within its plane, so together they fix only the origin.",
+      "hint": "Ask what each of the two planar rotations leaves unmoved.",
+      "deepExplanation": "A 3D rotation fixes an axis. In 4D, a rotation in one plane fixes the orthogonal plane, but a double rotation turns both planes, so only the origin stays fixed.",
+      "wrongReasons": [
+        "That is the 3D case.",
+        "That happens for a simple rotation in one plane.",
+        "",
+        "The origin is fixed."
+      ]
+    },
+    {
+      "id": "GEO-22",
+      "pack": "geometry",
+      "exam": "Higher-D Geometry",
+      "examCode": "GEO",
+      "objective": "GEO-4 Rotations, Slices & High-D CS",
+      "domain": "Higher-D Geometry",
+      "difficulty": 2,
+      "tags": [
+        "geometry",
+        "geo-4"
+      ],
+      "question": "Why can a knotted loop of string in 3D be untied in 4D?",
+      "choices": [
+        "Knots do not exist in any dimension",
+        "The extra dimension lets one strand pass 'over' another without crossing it in 3D projection",
+        "String becomes rigid in 4D",
+        "4D has no closed loops"
+      ],
+      "answerIndex": 1,
+      "explanation": "With a fourth dimension, a strand can move around another without intersecting it, so every knot is trivial in 4D.",
+      "hint": "Think of how a flat overlap in a plane could be undone by lifting part of the loop into the third dimension.",
+      "deepExplanation": "Knotting depends on dimension. In 4D there is room to move a strand past another without intersection, just as lifting a string off a plane resolves crossings in 2D. So every closed loop in 4D can be deformed into an unknotted circle. By contrast, 2D spheres can be knotted in 4D.",
+      "wrongReasons": [
+        "Knots exist in 3D.",
+        "",
+        "Rigidity is not the reason.",
+        "Loops exist in 4D."
+      ]
+    },
+    {
+      "id": "GEO-23",
+      "pack": "geometry",
+      "exam": "Higher-D Geometry",
+      "examCode": "GEO",
+      "objective": "GEO-4 Rotations, Slices & High-D CS",
+      "domain": "Higher-D Geometry",
+      "difficulty": 2,
+      "tags": [
+        "geometry",
+        "geo-4"
+      ],
+      "question": "Why can the Klein bottle be embedded in R^4 without self-intersection, but not in R^3?",
+      "choices": [
+        "It is non-orientable, and in 3D its neck must pass through its own wall; 4D gives room to avoid that",
+        "It has no surface",
+        "R^4 is smaller than R^3",
+        "It is a sphere"
+      ],
+      "answerIndex": 0,
+      "explanation": "The Klein bottle's self-intersection in 3D can be avoided by routing the neck through the fourth dimension.",
+      "hint": "Think about where the tube of the bottle goes when you try to close it.",
+      "deepExplanation": "A Klein bottle is a closed non-orientable surface. In 3D, closing it requires the neck to pass through the wall. In 4D the neck can move through the extra dimension around the wall, giving an embedding without self-intersection.",
+      "wrongReasons": [
+        "",
+        "It is a surface.",
+        "Dimension count is larger.",
+        "It is not a sphere."
+      ]
+    },
+    {
+      "id": "GEO-24",
+      "pack": "geometry",
+      "exam": "Higher-D Geometry",
+      "examCode": "GEO",
+      "objective": "GEO-4 Rotations, Slices & High-D CS",
+      "domain": "Higher-D Geometry",
+      "difficulty": 2,
+      "tags": [
+        "geometry",
+        "geo-4"
+      ],
+      "question": "What are the 3D cross-sections of a 4D ball by hyperplanes?",
+      "choices": [
+        "Circles",
+        "3D balls of varying radius",
+        "Spheres (hollow)",
+        "Tesseracts"
+      ],
+      "answerIndex": 1,
+      "explanation": "Slicing a 4D ball with a 3D hyperplane gives a 3D ball; slicing its boundary 3-sphere gives a 2-sphere.",
+      "hint": "Use the analogy one dimension down: slices of a solid sphere in ordinary space by flat cuts.",
+      "deepExplanation": "A plane cuts a 3D ball in disks. Likewise, a 3D hyperplane cuts a 4D ball in 3D balls whose radius depends on the hyperplane's distance from the center. A passing 4D ball would appear in 3D as a 3D ball that grows and then shrinks.",
+      "wrongReasons": [
+        "Circles are 2D slices of a sphere.",
+        "",
+        "Spheres are slices of the boundary, not the solid ball.",
+        "Tesseracts are polytopes."
+      ]
+    },
+    {
+      "id": "GEO-25",
+      "pack": "geometry",
+      "exam": "Higher-D Geometry",
+      "examCode": "GEO",
+      "objective": "GEO-4 Rotations, Slices & High-D CS",
+      "domain": "Higher-D Geometry",
+      "difficulty": 3,
+      "tags": [
+        "geometry",
+        "geo-4"
+      ],
+      "question": "In high dimensions, two random unit vectors are most likely to be:",
+      "choices": [
+        "Nearly parallel",
+        "Nearly orthogonal",
+        "Identical",
+        "Exactly opposite"
+      ],
+      "answerIndex": 1,
+      "explanation": "Their dot product has variance about 1/n, so the angle concentrates near 90° as n grows.",
+      "hint": "Consider how the cosine of the angle, a normalized dot product, behaves as more coordinates are summed.",
+      "deepExplanation": "For independent random unit vectors, the cosine of the angle is a sum of n terms whose typical size is about 1/√n. So in high dimensions random vectors are nearly orthogonal, which is why high-dimensional embeddings can hold many nearly independent directions. Relatedly, distances between random points concentrate, a core part of the curse of dimensionality.",
+      "wrongReasons": [
+        "They are rarely aligned.",
+        "",
+        "They are not identical.",
+        "Opposite is as unlikely as parallel."
+      ]
+    }
+  ]
+}

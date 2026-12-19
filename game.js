@@ -5,7 +5,7 @@
 (function () {
 // ============================================================ constants & data
 const SAVE_VER = 4, COLS = 9, ROWS = 12, STEP = 1 / 60, DAY_MS = 86400000;
-const APP_VERSION = '4.5.9', BACKUP_SLOTS = 5, BACKUP_MIN_GAP = 10 * 60000;
+const APP_VERSION = '4.5.10', BACKUP_SLOTS = 5, BACKUP_MIN_GAP = 10 * 60000;
 const SRS_DAYS = [1, 3, 7, 14], MASTER_DAYS = 30;
 const DPR = Math.min(2, window.devicePixelRatio || 1);
 const CHARGE_CAP = 20, CHARGE_MAX_T = 5, OD_BASE = 5;
@@ -5753,9 +5753,10 @@ Object.assign(window.__TD, {
 const PACKS459 = [
   { key: 'python', setting: 'pythonPack', file: 'pack-python.json', label: 'Python', drill: 'Drill Python', badge: 'Python' },
   { key: 'ai-ling', setting: 'aiLingPack', file: 'pack-ai-ling.json', label: 'AI Linguistics', drill: 'Drill AI Linguistics', badge: 'AI Linguistics' },
+  { key: 'geometry', setting: 'geometryPack', file: 'pack-geometry.json', label: 'Higher-D Geometry', drill: 'Drill Higher-D Geometry', badge: 'Higher-D Geometry' },
 ];
-const PACK_QS459 = { python: [], 'ai-ling': [] }, packDrillIdx459 = { python: 0, 'ai-ling': 0 };
-function isOptionalPackQ459(q) { return isAslQ457(q) || (!!q && (q.pack === 'python' || q.pack === 'ai-ling')); }
+const PACK_QS459 = { python: [], 'ai-ling': [], geometry: [] }, packDrillIdx459 = { python: 0, 'ai-ling': 0, geometry: 0 };
+function isOptionalPackQ459(q) { return isAslQ457(q) || (!!q && (q.pack === 'python' || q.pack === 'ai-ling' || q.pack === 'geometry')); }
 const packOn459 = (p) => !!(P && P.settings && P.settings[p.setting] === true) && PACK_QS459[p.key].length > 0;
 function activePackQs459() { let out = []; for (const p of PACKS459) if (packOn459(p)) out = out.concat(PACK_QS459[p.key]); return out; }
 async function loadPacks459() {
@@ -5788,7 +5789,7 @@ askQuestion = function (opts, cb) {
     if (QA && QA.q) {
       const qt = modalCard.querySelector('.qtext');
       if (qt) qt.style.whiteSpace = String(QA.q.question || '').includes('\n') ? 'pre-wrap' : '';
-      if (QA.q.pack === 'python' || QA.q.pack === 'ai-ling') {
+      if (QA.q.pack === 'python' || QA.q.pack === 'ai-ling' || QA.q.pack === 'geometry') {
         const badge = modalCard.querySelector('.badge.acc');
         const p = PACKS459.find((x) => x.key === QA.q.pack);
         if (badge && p) badge.textContent = p.badge + ' · ' + (QA.q.objective || 'Study Pack') + ' · not counted in CompTIA stats';
