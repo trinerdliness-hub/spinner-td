@@ -5,7 +5,7 @@
 (function () {
 // ============================================================ constants & data
 const SAVE_VER = 4, COLS = 9, ROWS = 12, STEP = 1 / 60, DAY_MS = 86400000;
-const APP_VERSION = '5.0.0-alpha.5', BACKUP_SLOTS = 5, BACKUP_MIN_GAP = 10 * 60000;
+const APP_VERSION = '5.0.0-alpha.6', BACKUP_SLOTS = 5, BACKUP_MIN_GAP = 10 * 60000;
 const SRS_DAYS = [1, 3, 7, 14], MASTER_DAYS = 30;
 const DPR = Math.min(2, window.devicePixelRatio || 1);
 const CHARGE_CAP = 20, CHARGE_MAX_T = 5, OD_BASE = 5;
@@ -2347,6 +2347,8 @@ $('#fileIn').addEventListener('change', (ev) => {
 
 // test/debug hooks (read-only helpers for automated checks)
 window.__TD = {
+  // v5.0.0-alpha.6 home hooks
+  a6: { questPool: () => QUEST_POOL, questDef: (id) => QUEST_BY_ID[id], claimLogin: () => claimLogin(), gainXp: (n) => gainXp(n), rewardPop: (t) => rewardPop(t), sfx: (n) => sfx(n), paint: (r) => paintHeroCanvases(r), openModal: (h, f) => openModal(h, f), closeModal: () => closeModal(), setSide: (v) => { menuSide = v === 'atk' ? 'atk' : 'def'; } },
   get G() { return G; }, get P() { return P; }, THEMES, UNITS, APP_VERSION,
   get missions() { return THEMES.flatMap((t) => t.missions); },
   place: (k, c, r) => G && tryBuild(k, c, r), upgrade: (c, r) => { const t = G && G.occ.get(c + ',' + r); if (t) upgradeTower(t); return !!t; },

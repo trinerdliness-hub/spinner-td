@@ -1,0 +1,160 @@
+
+/* ===== v5.0.0-alpha.6: PvZ-Heroes-style no-scroll Home ===== */
+#screen.homeA6 { padding: 0 !important; overflow: hidden !important; background: #0b2a5b !important; background-image: none !important; }
+#screen.homeA6 > :not(#homeA6):not(#classicHomeA6) { display: none !important; }
+#homeA6 {
+  --navh: 64px;
+  position: absolute; inset: 0; height: 100dvh; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: space-between;
+  padding: calc(8px + env(safe-area-inset-top, 0px)) 10px calc(var(--navh) + 8px + env(safe-area-inset-bottom, 0px));
+  gap: 8px; color: #fff; font-family: inherit;
+  background:
+    radial-gradient(120% 50% at 50% 0%, rgba(56,189,248,.22), transparent 70%),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 2px, transparent 2px 46px),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0 2px, transparent 2px 46px),
+    linear-gradient(180deg, #123a78 0%, #0d2f66 45%, #0a2450 100%);
+}
+#homeA6 button { font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+#homeA6 .a6txt { text-shadow: 0 2px 0 rgba(0,0,0,.55), 0 0 2px rgba(0,0,0,.6); }
+
+/* Top bar */
+.a6Top { flex: 0 0 auto; display: grid; grid-template-columns: 52px 1fr 48px; align-items: center; gap: 10px; height: 46px; }
+.a6Quests { position: relative; width: 46px; height: 42px; border-radius: 12px; border: 2px solid #fde68a; background: linear-gradient(180deg, #fbbf24, #d97706); box-shadow: 0 3px 0 #92400e, 0 4px 10px rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; }
+.a6Quests .bang { font-size: 26px; font-weight: 900; color: #fff; line-height: 1; text-shadow: 0 2px 0 #92400e; }
+.a6Pill { position: absolute; top: -7px; right: -8px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #ef4444; border: 2px solid #fff; color: #fff; font-size: 11px; font-weight: 900; display: flex; align-items: center; justify-content: center; line-height: 1; }
+.a6Shards { justify-self: center; display: flex; align-items: center; height: 38px; min-width: 170px; border-radius: 19px; background: linear-gradient(180deg, #0a1c3d, #06122a); border: 2px solid #3b6cc4; box-shadow: inset 0 2px 4px rgba(0,0,0,.5), 0 2px 0 rgba(0,0,0,.3); padding: 0 4px 0 12px; gap: 8px; }
+.a6Shards .gem { font-size: 20px; line-height: 1; filter: drop-shadow(0 1px 0 rgba(0,0,0,.5)); }
+.a6Shards .cnt { flex: 1; text-align: center; font-size: 20px; font-weight: 900; letter-spacing: .5px; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.6); }
+.a6Shards .plus { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #bbf7d0; background: linear-gradient(180deg, #4ade80, #16a34a); color: #fff; font-size: 22px; font-weight: 900; line-height: 1; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 0 #14532d; padding: 0; }
+.a6Gear { justify-self: end; width: 44px; height: 42px; border-radius: 50%; border: 2px solid #cbd5e1; background: radial-gradient(circle at 35% 30%, #f8fafc, #94a3b8 70%, #64748b); box-shadow: 0 3px 0 #334155, 0 4px 10px rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; padding: 0; }
+.a6Gear svg { width: 26px; height: 26px; }
+
+/* Quick strip */
+.a6Quick { flex: 0 0 auto; display: flex; justify-content: space-between; align-items: flex-end; height: 62px; padding: 0 2px; }
+.a6QuickL { display: flex; gap: 10px; }
+.a6Side { position: relative; width: 64px; height: 60px; border: none; background: transparent; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; color: #fff; }
+.a6Side .ico { width: 46px; height: 40px; border-radius: 12px 12px 6px 6px; display: flex; align-items: center; justify-content: center; font-size: 24px; border: 2px solid rgba(255,255,255,.75); box-shadow: 0 3px 0 rgba(0,0,0,.35); }
+.a6Side .lbl { margin-top: -6px; min-width: 60px; padding: 1px 6px; border-radius: 8px; font-size: 12px; font-weight: 900; letter-spacing: .3px; border: 2px solid rgba(0,0,0,.35); text-shadow: 0 1px 0 rgba(0,0,0,.6); white-space: nowrap; }
+.a6Side.daily .ico { background: linear-gradient(180deg, #f472b6, #be185d); }
+.a6Side.daily .lbl { background: linear-gradient(180deg, #db2777, #9d174d); }
+.a6Side.patrol .ico { background: linear-gradient(180deg, #38bdf8, #1d4ed8); }
+.a6Side.patrol .lbl { background: linear-gradient(180deg, #2563eb, #1e3a8a); }
+.a6Side.earn { width: 76px; }
+.a6Side.earn .ico { width: 56px; background: linear-gradient(180deg, #fcd34d, #b45309); }
+.a6Side.earn .lbl { background: linear-gradient(180deg, #0ea5e9, #075985); min-width: 74px; }
+.a6Dot { position: absolute; top: 0; right: 6px; width: 14px; height: 14px; border-radius: 50%; background: #ef4444; border: 2px solid #fff; }
+.a6Dot[hidden] { display: none; }
+
+/* Hero mode cards */
+.a6Modes { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.a6Mode { position: relative; min-height: 0; display: flex; flex-direction: column; border-radius: 16px; border: 3px solid #0b1220; overflow: hidden; box-shadow: 0 5px 0 rgba(0,0,0,.4), inset 0 0 0 2px rgba(255,255,255,.25); }
+.a6Mode.m2d { background: linear-gradient(180deg, #34d399, #059669 70%, #047857); }
+.a6Mode.m34 { background: linear-gradient(180deg, #c084fc, #9333ea 70%, #6b21a8); }
+.a6Art { flex: 1 1 auto; min-height: 0; position: relative; overflow: hidden; }
+.a6Art svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.a6ModeFoot { flex: 0 0 auto; padding: 4px 6px 6px; display: flex; flex-direction: column; gap: 5px; background: linear-gradient(180deg, rgba(0,0,0,.0), rgba(0,0,0,.28)); }
+.a6ModeTitle { text-align: center; font-weight: 900; line-height: 1; letter-spacing: .5px; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.6), 0 0 6px rgba(0,0,0,.4); font-size: clamp(17px, 5.2vw, 22px); }
+.a6Prog { display: flex; align-items: center; gap: 6px; justify-content: center; }
+.a6Prog .bar { flex: 1; height: 10px; border-radius: 6px; background: rgba(0,0,0,.45); border: 1.5px solid rgba(255,255,255,.5); overflow: hidden; }
+.a6Prog .bar i { display: block; height: 100%; background: linear-gradient(180deg, #fef08a, #f59e0b); }
+.a6Prog .pv { font-size: 12px; font-weight: 900; color: #fff; text-shadow: 0 1px 0 rgba(0,0,0,.7); white-space: nowrap; }
+.a6Sub { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.a6Sub button { min-height: 36px; border-radius: 10px; border: 2px solid rgba(0,0,0,.45); font-size: 12.5px; font-weight: 900; color: #fff; padding: 2px 2px; line-height: 1.05; text-shadow: 0 1px 0 rgba(0,0,0,.6); box-shadow: 0 3px 0 rgba(0,0,0,.35); white-space: nowrap; }
+.a6Sub .s2d { background: linear-gradient(180deg, #6ee7b7, #047857); }
+.a6Sub .s3d { background: linear-gradient(180deg, #a5b4fc, #4338ca); }
+.a6Sub .s4d { background: linear-gradient(180deg, #f0abfc, #a21caf); }
+.a6Sub button:active, .a6Side:active, .a6Banner:active { transform: translateY(2px); }
+
+/* Banners */
+.a6Banner { flex: 0 0 auto; position: relative; width: 100%; border-radius: 14px; border: 3px solid #0b1220; color: #fff; padding: 0; overflow: hidden; text-align: left; box-shadow: 0 5px 0 rgba(0,0,0,.4), inset 0 0 0 2px rgba(255,255,255,.3); }
+.a6Twist { height: 72px; background: linear-gradient(180deg, #fb923c, #ea580c 60%, #c2410c); display: grid; grid-template-columns: 76px 1fr 62px; align-items: center; }
+.a6Twist .tic { display: flex; align-items: center; justify-content: center; height: 100%; }
+.a6Twist .tic svg { width: 64px; height: 60px; }
+.a6Twist .tbody { text-align: center; min-width: 0; }
+.a6Twist .tk { font-size: 13px; font-weight: 800; font-style: italic; color: #ffedd5; text-shadow: 0 1px 0 rgba(0,0,0,.6); }
+.a6Twist .tn { font-size: clamp(18px, 5.6vw, 23px); font-weight: 900; letter-spacing: .6px; text-shadow: 0 2px 0 rgba(0,0,0,.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.a6Twist .tm { font-size: 12px; font-weight: 800; color: #fff7ed; text-shadow: 0 1px 0 rgba(0,0,0,.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.a6Today { justify-self: center; width: 50px; height: 56px; border-radius: 10px; background: rgba(67,20,7,.55); border: 2px solid rgba(255,237,213,.6); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.a6Today small { font-size: 11px; font-weight: 900; color: #ffedd5; }
+.a6Today .st { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 900; }
+.a6Today .st.done { background: #22c55e; border: 2px solid #dcfce7; color: #fff; }
+.a6Today .st.todo { background: rgba(255,255,255,.18); border: 2px dashed #fed7aa; color: #fed7aa; }
+
+.a6Battle { height: 112px; background: linear-gradient(180deg, #fde047, #f59e0b 55%, #d97706); display: grid; grid-template-columns: 1fr 78px; align-items: center; padding: 6px 8px 6px 12px; }
+.a6Battle .bb { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.a6Battle .bt { font-size: clamp(32px, 10vw, 42px); font-weight: 900; letter-spacing: 2px; line-height: .95; color: #fff; -webkit-text-stroke: 2px #7c2d12; text-shadow: 0 3px 0 #7c2d12, 0 5px 8px rgba(0,0,0,.35); }
+.a6Battle .bl { font-size: 14px; font-weight: 900; letter-spacing: 1px; color: #7c2d12; text-transform: uppercase; }
+.a6Battle .brow { display: flex; align-items: center; gap: 6px; width: 92%; }
+.a6Battle .rank { flex: 0 0 auto; font-size: 18px; }
+.a6Battle .pbar { flex: 1; height: 14px; border-radius: 8px; background: rgba(69,26,3,.55); border: 2px solid #fff7cc; overflow: hidden; position: relative; }
+.a6Battle .pbar i { display: block; height: 100%; background: linear-gradient(180deg, #67e8f9, #0284c7); }
+.a6Battle .pbar span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 900; color: #fff; text-shadow: 0 1px 0 rgba(0,0,0,.7); }
+.a6Battle .bnext { font-size: 11.5px; font-weight: 900; color: #fffbeb; background: rgba(120,53,15,.75); border-radius: 8px; padding: 1px 10px; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.a6Battle .brew { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.a6Battle .brew .gem { font-size: 38px; line-height: 1; filter: drop-shadow(0 3px 0 rgba(0,0,0,.3)); }
+.a6Battle .brew small { font-size: 11px; font-weight: 900; color: #7c2d12; }
+.a6Battle .resume { position: absolute; top: 6px; left: 8px; font-size: 10px; font-weight: 900; background: #dc2626; color: #fff; border-radius: 6px; padding: 1px 6px; border: 1.5px solid #fecaca; }
+
+/* Classic menu (legacy home, kept for compatibility) */
+#classicHomeA6 { position: fixed; inset: 0; z-index: 70; background: var(--bg, #0b1020); overflow-y: auto; -webkit-overflow-scrolling: touch; padding: calc(10px + env(safe-area-inset-top, 0px)) 14px calc(90px + env(safe-area-inset-bottom, 0px)); }
+#classicHomeA6[hidden] { display: none !important; }
+#classicHomeA6 .a6ClassicBar { position: sticky; top: -10px; z-index: 2; display: flex; justify-content: space-between; align-items: center; margin: -10px -14px 8px; padding: 10px 14px; background: rgba(9,15,32,.96); border-bottom: 1px solid #284072; }
+#classicHomeA6 .a6ClassicBar b { color: #e0f2fe; }
+#classicHomeA6 .a6ClassicBar button { padding: 8px 14px; border-radius: 10px; font-weight: 800; }
+
+/* alpha.6 modals */
+#modalCard.a6Modal { background: linear-gradient(180deg, #132a55, #0b1a36); border: 2px solid #3b6cc4; color: #e5edff; }
+.a6MHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.a6MHead h3 { margin: 0; font-size: 20px; color: #fff; }
+.a6MHead .x { width: 36px; height: 36px; border-radius: 10px; border: 1px solid #3b6cc4; background: #0b1a36; color: #fff; font-weight: 900; }
+.a6Quest { border: 1.5px solid #2c4a86; border-radius: 12px; padding: 8px 10px; margin-top: 8px; background: rgba(8,18,40,.7); }
+.a6Quest.done { border-color: #22c55e; }
+.a6Quest .qh { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.a6Quest .qt { font-weight: 800; font-size: 14px; }
+.a6Quest .qr { font-size: 12px; color: #fde68a; font-weight: 800; white-space: nowrap; }
+.a6Quest .qb { height: 9px; border-radius: 6px; background: #06122a; border: 1px solid #2c4a86; overflow: hidden; margin-top: 6px; }
+.a6Quest .qb i { display: block; height: 100%; background: linear-gradient(90deg, #38bdf8, #22c55e); }
+.a6Quest .qf { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 12px; color: #94a3b8; }
+.a6Quest .qf button { min-height: 34px; padding: 4px 12px; border-radius: 9px; font-weight: 800; }
+.a6Quest .qf button.claim { background: linear-gradient(180deg, #fde047, #f59e0b); color: #422006; border: 1px solid #fef08a; }
+.a6Cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 8px; }
+.a6Cal .d { aspect-ratio: 1 / 1; border-radius: 8px; border: 1.5px solid #2c4a86; background: #0a1733; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; color: #94a3b8; line-height: 1; }
+.a6Cal .d.on { background: linear-gradient(180deg, #22c55e, #15803d); border-color: #bbf7d0; color: #fff; }
+.a6Cal .d.today { box-shadow: 0 0 0 2px #fde047; color: #fff; }
+.a6Cal .d.ms { border-color: #f59e0b; font-size: 16px; }
+.a6Track { position: relative; height: 12px; border-radius: 7px; background: #06122a; border: 1px solid #2c4a86; margin: 10px 0 4px; overflow: hidden; }
+.a6Track i { display: block; height: 100%; background: linear-gradient(90deg, #f472b6, #f59e0b); }
+.a6SetGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.a6SetGrid button { min-height: 46px; border-radius: 11px; font-weight: 800; font-size: 13px; }
+.a6Note { font-size: 12px; color: #a5b4fc; margin-top: 6px; }
+.a6Big { width: 100%; min-height: 46px; margin-top: 10px; border-radius: 12px; font-weight: 900; font-size: 15px; }
+.a6Big.gold { background: linear-gradient(180deg, #fde047, #f59e0b); color: #422006; border: 2px solid #fef08a; }
+.a6Big.green { background: linear-gradient(180deg, #4ade80, #16a34a); color: #fff; border: 2px solid #bbf7d0; }
+.a6TwistCard { border: 2px solid #fb923c; border-radius: 12px; padding: 10px; background: linear-gradient(180deg, rgba(251,146,60,.18), rgba(194,65,12,.12)); margin-top: 6px; }
+.a6TwistCard .nm { font-size: 20px; font-weight: 900; color: #fed7aa; }
+#homeA6 .coreBtnsA4 [data-core-theme] { display: none !important; }
+
+@media (max-height: 780px) {
+  #homeA6 { gap: 6px; padding-top: calc(6px + env(safe-area-inset-top, 0px)); }
+  .a6Quick { height: 56px; }
+  .a6Twist { height: 64px; }
+  .a6Battle { height: 98px; }
+  .a6Sub button { min-height: 34px; }
+}
+
+
+/* overrides for legacy card styles */
+#homeA6 .a6Mode { display: flex !important; flex-direction: column; }
+#homeA6 .a6Sub.coreBtnsA4 { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 5px; }
+#homeA6 .a6Sub.coreBtnsA4 button { min-height: 36px; padding: 2px 2px; }
+#homeA6 .a6Battle .bnext, #homeA6 .a6Battle .bl { line-height: 1.15; }
+body:has(#screen.homeA6) .rpop { top: auto !important; bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important; left: 50% !important; right: auto !important; transform: translate(-50%, 0) !important; animation-name: rpop !important; }
+
+/* battle banner: keep every line inside */
+#homeA6 .a6Battle { padding: 4px 8px 5px 12px; }
+#homeA6 .a6Battle .bb { gap: 2px; }
+#homeA6 .a6Battle .bt { font-size: clamp(30px, 9vw, 40px); }
+#homeA6 .a6Battle { height: 112px; }
+@media (max-height: 780px) { #homeA6 .a6Battle { height: 104px; } #homeA6 .a6Twist { height: 66px; } }
+#homeA6 .a6Side.earn { width: 84px; }
+#homeA6 .a6Side.earn .lbl { min-width: 80px; }
