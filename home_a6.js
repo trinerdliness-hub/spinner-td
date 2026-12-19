@@ -96,19 +96,19 @@
 
   // ---------- twisted rules ----------
   const TWISTS = [
-    { name: 'CAT BOX CHAOS', desc: 'Every enemy starts in superposition: hidden until your towers observe it.', mode: '4d' },
-    { name: 'DOUBLE ENTANGLE', desc: 'Enemies spawn as entangled pairs. Hit one, and its twin takes half damage.', mode: '4d' },
-    { name: 'PACKET FLOOD', desc: 'Waves arrive 30% faster, but every kill pays bonus Shards.', mode: '2d' },
-    { name: 'OVERCLOCKED', desc: 'Tower fire rate +25%, enemy HP +25%. Pure tempo.', mode: '3d' },
-    { name: 'FIREWALL DOWN', desc: 'Start with fewer lives, but Study Questions grant double rewards.', mode: '2d' },
-    { name: 'MIRROR DAY', desc: 'Attacker side only: push through the Help Desk defenses.', mode: 'atk' },
-    { name: 'SCHR\u00D6DINGER SURGE', desc: 'Bosses phase in and out. Catch them while they are observed.', mode: '4d' },
+    { id: 'catbox', name: 'CAT BOX CHAOS', desc: 'Every enemy is a Schr\u00F6dinger cat box in superposition until your first hit observes it.', mode: '4d' },
+    { id: 'entangle', name: 'DOUBLE ENTANGLE', desc: '2\u00D7 entanglement echo damage (4D) and 2\u00D7 Server Link fire-rate buff. Starts with an entangled pair.', mode: '4d' },
+    { id: 'flood', name: 'PACKET FLOOD', desc: 'Enemies arrive 25% faster, and Shard drops are boosted.', mode: '2d' },
+    { id: 'overclock', name: 'OVERCLOCKED', desc: 'Fire rate +30%, enemy speed +25%. Pure tempo.', mode: '3d' },
+    { id: 'firewall', name: 'FIREWALL DOWN', desc: 'Start with 25% fewer lives, but earn double bonus Shards on clear.', mode: '2d' },
+    { id: 'shard', name: 'SHARD RUSH', desc: '+50% Shard drops from kills.', mode: '3d' },
+    { id: 'surge', name: 'SCHR\u00D6DINGER SURGE', desc: 'Every enemy stays in superposition until observed; collapses are wilder.', mode: '4d' },
   ];
   function todayTwist() {
     const k = dayKey(); let h = 2166136261; for (const c of k) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
     return TWISTS[(h >>> 0) % TWISTS.length];
   }
-  const twistDone = () => !!homeState().twisted[dayKey()];
+  const twistDone = () => homeState().twisted[dayKey()] === 'done';
 
   // ---------- art ----------
   const ART_2D = '<svg viewBox="0 0 180 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
@@ -323,7 +323,7 @@
     const modeLbl = { '2d': '2D Classic', '3d': '3D Core', '4d': '4D Quantum', 'atk': '2D Classic (Attack)' }[tw.mode];
     openA6Modal(head('\u{1F4E6} Today\u2019s Challenge') +
       '<div class="a6TwistCard"><div style="font-size:12px;font-style:italic;color:#fed7aa">Twisted Rules \u00B7 ' + esc(dayKey()) + '</div><div class="nm">' + esc(tw.name) + '</div><div style="font-size:13px;margin-top:4px">' + esc(tw.desc) + '</div><div class="a6Note">Mode: ' + modeLbl + ' \u00B7 Reward: \u{1F48E} 5 Shards</div></div>' +
-      '<div class="a6Note">Preview build: the daily modifier rotates by date. Rule effects arrive with the Step 2 gameplay pass.</div>' +
+      '<div class="a6Note">Live modifier: active for this run only, shown as a pill in the HUD. Clear the run to complete Today (+5 \u{1F48E}).</div>' +
       (td ? '<button class="a6Big" disabled>\u2705 Completed today</button>' : '<button class="a6Big green" data-a6="twistplay" id="a6TwistPlay">\u25B6 Play Today\u2019s Challenge</button>'),
     null);
   }
@@ -390,12 +390,36 @@
     }
     else if (a === 'twistplay') {
       const tw = todayTwist();
-      homeState().twisted[dayKey()] = 'played'; save();
+      startTwistRun(tw);
       closeA6();
       if (tw.mode === '3d' || tw.mode === '4d') { const c = document.querySelector('#coreDefenseCardA4 [data-mode="' + tw.mode + '"]'); if (c) c.click(); }
       else launchClassic2d(tw.mode === 'atk');
     }
   }, false);
+
+  // ---------- v5.0.0-alpha.7: live Twisted Rules run state ----------
+  function startTwistRun(tw) {
+    window.__TD.twist.active = { id: tw.id, name: tw.name, mode: tw.mode, day: dayKey() };
+  }
+  function installTwistApi() {
+    if (!window.__TD) { setTimeout(installTwistApi, 60); return; }
+    window.__TD.twist = {
+      active: null,
+      today: todayTwist,
+      start: (id) => { const tw = TWISTS.find((t) => t.id === id) || todayTwist(); startTwistRun(tw); return window.__TD.twist.active; },
+      clear: () => { window.__TD.twist.active = null; },
+      complete: () => {
+        const t = window.__TD.twist.active; if (!t) return false;
+        window.__TD.twist.active = null;
+        const hs = homeState();
+        if (hs.twisted[t.day] === 'done') return false;
+        hs.twisted[t.day] = 'done'; addShards(5); save();
+        if (window.__TD.a6 && window.__TD.a6.rewardPop) window.__TD.a6.rewardPop('\u{1F300} Twisted Rules cleared: +5 \u{1F48E}');
+        return true;
+      },
+    };
+  }
+  installTwistApi();
 
   // expose for tests
   const expose = () => { if (!window.__TD) { setTimeout(expose, 80); return; } window.__TD.homeA6 = { render: renderHome, twist: todayTwist, login: loginInfo, classic: (o) => { classicOpen = !!o; renderHome(); } }; };

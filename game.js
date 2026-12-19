@@ -5,7 +5,7 @@
 (function () {
 // ============================================================ constants & data
 const SAVE_VER = 4, COLS = 9, ROWS = 12, STEP = 1 / 60, DAY_MS = 86400000;
-const APP_VERSION = '5.0.0-alpha.6', BACKUP_SLOTS = 5, BACKUP_MIN_GAP = 10 * 60000;
+const APP_VERSION = '5.0.0-alpha.7', BACKUP_SLOTS = 5, BACKUP_MIN_GAP = 10 * 60000;
 const SRS_DAYS = [1, 3, 7, 14], MASTER_DAYS = 30;
 const DPR = Math.min(2, window.devicePixelRatio || 1);
 const CHARGE_CAP = 20, CHARGE_MAX_T = 5, OD_BASE = 5;
@@ -673,6 +673,7 @@ function startMission(m, snap, side) {
     buffs: {}, enemyBuffs: {}, tier: { basic: 0, fast: 0, heavy: 0, ghost: 0, sapper: 0 }, selType: 'basic', aiCd: 0, aiPlan: [], aiIdx: 0, deployed: 0, spawnedN: 0,
     recentDead: [], towersKilled: 0, armorStripped: false, baseDmg: 0, towerDmg2d: {} };
   if (sigHero500) { G.storyHero = sigHero500; G.storyTwistShown = false; }
+  applyTwistA7(snap);
   if (snap) {
     G.wave = snap.wave; G.coins = snap.coins; G.lives = snap.lives; G.startLives = snap.startLives; G.livesLost = snap.livesLost;
     G.cards = snap.cards || {}; G.failoverUsed = !!snap.failoverUsed; G.reviveUsed = !!snap.reviveUsed; G.charge = snap.charge || 0;
@@ -754,7 +755,8 @@ function spawnEnemy(type, elite, dist) {
 
 // ---------- modifiers
 const dmgMul = () => (d20On('d20Hit') && !G.atk ? D20.dmgComp : 1) * (G.atk ? 1 : 1 + 0.02 * pr('overclock')) * (1 + 0.1 * (G.cards.dmg || 0)) * (!G.atk && passiveV('dmg') ? 1 + passiveV('dmg') / 100 : 1) * cardBonusMulA2('dmg');
-const rateMul = () => (1 + 0.15 * (G.cards.rate || 0)) * (!G.atk && G.od > 0 ? 1 + G.odMul * (G.odPower === 'surge' ? 1 + (G.surgeMul || 0.6) : 1) : 1) * (G.atk ? (hard() ? 1.2 : 1) : 1) * cardBonusMulA2('rate');
+const twistRateA7 = () => (G && G.twistA7 && (G.twistA7 === 'overclock' || G.twistA7 === 'entangle') ? 1.3 : 1);
+const rateMul = () => twistRateA7() * (1 + 0.15 * (G.cards.rate || 0)) * (!G.atk && G.od > 0 ? 1 + G.odMul * (G.odPower === 'surge' ? 1 + (G.surgeMul || 0.6) : 1) : 1) * (G.atk ? (hard() ? 1.2 : 1) : 1) * cardBonusMulA2('rate');
 const rangeMul = () => 1 + 0.1 * (G.cards.range || 0);
 var costOf = (type, i) => Math.round(UNITS[type].cost[i] * (1 - 0.03 * pr('bulk')));
 const tankMaxHp = (tier) => UNITS.tank.hp[tier] * (1 + 0.4 * (G.cards.honey || 0)) * (1 + passiveV('honeypot') / 100) * (G.atk ? (hard() ? 1.25 : 1) : 1) * cardBonusMulA2('hp');
@@ -1008,7 +1010,7 @@ function update(dt) {
       continue;
     }
     if (G.atk && e.siegeCd !== undefined) siegeTick(e, dt);
-    const mv = e.speed * (e.haste > 0 ? 1.5 : 1) * (1 - e.slowP) * (G.atk && G.od > 0 ? 1 + G.odMul * (G.odPower === 'rally' ? G.rallyMul || 0.8 : 1) : 1) * dt;
+    const mv = e.speed * (G.twistA7 === 'overclock' || G.twistA7 === 'flood' ? 1.25 : 1) * (e.haste > 0 ? 1.5 : 1) * (1 - e.slowP) * (G.atk && G.od > 0 ? 1 + G.odMul * (G.odPower === 'rally' ? G.rallyMul || 0.8 : 1) : 1) * dt;
     let blocked = false;
     for (let k = 0; k < G.towers.length; k++) {
       const t = G.towers[k]; if (t.type !== 'tank' || t.dead > 0 || t.blockCount >= t.cap) continue;
@@ -1940,6 +1942,7 @@ function onDefeat() {
 }
 let R = null;
 function endMission(won) {
+  finishTwistA7(won);
   const m = G.m, atk = G.atk, side = atk ? 'atk' : 'def'; G.state = 'done'; P.snapshot = null; updateBanner();
   const store = atk ? P.atkMissions : P.missions;
   const sigRun500 = String(m.id).startsWith('sig_');
@@ -2080,6 +2083,7 @@ function showPerkPick(done) {
   });
 }
 function quitToMenu() {
+  if (G && G.twistA7) { G.twistA7 = null; const pl = document.getElementById('twistPillClassicA7'); if (pl) pl.hidden = true; if (window.__TD && window.__TD.twist) window.__TD.twist.clear(); }
   if (G && G.state !== 'done') takeSnapshotIfBoundary();
   saveNow(); stopLoop(); G = null; showScreen('home');
 }
@@ -6196,6 +6200,40 @@ bakeBg = function () {
     for (const [bx, by] of [[4, 4], [w - 4, 4], [4, w - 4], [w - 4, w - 4]]) b.fillRect(x0 + bx - 0.8, y0 + by - 0.8, 1.6, 1.6);
     b.restore();
   }
+  // v5.0.0-alpha.7: choke-point pads. Open pads hugging a path bend (esp. the inside corner) get a
+  // brass corner-bracket frame so the strongest range-overlap spots read at a glance. Visual only: no tile changes.
+  if (G && G.path) {
+    const P_ = G.path.pts, bends = [];
+    for (let i = 1; i < P_.length - 1; i++) {
+      const a0 = P_[i - 1], m0 = P_[i], n0 = P_[i + 1];
+      const d1 = [Math.sign(m0.x - a0.x), Math.sign(m0.y - a0.y)], d2 = [Math.sign(n0.x - m0.x), Math.sign(n0.y - m0.y)];
+      if (d1[0] === d2[0] && d1[1] === d2[1]) continue;
+      if (m0.y < 0 || m0.y > ROWS) continue;
+      bends.push({ c: Math.floor(m0.x), r: Math.floor(m0.y), ix: -(d1[0] + d2[0]), iy: -(d1[1] + d2[1]) });
+    }
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+      if (tileKind(c, r) !== 'open') continue;
+      let best = 0;
+      for (const bd of bends) {
+        const dc = c - bd.c, dr = r - bd.r;
+        if (Math.max(Math.abs(dc), Math.abs(dr)) !== 1) continue;
+        const inside = bd.ix !== 0 && bd.iy !== 0 && dc === bd.ix && dr === bd.iy;
+        best = Math.max(best, inside ? 2 : 1);
+      }
+      if (!best) continue;
+      const x0 = c * T + 2.5, y0 = r * T + 2.5, w = T - 5, k = T * 0.24;
+      b.save();
+      if (best === 2) { rr(b, x0, y0, w, w, T * 0.15); b.fillStyle = 'rgba(250,204,21,0.10)'; b.fill(); }
+      b.strokeStyle = best === 2 ? 'rgba(253,224,71,0.85)' : 'rgba(253,224,71,0.45)'; b.lineWidth = best === 2 ? 2.2 : 1.6; b.lineCap = 'round';
+      const X1 = x0 + w, Y1 = y0 + w;
+      b.beginPath();
+      b.moveTo(x0, y0 + k); b.lineTo(x0, y0); b.lineTo(x0 + k, y0);
+      b.moveTo(X1 - k, y0); b.lineTo(X1, y0); b.lineTo(X1, y0 + k);
+      b.moveTo(X1, Y1 - k); b.lineTo(X1, Y1); b.lineTo(X1 - k, Y1);
+      b.moveTo(x0 + k, Y1); b.lineTo(x0, Y1); b.lineTo(x0, Y1 - k);
+      b.stroke(); b.restore();
+    }
+  }
   // Recessed conduit path with curb highlight, dark trough, centerline, and bend chevrons
   const pts = G.path.pts;
   const strokePath = (w, col, dash, alpha) => {
@@ -7954,6 +7992,37 @@ function cardBonusMulA2(stat) { try { return G && !G.atk && typeof window.__hero
   openDailyPuzzle: () => { try { showScreen('puzzle'); } catch (e) {} },
     winMissionA3: () => { if (G) endMission(true); },
   });
+
 })();
+
+
+// ============================================================ v5.0.0-alpha.7: live Twisted Rules (2D Classic)
+function applyTwistA7(snap) {
+  if (!G) return;
+  const t = window.__TD && window.__TD.twist && window.__TD.twist.active;
+  G.twistA7 = (!snap && t && (t.mode === '2d' || t.mode === 'atk')) ? t.id : null;
+  G.twistNameA7 = G.twistA7 ? t.name : null;
+  if (G.twistA7 === 'firewall') { G.lives = Math.max(1, Math.round(G.lives * 0.75)); G.startLives = G.lives; }
+  let pill = document.getElementById('twistPillClassicA7');
+  if (G.twistA7) {
+    if (!pill) { pill = document.createElement('div'); pill.id = 'twistPillClassicA7'; pill.className = 'twistPillA7 clA7'; document.body.appendChild(pill); }
+    pill.textContent = '\u{1F300} TWISTED: ' + G.twistNameA7;
+    const hud = document.getElementById('hud');
+    const hr = hud ? hud.getBoundingClientRect() : null;
+    pill.style.cssText = 'position:fixed;z-index:40;pointer-events:none;margin:0;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:900;background:linear-gradient(180deg,#f97316,#c2410c);color:#fff7ed;border:1px solid #fed7aa;white-space:nowrap;left:50%;transform:translateX(-50%);top:' + Math.round(((document.getElementById('banner') && document.getElementById('banner').getBoundingClientRect().height ? document.getElementById('banner').getBoundingClientRect().bottom : (hr ? hr.bottom : 48))) + 6) + 'px';
+    pill.hidden = false;
+    const placeA7 = () => { const bn = document.getElementById('banner'); if (bn && !bn.hidden && bn.getBoundingClientRect().height) pill.style.top = Math.round(bn.getBoundingClientRect().bottom + 6) + 'px'; };
+    requestAnimationFrame(placeA7); setTimeout(placeA7, 120);
+  } else if (pill) pill.hidden = true;
+}
+function finishTwistA7(won) {
+  if (!G || !G.twistA7) return;
+  const id = G.twistA7; G.twistA7 = null;
+  const pill = document.getElementById('twistPillClassicA7'); if (pill) pill.hidden = true;
+  if (won && (id === 'shard' || id === 'flood' || id === 'firewall')) { const b = id === 'firewall' ? 6 : 4; P.heroShardsA2 = (P.heroShardsA2 || 0) + b; }
+  const tw = window.__TD && window.__TD.twist;
+  if (!tw) return;
+  if (won && tw.complete) tw.complete(); else if (tw.clear) tw.clear();
+}
 
 })();

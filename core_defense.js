@@ -1363,7 +1363,7 @@
         if (e.w > 1) { e.w = 1; e.wDir = -1; } else if (e.w < -1) { e.w = -1; e.wDir = 1; }
       }
       const dx = CD.cx - e.x, dy = CD.cy - e.y, d = Math.hypot(dx, dy) || 1;
-      const spd = e.spd * (e.slowT > 0 ? 0.55 : 1);
+      const spd = e.spd * (e.slowT > 0 ? 0.55 : 1) * ((CD.twist === 'overclock' || CD.twist === 'flood') ? 1.25 : 1); // alpha.7 Twisted Rules
       e.x += (dx / d) * spd * dt; e.y += (dy / d) * spd * dt;
       if (d <= CD.coreR + e.r) {
         CD.hp = Math.max(0, CD.hp - (e.elite ? 10 : 5));
@@ -1480,6 +1480,10 @@
       ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
     }
     ctx.globalAlpha = 1;
+
+    // v5.0.0-alpha.7: distinct arenas
+    if (mode === '3d' && window.__a7draw3d) window.__a7draw3d(ctx);
+    if (mode === '4d' && window.__a7draw4d) window.__a7draw4d(ctx);
 
     // Radiation zones
     for (const r of CD.rads) {
@@ -1660,6 +1664,7 @@
         ctx.restore();
         continue;
       }
+      if (mode === '4d' && window.__a7drawCat && window.__a7drawCat(ctx, e)) { ctx.restore(); continue; }
       const wScale = mode === '4d' ? (0.78 + (e.w + 1) * 0.22) : 1;
       const r = e.r * wScale;
       ctx.fillStyle = e.hitT > 0 ? '#ffffff' : (e.elite ? '#a855f7' : (mode === '4d' && e.w < 0 ? '#38bdf8' : '#ef4444'));
@@ -1675,6 +1680,7 @@
     }
 
     drawSockets();
+    if (window.__a7drawPost) window.__a7drawPost(ctx);
     if (CD.theme === 'cyber') {
       ctx.font = 'bold 9px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#6ee7b7';
       for (const e of CD.enemies) {
@@ -1832,6 +1838,7 @@
   }
 
   function exitCoreDefense() {
+    if (window.__TD && window.__TD.twist && window.__TD.twist.active && (!CD || !CD.done)) window.__TD.twist.clear();
     if (cdRaf) { cancelAnimationFrame(cdRaf); cdRaf = 0; }
     CD = null;
     const el = document.getElementById('coreOverlayA4');
@@ -2045,4 +2052,391 @@
     };
   };
   expose();
+
+  // ============================================================ v5.0.0-alpha.7: 3D one-tower-at-a-time, 4D Schrödinger / Entanglement, Twisted Rules
+  (function alpha7() {
+    const css7 = document.createElement('style');
+    css7.id = 'a7Styles';
+    css7.textContent = [
+      '.cdWepTileA4.lockedA7{opacity:.42;filter:grayscale(.85);pointer-events:none}',
+      '.cdWepTileA4 .cdLockA7{position:absolute;top:3px;right:4px;font-size:9px;font-weight:900;padding:1px 5px;border-radius:6px;background:#0b1226;border:1px solid #64748b;color:#cbd5e1;z-index:3}',
+      '.cdWepTileA4.unlockedNewA7{animation:a7Unlock 1.2s ease-out 2}',
+      '@keyframes a7Unlock{0%{box-shadow:0 0 0 rgba(253,224,71,0)}50%{box-shadow:0 0 18px rgba(253,224,71,.95)}100%{box-shadow:0 0 0 rgba(253,224,71,0)}}',
+      '.twistPillA7{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:900;letter-spacing:.3px;background:linear-gradient(180deg,#f97316,#c2410c);color:#fff7ed;border:1px solid #fed7aa;white-space:nowrap;vertical-align:middle}',
+      '.twistPillA7.gbA7{position:absolute;top:46px;left:50%;transform:translateX(-50%);z-index:4;margin:0}',
+      '.twistPillA7.clA7{position:fixed;z-index:40;pointer-events:none}'
+    ].join('\n');
+    document.head.appendChild(css7);
+
+    const ORDER3D = ['laser', 'missile', 'beam', 'field', 'rad'];
+    const unlockLv = (wid) => ORDER3D.indexOf(wid) + 1;
+    function weaponLockedA7(wid) { return !!(CD && CD.mode === '3d' && CD.runLevel < unlockLv(wid)); }
+    const twist = () => (window.__TD && window.__TD.twist && window.__TD.twist.active) || null;
+    const twistIs = (id) => { const t = twist(); return !!(t && t.id === id); };
+
+    // ---------- HUD sync (runs every render) ----------
+    function syncA7Hud() {
+      if (!CD) return;
+      if (CD.mode === '3d') {
+        for (const w of WEAPONS) {
+          const tile = document.querySelector('.cdWepTileA4[data-cd-fire="' + w.id + '"]');
+          if (!tile) continue;
+          const locked = weaponLockedA7(w.id);
+          tile.classList.toggle('lockedA7', locked);
+          let tag = tile.querySelector('.cdLockA7');
+          if (locked && !tag) { tag = document.createElement('span'); tag.className = 'cdLockA7'; tile.appendChild(tag); }
+          if (locked && tag) tag.textContent = '\u{1F512} Lv.' + unlockLv(w.id);
+          if (!locked && tag) tag.remove();
+        }
+        if (CD.seenLevelA7 === undefined) CD.seenLevelA7 = CD.runLevel;
+        if (CD.runLevel > CD.seenLevelA7) {
+          for (let lv = CD.seenLevelA7 + 1; lv <= CD.runLevel; lv++) {
+            const wid = ORDER3D[lv - 1];
+            if (!wid) continue;
+            const w = WEAPON_BY_ID[wid];
+            addPop(CD.cx, CD.cy - CD.coreR * 2.6, '\u{1F513} ' + w.name.toUpperCase() + ' ONLINE!', '#fde047');
+            const tile = document.querySelector('.cdWepTileA4[data-cd-fire="' + wid + '"]');
+            if (tile) { tile.classList.add('unlockedNewA7'); setTimeout(() => tile.classList.remove('unlockedNewA7'), 2600); }
+          }
+          CD.seenLevelA7 = CD.runLevel;
+        }
+      }
+      const t = twist();
+      const sub = document.querySelector('#coreOverlayA4 .cdHudSubA4');
+      let pill = document.getElementById('twistPillCoreA7');
+      if (t && sub) {
+        if (!pill) { pill = document.createElement('span'); pill.id = 'twistPillCoreA7'; pill.className = 'twistPillA7'; sub.appendChild(pill); }
+        pill.textContent = '\u{1F300} ' + t.name;
+      } else if (pill) pill.remove();
+    }
+
+    // ---------- 4D entanglement ----------
+    function entPairsA7() {
+      if (!CD || CD.mode !== '4d') return [];
+      const built = CD.sockets.filter((s) => s.kind).map((s) => s.i);
+      if (built.length < 2) return [];
+      const used = new Set(), pairs = [];
+      for (const i of built) { const o = (i + 3) % 6; if (!used.has(i) && !used.has(o) && built.includes(o)) { pairs.push([i, o]); used.add(i); used.add(o); } }
+      for (const i of built) { if (used.has(i)) continue; for (const d of [1, 5]) { const j = (i + d) % 6; if (built.includes(j) && !used.has(j)) { pairs.push([i, j]); used.add(i); used.add(j); break; } } }
+      return pairs;
+    }
+    function twinOfA7(i) { for (const [a, b] of entPairsA7()) { if (a === i) return b; if (b === i) return a; } return -1; }
+
+    // ---------- Schrödinger collapse ----------
+    function collapseA7(e) {
+      e.sup = false;
+      if (Math.random() < 0.5) {
+        e.catKind = 'bonus'; e.hp *= 0.6; e.maxHp = Math.max(e.hp, e.maxHp * 0.6);
+        CD.bw = Math.min(999, CD.bw + 5);
+        addPop(e.x, e.y - e.r - 16, 'MEOW +SHARD', '#fde047');
+      } else {
+        e.catKind = 'spicy'; e.spd *= 1.7;
+        addPop(e.x, e.y - e.r - 16, 'SPICY CAT!', '#fb7185');
+      }
+      addPop(e.x, e.y - e.r - 4, 'OBSERVED!', '#e9d5ff');
+      burstCore(e.x, e.y, '#e879f9', 10);
+    }
+
+    // ---------- hooks ----------
+    const _spawn = spawnCoreEnemy;
+    spawnCoreEnemy = function (angle, kind) {
+      const before = CD ? CD.enemies.length : 0;
+      const r = _spawn(angle, kind);
+      if (CD && CD.mode === '4d') {
+        for (let i = before; i < CD.enemies.length; i++) { const e = CD.enemies[i]; if (!e.mega && e.sup === undefined) { e.sup = true; e.catKind = null; } }
+        if (twistIs('catbox') || twistIs('surge')) for (let i = before; i < CD.enemies.length; i++) CD.enemies[i].sup = !CD.enemies[i].mega;
+      }
+      return r;
+    };
+
+    const _dmg = damageCoreEnemy;
+    damageCoreEnemy = function (e, dmg, tag, color, srcWid) {
+      if (CD && e && e.sup && e.hp > 0 && !e.mega) collapseA7(e);
+      if (CD && twistIs('shard') && e && e.hp > 0 && e.hp - dmg <= 0 && Math.random() < 0.5) CD.twistBonusA7 = (CD.twistBonusA7 || 0) + 1;
+      return _dmg(e, dmg, tag, color, srcWid);
+    };
+
+    const _fire = fireCoreWeapon;
+    fireCoreWeapon = function (wid) {
+      if (!CD) return false;
+      const r = _fire(wid);
+      // 4D: a weapon firing makes its entangled socket twin echo a quantum shot
+      if (r && CD.mode === '4d' && !CD.echoGuardA7) {
+        const built = CD.sockets.filter((s) => s.kind);
+        if (built.length >= 2) {
+          const src = built[(CD.echoIdxA7 = ((CD.echoIdxA7 || 0) + 1) % built.length)];
+          echoFromA7(src.i);
+        }
+      }
+      return r;
+    };
+    function echoFromA7(i) {
+      const tw = twinOfA7(i);
+      if (tw < 0) return;
+      const live = CD.enemies.filter((e) => e.hp > 0);
+      if (!live.length) return;
+      const p = socketPos(tw);
+      const tgt = live.slice().sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0];
+      const mul = twistIs('entangle') ? 2 : 1;
+      CD.echoesA7 = CD.echoesA7 || [];
+      CD.echoesA7.push({ x: p.x, y: p.y, tgt, dmg: 12 * mul, t: 2 });
+      CD.echoCountA7 = (CD.echoCountA7 || 0) + 1;
+    }
+
+    const _stepSock = stepSockets;
+    stepSockets = function (dt) {
+      if (CD && twistIs('entangle')) {
+        // DOUBLE ENTANGLE: 2x Server Link fire-rate buff -> halve cooldown decay time by stepping twice? instead scale dt for linked computers
+        for (const s of CD.sockets) if (s.kind === 'computer' && linkedNeighbors(s.i) > 0 && s.cd > 0) s.cd -= dt;
+      }
+      const before = CD ? CD.sockets.map((s) => s.cd) : [];
+      _stepSock(dt);
+      if (CD && CD.mode === '4d') {
+        CD.sockets.forEach((s, i) => { if (s.kind && s.cd > before[i] + 1e-6) echoFromA7(i); });
+      }
+      if (CD && CD.echoesA7) {
+        for (let i = CD.echoesA7.length - 1; i >= 0; i--) {
+          const b = CD.echoesA7[i]; b.t -= dt;
+          if (!b.tgt || b.tgt.hp <= 0) b.tgt = CD.enemies.find((e) => e.hp > 0);
+          if (!b.tgt || b.t <= 0) { CD.echoesA7.splice(i, 1); continue; }
+          const dx = b.tgt.x - b.x, dy = b.tgt.y - b.y, d = Math.hypot(dx, dy) || 1, sp = 560 * dt;
+          if (d <= sp + b.tgt.r) { damageCoreEnemy(b.tgt, b.dmg, 'Echo', '#f0abfc', 'server'); CD.echoesA7.splice(i, 1); continue; }
+          b.x += dx / d * sp; b.y += dy / d * sp;
+        }
+      }
+    };
+
+    const _step = stepCore;
+    stepCore = function (dt) {
+      if (CD && !CD.twistAppliedA7) {
+        CD.twistAppliedA7 = true;
+        const t = twist();
+        CD.twist = t ? t.id : null;
+        if (t && t.id === 'entangle' && CD.mode === '4d') {
+          // seed two opposite sockets so the tether is live from the start
+          CD.bw += 50; buildOnSocket(1, 'computer'); buildOnSocket(4, 'router'); refreshSocketTray();
+        }
+      }
+      if (CD && twistIs('overclock')) {
+        // +30% fire rate: extra cooldown decay; +25% enemy speed handled below
+        for (const w of WEAPONS) if (CD.cd[w.id] > 0) CD.cd[w.id] = Math.max(0, CD.cd[w.id] - dt * 0.3);
+      }
+      if (CD && CD.mode === '3d') {
+        // AUTO respects one-tower-at-a-time unlocks; manual taps on locked tiles are ignored; __TD.core.fire stays direct
+        const saved = {};
+        for (const w of WEAPONS) if (weaponLockedA7(w.id)) { saved[w.id] = CD.cd[w.id]; CD.cd[w.id] = 999; }
+        _step(dt);
+        for (const k in saved) CD.cd[k] = saved[k] > 0 ? Math.max(0, saved[k] - dt) : 0;
+      } else _step(dt);
+    };
+
+    const _start = startCoreDefense;
+    startCoreDefense = function (mode, stageNum, opts) {
+      const r = _start(mode, stageNum, opts);
+      if (CD) { CD.echoesA7 = []; CD.twistAppliedA7 = false; syncA7Hud(); }
+      return r;
+    };
+
+    const _full = triggerFullBurst;
+    triggerFullBurst = function () {
+      if (CD && CD.mode === '3d') {
+        const locked = WEAPONS.filter((w) => weaponLockedA7(w.id));
+        const r = _full();
+        return r;
+      }
+      return _full();
+    };
+
+    const _finish = finishCoreRun;
+    finishCoreRun = function (won) {
+      const wasDone = CD && CD.done, t = twist(), mode = CD && CD.mode, bonus = CD ? (CD.twistBonusA7 || 0) : 0;
+      _finish(won);
+      if (CD && !wasDone && CD.done) {
+        if (bonus > 0) { const P = getP(); if (P) { P.heroShardsA2 = (P.heroShardsA2 || 0) + bonus; saveP(); } if (CD.rewards) CD.rewards.shards += bonus; }
+        if (t && won && window.__TD.twist.complete) window.__TD.twist.complete(mode);
+        else if (t && window.__TD.twist.clear) window.__TD.twist.clear();
+      }
+    };
+
+    // manual fire on locked tiles ignored
+    document.addEventListener('click', (ev) => {
+      const t = ev.target instanceof Element ? ev.target.closest('[data-cd-fire]') : null;
+      if (t && weaponLockedA7(t.dataset.cdFire)) { ev.stopImmediatePropagation(); ev.preventDefault(); addPop(CD.cx, CD.cy + CD.coreR * 2.4, 'Unlocks at Lv.' + unlockLv(t.dataset.cdFire), '#cbd5e1'); }
+    }, true);
+
+    // ---------- drawing ----------
+    const _render = renderCore;
+    renderCore = function () {
+      _render();
+      if (!CD) return;
+      syncA7Hud();
+    };
+
+    // expose
+    const hookExpose = () => {
+      if (!window.__TD || !window.__TD.core) { setTimeout(hookExpose, 60); return; }
+      window.__TD.core.unlocked = () => CD ? WEAPONS.filter((w) => !weaponLockedA7(w.id)).map((w) => w.id) : null;
+      window.__TD.core.entangled = () => entPairsA7();
+      window.__TD.core.echoes = () => CD ? (CD.echoCountA7 || 0) : 0;
+      window.__TD.core.cats = () => CD ? CD.enemies.filter((e) => !e.mega).map((e) => ({ sup: !!e.sup, kind: e.catKind || null })) : null;
+    };
+    hookExpose();
+
+    // ---------- v5.0.0-alpha.7 drawing ----------
+    function ellipseRing(ctx, cx, cy, rx, ry, rot, col, lw, dash) {
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot);
+      ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.setLineDash(dash || []);
+      ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+    window.__a7draw3d = function (ctx) {
+      const { cx, cy, W, H } = CD;
+      const base = Math.min(W * 0.5, H * 0.46);
+      // depth shading: lit upper-left, shadowed lower-right of the orbital plane
+      const sh = ctx.createRadialGradient(cx - base * 0.3, cy - base * 0.35, base * 0.1, cx, cy, base * 1.15);
+      sh.addColorStop(0, 'rgba(125,211,252,0.10)'); sh.addColorStop(0.6, 'rgba(15,23,42,0)'); sh.addColorStop(1, 'rgba(2,6,23,0.45)');
+      ctx.fillStyle = sh; ctx.beginPath(); ctx.arc(cx, cy, base * 1.15, 0, Math.PI * 2); ctx.fill();
+      // tilted orbital plane glow
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(-0.38);
+      const pg = ctx.createLinearGradient(0, -base * 0.4, 0, base * 0.4);
+      pg.addColorStop(0, 'rgba(56,189,248,0.02)'); pg.addColorStop(1, 'rgba(56,189,248,0.10)');
+      ctx.fillStyle = pg; ctx.beginPath(); ctx.ellipse(0, 0, base * 1.02, base * 0.40, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      const rings = [
+        { rx: base * 0.62, ry: base * 0.22, rot: -0.38, col: 'rgba(125,211,252,0.55)', sp: 0.9 },
+        { rx: base * 0.82, ry: base * 0.31, rot: -0.38, col: 'rgba(250,204,21,0.55)', sp: -0.6 },
+        { rx: base * 1.00, ry: base * 0.40, rot: -0.38, col: 'rgba(56,189,248,0.45)', sp: 0.4 },
+      ];
+      rings.forEach((rg, k) => {
+        // back half dimmer (depth), front half brighter
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(rg.rot);
+        ctx.strokeStyle = rg.col; ctx.lineWidth = 1.6; ctx.globalAlpha = 0.45;
+        ctx.beginPath(); ctx.ellipse(0, 0, rg.rx, rg.ry, 0, Math.PI, Math.PI * 2); ctx.stroke();
+        ctx.globalAlpha = 1; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.ellipse(0, 0, rg.rx, rg.ry, 0, 0, Math.PI); ctx.stroke();
+        ctx.restore();
+        // rotating orbital turret pods
+        for (let j = 0; j < 2; j++) {
+          const a = CD.t * rg.sp + k * 2.1 + j * Math.PI;
+          const lx = Math.cos(a) * rg.rx, ly = Math.sin(a) * rg.ry;
+          const px = cx + lx * Math.cos(rg.rot) - ly * Math.sin(rg.rot);
+          const py = cy + lx * Math.sin(rg.rot) + ly * Math.cos(rg.rot);
+          const front = Math.sin(a) >= 0, sz = front ? 7 : 5;
+          ctx.save(); ctx.globalAlpha = front ? 1 : 0.55;
+          ctx.fillStyle = '#0b1530'; ctx.strokeStyle = k === 1 ? '#fde047' : '#7dd3fc'; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.roundRect ? ctx.roundRect(px - sz, py - sz * 0.75, sz * 2, sz * 1.5, 3) : ctx.rect(px - sz, py - sz * 0.75, sz * 2, sz * 1.5);
+          ctx.fill(); ctx.stroke();
+          const ta = Math.atan2(cy - py, cx - px) + Math.PI;
+          ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + Math.cos(ta) * sz * 1.6, py + Math.sin(ta) * sz * 1.6); ctx.stroke();
+          ctx.restore();
+        }
+      });
+      // longitude (meridian) rings tilted in 3D around the core
+      for (let m = 0; m < 3; m++) {
+        const rot = 0.5 + m * 1.05 + CD.rot * 0.15;
+        ellipseRing(ctx, cx, cy, CD.coreR * 2.05, CD.coreR * (0.55 + 0.25 * m), rot, 'rgba(186,230,253,0.22)', 1.2, [3, 5]);
+      }
+    };
+    window.__a7draw4d = function (ctx) {
+      const { cx, cy, W, H } = CD;
+      // quantum phase grid: perspective lattice fading toward a horizon
+      ctx.save();
+      ctx.strokeStyle = 'rgba(232,121,249,0.16)'; ctx.lineWidth = 1;
+      const hor = cy - H * 0.05;
+      for (let i = -10; i <= 10; i++) {
+        ctx.beginPath(); ctx.moveTo(cx + i * W * 0.05, hor); ctx.lineTo(cx + i * W * 0.22, H); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx + i * W * 0.05, hor); ctx.lineTo(cx + i * W * 0.22, 0); ctx.stroke();
+      }
+      for (let k = 1; k <= 9; k++) {
+        const f = (k / 9) * (k / 9);
+        const y1 = hor + (H - hor) * f, y2 = hor - hor * f;
+        ctx.globalAlpha = 0.5 + f * 0.5;
+        ctx.beginPath(); ctx.moveTo(0, y1); ctx.lineTo(W, y1); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, y2); ctx.lineTo(W, y2); ctx.stroke();
+      }
+      ctx.restore();
+      // probability waves radiating from the core
+      ctx.save();
+      for (let wI = 0; wI < 3; wI++) {
+        const R0 = CD.coreR * (2.2 + wI * 0.9) + Math.sin(CD.t * 1.3 + wI) * 4;
+        ctx.strokeStyle = wI % 2 ? 'rgba(34,211,238,0.45)' : 'rgba(240,171,252,0.45)'; ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        for (let a = 0; a <= Math.PI * 2 + 0.01; a += 0.08) {
+          const rr = R0 + Math.sin(a * (6 + wI * 2) + CD.t * (1.5 + wI * 0.4)) * 5;
+          const x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr;
+          a === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+      // W+ / W- phase labels + cat-in-box marker
+      ctx.font = 'bold 10px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = 'rgba(240,171,252,0.75)'; ctx.fillText('W+ PHASE', Math.min(W - 40, cx + CD.coreR * 3.3), cy - CD.coreR * 2.9);
+      ctx.fillStyle = 'rgba(103,232,249,0.75)'; ctx.fillText('W\u2212 PHASE', Math.max(40, cx - CD.coreR * 3.3), cy + CD.coreR * 2.9);
+      ctx.restore();
+    };
+    function drawBox(ctx, x, y, s, alpha, col, q) {
+      ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y);
+      ctx.fillStyle = 'rgba(30,16,60,0.85)'; ctx.strokeStyle = col; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-s, -s * 0.8, s * 2, s * 1.7, 3) : ctx.rect(-s, -s * 0.8, s * 2, s * 1.7);
+      ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-s * 1.15, -s * 0.8); ctx.lineTo(0, -s * 1.35); ctx.lineTo(s * 1.15, -s * 0.8); ctx.stroke();
+      ctx.fillStyle = col; ctx.font = 'bold ' + Math.round(s * 1.25) + 'px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(q, 0, 1);
+      ctx.restore();
+    }
+    window.__a7drawCat = function (ctx, e) {
+      const s = e.elite ? 15 : 11;
+      if (e.sup) {
+        const shim = 0.5 + 0.25 * Math.sin(CD.t * 6 + e.x * 0.05);
+        // probability ghost twin
+        const gx = e.x + Math.cos(CD.t * 2.2 + e.y) * 14, gy = e.y + Math.sin(CD.t * 2.6 + e.x) * 10;
+        ctx.save(); ctx.setLineDash([3, 3]);
+        drawBox(ctx, gx - e.x, gy - e.y, s, 0.35 + 0.15 * Math.sin(CD.t * 5), '#67e8f9', '\u{1F431}');
+        ctx.restore();
+        drawBox(ctx, 0, 0, s, shim + 0.25, '#f0abfc', '?');
+      } else if (e.catKind === 'spicy') {
+        drawBox(ctx, 0, 0, s, 1, '#fb7185', '\u{1F63E}');
+      } else if (e.catKind === 'bonus') {
+        drawBox(ctx, 0, 0, s, 1, '#fde047', '\u{1F638}');
+      } else {
+        drawBox(ctx, 0, 0, s, 1, '#e9d5ff', '\u{1F431}');
+      }
+      const bw = s * 2.2;
+      ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(-bw / 2, -s * 1.5 - 8, bw, 3.5);
+      ctx.fillStyle = '#22c55e'; ctx.fillRect(-bw / 2, -s * 1.5 - 8, bw * Math.max(0, e.hp / e.maxHp), 3.5);
+      return true;
+    };
+    window.__a7drawPost = function (ctx) {
+      if (CD.mode === '4d') {
+        const pairs = entPairsA7();
+        ctx.save();
+        for (const [i, j] of pairs) {
+          const a = socketPos(i), b = socketPos(j);
+          const g = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
+          g.addColorStop(0, '#e879f9'); g.addColorStop(1, '#22d3ee');
+          ctx.strokeStyle = 'rgba(232,121,249,0.25)'; ctx.lineWidth = 9;
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          ctx.strokeStyle = g; ctx.lineWidth = 2.6; ctx.setLineDash([10, 5]); ctx.lineDashOffset = -CD.t * 50;
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.setLineDash([]);
+          for (const p of [a, b]) { ctx.strokeStyle = '#f0abfc'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, p.y, 23 + Math.sin(CD.t * 4) * 2, 0, Math.PI * 2); ctx.stroke(); }
+          const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+          const txt = '\u269B ENTANGLED';
+          ctx.font = 'bold 10px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          const tw = ctx.measureText(txt).width + 12;
+          ctx.fillStyle = 'rgba(40,8,56,0.92)'; ctx.strokeStyle = '#e879f9'; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.roundRect ? ctx.roundRect(mx - tw / 2, my - 8, tw, 16, 6) : ctx.rect(mx - tw / 2, my - 8, tw, 16); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#f5d0fe'; ctx.fillText(txt, mx, my);
+        }
+        ctx.restore();
+        for (const b of (CD.echoesA7 || [])) {
+          ctx.save(); ctx.shadowColor = '#f0abfc'; ctx.shadowBlur = 10;
+          ctx.fillStyle = '#f5d0fe'; ctx.beginPath(); ctx.arc(b.x, b.y, 4.2, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 1.5; ctx.stroke();
+          ctx.restore();
+        }
+      }
+    };
+    window.__a7 = { entPairsA7, syncA7Hud };
+  })();
+
 })();

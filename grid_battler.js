@@ -280,9 +280,20 @@
     renderHand();
   }
 
+  // v5.0.0-alpha.7: horizontal bounds of the unlocked grid columns (inset slightly)
+  function activeBoundsA7() {
+    const L = GB.layout; let c0 = COLS, c1 = -1;
+    for (const k in GB.cells) { const c = GB.cells[k]; if (c.unlocked) { c0 = Math.min(c0, c.c); c1 = Math.max(c1, c.c); } }
+    if (c1 < 0) { c0 = 0; c1 = COLS - 1; }
+    const inset = Math.min(12, L.cell * 0.22);
+    return { minX: L.x0 + c0 * L.cell + inset, maxX: L.x0 + (c1 + 1) * L.cell - inset, c0, c1 };
+  }
+
   function spawnEnemy(type) {
     const L = GB.layout;
-    const x = L.x0 + 14 + Math.random() * (L.gw - 28);
+    // v5.0.0-alpha.7: spawn strictly inside the active (unlocked) grid columns
+    const B = activeBoundsA7();
+    const x = B.minX + Math.random() * Math.max(1, B.maxX - B.minX);
     const day = GB.day;
     const base = { grunt: 70, ranged: 55, reflect: 90, boss: 900 }[type] * (1 + 0.22 * (day - 1));
     GB.enemies.push({ type, x, y: L.y0 - 26 - Math.random() * 20, hp: base, maxHp: base, r: type === 'boss' ? 24 : 11,
@@ -290,13 +301,13 @@
     if (type === 'reflect' && !GB.reflectSeen) { GB.reflectSeen = true; GB.reflectBanner = 3.2; }
   }
 
-  function pop(x, y, txt, col) { GB.pops.push({ x, y, txt, col, t: 0.9 }); }
+  function pop(x, y, txt, col, heavy) { GB.pops.push({ x, y, txt, col, t: 0.9, heavy: !!heavy }); }
 
   function hitEnemy(e, dmg, col, fromProjectile) {
     if (e.hp <= 0) return;
     if (e.reflect && fromProjectile) { const back = dmg * 0.3; dmg *= 0.7; GB.hp = Math.max(0, GB.hp - back * 0.25); }
     e.hp -= dmg; e.hitT = 0.12;
-    pop(e.x + (Math.random() - 0.5) * 10, e.y - e.r - 4, String(Math.round(dmg)), col || '#fff');
+    pop(e.x + (Math.random() - 0.5) * 10, e.y - e.r - 4, String(Math.round(dmg)), col || '#fff', dmg >= 14 || e.type === 'boss' && dmg >= 10);
     if (e.hp <= 0) {
       GB.kills++; GB.runShards += e.type === 'boss' ? 3 : (Math.random() < 0.25 ? 1 : 0);
       for (let i = 0; i < 8; i++) GB.fx.push({ x: e.x, y: e.y, vx: (Math.random() - 0.5) * 120, vy: (Math.random() - 0.5) * 120, t: 0.45, col: e.reflect ? '#67e8f9' : '#f87171' });
@@ -407,6 +418,18 @@
         e.x += dx / d * e.spd * dt; e.y += dy / d * e.spd * dt;
       } else {
         e.y += e.spd * dt;
+      }
+      // v5.0.0-alpha.7: keep & steer enemies inside the active grid columns toward the Castle
+      {
+        const B = activeBoundsA7();
+        if (e.x < B.minX) e.x = Math.min(B.minX, e.x + e.spd * 1.2 * dt);
+        else if (e.x > B.maxX) e.x = Math.max(B.maxX, e.x - e.spd * 1.2 * dt);
+        else if (e.y > L.y0 - 10 && !(tgt && bd <= range)) {
+          const mid = (B.minX + B.maxX) / 2;
+          if (e.laneX === undefined) e.laneX = e.x;
+          const want = Math.max(B.minX, Math.min(B.maxX, e.laneX * 0.7 + mid * 0.3));
+          e.x += (want - e.x) * Math.min(1, dt * 0.6);
+        }
       }
       if (e.y >= cy - 16) {
         GB.hp = Math.max(0, GB.hp - (e.type === 'boss' ? 30 : 8));
@@ -603,7 +626,7 @@
       else { ctx.fillStyle = f.col; ctx.fillRect(f.x, f.y, 3, 3); }
     }
     ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
-    for (const q of GB.pops) { ctx.globalAlpha = Math.max(0, q.t / 0.9); ctx.lineWidth = 3; ctx.strokeStyle = cyber ? '#000' : '#fff'; ctx.strokeText(q.txt, q.x, q.y); ctx.fillStyle = q.col; ctx.fillText(q.txt, q.x, q.y); ctx.globalAlpha = 1; }
+    for (const q of GB.pops) { ctx.globalAlpha = Math.max(0, q.t / 0.9); ctx.lineWidth = 3; ctx.strokeStyle = cyber ? '#000' : 'rgba(255,253,245,.95)'; ctx.strokeText(q.txt, q.x, q.y); ctx.fillStyle = cyber ? q.col : (q.heavy ? '#991b1b' : '#1e293b'); ctx.fillText(q.txt, q.x, q.y); ctx.globalAlpha = 1; }
     if (GB.reflectBanner > 0) {
       const bw = Math.min(W - 30, 330), bx = (W - bw) / 2, by = L.y0 + 8;
       ctx.fillStyle = 'rgba(8,47,73,.94)'; ctx.strokeStyle = '#67e8f9'; ctx.lineWidth = 2;
