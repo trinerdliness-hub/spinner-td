@@ -5,7 +5,7 @@
 (function () {
 // ============================================================ constants & data
 const SAVE_VER = 4, COLS = 9, ROWS = 12, STEP = 1 / 60, DAY_MS = 86400000;
-const APP_VERSION = '5.0.0-alpha.4', BACKUP_SLOTS = 5, BACKUP_MIN_GAP = 10 * 60000;
+const APP_VERSION = '5.0.0-alpha.5', BACKUP_SLOTS = 5, BACKUP_MIN_GAP = 10 * 60000;
 const SRS_DAYS = [1, 3, 7, 14], MASTER_DAYS = 30;
 const DPR = Math.min(2, window.devicePixelRatio || 1);
 const CHARGE_CAP = 20, CHARGE_MAX_T = 5, OD_BASE = 5;
@@ -236,6 +236,10 @@ function migrateProfile(o) {
   if (o && o.coreModules) p.coreModules = JSON.parse(JSON.stringify(o.coreModules));
   if (o && Array.isArray(o.coreChips)) p.coreChips = JSON.parse(JSON.stringify(o.coreChips));
   if (o && o.corePity) p.corePity = Object.assign({}, o.corePity);
+  // v5.0.0-alpha.5: Grid Battler + Offline Patrol persistence
+  p.gridBestStage = Math.max(0, Math.floor(Number((o && o.gridBestStage) || p.gridBestStage || 0)) || 0);
+  if (typeof p.patrolLastClaim !== 'number' || !(p.patrolLastClaim > 0)) p.patrolLastClaim = Date.now() - 2 * 3600 * 1000;
+  if (!p.patrolQuick || typeof p.patrolQuick !== 'object') p.patrolQuick = { day: '', used: 0 };
   if (o && typeof o.coreStudyKeys === 'number') p.coreStudyKeys = o.coreStudyKeys;
   for (const k in p.storyCleared) { if (p.storyCleared[k] && (!p.storyArcs[k] || !p.storyArcs[k][1])) { p.storyArcs[k] = p.storyArcs[k] || {}; p.storyArcs[k][1] = { clears: 1, stars: 1 }; } }
   if (o && o.selectedTheme && !THEME_BY_ID[o.selectedTheme]) p.selectedTheme = THEMES[0].id;
@@ -2026,10 +2030,10 @@ function showResults() {
     (R.won ? st(R.stars) : '<p class="muted">' + (atk ? 'You dealt ' + G.baseDmg + ' damage to the base over ' + G.wave + ' pushes.' : 'You cleared ' + R.waves + ' of ' + G.waveN + ' waves.') + ' Progress XP still counts.</p>') +
     '<div class="kv"><span>Mission XP' + (R.first ? ' (first clear +50%)' : '') + (setXpBonus() ? ' (+' + setXpBonus() + '% sets)' : '') + '</span><b>+' + R.xp + '</b></div>' +
     (R.won ? '<div class="chest"><div class="ci">\u{1F381}</div><div class="grow"><b>Chest opened</b><div class="muted">+' + R.chestXp + ' XP' + (R.doubled ? ' \u00d72 (doubled!)' : '') + '</div></div>' +
-      (!R.doubled && !R.tried && QUESTIONS.length ? '<button class="gold" data-a="modalbtn" data-v="double">Double</button>' : '') + '</div>' : '') +
+      '</div>' : '') +
     (atk ? '' : dmgTable2dHtml()) +
-    (!atk && !R.study2x ? '<div class="btns"><button class="cdStudyBtnA4" data-a="modalbtn" data-v="study2x">📚 2\u00D7 Rewards (1 Study Q)</button></div>' : '') +
-    (!atk && R.study2x ? '<div class="kv"><span>📚 2\u00D7 Rewards</span><b>2\u00D7 Claimed!</b></div>' : '') +
+    (!R.study2x && !(atk && R.doubled) ? '<div class="btns"><button class="cdStudyBtnA4" data-a="modalbtn" data-v="study2x">📚 2\u00D7 Rewards (1 Study Q)</button></div>' : '') +
+    (R.study2x || (atk && R.doubled) ? '<div class="kv"><span>📚 2\u00D7 Rewards</span><b>2\u00D7 Claimed!</b></div>' : '') +
     R.cards.map(cardResultHtml).join('') +
     R.goals.map((g) => '<div class="cardrow" style="border-color:var(--good)"><div style="font-size:26px">\u2705</div><div class="grow"><b>Goal: ' + esc(g.goal) + '</b><div class="muted">+' + g.xp + ' XP</div></div></div>').join('') +
     '<div class="kv"><span>Commander</span><b>Lv ' + P.level + ' · ' + P.xp + '/' + xpNeed(P.level) + '</b></div>' +

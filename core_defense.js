@@ -108,6 +108,9 @@
     return slots.slice(0, maxSlots).filter(Boolean).map((id) => byId[id]).filter(Boolean);
   }
 
+  // v5.0.0-alpha.5 pacing: Lv.1 weapons fire ~45% slower so fights stay watchable; gate fades out by Lv.5.
+  function lvCdGate() { const lv = CD && CD.runLevel ? CD.runLevel : 1; return 1 + 0.45 * Math.max(0, 1 - (lv - 1) / 4); }
+  function xpNeedForLevel(lv) { const L = Math.max(0, lv - 1); return 30 + 18 * L + 3 * L * L; }
   function weaponStats(wid) {
     const base = WEAPON_BY_ID[wid];
     const eq = equippedCards(wid);
@@ -142,7 +145,7 @@
     }
     return {
       dmg: Math.max(4, Math.round(base.dmg * Math.max(0.4, dmgMul))),
-      cd: Math.max(0.6, +(base.cd * Math.max(0.45, cdMul)).toFixed(2)),
+      cd: Math.max(0.6, +(base.cd * Math.max(0.45, cdMul) * lvCdGate()).toFixed(2)),
       count: (base.count || 1) + countAdd,
       radius: Math.round((base.radius || 40) * radMul),
       dur: +((base.dur || 1.5) * durMul).toFixed(2),
@@ -335,6 +338,8 @@
     coreThemeMem = t === 'cyber' ? 'cyber' : 'space';
     try { localStorage.setItem('spinner_td_core_theme_a4', coreThemeMem); } catch (e) {}
     if (CD) { CD.theme = coreThemeMem; renderCore(); }
+    const mn = document.getElementById('cdModeNote');
+    if (mn && CD) mn.textContent = coreModeNote(CD.mode, CD.bossChallenge);
     const b = document.getElementById('cdThemeBtn');
     if (b) b.textContent = coreThemeMem === 'cyber' ? '\u{1F4BB}' : '\u{1F30C}';
     refreshSocketTray();
@@ -688,7 +693,7 @@
       const st = (P.coreModules && P.coreModules[m.id]) || { lv: 1, tier: 1 };
       return '<button class="rigModCardA4" data-rig-up="' + m.id + '">' +
         '<div class="rigModTopA4"><span>' + m.icon + '</span><span class="rigTierA4">T' + st.tier + '</span></div>' +
-        '<div class="rigModNameA4">' + escHtml(m.name) + '</div>' +
+        '<div class="rigModNameA4" title="' + escHtml(m.name) + '">' + escHtml(m.name) + '</div>' +
         '<div class="rigModLvA4">Lv.' + st.lv + ' · \u{1F48E} 2</div>' +
       '</button>';
     }).join('');
@@ -951,6 +956,28 @@
     else if (card.id === 'd_atomic') { m.dmgMul *= 1.25; m.cdMul *= 0.9; }
   }
 
+  function syncLvPill() {
+    const b = document.getElementById('cdLvPillA5');
+    if (!b || !CD) return;
+    const n = CD.pendingLevelUps || 0;
+    b.hidden = !(n > 0 && !CD.done);
+    b.textContent = '\u2B06 Lv UP' + (n > 1 ? ' (' + n + ')' : '');
+  }
+  function openPendingLevelUp() {
+    if (!CD || CD.done || !(CD.pendingLevelUps > 0)) return;
+    CD.pendingLevelUps -= 1;
+    CD.draft = null;
+    openLevelUpDraft('');
+  }
+  function finishDraftA5() {
+    CD.draft = null;
+    const m = document.getElementById('cdModalA4');
+    if (m) { m.hidden = true; m.classList.remove('peekA5'); }
+    if (CD.pendingLevelUps > 0) { openPendingLevelUp(); return; }
+    CD.paused = false;
+    syncLvPill();
+  }
+
   function openLevelUpDraft(rerolledMsg) {
     if (!CD || CD.done) return;
     CD.paused = true;
@@ -990,7 +1017,7 @@
           '<button class="cdStudyBtnA4" data-cd-drefresh="1">\u{1F4DA} Study Refresh</button>' +
           '<button class="pri" data-cd-dclaim="1"' + (d.picks.length ? '' : ' disabled') + '>Claim (' + d.picks.length + '/' + d.maxPicks + ')</button>' +
         '</div>' +
-        '<div style="text-align:center;margin-top:6px"><button class="ghost" data-cd-dskip="1" style="font-size:11px;padding:4px 10px">Skip</button></div>' +
+        '<div class="cdPeekRowA5" style="display:flex;justify-content:center;gap:8px;margin-top:8px"><button class="cdPeekBtnA5" data-cd-peek="1">\u{1F441} Peek</button><button class="ghost" data-cd-dskip="1" style="font-size:11px;padding:6px 12px">Skip</button></div>' +
       '</div>';
   }
 
@@ -1012,6 +1039,11 @@
     return String(n);
   }
 
+  function coreModeNote(mMode, bossChallenge) {
+    if (bossChallenge) return 'Mega-Boss: The Penitent';
+    if (coreTheme() === 'cyber') return mMode === '4d' ? '4D Cyber Rift' : 'Cyberspace Mainframe';
+    return mMode === '4d' ? '4D Hypercube · W-Shift' : '3D Armillary Core';
+  }
   function startCoreDefense(mode, stageNum, opts) {
     const P = ensureCoreState();
     closeAllTabOverlays();
@@ -1030,11 +1062,12 @@
           '<button class="cdMiniBtnA4 cdThemeBtnA4" id="cdThemeBtn" data-cd-theme="1">' + (coreTheme() === 'cyber' ? '\u{1F4BB}' : '\u{1F30C}') + '</button>' +
           '<button class="cdMiniBtnA4" id="cdSpeedBtn" data-cd-speed="1">1x</button>' +
           '<button class="cdMiniBtnA4 cdExitBtnA4" id="cdPauseBtn" data-cd-pause="1">\u275A\u275A</button>' +
+          '<button class="cdLvPillA5" id="cdLvPillA5" data-cd-lvup="1" hidden>\u2B06 Lv UP</button>' +
         '</div>' +
         '<div class="cdHudSubA4">' +
           '<span id="cdTimerTxt">00:00</span>' +
           '<span id="cdKillsTxt">\u2620 0 / 35</span>' +
-          '<span id="cdModeNote">' + (bossChallenge ? 'Mega-Boss: The Penitent' : (mMode === '4d' ? '4D Hypercube · W-Shift' : '3D Armillary Core')) + '</span>' +
+          '<span id="cdModeNote">' + coreModeNote(mMode, bossChallenge) + '</span>' +
         '</div>' +
         '<div id="cdBossBarA4" class="cdBossBarA4" hidden></div>' +
         '<canvas id="cdCanvasA4"></canvas>' +
@@ -1071,11 +1104,11 @@
     CD = {
       mode: mMode, stage, bossChallenge, canvas, ctx: canvas.getContext('2d'), W, H, dpr,
       cx: W / 2, cy: H * 0.50, coreR: mMode === '4d' ? 38 : 40,
-      hp: maxHp, maxHp, t: 0, kills: 0, targetKills: bossChallenge ? 12 : (28 + stage * 7),
+      hp: maxHp, maxHp, t: 0, kills: 0, targetKills: bossChallenge ? 16 : (40 + stage * 8),
       speed: 1, auto: true, paused: false, done: false, fullCharge: 25,
       rot: 0, wPhase: 0, wPulse: 0, spawnT: 0.4,
       bossSpawned: false, bossKilled: false, megaBoss: null,
-      runXp: 0, runXpNeed: 30, runLevel: 1, draft: null,
+      runXp: 0, runXpNeed: xpNeedForLevel(1), runLevel: 1, draft: null, pendingLevelUps: 0,
       draftMods: { dmgMul: 1, cdMul: 1, extraMissiles: 0, extraLasers: 0, refract: true, chainLightning: 1, gravityPull: false, wResonance: false, weaponStars: { missile: 1, beam: 1, field: 1, laser: 1, rad: 1 } },
       weaponDmg: { missile: 0, beam: 0, field: 0, laser: 0, rad: 0, lightning: 0, server: 0 },
       theme: coreTheme(), bw: 60, buildKind: 'computer', sockets: makeSockets(), bolts: [], serverLinks: 0,
@@ -1085,7 +1118,7 @@
       enemies: [], missiles: [], beams: [], fields: [], lasers: [], rads: [], lightnings: [], pops: [], parts: [], stars,
     };
 
-    for (let i = 0; i < 6; i++) spawnCoreEnemy((i / 6) * Math.PI * 2);
+    for (let i = 0; i < 4; i++) spawnCoreEnemy((i / 4) * Math.PI * 2 + 0.4);
     if (bossChallenge) spawnMegaBoss();
     syncBottomNav();
     try { history.pushState({ tdCoreA4: 1 }, ''); } catch (e) {}
@@ -1107,12 +1140,12 @@
     const a = angle !== undefined ? angle : Math.random() * Math.PI * 2;
     const dist = Math.max(CD.W, CD.H) * 0.54;
     const isElite = kind === 'cruiser';
-    const hpBase = isElite ? (68 + CD.stage * 22) : (26 + CD.stage * 9);
+    const hpBase = isElite ? (140 + CD.stage * 30) : (64 + CD.stage * 14);
     CD.enemies.push({
       x: CD.cx + Math.cos(a) * dist, y: CD.cy + Math.sin(a) * dist,
       angle: a + Math.PI, kind: kind || 'scout', boss: false, mega: false, elite: isElite,
       hp: hpBase, maxHp: hpBase,
-      spd: isElite ? 34 : 52 + Math.random() * 14,
+      spd: isElite ? 26 : 38 + Math.random() * 9,
       r: isElite ? 13 : 8.5,
       w: CD.mode === '4d' ? (Math.random() * 2 - 1) : 0,
       wDir: Math.random() < 0.5 ? 1 : -1,
@@ -1199,15 +1232,17 @@
       CD.kills++;
       CD.fullCharge = Math.min(100, CD.fullCharge + (e.boss ? 45 : e.elite ? 12 : 6));
       CD.bw = Math.min(999, (CD.bw || 0) + (e.boss ? 30 : e.elite ? 8 : 4));
-      CD.runXp += (e.boss ? 60 : e.elite ? 18 : 10);
+      CD.runXp += (e.boss ? 24 : e.elite ? 7 : 4);
       burstCore(e.x, e.y, e.boss ? '#facc15' : '#38bdf8', e.boss ? 28 : 9);
       if (e.boss) { CD.bossKilled = true; CD.megaBoss = null; }
-      if (CD.runXp >= CD.runXpNeed && !CD.done && !CD.draft) {
+      while (CD.runXp >= CD.runXpNeed && !CD.done) {
         CD.runXp -= CD.runXpNeed;
         CD.runLevel += 1;
-        CD.runXpNeed = Math.round(CD.runXpNeed * 1.35);
-        openLevelUpDraft('');
+        CD.runXpNeed = xpNeedForLevel(CD.runLevel);
+        // v5.0.0-alpha.5: never interrupt combat; queue the level-up behind the Lv UP pill
+        CD.pendingLevelUps = (CD.pendingLevelUps || 0) + 1;
       }
+      syncLvPill();
     }
   }
 
@@ -1291,7 +1326,7 @@
     if (CD.spawnT <= 0 && CD.enemies.length < 28) {
       if (!CD.bossSpawned && CD.kills >= Math.floor(CD.targetKills * 0.65)) spawnMegaBoss();
       else spawnCoreEnemy(undefined, Math.random() < 0.24 ? 'cruiser' : 'scout');
-      CD.spawnT = Math.max(0.45, 1.05 - CD.stage * 0.06);
+      CD.spawnT = Math.max(0.7, 1.25 - CD.stage * 0.04);
     }
 
     // Weapon cooldowns & AUTO fire
@@ -1887,17 +1922,17 @@
       else if (CD.draft.picks.length < CD.draft.maxPicks) CD.draft.picks.push(idx);
       renderLevelUpDraft(); return;
     }
+    if (t.closest('[data-cd-peek]')) {
+      const m = document.getElementById('cdModalA4');
+      if (m) { m.classList.toggle('peekA5'); const pb = m.querySelector('[data-cd-peek]'); if (pb) pb.textContent = m.classList.contains('peekA5') ? '\u{1F441} Show Draft' : '\u{1F441} Peek'; }
+      return;
+    }
+    if (t.closest('[data-cd-lvup]')) { openPendingLevelUp(); return; }
     if (t.closest('[data-cd-dclaim]') && CD.draft && CD.draft.picks.length) {
       for (const idx of CD.draft.picks) applyDraftCard(CD.draft.cards[idx]);
-      CD.draft = null;
-      const m = document.getElementById('cdModalA4'); if (m) m.hidden = true;
-      CD.paused = false; return;
+      finishDraftA5(); return;
     }
-    if (t.closest('[data-cd-dskip]') && CD.draft) {
-      CD.draft = null;
-      const m = document.getElementById('cdModalA4'); if (m) m.hidden = true;
-      CD.paused = false; return;
-    }
+    if (t.closest('[data-cd-dskip]') && CD.draft) { finishDraftA5(); return; }
     if (t.closest('[data-cd-drefresh]') && CD.draft) {
       if (window.__TD && __TD.askStudyQ) {
         __TD.askStudyQ('Free Draft Refresh', 'Answer 1 study question to reroll all 4 Level-Up cards!', () => {
@@ -1987,6 +2022,9 @@
       cardStatus: (wid, cid) => { const c = CARDS[wid].find((x) => x.id === cid); return c ? cardStatus(wid, c) : null; },
       // Systems 1-5 helpers
       triggerLevelUp: () => { if (!CD) return; CD.runLevel += 1; openLevelUpDraft(''); },
+      openDraft: () => { if (!CD) return; CD.draft = CD.draft && CD.draft.cards.length ? CD.draft : null; if (CD.pendingLevelUps > 0) openPendingLevelUp(); else openLevelUpDraft(''); },
+      pendingLevelUps: () => CD ? (CD.pendingLevelUps || 0) : 0,
+      xpNeed: (lv) => xpNeedForLevel(lv || 1),
       spawnMegaBoss: () => spawnMegaBoss(),
       finishRun: (won) => finishCoreRun(won !== false),
       setLowHp: () => { if (CD) { CD.hp = Math.round(CD.maxHp * 0.25); renderCore(); } },
