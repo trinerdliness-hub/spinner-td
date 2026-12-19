@@ -5,7 +5,7 @@
 (function () {
 // ============================================================ constants & data
 const SAVE_VER = 4, COLS = 9, ROWS = 12, STEP = 1 / 60, DAY_MS = 86400000;
-const APP_VERSION = '4.5.8', BACKUP_SLOTS = 5, BACKUP_MIN_GAP = 10 * 60000;
+const APP_VERSION = '4.5.9', BACKUP_SLOTS = 5, BACKUP_MIN_GAP = 10 * 60000;
 const SRS_DAYS = [1, 3, 7, 14], MASTER_DAYS = 30;
 const DPR = Math.min(2, window.devicePixelRatio || 1);
 const CHARGE_CAP = 20, CHARGE_MAX_T = 5, OD_BASE = 5;
@@ -1801,7 +1801,7 @@ function answerQ(i) {
   if (hb && !QA.hintUsed) hb.hidden = true;
   const ms = Math.max(0, Math.round(performance.now() - (QA.shownAt || performance.now())));
   QA.metricAt = Date.now();
-  if (!isAslQ457(QA.q)) logStudyMetric454({ id: QA.q.id, ok: QA.correct, ms, guessed: false, hintUsed: !!QA.hintUsed, at: QA.metricAt });
+  if (!isOptionalPackQ459(QA.q)) logStudyMetric454({ id: QA.q.id, ok: QA.correct, ms, guessed: false, hintUsed: !!QA.hintUsed, at: QA.metricAt });
   recordAnswer(QA.q, QA.correct);
   if (!QA.correct && G && !G.atk) {
     G.missedQueue = G.missedQueue || [];
@@ -5748,11 +5748,124 @@ Object.assign(window.__TD, {
   comptiaIds: () => QUESTIONS.map((q) => q.id), metrics: () => { try { return JSON.parse(localStorage.getItem(STUDY_METRICS_KEY454) || '[]'); } catch (e) { return []; } },
 });
 
+
+// ============================================================ v4.5.9: optional Python + AI Linguistics packs (off by default, kept apart from CompTIA)
+const PACKS459 = [
+  { key: 'python', setting: 'pythonPack', file: 'pack-python.json', label: 'Python', drill: 'Drill Python', badge: 'Python' },
+  { key: 'ai-ling', setting: 'aiLingPack', file: 'pack-ai-ling.json', label: 'AI Linguistics', drill: 'Drill AI Linguistics', badge: 'AI Linguistics' },
+];
+const PACK_QS459 = { python: [], 'ai-ling': [] }, packDrillIdx459 = { python: 0, 'ai-ling': 0 };
+function isOptionalPackQ459(q) { return isAslQ457(q) || (!!q && (q.pack === 'python' || q.pack === 'ai-ling')); }
+const packOn459 = (p) => !!(P && P.settings && P.settings[p.setting] === true) && PACK_QS459[p.key].length > 0;
+function activePackQs459() { let out = []; for (const p of PACKS459) if (packOn459(p)) out = out.concat(PACK_QS459[p.key]); return out; }
+async function loadPacks459() {
+  await Promise.all(PACKS459.map(async (p) => {
+    try {
+      const r = await fetch(p.file, { cache: 'no-cache' });
+      if (!r.ok) throw new Error(p.file + ' ' + r.status);
+      const d = await r.json();
+      PACK_QS459[p.key] = (d.questions || []).filter((q) => q && q.pack === p.key && q.id && Array.isArray(q.choices) && q.choices.length === 4 && Number.isInteger(q.answerIndex));
+    } catch (e) { PACK_QS459[p.key] = []; console.warn(p.label + ' pack not loaded', e); }
+  }));
+}
+const PACK_MIX459 = 0.2;
+const _pickQuestion459 = pickQuestion;
+pickQuestion = function (tags, opts) {
+  const q = _pickQuestion459(tags, opts);
+  const extra = activePackQs459();
+  if (extra.length && !(q && isAslQ457(q)) && !(opts && (opts.forceQuestion || opts.objectiveFilter || opts.mandatoryEnd)) && Math.random() < PACK_MIX459) {
+    const x = extra[(Math.random() * extra.length) | 0];
+    lastPickRematch454 = false; lastQid = x.id; return x;
+  }
+  return q;
+};
+const _bzPool459 = bzPool;
+bzPool = function () { return _bzPool459().concat(activePackQs459()); };
+const _askQuestion459 = askQuestion;
+askQuestion = function (opts, cb) {
+  const r = _askQuestion459(opts, cb);
+  try {
+    if (QA && QA.q) {
+      const qt = modalCard.querySelector('.qtext');
+      if (qt) qt.style.whiteSpace = String(QA.q.question || '').includes('\n') ? 'pre-wrap' : '';
+      if (QA.q.pack === 'python' || QA.q.pack === 'ai-ling') {
+        const badge = modalCard.querySelector('.badge.acc');
+        const p = PACKS459.find((x) => x.key === QA.q.pack);
+        if (badge && p) badge.textContent = p.badge + ' · ' + (QA.q.objective || 'Study Pack') + ' · not counted in CompTIA stats';
+        if (qt && String(QA.q.question).includes('\n')) qt.style.fontFamily = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+        else if (qt) qt.style.fontFamily = '';
+      } else if (qt) qt.style.fontFamily = '';
+    }
+  } catch (e) { /* display tweak is optional */ }
+  return r;
+};
+function drillPack459(key) {
+  const p = PACKS459.find((x) => x.key === key);
+  if (!p || !packOn459(p)) { toast('Turn on the ' + (p ? p.label : '') + ' pack in Settings first', '#ffe28a'); return; }
+  const qs = PACK_QS459[key];
+  const q = qs[packDrillIdx459[key] % qs.length];
+  packDrillIdx459[key]++;
+  askQuestion({ title: p.label + ' Drill', note: p.label + ' practice is not counted in CompTIA stats.', allowHint: true, forceQuestion: q }, () => showScreen('study'));
+}
+function packRowsHtml459() {
+  return PACKS459.map((p) => {
+    const on = !!(P.settings && P.settings[p.setting] === true);
+    const loaded = PACK_QS459[p.key].length;
+    return '<div class="row packRow459" data-pack="' + p.key + '" style="justify-content:space-between;gap:8px;margin-top:10px"><span>' + esc(p.label) + (loaded ? ' (' + loaded + ')' : '') + '</span>' +
+      '<span class="seg"><button class="' + (!on ? 'on' : '') + '" data-a="pack459" data-k="' + p.key + '" data-v="false">Off</button><button class="' + (on ? 'on' : '') + '" data-a="pack459" data-k="' + p.key + '" data-v="true">On</button></span></div>' +
+      '<div class="hint">Off by default · excluded from CompTIA A+/Network+ stats. When on, ' + esc(p.label) + ' questions can mix into study breaks and Study Blitz, or use ' + esc(p.drill) + '.' + (loaded ? '' : ' (Pack file not loaded.)') + '</div>' +
+      (on && loaded ? '<div class="btns"><button data-a="packdrill459" data-k="' + p.key + '">' + esc(p.drill) + '</button></div>' : '');
+  }).join('');
+}
+const _showScreen459 = showScreen;
+showScreen = function (s) {
+  const g = _showScreen459(s);
+  if (s === 'settings') { const box = document.getElementById('setAsl'); if (box) box.insertAdjacentHTML('beforeend', packRowsHtml459()); }
+  if (s === 'study') {
+    for (const p of PACKS459) {
+      if (!packOn459(p)) continue;
+      const b = document.createElement('div'); b.className = 'card'; b.style.marginTop = '10px'; b.id = 'packStudyCard459-' + p.key;
+      b.innerHTML = '<div class="kv"><span>' + esc(p.label) + '</span><b>' + PACK_QS459[p.key].length + ' questions</b></div><div class="btns"><button data-a="packdrill459" data-k="' + p.key + '">' + esc(p.drill) + '</button></div><div class="hint">Excluded from CompTIA A+/Network+ stats.</div>';
+      screenEl.appendChild(b);
+    }
+  }
+  return g;
+};
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-a="pack459"],[data-a="packdrill459"]');
+  if (!b) return;
+  ev.stopPropagation();
+  const p = PACKS459.find((x) => x.key === b.dataset.k);
+  if (!p) return;
+  if (b.dataset.a === 'pack459') { P.settings[p.setting] = b.dataset.v === 'true'; saveNow(); showScreen('settings'); }
+  else drillPack459(p.key);
+}, true);
+Object.assign(window.__TD, {
+  packs459: () => PACKS459.map((p) => ({ key: p.key, loaded: PACK_QS459[p.key].length, on: packOn459(p), setting: !!(P.settings && P.settings[p.setting]), ids: PACK_QS459[p.key].map((q) => q.id) })),
+  packDrill459: (k) => drillPack459(k),
+});
+
+
+// v4.5.9: keep the Settings scroll position when a setting re-renders the Settings screen.
+const _showScreenScroll459 = showScreen;
+showScreen = function (s) {
+  const keep = s === 'settings' && curScreen === 'settings' && !screenEl.hidden;
+  const top = keep ? screenEl.scrollTop : 0, wy = keep ? window.scrollY : 0;
+  const g = _showScreenScroll459(s);
+  if (keep) {
+    screenEl.scrollTop = top;
+    if (wy) window.scrollTo(0, wy);
+    requestAnimationFrame(() => { if (curScreen === 'settings' && screenEl.scrollTop !== top) screenEl.scrollTop = top; });
+  }
+  return g;
+};
+
 async function boot() {
   await loadSave();
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   await loadQuestions();
   await loadAslPack457();
+  await loadPacks459();
   applyQuality(); refreshDaily();
   layout(); updateHud(true); refreshAutoOdBtn(); showScreen('home');
   if (dailyState().loginClaimed !== dailyState().day) setTimeout(() => { if (!screenEl.hidden && curScreen === 'home') rewardPop('Daily streak reward ready in Quests'); }, 800);

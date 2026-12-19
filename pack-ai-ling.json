@@ -1,0 +1,458 @@
+{
+  "id": "ai-ling",
+  "title": "AI Linguistics",
+  "defaultEnabled": false,
+  "note": "15 AI & computational linguistics questions. Off by default; excluded from CompTIA A+/Network+ stats.",
+  "questions": [
+    {
+      "id": "AIL-01",
+      "pack": "ai-ling",
+      "exam": "AI Linguistics",
+      "examCode": "AIL",
+      "objective": "Tokenization",
+      "domain": "AI & computational linguistics: Tokenization",
+      "difficulty": 2,
+      "tags": [
+        "ai-ling",
+        "tokenization"
+      ],
+      "question": "In subword tokenization such as Byte Pair Encoding (BPE), how is a rare word like 'unhappiness' typically handled?",
+      "choices": [
+        "It is dropped from the input",
+        "It is split into frequent subword pieces such as 'un', 'happi', 'ness'",
+        "It is replaced by a single unknown token",
+        "It is translated before tokenizing"
+      ],
+      "answerIndex": 1,
+      "explanation": "BPE learns frequent character merges, so rare words are broken into common subword units instead of being lost.",
+      "hint": "The method builds a vocabulary of units smaller than words but larger than single characters.",
+      "deepExplanation": "BPE starts from characters and repeatedly merges the most frequent adjacent pair. Common words become single tokens, while rare or unseen words split into known pieces. This keeps the vocabulary fixed and avoids unknown-word failures.",
+      "wrongReasons": [
+        "Tokenizers keep rare words by splitting them.",
+        "",
+        "Modern subword tokenizers rarely need unknown tokens for ordinary text.",
+        "Translation is unrelated to tokenization."
+      ]
+    },
+    {
+      "id": "AIL-02",
+      "pack": "ai-ling",
+      "exam": "AI Linguistics",
+      "examCode": "AIL",
+      "objective": "Embeddings",
+      "domain": "AI & computational linguistics: Embeddings",
+      "difficulty": 2,
+      "tags": [
+        "ai-ling",
+        "embeddings"
+      ],
+      "question": "What does cosine similarity measure between two word embeddings?",
+      "choices": [
+        "The angle between the two vectors, independent of their lengths",
+        "The Euclidean distance only",
+        "The number of shared letters",
+        "The frequency of the words"
+      ],
+      "answerIndex": 0,
+      "explanation": "Cosine similarity is the cosine of the angle between vectors; values near 1 mean similar direction.",
+      "hint": "It compares orientation rather than magnitude.",
+      "deepExplanation": "Cosine similarity equals the dot product divided by the product of the lengths. Because lengths cancel, it captures whether vectors point in similar directions. Embeddings of related words tend to point in similar directions.",
+      "wrongReasons": [
+        "",
+        "Euclidean distance depends on magnitude.",
+        "Spelling is not used.",
+        "Frequency is not used."
+      ]
+    },
+    {
+      "id": "AIL-03",
+      "pack": "ai-ling",
+      "exam": "AI Linguistics",
+      "examCode": "AIL",
+      "objective": "Transformers",
+      "domain": "AI & computational linguistics: Transformers",
+      "difficulty": 2,
+      "tags": [
+        "ai-ling",
+        "transformers"
+      ],
+      "question": "What does self-attention allow each token in a transformer to do?",
+      "choices": [
+        "Ignore all other tokens",
+        "Weigh and combine information from other tokens in the sequence",
+        "Sort the tokens alphabetically",
+        "Translate tokens to phonemes"
+      ],
+      "answerIndex": 1,
+      "explanation": "Self-attention computes weights between tokens so each token's representation can incorporate relevant context.",
+      "hint": "Each position decides how much to draw from every other position.",
+      "deepExplanation": "Self-attention computes query, key, and value vectors. Similarity between queries and keys gives attention weights, and each token's output is a weighted sum of values. This lets context influence each token regardless of distance.",
+      "wrongReasons": [
+        "It uses other tokens.",
+        "",
+        "It does not sort.",
+        "It does not convert to sounds."
+      ]
+    },
+    {
+      "id": "AIL-04",
+      "pack": "ai-ling",
+      "exam": "AI Linguistics",
+      "examCode": "AIL",
+      "objective": "Context",
+      "domain": "AI & computational linguistics: Context",
+      "difficulty": 2,
+      "tags": [
+        "ai-ling",
+        "context"
+      ],
+      "question": "What is a language model's context window?",
+      "choices": [
+        "The training dataset size",
+        "The maximum number of tokens it can consider at once",
+        "The number of layers",
+        "The vocabulary size"
+      ],
+      "answerIndex": 1,
+      "explanation": "The context window limits how many tokens of input and generated text the model can attend to.",
+      "hint": "It is a limit on how much text fits into one pass.",
+      "deepExplanation": "Models process a bounded number of tokens at a time. Text beyond that limit must be truncated or summarized. Larger windows allow longer documents but cost more computation.",
+      "wrongReasons": [
+        "Dataset size is separate.",
+        "",
+        "Layers are architecture depth.",
+        "Vocabulary is the set of tokens."
+      ]
+    },
+    {
+      "id": "AIL-05",
+      "pack": "ai-ling",
+      "exam": "AI Linguistics",
+      "examCode": "AIL",
+      "objective": "Sampling",
+      "domain": "AI & computational linguistics: Sampling",
+      "difficulty": 2,
+      "tags": [
+        "ai-ling",
+        "sampling"
+      ],
+      "question": "What happens when you raise the temperature during language model sampling?",
+      "choices": [
+        "Output becomes more deterministic",
+        "Output becomes more random and diverse",
+        "The model gets faster",
+        "The context window grows"
+      ],
+      "answerIndex": 1,
+      "explanation": "Higher temperature flattens the probability distribution, making less likely tokens more likely to be chosen.",
+      "hint": "Think of a knob that controls how adventurous the choice of next token is.",
+      "deepExplanation": "Temperature divides the logits before softmax. Low values sharpen the distribution toward the top token; high values flatten it, increasing diversity and unpredictability. Temperature near zero approaches greedy decoding.",
+      "wrongReasons": [
+        "That happens when lowering it.",
+        "",
+        "Speed is unaffected.",
+        "Context size is unaffected."
+      ]
+    },
+    {
+      "id": "AIL-06",
+      "pack": "ai-ling",
+      "exam": "AI Linguistics",
+      "examCode": "AIL",
+      "objective": "Sampling",
+      "domain": "AI & computational linguistics: Sampling",
+      "difficulty": 2,
+      "tags": [
+        "ai-ling",
+        "sampling"
+      ],
+      "question": "What does top-p (nucleus) sampling do?",
+      "choices": [
+        "Always picks the single most likely token",
+        "Samples from the smallest set of tokens whose cumulative probability reaches p",
+        "Removes the p most likely tokens",
+        "Sets the temperature to p"
+      ],
+      "answerIndex": 1,
+      "explanation": "Top-p keeps the smallest group of most likely tokens whose probabilities sum to at least p and samples from them.",
+      "hint": "It cuts off the long tail of unlikely candidates based on running totals.",
+      "deepExplanation": "Nucleus sampling sorts tokens by probability and keeps the smallest prefix whose cumulative probability exceeds p. The candidate set adapts: small when the model is confident, larger when uncertain.",
+      "wrongReasons": [
+        "That is greedy decoding.",
+        "",
+        "It keeps likely tokens, not removes them.",
+        "It is separate from temperature."
+      ]
+    },
+    {
+      "id": "AIL-07",
+      "pack": "ai-ling",
+      "exam": "AI Linguistics",
+      "examCode": "AIL",
+      "objective": "Evaluation",
+      "domain": "AI & computational linguistics: Evaluation",
+      "difficulty": 2,
+      "tags": [
+        "ai-ling",
+        "evaluation"
+      ],
+      "question": "What does lower perplexity generally indicate for a language model on a test set?",
+      "choices": [
+        "The model is more surprised by the text",
+        "The model predicts the text better",
+        "The model is larger",
+        "The text is longer"
+      ],
+      "answerIndex": 1,
+      "explanation": "Perplexity measures how well a model predicts a sample; lower means better prediction.",
+      "hint": "Think of it as a measure of surprise: less surprise means a closer fit to the text.",
+      "deepExplanation": "Perplexity is the exponentiated average negative log-likelihood per token. A model that assigns high probability to the observed text has low perplexity. It is comparable only across models using the same tokenization.",
+      "wrongReasons": [
+        "Higher perplexity means more surprise.",
+        "",
+        "Size is unrelated.",
+        "Length is unrelated."
+      ]
+    },
+    {
+      "id": "AIL-08",
+      "pack": "ai-ling",
+      "exam": "AI Linguistics",
+      "examCode": "AIL",
+      "objective": "Reliability",
+      "domain": "AI & computational linguistics: Reliability",
+      "difficulty": 2,
+      "tags": [
+        "ai-ling",
+        "reliability"
+      ],
+      "question": "What is retrieval-augmented generation (RAG) mainly used for?",
+      "choices": [
+        "Compressing models",
+        "Grounding answers in retrieved documents to reduce unsupported claims",
+        "Increasing temperature",
+        "Tokenizing text"
+      ],
+      "answerIndex": 1,
+      "explanation": "RAG retrieves relevant documents and supplies them as context so answers are grounded in sources.",
+      "hint": "Think of looking up relevant passages before answering.",
+      "deepExplanation": "RAG searches a document collection for passages relevant to the query and includes them in the prompt. This helps the model answer with current or specific information and reduces unsupported statements.",
+      "wrongReasons": [
+        "Compression is unrelated.",
+        "",
+        "Sampling is separate.",
+        "Tokenization is separate."
+      ]
+    },
+    {
+      "id": "AIL-09",
+      "pack": "ai-ling",
+      "exam": "AI Linguistics",
+      "examCode": "AIL",
+      "objective": "Reliability",
+      "domain": "AI & computational linguistics: Reliability",
+      "difficulty": 2,
+      "tags": [
+        "ai-ling",
+        "reliability"
+      ],
+      "question": "In AI, what is a hallucination?",
+      "choices": [
+        "A model crash",
+        "Fluent output that is false or unsupported by facts or sources",
+        "A type of embedding",
+        "A training dataset"
+      ],
+      "answerIndex": 1,
+      "explanation": "Hallucinations are plausible-sounding outputs that are incorrect or not supported by the input or facts.",
+      "hint": "Think about surface polish versus factual grounding.",
+      "deepExplanation": "Language models generate likely text, which can include fabricated facts, citations, or details. Grounding with retrieved sources and verification helps reduce this.",
+      "wrongReasons": [
+        "It is not a crash.",
+        "",
+        "It is not an embedding.",
+        "It is not a dataset."
+      ]
+    },
+    {
+      "id": "AIL-10",
+      "pack": "ai-ling",
+      "exam": "AI Linguistics",
+      "examCode": "AIL",
+      "objective": "Linguistics",
+      "domain": "AI & computational linguistics: Linguistics",
+      "difficulty": 2,
+      "tags": [
+        "ai-ling",
+        "linguistics"
+      ],
+      "question": "Which level of linguistics studies how context affects meaning, such as implied requests?",
+      "choices": [
+        "Syntax",
+        "Pragmatics",
+        "Phonology",
+        "Morphology"
+      ],
+      "answerIndex": 1,
+      "explanation": "Pragmatics studies meaning in context, including implicature and speech acts.",
+      "hint": "Think of the level concerned with intended meaning beyond literal words, given the situation.",
+      "deepExplanation": "Syntax studies sentence structure, semantics literal meaning, and pragmatics how context shapes intended meaning. 'Can you pass the salt?' is literally a question but pragmatically a request.",
+      "wrongReasons": [
+        "This studies structure.",
+        "",
+        "This studies sound systems.",
+        "This studies word formation."
+      ]
+    },
+    {
+      "id": "AIL-11",
+      "pack": "ai-ling",
+      "exam": "AI Linguistics",
+      "examCode": "AIL",
+      "objective": "Linguistics",
+      "domain": "AI & computational linguistics: Linguistics",
+      "difficulty": 2,
+      "tags": [
+        "ai-ling",
+        "linguistics"
+      ],
+      "question": "What is a morpheme?",
+      "choices": [
+        "The smallest unit of sound",
+        "The smallest unit of meaning",
+        "A written letter",
+        "A sentence type"
+      ],
+      "answerIndex": 1,
+      "explanation": "A morpheme is the smallest meaningful unit, such as 'un-', 'happy', and '-ness'.",
+      "hint": "Contrast it with phonemes (sound) and graphemes (writing), then think about where vocabulary structure begins.",
+      "deepExplanation": "Words are built from morphemes. 'Unhappiness' has three: un-, happy, -ness. Bound morphemes cannot stand alone, while free morphemes can.",
+      "wrongReasons": [
+        "That is a phoneme.",
+        "",
+        "That is a grapheme.",
+        "Not a morpheme."
+      ]
+    },
+    {
+      "id": "AIL-12",
+      "pack": "ai-ling",
+      "exam": "AI Linguistics",
+      "examCode": "AIL",
+      "objective": "Linguistics",
+      "domain": "AI & computational linguistics: Linguistics",
+      "difficulty": 2,
+      "tags": [
+        "ai-ling",
+        "linguistics"
+      ],
+      "question": "What is the difference between phonemes and graphemes?",
+      "choices": [
+        "Phonemes are written letters; graphemes are sounds",
+        "Phonemes are the smallest sound units that distinguish meaning; graphemes are written symbols representing them",
+        "They are the same",
+        "Graphemes are units of meaning"
+      ],
+      "answerIndex": 1,
+      "explanation": "Phonemes are sound units; graphemes are letters or letter groups that represent sounds.",
+      "hint": "One belongs to speech, the other to writing.",
+      "deepExplanation": "Phonemes distinguish words, like /p/ and /b/ in pat and bat. Graphemes are written symbols, and one phoneme can be spelled several ways, as in 'f', 'ph', and 'gh' for /f/.",
+      "wrongReasons": [
+        "These are reversed.",
+        "",
+        "They differ.",
+        "Meaning units are morphemes."
+      ]
+    },
+    {
+      "id": "AIL-13",
+      "pack": "ai-ling",
+      "exam": "AI Linguistics",
+      "examCode": "AIL",
+      "objective": "Linguistics",
+      "domain": "AI & computational linguistics: Linguistics",
+      "difficulty": 2,
+      "tags": [
+        "ai-ling",
+        "linguistics"
+      ],
+      "question": "'I saw the man with the telescope' is an example of which ambiguity?",
+      "choices": [
+        "Lexical ambiguity",
+        "Structural (syntactic) ambiguity",
+        "Phonetic ambiguity",
+        "No ambiguity"
+      ],
+      "answerIndex": 1,
+      "explanation": "The sentence has one structure where the man has the telescope and another where the seeing uses the telescope.",
+      "hint": "The words are clear, but they can be grouped in more than one way.",
+      "deepExplanation": "Lexical ambiguity comes from a word with multiple meanings, like 'bank'. Structural ambiguity comes from multiple possible parses of the same words, as in this sentence.",
+      "wrongReasons": [
+        "No single word has multiple meanings here.",
+        "",
+        "The ambiguity is in structure, not pronunciation.",
+        "There are two readings."
+      ]
+    },
+    {
+      "id": "AIL-14",
+      "pack": "ai-ling",
+      "exam": "AI Linguistics",
+      "examCode": "AIL",
+      "objective": "Linguistics",
+      "domain": "AI & computational linguistics: Linguistics",
+      "difficulty": 2,
+      "tags": [
+        "ai-ling",
+        "linguistics"
+      ],
+      "question": "What does Zipf's law say about word frequencies?",
+      "choices": [
+        "All words occur equally often",
+        "A word's frequency is roughly inversely proportional to its rank",
+        "Rare words are most frequent",
+        "Word length is constant"
+      ],
+      "answerIndex": 1,
+      "explanation": "Zipf's law: frequency is approximately proportional to 1/rank, so the most common word appears about twice as often as the second.",
+      "hint": "Think of how often terms appear compared with their position in a sorted list.",
+      "deepExplanation": "In natural language corpora, a few words are very frequent and many are rare. Zipf's law describes this: the r-th most frequent word occurs roughly proportional to 1/r.",
+      "wrongReasons": [
+        "Frequencies vary widely.",
+        "",
+        "Rare words are least frequent.",
+        "Lengths vary."
+      ]
+    },
+    {
+      "id": "AIL-15",
+      "pack": "ai-ling",
+      "exam": "AI Linguistics",
+      "examCode": "AIL",
+      "objective": "Training",
+      "domain": "AI & computational linguistics: Training",
+      "difficulty": 2,
+      "tags": [
+        "ai-ling",
+        "training"
+      ],
+      "question": "How does fine-tuning differ from prompting?",
+      "choices": [
+        "Fine-tuning changes model weights using additional training data; prompting changes only the input",
+        "They are identical",
+        "Prompting retrains the model",
+        "Fine-tuning only changes the temperature"
+      ],
+      "answerIndex": 0,
+      "explanation": "Fine-tuning updates the model's parameters on task data; prompting guides behavior through input text without changing weights.",
+      "hint": "One approach updates the learned parameters; the other only alters what you ask.",
+      "deepExplanation": "Fine-tuning continues training on task-specific examples, modifying weights. Prompting leaves weights unchanged and relies on instructions or examples in the input. Prompting is cheaper; fine-tuning can specialize a model more deeply.",
+      "wrongReasons": [
+        "",
+        "They differ.",
+        "Prompting does not retrain.",
+        "Temperature is a sampling setting."
+      ]
+    }
+  ]
+}

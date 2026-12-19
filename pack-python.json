@@ -1,0 +1,1080 @@
+{
+  "id": "python",
+  "title": "Python",
+  "defaultEnabled": false,
+  "note": "35 Python questions for developers from C++/Java/SQL. Off by default; excluded from CompTIA A+/Network+ stats.",
+  "questions": [
+    {
+      "id": "PY-01",
+      "pack": "python",
+      "exam": "Python",
+      "examCode": "PY",
+      "objective": "Tracing",
+      "domain": "Code-output tracing",
+      "difficulty": 2,
+      "tags": [
+        "python",
+        "tracing"
+      ],
+      "question": "What does this code print?\n\nprint(7 // 2, 7 / 2, -7 // 2)",
+      "choices": [
+        "3 3.5 -3",
+        "3 3.5 -4",
+        "3.5 3.5 -4",
+        "3 3 -3"
+      ],
+      "answerIndex": 1,
+      "explanation": "// is floor division: 7 // 2 is 3, 7 / 2 is 3.5, and -7 // 2 floors toward negative infinity, giving -4.",
+      "hint": "The two division operators behave differently, and the negative case does not follow the truncation you may know from C++ or Java.",
+      "deepExplanation": "In Python, / always returns a float, while // returns the floor of the division. Floor means rounding down, so for negative results like -3.5 it goes to -4, not toward zero as integer division does in C++ or Java.",
+      "wrongReasons": [
+        "This assumes the negative result rounds toward zero, but // rounds down.",
+        "",
+        "This treats / as integer division, but / always produces a float.",
+        "This treats / as integer division and rounds the negative result toward zero."
+      ],
+      "code": "print(7 // 2, 7 / 2, -7 // 2)"
+    },
+    {
+      "id": "PY-02",
+      "pack": "python",
+      "exam": "Python",
+      "examCode": "PY",
+      "objective": "Tracing",
+      "domain": "Code-output tracing",
+      "difficulty": 2,
+      "tags": [
+        "python",
+        "tracing"
+      ],
+      "question": "What does this code print?\n\na = [1, 2, 3]\nb = a\nc = a[:]\nprint(a is b, a is c, a == c)",
+      "choices": [
+        "True True True",
+        "False False True",
+        "True False False",
+        "True False True"
+      ],
+      "answerIndex": 3,
+      "explanation": "b refers to the same list as a, so a is b is True. a[:] makes a shallow copy, a different object with equal contents, so a is c is False but a == c is True.",
+      "hint": "One check compares identity, the other compares contents, and a slice copy creates a separate object.",
+      "deepExplanation": "The keyword comparing identity asks whether two names refer to the same object. The == operator compares values. Assigning b = a copies the reference, while slicing copies the list, so c equals a but is not the same object.",
+      "wrongReasons": [
+        "A slice copy is a new object, so the identity check is False.",
+        "b = a binds b to the same object, so the first identity check is True.",
+        "a and c hold equal contents, so == is True.",
+        ""
+      ],
+      "code": "a = [1, 2, 3]\nb = a\nc = a[:]\nprint(a is b, a is c, a == c)"
+    },
+    {
+      "id": "PY-03",
+      "pack": "python",
+      "exam": "Python",
+      "examCode": "PY",
+      "objective": "Basics",
+      "domain": "Core syntax and types",
+      "difficulty": 1,
+      "tags": [
+        "python",
+        "basics"
+      ],
+      "question": "Which values are falsy in Python?",
+      "choices": [
+        "Only False and None",
+        "0, 0.0, '', [], {}, None, and False",
+        "Only 0 and False",
+        "Every negative number"
+      ],
+      "answerIndex": 1,
+      "explanation": "Python treats zero numbers, empty containers, empty strings, None, and False as false in conditions.",
+      "hint": "In a condition, Python tests whether a value is empty rather than only whether it is a Boolean.",
+      "deepExplanation": "Any object can be used in an if condition. Numbers equal to zero, empty sequences and mappings, None, and False count as false; everything else, including non-empty strings like 'False' and negative numbers, counts as true.",
+      "wrongReasons": [
+        "Empty containers and zero are also treated as false.",
+        "",
+        "Zero floats and empty strings are also false.",
+        "Negative numbers are nonzero, so they count as true."
+      ]
+    },
+    {
+      "id": "PY-04",
+      "pack": "python",
+      "exam": "Python",
+      "examCode": "PY",
+      "objective": "Tracing",
+      "domain": "Code-output tracing",
+      "difficulty": 2,
+      "tags": [
+        "python",
+        "tracing"
+      ],
+      "question": "What does this code print?\n\nx = 5\nx = 'five'\nprint(type(x).__name__)",
+      "choices": [
+        "int",
+        "Error",
+        "five",
+        "str"
+      ],
+      "answerIndex": 3,
+      "explanation": "Python variables can be rebound to values of any type. After x = 'five', x refers to a string, so the type name is str.",
+      "hint": "The name is not tied to the kind of value it first held.",
+      "deepExplanation": "Python is dynamically typed: types belong to objects, not to variable names. Reassigning x to a string is allowed, unlike in C++ or Java where a variable's declared type is fixed.",
+      "wrongReasons": [
+        "That was the type before reassignment.",
+        "Rebinding a name to another type is allowed.",
+        "This prints the type name, not the value.",
+        ""
+      ],
+      "code": "x = 5\nx = 'five'\nprint(type(x).__name__)"
+    },
+    {
+      "id": "PY-05",
+      "pack": "python",
+      "exam": "Python",
+      "examCode": "PY",
+      "objective": "Tracing",
+      "domain": "Code-output tracing",
+      "difficulty": 1,
+      "tags": [
+        "python",
+        "tracing"
+      ],
+      "question": "What does this code print?\n\nname = 'Pi'\nn = 3\nprint(f'{name} has {n * 2} cards')",
+      "choices": [
+        "{name} has {n * 2} cards",
+        "Pi has n * 2 cards",
+        "Pi has 6 cards",
+        "Error"
+      ],
+      "answerIndex": 2,
+      "explanation": "An f-string evaluates expressions inside braces, so n * 2 becomes 6.",
+      "hint": "The prefix on the string literal makes the braces evaluate what is inside them.",
+      "deepExplanation": "Prefixing a string literal with f turns it into a formatted string literal. Each {...} is a Python expression evaluated at runtime and converted to text, so n * 2 is computed and printed as 6.",
+      "wrongReasons": [
+        "Without the prefix the braces would be literal, but the prefix is present.",
+        "The expression inside braces is evaluated, not printed as text.",
+        "",
+        "The expression is valid."
+      ],
+      "code": "name = 'Pi'\nn = 3\nprint(f'{name} has {n * 2} cards')"
+    },
+    {
+      "id": "PY-06",
+      "pack": "python",
+      "exam": "Python",
+      "examCode": "PY",
+      "objective": "Tracing",
+      "domain": "Code-output tracing",
+      "difficulty": 2,
+      "tags": [
+        "python",
+        "tracing"
+      ],
+      "question": "What does this code print?\n\na, b = 1, 2\na, b = b, a\nprint(a, b)",
+      "choices": [
+        "2 1",
+        "1 2",
+        "2 2",
+        "Error"
+      ],
+      "answerIndex": 0,
+      "explanation": "The right side builds a tuple (2, 1), then unpacks it into a and b, swapping them.",
+      "hint": "The right-hand side is evaluated completely before the names on the left are assigned.",
+      "deepExplanation": "Python evaluates the right side first, creating a tuple of the current values. It then assigns those values to the names on the left. That is why a swap needs no temporary variable.",
+      "wrongReasons": [
+        "",
+        "The values are exchanged.",
+        "The two names end up with different values.",
+        "The statement is valid."
+      ],
+      "code": "a, b = 1, 2\na, b = b, a\nprint(a, b)"
+    },
+    {
+      "id": "PY-07",
+      "pack": "python",
+      "exam": "Python",
+      "examCode": "PY",
+      "objective": "Tracing",
+      "domain": "Code-output tracing",
+      "difficulty": 2,
+      "tags": [
+        "python",
+        "tracing"
+      ],
+      "question": "What does this code print?\n\nnums = [0, 1, 2, 3, 4, 5]\nprint(nums[1:5:2], nums[::-1][:2])",
+      "choices": [
+        "[1, 3, 5] [5, 4]",
+        "[1, 3] [0, 1]",
+        "[1, 2, 3, 4] [5, 4]",
+        "[1, 3] [5, 4]"
+      ],
+      "answerIndex": 3,
+      "explanation": "nums[1:5:2] takes indexes 1 and 3, giving [1, 3]. nums[::-1] reverses the list, and [:2] takes its first two items, [5, 4].",
+      "hint": "A slice's third number is the step, a negative step walks backward, and the stop index is excluded.",
+      "deepExplanation": "Slice syntax is [start:stop:step], and the stop index is not included. A step of 2 skips every other item. A step of -1 reverses the sequence, and slicing the reversed list keeps its first two elements.",
+      "wrongReasons": [
+        "Index 5 is the stop and is excluded.",
+        "Reversing puts the last items first.",
+        "A step of 2 skips items.",
+        ""
+      ],
+      "code": "nums = [0, 1, 2, 3, 4, 5]\nprint(nums[1:5:2], nums[::-1][:2])"
+    },
+    {
+      "id": "PY-08",
+      "pack": "python",
+      "exam": "Python",
+      "examCode": "PY",
+      "objective": "Tracing",
+      "domain": "Code-output tracing",
+      "difficulty": 1,
+      "tags": [
+        "python",
+        "tracing"
+      ],
+      "question": "What does this code print?\n\nd = {'a': 1}\nprint(d.get('b', 0), d.get('a'))",
+      "choices": [
+        "None 1",
+        "Error 1",
+        "0 1",
+        "0 None"
+      ],
+      "answerIndex": 2,
+      "explanation": "d.get('b', 0) returns the default 0 because 'b' is missing. d.get('a') returns 1.",
+      "hint": "This lookup method returns a fallback instead of raising when the key is absent.",
+      "deepExplanation": "d[key] raises KeyError for a missing key. The get method returns None, or a supplied default, instead. Here 'b' is missing so 0 is returned, and 'a' maps to 1.",
+      "wrongReasons": [
+        "A default was supplied, so it is returned instead of None.",
+        "get does not raise for missing keys.",
+        "",
+        "'a' exists in the dict."
+      ],
+      "code": "d = {'a': 1}\nprint(d.get('b', 0), d.get('a'))"
+    },
+    {
+      "id": "PY-09",
+      "pack": "python",
+      "exam": "Python",
+      "examCode": "PY",
+      "objective": "Structures",
+      "domain": "Data structures and idioms",
+      "difficulty": 2,
+      "tags": [
+        "python",
+        "structures"
+      ],
+      "question": "Why is checking `x in s` usually much faster for a set than for a list?",
+      "choices": [
+        "Sets are always sorted",
+        "A set uses hashing for average O(1) lookup, while a list scans in O(n)",
+        "Lists cannot contain duplicates",
+        "Sets store items on disk"
+      ],
+      "answerIndex": 1,
+      "explanation": "Sets and dicts use hash tables, giving average constant-time membership tests. A list checks items one by one.",
+      "hint": "Think about how each container finds an item: the first computes a location directly, the second walks through everything.",
+      "deepExplanation": "A set computes a hash of the value to find its bucket directly, so membership is average O(1). A list has no index by value, so it compares x with each element, O(n). For many lookups, converting a list to a set pays off.",
+      "wrongReasons": [
+        "Sets are unordered.",
+        "",
+        "Lists can contain duplicates; that is unrelated to lookup speed.",
+        "Sets live in memory."
+      ]
+    },
+    {
+      "id": "PY-10",
+      "pack": "python",
+      "exam": "Python",
+      "examCode": "PY",
+      "objective": "Tracing",
+      "domain": "Code-output tracing",
+      "difficulty": 2,
+      "tags": [
+        "python",
+        "tracing"
+      ],
+      "question": "What does this code print?\n\nprint([x * x for x in range(5) if x % 2 == 0])",
+      "choices": [
+        "[0, 4, 16]",
+        "[1, 9]",
+        "[0, 1, 4, 9, 16]",
+        "[0, 2, 4]"
+      ],
+      "answerIndex": 0,
+      "explanation": "The comprehension keeps even x from 0..4 (0, 2, 4) and squares them: [0, 4, 16].",
+      "hint": "The condition keeps only some inputs, and the expression transforms each kept input.",
+      "deepExplanation": "A list comprehension loops over the iterable, keeps items that pass the if clause, and evaluates the expression for each kept item. Even values 0, 2, 4 squared give 0, 4, 16.",
+      "wrongReasons": [
+        "",
+        "These are the odd values squared.",
+        "This ignores the condition.",
+        "This keeps evens but does not square them."
+      ],
+      "code": "print([x * x for x in range(5) if x % 2 == 0])"
+    },
+    {
+      "id": "PY-11",
+      "pack": "python",
+      "exam": "Python",
+      "examCode": "PY",
+      "objective": "Structures",
+      "domain": "Data structures and idioms",
+      "difficulty": 2,
+      "tags": [
+        "python",
+        "structures"
+      ],
+      "question": "Which objects are immutable in Python?",
+      "choices": [
+        "list, dict, set",
+        "tuple, str, int",
+        "list, tuple, str",
+        "dict, tuple"
+      ],
+      "answerIndex": 1,
+      "explanation": "Tuples, strings, and integers cannot be changed after creation. Lists, dicts, and sets can.",
+      "hint": "Think about which types let you change their contents in place.",
+      "deepExplanation": "Mutable objects can be modified in place, and all names referring to them see the change. Immutable objects cannot be changed; operations like s += 'x' create a new object. This matters when passing objects to functions or using them as dict keys.",
+      "wrongReasons": [
+        "These can be changed in place.",
+        "",
+        "Lists can be changed in place.",
+        "Dicts can be changed in place."
+      ]
+    },
+    {
+      "id": "PY-12",
+      "pack": "python",
+      "exam": "Python",
+      "examCode": "PY",
+      "objective": "Tracing",
+      "domain": "Code-output tracing",
+      "difficulty": 3,
+      "tags": [
+        "python",
+        "tracing"
+      ],
+      "question": "What does this code print? (lines separated by \" / \")\n\ndef add(item, bucket=[]):\n    bucket.append(item)\n    return bucket\nprint(add(1))\nprint(add(2))",
+      "choices": [
+        "[1] / [2]",
+        "[1] / [1, 2]",
+        "Error",
+        "[] / [1, 2]"
+      ],
+      "answerIndex": 1,
+      "explanation": "The default list is created once when the function is defined, so both calls share it: [1], then [1, 2].",
+      "hint": "The default value is evaluated at a single moment, when the function is created, not on each call.",
+      "deepExplanation": "Default argument values are evaluated once at function definition. A mutable default like [] is shared across calls that omit the argument. The usual fix is bucket=None and then bucket = [] inside the function.",
+      "wrongReasons": [
+        "This would happen with a fresh list each call, but the default is reused.",
+        "",
+        "The code is valid.",
+        "The first call already appends 1."
+      ],
+      "code": "def add(item, bucket=[]):\n    bucket.append(item)\n    return bucket\nprint(add(1))\nprint(add(2))"
+    },
+    {
+      "id": "PY-13",
+      "pack": "python",
+      "exam": "Python",
+      "examCode": "PY",
+      "objective": "Tracing",
+      "domain": "Code-output tracing",
+      "difficulty": 2,
+      "tags": [
+        "python",
+        "tracing"
+      ],
+      "question": "What does this code print?\n\nx = 'global'\ndef outer():\n    x = 'enclosing'\n    def inner():\n        print(x)\n    inner()\nouter()",
+      "choices": [
+        "global",
+        "enclosing",
+        "Error",
+        "None"
+      ],
+      "answerIndex": 1,
+      "explanation": "Name lookup checks Local, then Enclosing function scopes, then Global, then Builtins. inner finds x in outer.",
+      "hint": "Python looks for a name in the nearest surrounding scope before checking the module level.",
+      "deepExplanation": "The scope resolution order is Local, Enclosing, Global, Built-in. inner has no local x, so it looks in outer, where x is 'enclosing', before the module-level x.",
+      "wrongReasons": [
+        "The enclosing scope is found first.",
+        "",
+        "The name is found.",
+        "print prints the value found."
+      ],
+      "code": "x = 'global'\ndef outer():\n    x = 'enclosing'\n    def inner():\n        print(x)\n    inner()\nouter()"
+    },
+    {
+      "id": "PY-14",
+      "pack": "python",
+      "exam": "Python",
+      "examCode": "PY",
+      "objective": "Functions",
+      "domain": "Functions and common traps",
+      "difficulty": 2,
+      "tags": [
+        "python",
+        "functions"
+      ],
+      "question": "In `def f(*args, **kwargs)`, what do args and kwargs receive?",
+      "choices": [
+        "args is a list, kwargs is a list",
+        "args is a dict, kwargs is a tuple",
+        "args is a tuple of extra positional arguments, kwargs is a dict of extra keyword arguments",
+        "Both are strings"
+      ],
+      "answerIndex": 2,
+      "explanation": "*args collects extra positional arguments into a tuple; **kwargs collects extra keyword arguments into a dict.",
+      "hint": "One collects unnamed additional inputs in order; the other collects named additional inputs.",
+      "deepExplanation": "When calling f(1, 2, x=3), args is (1, 2) and kwargs is {'x': 3}. The names args and kwargs are conventions; the * and ** are what matter.",
+      "wrongReasons": [
+        "args is a tuple, not a list, and kwargs is a dict.",
+        "These are swapped.",
+        "",
+        "They are containers, not strings."
+      ]
+    },
+    {
+      "id": "PY-15",
+      "pack": "python",
+      "exam": "Python",
+      "examCode": "PY",
+      "objective": "Functions",
+      "domain": "Functions and common traps",
+      "difficulty": 2,
+      "tags": [
+        "python",
+        "functions"
+      ],
+      "question": "What is a lambda in Python?",
+      "choices": [
+        "A loop construct",
+        "A small anonymous function written as a single expression",
+        "A class decorator only",
+        "A type of list"
+      ],
+      "answerIndex": 1,
+      "explanation": "lambda arguments: expression creates an unnamed function that returns the expression's value.",
+      "hint": "Think of a compact way to write callable logic inline, often passed to sorted or map.",
+      "deepExplanation": "lambda x: x * 2 is a function object without a name. Its body must be a single expression, whose value is returned. Lambdas are common as short key functions, e.g. sorted(items, key=lambda p: p[1]).",
+      "wrongReasons": [
+        "It is not a loop.",
+        "",
+        "It is a general function form.",
+        "It is callable, not a list."
+      ]
+    },
+    {
+      "id": "PY-16",
+      "pack": "python",
+      "exam": "Python",
+      "examCode": "PY",
+      "objective": "Tracing",
+      "domain": "Code-output tracing",
+      "difficulty": 3,
+      "tags": [
+        "python",
+        "tracing"
+      ],
+      "question": "What does this code print?\n\ndef deco(fn):\n    def wrapper():\n        return '<' + fn() + '>'\n    return wrapper\n\n@deco\ndef hi():\n    return 'hi'\nprint(hi())",
+      "choices": [
+        "hi",
+        "<hi>",
+        "Error",
+        "<hi"
+      ],
+      "answerIndex": 1,
+      "explanation": "@deco replaces hi with deco(hi), which returns wrapper. Calling hi() runs wrapper, which wraps the result in angle brackets.",
+      "hint": "The @ line swaps the function for whatever the named callable returns.",
+      "deepExplanation": "A decorator is a callable that takes a function and returns a replacement. @deco above def hi is equivalent to hi = deco(hi). Here the replacement wrapper calls the original and adds brackets around its result.",
+      "wrongReasons": [
+        "The replacement adds brackets.",
+        "",
+        "The code is valid.",
+        "Both brackets are added."
+      ],
+      "code": "def deco(fn):\n    def wrapper():\n        return '<' + fn() + '>'\n    return wrapper\n\n@deco\ndef hi():\n    return 'hi'\nprint(hi())"
+    },
+    {
+      "id": "PY-17",
+      "pack": "python",
+      "exam": "Python",
+      "examCode": "PY",
+      "objective": "Tracing",
+      "domain": "Code-output tracing",
+      "difficulty": 3,
+      "tags": [
+        "python",
+        "tracing"
+      ],
+      "question": "What does this code print?\n\ndef gen():\n    yield 1\n    yield 2\ng = gen()\nprint(next(g), next(g))",
+      "choices": [
+        "1 2",
+        "(1, 2) (1, 2)",
+        "1 1",
+        "Error"
+      ],
+      "answerIndex": 0,
+      "explanation": "Calling gen() returns a generator. Each next() runs until the next yield, producing 1 then 2.",
+      "hint": "The function pauses at each produce point and resumes from there on the next request.",
+      "deepExplanation": "A function containing yield returns a generator when called. next() runs it until a yield, returns that value, and pauses. The next call resumes after that yield, so the values come out one at a time.",
+      "wrongReasons": [
+        "",
+        "The generator yields values one at a time.",
+        "The generator resumes after the first yield, not from the start.",
+        "There are two values to yield."
+      ],
+      "code": "def gen():\n    yield 1\n    yield 2\ng = gen()\nprint(next(g), next(g))"
+    },
+    {
+      "id": "PY-18",
+      "pack": "python",
+      "exam": "Python",
+      "examCode": "PY",
+      "objective": "OOP & Stdlib",
+      "domain": "OOP, errors, and the standard library",
+      "difficulty": 2,
+      "tags": [
+        "python",
+        "oop & stdlib"
+      ],
+      "question": "What is the difference between __str__ and __repr__?",
+      "choices": [
+        "They are identical",
+        "__str__ is for readable output for users; __repr__ is for unambiguous developer output and is used as a fallback by __str__",
+        "__repr__ is only for numbers",
+        "__str__ is called when an object is created"
+      ],
+      "answerIndex": 1,
+      "explanation": "__str__ gives a friendly string; __repr__ gives an unambiguous representation, often showing how to recreate the object. If __str__ is missing, str() falls back to __repr__.",
+      "hint": "One is meant for end-user display; the other is meant to be precise for developers and debugging.",
+      "deepExplanation": "print(obj) and str(obj) call __str__. repr(obj), and displaying objects inside containers, use __repr__. A common convention is that __repr__ looks like a constructor call, such as Point(1, 2).",
+      "wrongReasons": [
+        "They serve different purposes.",
+        "",
+        "It applies to any class.",
+        "Object creation calls __init__."
+      ]
+    },
+    {
+      "id": "PY-19",
+      "pack": "python",
+      "exam": "Python",
+      "examCode": "PY",
+      "objective": "OOP & Stdlib",
+      "domain": "OOP, errors, and the standard library",
+      "difficulty": 1,
+      "tags": [
+        "python",
+        "oop & stdlib"
+      ],
+      "question": "What is the role of __init__ in a Python class?",
+      "choices": [
+        "It deletes the object",
+        "It initializes a new instance after it is created",
+        "It imports modules",
+        "It defines class inheritance"
+      ],
+      "answerIndex": 1,
+      "explanation": "__init__ is called automatically after a new instance is created to set up its attributes.",
+      "hint": "Think of the constructor-like method that runs when you write ClassName(...).",
+      "deepExplanation": "When you call MyClass(args), Python creates the instance and then calls __init__(self, args). self refers to the new instance, similar to this in C++ or Java, but it is passed explicitly.",
+      "wrongReasons": [
+        "Deletion uses __del__.",
+        "",
+        "Imports use import.",
+        "Inheritance is declared in the class header."
+      ]
+    },
+    {
+      "id": "PY-20",
+      "pack": "python",
+      "exam": "Python",
+      "examCode": "PY",
+      "objective": "Tracing",
+      "domain": "Code-output tracing",
+      "difficulty": 3,
+      "tags": [
+        "python",
+        "tracing"
+      ],
+      "question": "What does this code print? (lines separated by \" / \")\n\ntry:\n    x = 10 // 2\nexcept ZeroDivisionError:\n    print('err')\nelse:\n    print('ok', x)\nfinally:\n    print('done')",
+      "choices": [
+        "ok 5 / done",
+        "done",
+        "err / done",
+        "ok 5"
+      ],
+      "answerIndex": 0,
+      "explanation": "No exception occurs, so the else block runs and prints 'ok 5'. finally always runs, printing 'done'.",
+      "hint": "One clause runs only when no exception happened, and another runs no matter what.",
+      "deepExplanation": "In try/except/else/finally, except handles matching exceptions, else runs only if no exception occurred, and finally runs in all cases, including after errors or returns.",
+      "wrongReasons": [
+        "",
+        "finally is not the only block that runs.",
+        "There is no division by zero.",
+        "finally always runs."
+      ],
+      "code": "try:\n    x = 10 // 2\nexcept ZeroDivisionError:\n    print('err')\nelse:\n    print('ok', x)\nfinally:\n    print('done')"
+    },
+    {
+      "id": "PY-21",
+      "pack": "python",
+      "exam": "Python",
+      "examCode": "PY",
+      "objective": "OOP & Stdlib",
+      "domain": "OOP, errors, and the standard library",
+      "difficulty": 2,
+      "tags": [
+        "python",
+        "oop & stdlib"
+      ],
+      "question": "What does a `with` statement guarantee when working with a file?",
+      "choices": [
+        "The file is encrypted",
+        "The file is closed automatically when the block exits, even if an error occurs",
+        "The file is copied",
+        "The file becomes read-only"
+      ],
+      "answerIndex": 1,
+      "explanation": "with open(...) as f uses the file's context manager, which closes the file on exit, including when an exception is raised.",
+      "hint": "Think of automatic cleanup, similar in spirit to RAII in C++.",
+      "deepExplanation": "A context manager defines __enter__ and __exit__. The with statement calls __exit__ when the block ends, even on exceptions, so resources like files, locks, and connections are released reliably.",
+      "wrongReasons": [
+        "No encryption happens.",
+        "",
+        "No copy is made.",
+        "The mode depends on how the file was opened."
+      ]
+    },
+    {
+      "id": "PY-22",
+      "pack": "python",
+      "exam": "Python",
+      "examCode": "PY",
+      "objective": "Tracing",
+      "domain": "Code-output tracing",
+      "difficulty": 2,
+      "tags": [
+        "python",
+        "tracing"
+      ],
+      "question": "What does this code print? (lines separated by \" / \")\n\nfor i, ch in enumerate(['a', 'b'], start=1):\n    print(i, ch)",
+      "choices": [
+        "0 a / 1 b",
+        "1 a / 2 b",
+        "a 1 / b 2",
+        "1 a"
+      ],
+      "answerIndex": 1,
+      "explanation": "enumerate yields (index, item) pairs, starting at 1 here: 1 a, then 2 b.",
+      "hint": "This helper pairs each item with a counter that begins at the given start value.",
+      "deepExplanation": "enumerate(iterable, start=...) returns pairs of a counter and the item. The default start is 0, but start=1 begins counting at 1, which is handy for numbered output.",
+      "wrongReasons": [
+        "The counter starts at 1, not 0.",
+        "",
+        "The index comes first.",
+        "There are two items."
+      ],
+      "code": "for i, ch in enumerate(['a', 'b'], start=1):\n    print(i, ch)"
+    },
+    {
+      "id": "PY-23",
+      "pack": "python",
+      "exam": "Python",
+      "examCode": "PY",
+      "objective": "Tracing",
+      "domain": "Code-output tracing",
+      "difficulty": 2,
+      "tags": [
+        "python",
+        "tracing"
+      ],
+      "question": "What does this code print?\n\nprint(list(zip([1, 2, 3], ['a', 'b'])))",
+      "choices": [
+        "[(1, 'a'), (2, 'b'), (3, None)]",
+        "[(1, 'a'), (2, 'b')]",
+        "Error",
+        "[(1, 2, 3), ('a', 'b')]"
+      ],
+      "answerIndex": 1,
+      "explanation": "zip pairs items by position and stops at the shortest input, so the third number is dropped.",
+      "hint": "When the inputs have different lengths, pairing ends with the shorter one.",
+      "deepExplanation": "zip returns tuples combining items from each iterable at the same position. By default it stops when the shortest iterable is exhausted. itertools.zip_longest can fill missing values instead.",
+      "wrongReasons": [
+        "Plain zip does not pad with None.",
+        "",
+        "Unequal lengths do not raise by default.",
+        "zip pairs across iterables, not within them."
+      ],
+      "code": "print(list(zip([1, 2, 3], ['a', 'b'])))"
+    },
+    {
+      "id": "PY-24",
+      "pack": "python",
+      "exam": "Python",
+      "examCode": "PY",
+      "objective": "OOP & Stdlib",
+      "domain": "OOP, errors, and the standard library",
+      "difficulty": 1,
+      "tags": [
+        "python",
+        "oop & stdlib"
+      ],
+      "question": "Which json function reads JSON text into Python objects?",
+      "choices": [
+        "json.dump",
+        "json.loads",
+        "json.dumps",
+        "json.write"
+      ],
+      "answerIndex": 1,
+      "explanation": "json.loads parses a JSON string into Python objects. json.dumps does the reverse.",
+      "hint": "Two json functions read JSON and the other two write it. This one works with text in memory rather than a file.",
+      "deepExplanation": "json.loads(s) parses JSON from a string; json.load(f) reads from a file. json.dumps and json.dump serialize Python objects to JSON text or a file. JSON objects become dicts, arrays become lists.",
+      "wrongReasons": [
+        "This writes to a file.",
+        "",
+        "This converts Python objects to a JSON string.",
+        "This function does not exist."
+      ]
+    },
+    {
+      "id": "PY-25",
+      "pack": "python",
+      "exam": "Python",
+      "examCode": "PY",
+      "objective": "Tracing",
+      "domain": "Code-output tracing",
+      "difficulty": 2,
+      "tags": [
+        "python",
+        "tracing"
+      ],
+      "question": "What does this code print?\n\nfrom collections import Counter\nprint(Counter('banana').most_common(1))",
+      "choices": [
+        "[('b', 1)]",
+        "[('a', 3)]",
+        "{'a': 3}",
+        "[('n', 2)]"
+      ],
+      "answerIndex": 1,
+      "explanation": "Counter counts characters: a appears 3 times, n twice, b once. most_common(1) returns the top pair in a list.",
+      "hint": "The counting object tallies each element, and this method returns the top entries as pairs.",
+      "deepExplanation": "Counter is a dict subclass that counts hashable items. most_common(n) returns a list of (item, count) tuples sorted by count, so the most frequent character and its count come first.",
+      "wrongReasons": [
+        "b is not the most frequent.",
+        "",
+        "most_common returns a list of tuples.",
+        "n is less frequent than a."
+      ],
+      "code": "from collections import Counter\nprint(Counter('banana').most_common(1))"
+    },
+    {
+      "id": "PY-26",
+      "pack": "python",
+      "exam": "Python",
+      "examCode": "PY",
+      "objective": "OOP & Stdlib",
+      "domain": "OOP, errors, and the standard library",
+      "difficulty": 2,
+      "tags": [
+        "python",
+        "oop & stdlib"
+      ],
+      "question": "What advantage does collections.defaultdict(list) give?",
+      "choices": [
+        "It sorts keys automatically",
+        "Accessing a missing key creates an empty list instead of raising KeyError",
+        "It prevents duplicate values",
+        "It stores keys on disk"
+      ],
+      "answerIndex": 1,
+      "explanation": "defaultdict calls its factory for missing keys, so d[k].append(x) works without checking whether k exists.",
+      "hint": "Think about what happens on first access to an entry that is not there yet.",
+      "deepExplanation": "A normal dict raises KeyError for a missing key. defaultdict calls the factory function, here list, to create a default value for that key. This simplifies grouping items by key.",
+      "wrongReasons": [
+        "defaultdict does not sort its keys.",
+        "",
+        "It does not deduplicate.",
+        "It is in memory."
+      ]
+    },
+    {
+      "id": "PY-27",
+      "pack": "python",
+      "exam": "Python",
+      "examCode": "PY",
+      "objective": "OOP & Stdlib",
+      "domain": "OOP, errors, and the standard library",
+      "difficulty": 1,
+      "tags": [
+        "python",
+        "oop & stdlib"
+      ],
+      "question": "What is the purpose of creating a virtual environment with `python -m venv .venv`?",
+      "choices": [
+        "To speed up Python code",
+        "To isolate project dependencies from the system Python and other projects",
+        "To compile Python to C++",
+        "To encrypt packages"
+      ],
+      "answerIndex": 1,
+      "explanation": "A virtual environment gives a project its own interpreter and site-packages, so dependencies do not conflict.",
+      "hint": "Think of a per-project sandbox for installed packages.",
+      "deepExplanation": "Different projects may need different package versions. A venv keeps each project's packages separate. After activating it, pip installs into that environment only.",
+      "wrongReasons": [
+        "It does not change performance.",
+        "",
+        "It does not compile.",
+        "It does not encrypt."
+      ]
+    },
+    {
+      "id": "PY-28",
+      "pack": "python",
+      "exam": "Python",
+      "examCode": "PY",
+      "objective": "Tracing",
+      "domain": "Code-output tracing",
+      "difficulty": 2,
+      "tags": [
+        "python",
+        "tracing"
+      ],
+      "question": "What does this code print?\n\nprint(bool('False'), bool(''), bool([0]))",
+      "choices": [
+        "False False True",
+        "True False True",
+        "False False False",
+        "True True True"
+      ],
+      "answerIndex": 1,
+      "explanation": "'False' is a non-empty string, so True. '' is empty, so False. [0] is a non-empty list, so True.",
+      "hint": "For containers and strings, only emptiness matters, not the contents.",
+      "deepExplanation": "Non-empty strings are truthy even if their text says False. Empty strings are falsy. A list with one element is non-empty, so it is truthy even though that element is 0.",
+      "wrongReasons": [
+        "The string 'False' is non-empty.",
+        "",
+        "The list [0] is non-empty.",
+        "The empty string is falsy."
+      ],
+      "code": "print(bool('False'), bool(''), bool([0]))"
+    },
+    {
+      "id": "PY-29",
+      "pack": "python",
+      "exam": "Python",
+      "examCode": "PY",
+      "objective": "Tracing",
+      "domain": "Code-output tracing",
+      "difficulty": 3,
+      "tags": [
+        "python",
+        "tracing"
+      ],
+      "question": "What does this code print?\n\na = [1, 2]\nb = a\nb += [3]\nprint(a)",
+      "choices": [
+        "[1, 2]",
+        "[1, 2, 3]",
+        "[3]",
+        "Error"
+      ],
+      "answerIndex": 1,
+      "explanation": "b = a makes b refer to the same list. += on a list extends it in place, so a sees [1, 2, 3].",
+      "hint": "Both names point to the same list, and this operator modifies that list rather than creating a new one.",
+      "deepExplanation": "For lists, += calls extend, which mutates the existing list. Since a and b refer to the same list, the change is visible through a. In contrast, b = b + [3] would create a new list and leave a unchanged.",
+      "wrongReasons": [
+        "The list was mutated in place.",
+        "",
+        "The original items remain.",
+        "The code is valid."
+      ],
+      "code": "a = [1, 2]\nb = a\nb += [3]\nprint(a)"
+    },
+    {
+      "id": "PY-30",
+      "pack": "python",
+      "exam": "Python",
+      "examCode": "PY",
+      "objective": "Tracing",
+      "domain": "Code-output tracing",
+      "difficulty": 2,
+      "tags": [
+        "python",
+        "tracing"
+      ],
+      "question": "What does this code print?\n\nprint('Python'[::-1], 'a,b,,c'.split(','))",
+      "choices": [
+        "nohtyP ['a', 'b', '', 'c']",
+        "nohtyP ['a', 'b', 'c']",
+        "Python ['a', 'b', '', 'c']",
+        "nohtyP ['a,b,,c']"
+      ],
+      "answerIndex": 0,
+      "explanation": "[::-1] reverses the string. split(',') splits on every comma, keeping the empty string between the two commas.",
+      "hint": "A negative step reverses, and splitting keeps empty pieces between consecutive separators.",
+      "deepExplanation": "Strings support slicing like lists, so [::-1] returns the reversed string. str.split with a separator keeps empty fields, so consecutive commas produce an empty string in the result.",
+      "wrongReasons": [
+        "",
+        "The empty field is kept.",
+        "The string is reversed.",
+        "Splitting breaks at commas."
+      ],
+      "code": "print('Python'[::-1], 'a,b,,c'.split(','))"
+    },
+    {
+      "id": "PY-31",
+      "pack": "python",
+      "exam": "Python",
+      "examCode": "PY",
+      "objective": "Structures",
+      "domain": "Data structures and idioms",
+      "difficulty": 2,
+      "tags": [
+        "python",
+        "structures"
+      ],
+      "question": "What happens with `s = {1, 2, 2, 3}`?",
+      "choices": [
+        "Error",
+        "s has 4 elements",
+        "s has 3 elements because sets store unique items",
+        "s becomes a list"
+      ],
+      "answerIndex": 2,
+      "explanation": "Sets keep only unique elements, so the duplicate 2 is stored once.",
+      "hint": "This container type does not keep repeated values.",
+      "deepExplanation": "A set is an unordered collection of unique hashable elements. Adding a duplicate has no effect, which makes sets useful for deduplication and fast membership tests.",
+      "wrongReasons": [
+        "The literal is valid.",
+        "Duplicates are not kept.",
+        "",
+        "The result is a set."
+      ]
+    },
+    {
+      "id": "PY-32",
+      "pack": "python",
+      "exam": "Python",
+      "examCode": "PY",
+      "objective": "Tracing",
+      "domain": "Code-output tracing",
+      "difficulty": 2,
+      "tags": [
+        "python",
+        "tracing"
+      ],
+      "question": "What does this code print?\n\nd = {'x': 1, 'y': 2}\nprint({v: k for k, v in d.items()})",
+      "choices": [
+        "{'x': 1, 'y': 2}",
+        "{1: 'x', 2: 'y'}",
+        "[('x', 1), ('y', 2)]",
+        "Error"
+      ],
+      "answerIndex": 1,
+      "explanation": "The dict comprehension swaps keys and values.",
+      "hint": "The expression before the colon becomes the new key.",
+      "deepExplanation": "A dict comprehension has the form {key_expr: value_expr for ...}. Here v becomes the key and k the value, inverting the mapping.",
+      "wrongReasons": [
+        "Keys and values are swapped.",
+        "",
+        "The result is a dict, not a list.",
+        "The code is valid."
+      ],
+      "code": "d = {'x': 1, 'y': 2}\nprint({v: k for k, v in d.items()})"
+    },
+    {
+      "id": "PY-33",
+      "pack": "python",
+      "exam": "Python",
+      "examCode": "PY",
+      "objective": "Functions",
+      "domain": "Functions and common traps",
+      "difficulty": 2,
+      "tags": [
+        "python",
+        "functions"
+      ],
+      "question": "Which keyword lets a function modify a variable in the module-level scope?",
+      "choices": [
+        "nonlocal",
+        "global",
+        "extern",
+        "static"
+      ],
+      "answerIndex": 1,
+      "explanation": "Declaring global x inside a function makes assignments to x affect the module-level variable.",
+      "hint": "Without a declaration, assigning to a name inside a function makes it local.",
+      "deepExplanation": "Assigning to a name inside a function makes it local by default. The global declaration tells Python that assignments refer to the module-level variable. nonlocal does the same for enclosing function scopes.",
+      "wrongReasons": [
+        "This targets enclosing function scopes.",
+        "",
+        "This is a C++ keyword.",
+        "Python has no such keyword."
+      ]
+    },
+    {
+      "id": "PY-34",
+      "pack": "python",
+      "exam": "Python",
+      "examCode": "PY",
+      "objective": "Tracing",
+      "domain": "Code-output tracing",
+      "difficulty": 3,
+      "tags": [
+        "python",
+        "tracing"
+      ],
+      "question": "What does this code print?\n\ndef f(a, b=[]):\n    b.append(a)\n    return len(b)\nprint(f(1), f(2), f(3, []), f(4))",
+      "choices": [
+        "1 1 1 1",
+        "1 2 1 3",
+        "1 2 1 2",
+        "1 2 3 4"
+      ],
+      "answerIndex": 1,
+      "explanation": "The shared default grows: 1, then 2. f(3, []) uses a fresh list, returning 1. f(4) uses the shared default again, which now has 3 items.",
+      "hint": "Calls that omit the second argument share the same list; a call that passes its own list does not.",
+      "deepExplanation": "The default list persists between calls that do not supply b. After f(1) and f(2) it holds two items. f(3, []) uses a separate list. f(4) goes back to the shared default and appends, making three.",
+      "wrongReasons": [
+        "The shared default accumulates items.",
+        "",
+        "The shared default had two items before f(4).",
+        "The default is reused, not reset."
+      ],
+      "code": "def f(a, b=[]):\n    b.append(a)\n    return len(b)\nprint(f(1), f(2), f(3, []), f(4))"
+    },
+    {
+      "id": "PY-35",
+      "pack": "python",
+      "exam": "Python",
+      "examCode": "PY",
+      "objective": "Tracing",
+      "domain": "Code-output tracing",
+      "difficulty": 2,
+      "tags": [
+        "python",
+        "tracing"
+      ],
+      "question": "What does this code print? (lines separated by \" / \")\n\ntry:\n    print(int('x'))\nexcept ValueError as e:\n    print('bad')\nfinally:\n    print('end')",
+      "choices": [
+        "bad / end",
+        "end",
+        "ValueError",
+        "bad"
+      ],
+      "answerIndex": 0,
+      "explanation": "int('x') raises ValueError, which is caught and prints 'bad'. finally then prints 'end'.",
+      "hint": "The conversion fails, the matching handler runs, and the cleanup clause still runs afterward.",
+      "deepExplanation": "Converting a non-numeric string with int raises ValueError. The except clause catches it. The finally clause runs whether or not an exception occurred.",
+      "wrongReasons": [
+        "",
+        "The handler prints first.",
+        "The exception is caught, not printed.",
+        "finally runs too."
+      ],
+      "code": "try:\n    print(int('x'))\nexcept ValueError as e:\n    print('bad')\nfinally:\n    print('end')"
+    }
+  ]
+}
