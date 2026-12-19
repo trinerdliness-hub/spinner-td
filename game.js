@@ -1,11 +1,11 @@
 /* Spinner TD v3: hero cards, rotating themes, Hero/Zombie sides
-   Plain Canvas 2D, no libraries, no build step. Ad-free, offline, no tracking.
+   Plain Canvas 2D, no libraries, no build step. Offline, no tracking.
    Sections: constants/data, storage, questions+SRS, layout, sprites, mission sim, render, UI. */
 'use strict';
 (function () {
 // ============================================================ constants & data
 const SAVE_VER = 4, COLS = 9, ROWS = 12, STEP = 1 / 60, DAY_MS = 86400000;
-const APP_VERSION = '4.5.10', BACKUP_SLOTS = 5, BACKUP_MIN_GAP = 10 * 60000;
+const APP_VERSION = '5.0.0-alpha.1', BACKUP_SLOTS = 5, BACKUP_MIN_GAP = 10 * 60000;
 const SRS_DAYS = [1, 3, 7, 14], MASTER_DAYS = 30;
 const DPR = Math.min(2, window.devicePixelRatio || 1);
 const CHARGE_CAP = 20, CHARGE_MAX_T = 5, OD_BASE = 5;
@@ -39,7 +39,7 @@ const uName = (type) => uSkin(type).name;
 const eName = (type) => eSkin(type).name;
 function weekIndex(d) { const x = d || new Date(); const day = Math.floor(Date.UTC(x.getFullYear(), x.getMonth(), x.getDate()) / DAY_MS); return Math.floor((day + 3) / 7); } // weeks start Monday
 function weeklyTheme() { return THEMES[((weekIndex() % THEMES.length) + THEMES.length) % THEMES.length]; }
-const missionById = (id) => { for (const t of THEMES) for (const m of t.missions) if (m.id === id) return { m, t }; return null; };
+const missionById = (id) => { for (const t of THEMES) { for (const m of t.missions) if (m.id === id) return { m, t }; for (const h of t.heroes) if (h.signatureLevel && h.signatureLevel.id === id) return { m: h.signatureLevel, t, hero: h }; } return null; };
 const themeOfMission = (id) => (missionById(id) || {}).t || THEMES[0];
 
 // ---------- heroes ----------
@@ -48,7 +48,7 @@ const MAX_HLVL = 5;
 const HERO_BY_ID = {};
 for (const t of THEMES) for (const h of t.heroes) { h.theme = t.id; HERO_BY_ID[h.id] = h; }
 const heroesOf = (th, side) => th.heroes.filter((h) => h.side === side);
-const hlvl = (id) => (P.cards[id] ? P.cards[id].lvl : 0);
+const hlvl = (id) => (P.cards[id] ? P.cards[id].lvl : (G && G.storyHero && G.storyHero.id === id ? 1 : 0));
 const heroScale = (id) => 1 + 0.15 * Math.max(0, hlvl(id) - 1);
 
 const PERKS = [
@@ -105,6 +105,7 @@ const diffName = () => veteran() ? 'Veteran' : hard() ? 'Normal' : 'Relaxed';
 const parTime = (m) => Math.round(m.waves * 22 + 30);
 const xpNeed = (L) => Math.round(80 * Math.pow(L, 1.15));
 
+const ALPHA_RESET_VERSION = '5.0.0-alpha.1';
 const DB_NAME = 'spinner-td', DB_STORE = 'kv', LS_KEY = 'spinner-td-save';
 let dbP = null;
 function db() {
@@ -173,6 +174,7 @@ async function loadSave() {
     P = migrateProfile(best);
     lastSavedAt = P.savedAt || 0;
     if (old) { await maybeBackup(JSON.stringify(P), true, 'after migration'); saveNow(); }
+    else if (P.flags && P.flags.alphaResetAt && !P.flags.alphaResetSaved) { P.flags.alphaResetSaved = true; saveNow(); }
   }
 }
 function validProfile(o) { return o && typeof o === 'object' && (o.v === undefined || (Number.isFinite(o.v) && o.v <= SAVE_VER)) && Number.isFinite(o.level) && Number.isFinite(o.xp); }
@@ -225,6 +227,28 @@ function migrateProfile(o) {
   }
   if (p.settings.showStats === undefined) p.settings.showStats = true;
   if (p.settings.testMode === undefined) p.settings.testMode = false;
+  p.storyCleared = Object.assign({}, (o && o.storyCleared) || {});
+  if (o && o.selectedTheme && !THEME_BY_ID[o.selectedTheme]) p.selectedTheme = THEMES[0].id;
+  if (p.settings && p.settings.theme && p.settings.theme !== 'auto' && !THEME_BY_ID[p.settings.theme]) p.settings.theme = 'auto';
+  for (const side of ['def', 'atk']) {
+    if (!p.heroes[side]) p.heroes[side] = {};
+    for (const tid of Object.keys(p.heroes[side])) {
+      const hid = p.heroes[side][tid];
+      if (!THEME_BY_ID[tid] || !HERO_BY_ID[hid]) delete p.heroes[side][tid];
+    }
+  }
+  if (p.snapshot && !missionById(p.snapshot.mid)) p.snapshot = null;
+  if (p.alphaResetVersion !== ALPHA_RESET_VERSION) {
+    const keepSettings = Object.assign({}, p.settings);
+    const keepSrs = p.srs, keepStats = p.stats, keepCreated = p.created;
+    const fresh = newProfile();
+    for (const k of Object.keys(p)) if (!(k in fresh)) delete p[k];
+    Object.assign(p, fresh);
+    p.settings = keepSettings; p.srs = keepSrs || {}; p.stats = keepStats || fresh.stats; p.created = keepCreated || fresh.created;
+    p.storyCleared = {};
+    p.alphaResetVersion = ALPHA_RESET_VERSION;
+    p.flags.alphaResetAt = Date.now();
+  }
   p.v = SAVE_VER;
   ensureStarters(p);
   return p;
@@ -352,7 +376,7 @@ function checkSets() {
   }
 }
 const setXpBonus = () => { let b = 0; for (const t of THEMES) for (const side of ['def', 'atk']) { const rw = t.setRewards[side]; if (rw.kind === 'xp' && P.sets[t.id + '_' + side]) b += rw.v; } return b; };
-const selectedHero = (th, side) => { const id = P.heroes[side] && P.heroes[side][th.id]; return id && P.cards[id] ? HERO_BY_ID[id] : null; };
+const selectedHero = (th, side) => { if (G && G.storyHero && G.storyHero.side === side && G.storyHero.theme === th.id) return G.storyHero; const id = P.heroes[side] && P.heroes[side][th.id]; return id && P.cards[id] ? HERO_BY_ID[id] : null; };
 
 // ---------- goals ----------
 function starsTotal(side) { let n = 0; const rec = side === 'atk' ? P.atkMissions : P.missions; for (const k in rec) n += rec[k].stars || 0; return n; }
@@ -362,7 +386,7 @@ function maxHeroLvl() { let m = 0; for (const k in P.cards) m = Math.max(m, P.ca
 function goalsList() {
   const g = [
     { id: 'first_def', name: 'First Stand', desc: 'Win a mission as Hero (defend)', cur: () => clearsTotal('def'), need: 1, rw: { xp: 50, cards: 1, side: 'def' } },
-    { id: 'first_atk', name: 'Other Side', desc: 'Win a mission as Zombie (attack)', cur: () => clearsTotal('atk'), need: 1, rw: { xp: 50, cards: 1, side: 'atk' } },
+    { id: 'first_atk', name: 'Other Side', desc: 'Win a mission on the Attack side', cur: () => clearsTotal('atk'), need: 1, rw: { xp: 50, cards: 1, side: 'atk' } },
     { id: 'stars10', name: 'Star Collector', desc: 'Earn 10 stars (either side)', cur: () => starsTotal('def') + starsTotal('atk'), need: 10, rw: { xp: 100, cards: 1 } },
     { id: 'stars30', name: 'Star Hoarder', desc: 'Earn 30 stars (either side)', cur: () => starsTotal('def') + starsTotal('atk'), need: 30, rw: { xp: 250, cards: 2, min: 'rare' } },
     { id: 'own6', name: 'Binder Starter', desc: 'Own 6 different hero cards', cur: () => Object.keys(P.cards).length, need: 6, rw: { xp: 100, cards: 1 } },
@@ -620,7 +644,9 @@ function startMission(m, snap, side) {
   TH = (snap && snap.theme && THEME_BY_ID[snap.theme]) || themeOfMission(m.id);
   spriteCache.clear();
   const atk = (snap ? snap.side : side) === 'atk';
-  const hero = selectedHero(TH, atk ? 'atk' : 'def');
+  let hero = selectedHero(TH, atk ? 'atk' : 'def');
+  const sigHero500 = m && m.heroId && String(m.id).startsWith('sig_') ? HERO_BY_ID[m.heroId] : null;
+  if (sigHero500) hero = sigHero500;
   const pass = hero ? hero.passive : null;
   const lives = atk ? Math.round(30 + 3 * m.day) : (veteran() ? 12 : hard() ? 16 : 22) + pr('redund') + (pass && pass.id === 'lives' ? pass.v : 0);
   const coins = (atk ? 70 : 120 + (m.day >= 8 ? 40 + 10 * (m.day - 8) : 0)) + (atk ? 0 : 20 * pr('budget')) + (pass && pass.id === 'budget' ? pass.v : 0);
@@ -631,6 +657,7 @@ function startMission(m, snap, side) {
     kills: 0, shake: 0, flash: 0, sel: null, selTower: null, armed: null, path: setupPath(m), dirtyUi: true, spinV: 0.6, spinA: 0, fpsT: 0, fpsN: 0, fps: 0,
     buffs: {}, enemyBuffs: {}, tier: { basic: 0, fast: 0, heavy: 0, ghost: 0, sapper: 0 }, selType: 'basic', aiCd: 0, aiPlan: [], aiIdx: 0, deployed: 0, spawnedN: 0,
     recentDead: [], towersKilled: 0, armorStripped: false, baseDmg: 0 };
+  if (sigHero500) { G.storyHero = sigHero500; G.storyTwistShown = false; }
   if (snap) {
     G.wave = snap.wave; G.coins = snap.coins; G.lives = snap.lives; G.startLives = snap.startLives; G.livesLost = snap.livesLost;
     G.cards = snap.cards || {}; G.failoverUsed = !!snap.failoverUsed; G.reviveUsed = !!snap.reviveUsed; G.charge = snap.charge || 0;
@@ -1868,7 +1895,8 @@ let R = null;
 function endMission(won) {
   const m = G.m, atk = G.atk, side = atk ? 'atk' : 'def'; G.state = 'done'; P.snapshot = null; updateBanner();
   const store = atk ? P.atkMissions : P.missions;
-  const rec = store[m.id] || (store[m.id] = { stars: 0, clears: 0, best: 0 });
+  const sigRun500 = String(m.id).startsWith('sig_');
+  const rec = sigRun500 ? { stars: 0, clears: 1, best: 0 } : (store[m.id] || (store[m.id] = { stars: 0, clears: 0, best: 0 }));
   let xp = 0, stars = 0, first = false, chestXp = 0;
   const prevStars = rec.stars || 0;
   pendingCards.length = 0;
@@ -2012,14 +2040,15 @@ function showScreen(s) {
     const owned = heroesOf(t, 'def').concat(heroesOf(t, 'atk')).filter((x) => P.cards[x.id]).length;
     h = '<div class="brand"><svg width="54" height="54" viewBox="-30 -30 60 60"><g fill="' + t.palette.accent + '" stroke="' + t.palette.accent + '" stroke-width="9" stroke-linecap="round">' +
       [0, 120, 240].map((a) => { const r = a * Math.PI / 180 - Math.PI / 2, x = Math.cos(r) * 15, y = Math.sin(r) * 15; return '<line x1="0" y1="0" x2="' + x.toFixed(1) + '" y2="' + y.toFixed(1) + '"/><circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="8" stroke="none"/>'; }).join('') +
-      '</g><circle r="6" fill="#ffd24a"/></svg><div><h1>Spinner TD</h1><div class="sub">' + esc(t.name) + ' · ad-free · v' + APP_VERSION + '</div></div></div>' +
+      '</g><circle r="6" fill="#ffd24a"/></svg><div><h1>Spinner TD</h1><div class="sub">' + esc(t.name) + ' · v' + APP_VERSION + '</div></div></div>' +
       '<div class="card"><div class="row"><div class="grow"><b>Commander Lv ' + P.level + '</b> <span class="muted">' + P.xp + '/' + need + ' XP</span></div>' + (P.pendingPicks ? '<span class="badge" style="background:#4a3a08;color:#ffe28a">\u2605 ' + P.pendingPicks + ' perk pick</span>' : '') + '</div><div class="xpbar" style="margin-top:8px;height:7px"><i style="width:' + Math.min(100, P.xp / need * 100) + '%"></i></div></div>' +
       (snap && sm ? '<button class="pri" style="width:100%;margin-top:12px" data-a="continue">Resume ' + esc(sm.m.name) + ' · ' + (snap.side === 'atk' ? 'Attack' : 'Defend') + ' · wave ' + (snap.wave + 1) + '</button>' : '') +
       (P.flags.migrationCards && !P.flags.migrationSeen ? '<div class="card" style="margin-top:10px;border-color:var(--gold)"><b>Welcome to v3!</b><div class="muted">Your progress was kept. You got ' + P.flags.migrationCards.length + ' hero card(s) for missions you already cleared, plus starter heroes.</div><button data-a="migseen" style="margin-top:6px">Show me the binder</button></div>' : '') +
-      '<h2>Theme</h2><div class="themebar">' + THEMES.map((x) => '<button class="tchip' + (x.id === t.id ? ' on' : '') + '" data-a="theme" data-t="' + x.id + '">' + esc(x.name) + (x.id === wt.id ? '<small>this week</small>' : '<small>replay</small>') + '</button>').join('') +
-      (P.settings.theme !== 'auto' ? '<button class="tchip" data-a="theme" data-t="auto">Follow week<small>auto</small></button>' : '') + '</div>' +
-      '<div class="sideseg"><button class="' + (side === 'def' ? 'on' : '') + '" data-a="side" data-v="def">\u{1F6E1} Hero<span>defend</span></button><button class="' + (side === 'atk' ? 'on' : '') + '" data-a="side" data-v="atk">\u2620 Zombie<span>attack</span></button></div>' +
+      (THEMES.length > 1 ? '<h2>Theme</h2><div class="themebar">' + THEMES.map((x) => '<button class="tchip' + (x.id === t.id ? ' on' : '') + '" data-a="theme" data-t="' + x.id + '">' + esc(x.name) + (x.id === wt.id ? '<small>this week</small>' : '<small>replay</small>') + '</button>').join('') +
+      (P.settings.theme !== 'auto' ? '<button class="tchip" data-a="theme" data-t="auto">Follow week<small>auto</small></button>' : '') + '</div>' : '') +
+      '<div class="sideseg"><button class="' + (side === 'def' ? 'on' : '') + '" data-a="side" data-v="def">\u{1F6E1} ' + esc(t.defenderSide) + '<span>defend</span></button><button class="' + (side === 'atk' ? 'on' : '') + '" data-a="side" data-v="atk">\u2694 ' + esc(t.attackerSide) + '<span>attack</span></button></div>' +
       heroChipHtml(t, side) +
+      characterStoriesHtml500(t) +
       '<div class="homediff"><div class="lbl">Difficulty</div>' + seg('diff', [['relaxed', 'Relaxed'], ['normal', 'Normal'], ['veteran', 'Veteran']]) + '</div>' +
       '<h2>' + esc(t.name) + ' · ' + (side === 'atk' ? 'Attack as ' + esc(t.attackerSide) : 'Defend as ' + esc(t.defenderSide)) + '</h2>' +
       t.missions.map((m, i) => { const r = store[m.id], ok = unlocked(i); return '<div class="card mc' + (ok ? '' : ' locked') + '"><div class="day">' + m.day + '</div><div class="grow"><div class="nm">' + esc(m.name) + '</div><div class="ds">' + esc(m.blurb) + '</div><div class="ds">' + m.waves + (side === 'atk' ? ' pushes' : ' waves') + (m.day >= 7 ? ' · boss' : '') + '</div>' + (r && r.clears ? stars(r.stars) : '<span class="muted" style="font-size:12px">' + (ok ? 'Not cleared' : 'Clear the previous mission') + '</span>') + '</div>' + (ok ? '<button class="pri" data-a="play" data-m="' + m.id + '">' + (side === 'atk' ? 'Attack' : 'Play') + '</button>' : '<button disabled>\u{1F512}</button>') + '</div>'; }).join('') +
@@ -2061,7 +2090,7 @@ function showScreen(s) {
       '<div class="set"><div class="lbl">Spin meter</div>' + seg('spin', [['auto', 'Auto'], ['charge', 'Charge']]) + '<div class="hint">Auto fires overdrive when full. Charge keeps building past full; flick the spinner to release. Strength m(t) = 1 + 0.5\u221a(t\u22121), t capped at 5 (2.0x).</div></div>' +
       '<div class="set"><div class="lbl">Auto overdrive</div>' + seg('autoOverdrive', [['true', 'On'], ['false', 'Off']]) + '<div class="hint">When off (Auto mode), a full meter waits until you spin or flick the spinner.</div></div>' +
       '<div class="set"><div class="lbl">Difficulty</div>' + seg('diff', [['relaxed', 'Relaxed'], ['hard', 'Hard']]) + '<div class="hint">Hard: tougher, faster enemies, 15 lives, shorter breaks.</div></div>' +
-      '<div class="set"><div class="lbl">Theme</div>' + seg('theme', [['auto', 'This week']].concat(THEMES.map((t) => [t.id, t.name]))) + '<div class="hint">This week: ' + esc(weeklyTheme().name) + '. Themes rotate every Monday. Any theme can be replayed from the home screen.</div></div>' +
+      (THEMES.length > 1 ? '<div class="set"><div class="lbl">Theme</div>' + seg('theme', [['auto', 'This week']].concat(THEMES.map((t) => [t.id, t.name]))) + '<div class="hint">This week: ' + esc(weeklyTheme().name) + '. Themes rotate every Monday. Any theme can be replayed from the home screen.</div></div>' : '') +
       (Object.keys(SPIN_SKINS).some((k) => P.cosmetics[k]) ? '<div class="set"><div class="lbl">Spinner skin</div>' + seg('spinnerSkin', [['auto', 'Auto'], ['default', 'Classic']].concat(Object.keys(SPIN_SKINS).filter((k) => P.cosmetics[k]).map((k) => [k, k === 'spin_cyan' ? 'Cyan' : 'Toxic']))) + '</div>' : '') +
       '<div class="set"><div class="lbl">Sound</div>' + seg('sound', [['false', 'Off'], ['true', 'On']]) + '</div>' +
       '<div class="set"><div class="lbl">Haptics</div>' + seg('haptics', [['true', 'On'], ['false', 'Off']]) + '</div>' +
@@ -2099,6 +2128,7 @@ async function restoreProfile(o, reason) {
   try { await keepPreCopy(JSON.stringify(P), 'before-' + reason); } catch (e) { /* ignore */ }
   await maybeBackup(JSON.stringify(P), true, 'before ' + reason);
   P = migrateProfile(o);
+  P.alphaResetVersion = ALPHA_RESET_VERSION;
   await saveNow(); updateHud(true); showScreen('save');
   const el = $('#saveMsg'); if (el) el.textContent = 'Restored (' + reason + '). Your previous progress was backed up first.';
 }
@@ -4819,9 +4849,9 @@ const HERO44 = {
   nd_d_soc:      { hat: 'visor', hair: '#2a1b3d', hairS: 'bob', prop: 'none', acc: '#e04bff' },
   nd_d_zerotrust:{ hat: 'helm', hair: '#000', hairS: 'none', prop: 'shield', acc: '#ffd24a' },
   nd_a_kiddie:   { hat: 'backcap', hair: '#f2c94c', hairS: 'tuft', prop: 'laptop', acc: '#2fbf4a' },
-  nd_a_phish:    { hat: 'bucket', hair: '#8a5a2b', hairS: 'none', prop: 'rod', acc: '#ff7a1a' },
+  nd_a_phish:    { hat: 'bucket', hair: '#8a5a2b', hairS: 'none', prop: 'hook', acc: '#ff7a1a' },
   nd_a_ransom:   { hat: 'crown', hair: '#7a2cff', hairS: 'long', prop: 'lock', acc: '#ffd24a' },
-  nd_a_apt:      { hat: 'hood', hair: '#000', hairS: 'none', prop: 'none', acc: '#b98cff' },
+  nd_a_apt:      { hat: 'hood', hair: '#000', hairS: 'none', prop: 'wisp', acc: '#b98cff' },
   zo_d_scout:    { hat: 'ranger', hair: '#c46a2a', hairS: 'pony', prop: 'binoc', acc: '#5c8a2e' },
   zo_d_medic:    { hat: 'nurse', hair: '#4a2a18', hairS: 'bun', prop: 'kit', acc: '#ff3b3b' },
   zo_d_sheriff:  { hat: 'cowboy', hair: '#6b4a2a', hairS: 'stache', prop: 'star', acc: '#b07a3a' },
@@ -4881,7 +4911,16 @@ function drawHero44(x, s, h, locked, blink, pose) {
   }
   // head
   x.beginPath(); x.arc(cx, hy, hr, 0, 7);
-  if (locked) fillO(SIL); else { const hg = x.createRadialGradient(cx - hr * 0.35, hy - hr * 0.4, hr * 0.1, cx, hy, hr * 1.05); hg.addColorStop(0, shade44(zombie ? '#93d46e' : '#ffcfa3', 0.35)); hg.addColorStop(1, shade44(zombie ? '#93d46e' : '#ffcfa3', -0.12)); fillO(hg); }
+  if (locked) fillO(SIL); else {
+    const baseSkin = zombie ? '#93d46e' : '#ffcfa3';
+    const hg = x.createRadialGradient(cx - hr * 0.35, hy - hr * 0.4, hr * 0.1, cx, hy, hr * 1.05);
+    hg.addColorStop(0, shade44(baseSkin, 0.38)); hg.addColorStop(0.62, baseSkin); hg.addColorStop(1, shade44(baseSkin, -0.18));
+    fillO(hg);
+    x.save(); x.beginPath(); x.arc(cx, hy, hr * 0.94, 0, 7); x.clip();
+    x.fillStyle = 'rgba(255,255,255,.28)'; x.beginPath(); x.ellipse(cx - hr * 0.38, hy - hr * 0.48, hr * 0.38, hr * 0.18, -0.45, 0, 7); x.fill();
+    x.fillStyle = 'rgba(15,23,42,.12)'; x.beginPath(); x.arc(cx + hr * 0.32, hy + hr * 0.36, hr * 0.85, 0.2, 1.35); x.fill();
+    x.restore();
+  }
   if (!locked) { x.save(); x.globalAlpha = 0.7; x.strokeStyle = '#ffffff'; x.lineWidth = lw * 0.7; x.beginPath(); x.arc(cx, hy, hr - lw * 0.9, 0.05 * Math.PI, 0.42 * Math.PI); x.stroke(); x.restore(); } // rim light
   // face
   const faceHidden = L.hat === 'hood' || L.hat === 'visor';
@@ -4951,6 +4990,18 @@ function drawHero44(x, s, h, locked, blink, pose) {
     case 'bat': x.save(); x.translate(px, s * 0.95); x.rotate(0.35); x.beginPath(); x.moveTo(-s * 0.02, 0); x.lineTo(-s * 0.045, -s * 0.38); x.quadraticCurveTo(0, -s * 0.45, s * 0.045, -s * 0.38); x.lineTo(s * 0.02, 0); x.closePath(); fillO(C('#c68a4a')); x.restore(); break;
     case 'pompom': for (const d of [-1, 1]) { const qx = cx + d * (ult ? s * 0.36 : bw + s * 0.06), qy = ult ? s * 0.22 : s * 0.84; x.fillStyle = acc; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; x.beginPath(); x.arc(qx + Math.cos(a) * s * 0.04, qy + Math.sin(a) * s * 0.04, s * 0.035, 0, 7); x.fill(); } } break;
     case 'cleaver': x.save(); x.translate(px, py); x.rotate(-0.3); rr(x, -s * 0.07, -s * 0.12, s * 0.12, s * 0.1, s * 0.015); fillO(C('#d9dde8')); rr(x, -s * 0.02, -s * 0.03, s * 0.04, s * 0.12, s * 0.01); fillO(C('#6b4a2a')); x.restore(); break;
+    case 'hook': x.save(); x.strokeStyle = OL; x.lineWidth = s * 0.045; x.lineCap = 'round';
+      x.beginPath(); x.moveTo(px + s * 0.03, py - s * 0.2); x.lineTo(px + s * 0.03, py + s * 0.02); x.arc(px - s * 0.03, py + s * 0.02, s * 0.06, 0, Math.PI); x.stroke();
+      x.strokeStyle = C('#ffd24a'); x.lineWidth = s * 0.024; x.stroke();
+      x.fillStyle = C('#fff6cc'); x.beginPath(); x.arc(px - s * 0.09, py, s * 0.024, 0, 7); x.fill(); x.restore(); break;
+    case 'wisp': x.save(); x.fillStyle = C('#e879f9'); x.globalAlpha = 0.88;
+      x.beginPath(); x.arc(px - s * 0.02, py - s * 0.08, s * 0.075, Math.PI, 0);
+      x.lineTo(px + s * 0.055, py + s * 0.06); x.lineTo(px + s * 0.015, py + s * 0.02);
+      x.lineTo(px - s * 0.02, py + s * 0.07); x.lineTo(px - s * 0.055, py + s * 0.02);
+      x.lineTo(px - s * 0.095, py + s * 0.06); x.closePath(); x.fill();
+      x.strokeStyle = OL; x.lineWidth = lw * 0.7; x.stroke();
+      if (!locked) { x.fillStyle = '#1b1430'; x.beginPath(); x.arc(px - s * 0.045, py - s * 0.07, s * 0.015, 0, 7); x.arc(px + s * 0.005, py - s * 0.07, s * 0.015, 0, 7); x.fill(); }
+      x.restore(); break;
     case 'tag': rr(x, px - s * 0.06, py - s * 0.04, s * 0.11, s * 0.07, s * 0.015); fillO(C('#ffffff')); break;
   }
   x.restore();
@@ -5853,6 +5904,7 @@ showScreen = function (s) {
   const keep = s === 'settings' && curScreen === 'settings' && !screenEl.hidden;
   const top = keep ? screenEl.scrollTop : 0, wy = keep ? window.scrollY : 0;
   const g = _showScreenScroll459(s);
+  if (s === 'settings') groupSettingsAlpha500();
   if (keep) {
     screenEl.scrollTop = top;
     if (wy) window.scrollTo(0, wy);
@@ -5860,6 +5912,442 @@ showScreen = function (s) {
   }
   return g;
 };
+
+
+// ============================================================ v5.0.0-alpha.1: Character Stories, Comic Flow & Canvas 2D Board Upgrades
+function levelPalette500() {
+  const mp = G && G.m && G.m.palette;
+  const tp = TH.palette;
+  if (mp) {
+    return {
+      floor: mp.floor, floor2: shade44(mp.floor, -0.22),
+      tileA: shade44(mp.floor, 0.14), tileB: shade44(mp.floor, 0.08),
+      path: mp.path, pathIn: shade44(mp.path, -0.14), curb: mp.curb, accent: mp.accent,
+      blocked: shade44(mp.floor, -0.3), baseFill: shade44(mp.path, 0.12), entry: tp.entry,
+    };
+  }
+  return {
+    floor: tp.bg, floor2: tp.bg2, tileA: tp.tileA, tileB: tp.tileB,
+    path: tp.path, pathIn: tp.pathIn, curb: tp.accent, accent: tp.accent,
+    blocked: tp.blocked, baseFill: tp.baseFill, entry: tp.entry,
+  };
+}
+
+// Upgrade 1 & 2: Cached 3-layer floor (vignette, under-pad PCB traces, beveled pads) + recessed conduit path with corner bend chevrons
+const _bakeBg500 = bakeBg;
+bakeBg = function () {
+  bgCv.width = boardW * DPR; bgCv.height = boardH * DPR;
+  const b = bgCv.getContext('2d'); b.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const pal = levelPalette500(), T = tile;
+  // Layer A: vertical gradient + subtle radial vignette
+  const g = b.createLinearGradient(0, 0, 0, boardH); g.addColorStop(0, pal.floor); g.addColorStop(1, pal.floor2);
+  b.fillStyle = g; b.fillRect(0, 0, boardW, boardH);
+  const vg = b.createRadialGradient(boardW * 0.5, boardH * 0.45, boardW * 0.12, boardW * 0.5, boardH * 0.5, boardH * 0.72);
+  vg.addColorStop(0, 'rgba(255,255,255,0.03)'); vg.addColorStop(1, 'rgba(0,0,0,0.34)');
+  b.fillStyle = vg; b.fillRect(0, 0, boardW, boardH);
+  // Layer C: glowing under-pad PCB circuit traces & solder vias
+  b.save();
+  b.strokeStyle = pal.curb; b.globalAlpha = 0.14; b.lineWidth = 1.4;
+  for (let r = 1; r < ROWS; r += 2) {
+    const y = r * T;
+    b.beginPath(); b.moveTo(T * 0.3, y); b.lineTo(boardW - T * 0.3, y); b.stroke();
+    b.fillStyle = pal.accent;
+    for (let c = 1; c < COLS; c += 2) { b.beginPath(); b.arc(c * T, y, 2.2, 0, 7); b.fill(); }
+  }
+  for (let c = 1; c < COLS; c += 2) {
+    const x = c * T;
+    b.beginPath(); b.moveTo(x, T * 0.3); b.lineTo(x, boardH - T * 0.3); b.stroke();
+  }
+  b.restore();
+  // Layer B: beveled buildable server pads
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    const k = tileKind(c, r); if (k === 'path' || k === 'base') continue;
+    const x0 = c * T + 2.5, y0 = r * T + 2.5, w = T - 5, rad = T * 0.15;
+    if (k === 'blocked') {
+      rr(b, x0, y0, w, w, rad); b.fillStyle = pal.blocked; b.fill();
+      b.save(); b.clip(); b.strokeStyle = pal.accent; b.globalAlpha = 0.25; b.lineWidth = 1.8;
+      for (let i = -T; i < T * 2; i += 8) { b.beginPath(); b.moveTo(c * T + i, r * T); b.lineTo(c * T + i + T, r * T + T); b.stroke(); }
+      b.restore(); continue;
+    }
+    // 2px bottom-right drop shadow
+    rr(b, x0 + 1.5, y0 + 2, w, w, rad); b.fillStyle = 'rgba(0,0,0,0.38)'; b.fill();
+    rr(b, x0, y0, w, w, rad); b.fillStyle = (r + c) % 2 ? pal.tileA : pal.tileB; b.fill();
+    // 1px top-left highlight bevel
+    b.save(); b.strokeStyle = 'rgba(255,255,255,0.10)'; b.lineWidth = 1;
+    b.beginPath(); b.moveTo(x0 + rad, y0 + 0.5); b.lineTo(x0 + w - rad, y0 + 0.5); b.moveTo(x0 + 0.5, y0 + rad); b.lineTo(x0 + 0.5, y0 + w - rad); b.stroke();
+    // faint corner pad bolts
+    b.fillStyle = pal.curb; b.globalAlpha = 0.18;
+    for (const [bx, by] of [[4, 4], [w - 4, 4], [4, w - 4], [w - 4, w - 4]]) b.fillRect(x0 + bx - 0.8, y0 + by - 0.8, 1.6, 1.6);
+    b.restore();
+  }
+  // Recessed conduit path with curb highlight, dark trough, centerline, and bend chevrons
+  const pts = G.path.pts;
+  const strokePath = (w, col, dash, alpha) => {
+    b.save(); b.globalAlpha = alpha === undefined ? 1 : alpha;
+    b.beginPath(); pts.forEach((p, i) => i ? b.lineTo(p.x * T, p.y * T) : b.moveTo(p.x * T, p.y * T));
+    b.lineWidth = w; b.strokeStyle = col; b.lineJoin = 'round'; b.lineCap = 'round'; b.setLineDash(dash || []); b.stroke();
+    b.restore();
+  };
+  strokePath(T * 0.88, pal.curb, null, 0.35);
+  strokePath(T * 0.82, '#040712', null, 0.92);
+  strokePath(T * 0.72, pal.path, null, 1);
+  strokePath(T * 0.56, pal.pathIn, null, 1);
+  strokePath(1.6, pal.curb, [5, 9], 0.38);
+  // Subtle directional bend chevrons
+  b.save(); b.strokeStyle = pal.curb; b.globalAlpha = 0.45; b.lineWidth = 1.8; b.lineCap = 'round'; b.lineJoin = 'round';
+  for (let i = 1; i < pts.length - 1; i++) {
+    const a = pts[i - 1], m = pts[i], n = pts[i + 1];
+    const ang = Math.atan2(n.y - m.y, n.x - m.x);
+    const cx = m.x * T, cy = m.y * T, sz = T * 0.14;
+    b.save(); b.translate(cx, cy); b.rotate(ang);
+    b.beginPath(); b.moveTo(-sz, -sz * 0.85); b.lineTo(sz * 0.5, 0); b.lineTo(-sz, sz * 0.85); b.stroke();
+    b.restore();
+  }
+  b.restore();
+  // Static base chassis (reactive aura & blinking LEDs drawn live in drawAmbient)
+  const [bc, br] = G.path.baseKey.split(',').map(Number);
+  const bx = bc * T, by = br * T;
+  rr(b, bx + T * 0.12, by + T * 0.08, T * 0.76, T * 0.84, T * 0.14);
+  b.fillStyle = pal.baseFill; b.fill();
+  b.strokeStyle = pal.curb; b.lineWidth = 2; b.stroke();
+  for (let j = 0; j < 3; j++) { b.fillStyle = '#070b18'; b.fillRect(bx + T * 0.22, by + T * (0.2 + j * 0.21), T * 0.56, T * 0.12); }
+};
+
+// 8 Signature Animated Dead-Zone Landmarks (auto-disabled when Low graphics mode is enabled)
+function drawLandmark500(T, pal) {
+  if (!FXQ.high || !G || !G.m || !G.m.landmark) return;
+  const lm = G.m.landmark, t = G.t;
+  ctx.save(); ctx.globalAlpha = 0.34;
+  if (lm === 'ticker') {
+    const x = 7.05 * T, y = 0.85 * T, w = 1.9 * T, h = 1.25 * T;
+    rr(ctx, x, y, w, h, 8); ctx.fillStyle = '#091124'; ctx.fill(); ctx.strokeStyle = pal.curb; ctx.lineWidth = 1.5; ctx.stroke();
+    const off = (t * 16) % (T * 0.5);
+    for (let i = 0; i < 3; i++) {
+      ctx.fillStyle = i === 1 ? pal.accent : '#34d399';
+      ctx.fillRect(x + 6 + ((off + i * 14) % (w - 22)), y + 8 + i * (h * 0.27), 12, 4);
+    }
+    // coffee steam wisp
+    ctx.strokeStyle = pal.accent; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(x + w * 0.82, y - 2); ctx.quadraticCurveTo(x + w * 0.82 + Math.sin(t * 4) * 5, y - 10, x + w * 0.82, y - 18); ctx.stroke();
+  } else if (lm === 'racks') {
+    for (const [cx, cy] of [[0.12, 1.8], [8.12, 1.8]]) {
+      rr(ctx, cx * T, cy * T, 0.76 * T, 1.4 * T, 6); ctx.fillStyle = '#07131e'; ctx.fill(); ctx.strokeStyle = pal.curb; ctx.stroke();
+      for (let i = 0; i < 5; i++) {
+        ctx.fillStyle = ((Math.floor(t * 4) + i + (cx > 4 ? 2 : 0)) % 3 === 0) ? pal.accent : '#22d3ee';
+        ctx.fillRect(cx * T + 5, cy * T + 6 + i * (T * 0.24), T * 0.45, 3);
+      }
+    }
+    // cooling fan rotor lower-left
+    const fx = 0.5 * T, fy = 10.5 * T;
+    ctx.save(); ctx.translate(fx, fy); ctx.rotate(t * 3.5);
+    ctx.strokeStyle = pal.curb; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, T * 0.34, 0, 7); ctx.stroke();
+    for (let i = 0; i < 4; i++) { ctx.rotate(Math.PI / 2); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(T * 0.28, 0); ctx.stroke(); }
+    ctx.restore();
+  } else if (lm === 'radar') {
+    const cx = 4.5 * T, cy = 5.5 * T, rad = T * 0.82;
+    ctx.strokeStyle = pal.curb; ctx.lineWidth = 1.4;
+    for (const f of [0.35, 0.68, 1]) { ctx.beginPath(); ctx.arc(cx, cy, rad * f, 0, 7); ctx.stroke(); }
+    const a = (t * 1.9) % (Math.PI * 2);
+    ctx.fillStyle = pal.accent; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, rad, a - 0.55, a); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(cx + Math.cos(a - 0.2) * rad * 0.62, cy + Math.sin(a - 0.2) * rad * 0.62, 3, 0, 7); ctx.fill();
+  } else if (lm === 'lasers') {
+    ctx.strokeStyle = pal.accent; ctx.lineWidth = 2.2;
+    const pulse = 0.55 + 0.45 * Math.sin(t * 6);
+    ctx.globalAlpha = 0.24 + 0.22 * pulse;
+    for (const [cx, cy] of [[4, 2], [4, 5], [4, 8]]) {
+      ctx.beginPath(); ctx.moveTo(cx * T, (cy + 0.12) * T); ctx.lineTo(cx * T, (cy + 0.88) * T); ctx.stroke();
+      ctx.fillStyle = pal.curb; ctx.fillRect(cx * T - 3, (cy + 0.08) * T, 6, 4); ctx.fillRect(cx * T - 3, (cy + 0.88) * T - 4, 6, 4);
+    }
+  } else if (lm === 'crt') {
+    const x = 7.05 * T, y = 0.85 * T, w = 1.9 * T, h = 1.3 * T;
+    rr(ctx, x, y, w, h, 8); ctx.fillStyle = '#06150f'; ctx.fill(); ctx.strokeStyle = pal.curb; ctx.lineWidth = 1.8; ctx.stroke();
+    ctx.fillStyle = pal.curb;
+    for (let i = 0; i < 4; i++) ctx.fillRect(x + 6, y + 7 + i * 9, ((Math.sin(t * 3 + i * 2) + 1.4) * 0.34) * (w - 14), 3);
+    if (Math.floor(t * 3) % 2 === 0) { ctx.fillStyle = pal.accent; ctx.fillRect(x + 6, y + h - 10, 8, 4); }
+  } else if (lm === 'pier') {
+    const cx = 4.5 * T, cy = 5.5 * T, bob = Math.sin(t * 2.6) * 4;
+    // dock ticks
+    ctx.strokeStyle = pal.curb; ctx.lineWidth = 2;
+    for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.moveTo(cx + i * T * 0.28, cy + T * 0.75); ctx.lineTo(cx + i * T * 0.28, cy + T * 0.95); ctx.stroke(); }
+    // concentric holo ripples
+    const r1 = ((t * 24) % (T * 0.85)) + T * 0.2;
+    ctx.strokeStyle = pal.accent; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, cy + bob, r1, 0, 7); ctx.stroke();
+    // hovering golden envelope
+    rr(ctx, cx - T * 0.32, cy - T * 0.2 + bob, T * 0.64, T * 0.4, 5); ctx.fillStyle = '#fbbf24'; ctx.fill();
+    ctx.strokeStyle = '#1f1630'; ctx.beginPath(); ctx.moveTo(cx - T * 0.3, cy - T * 0.18 + bob); ctx.lineTo(cx, cy + T * 0.04 + bob); ctx.lineTo(cx + T * 0.3, cy - T * 0.18 + bob); ctx.stroke();
+  } else if (lm === 'padlock') {
+    const cx = 4.5 * T, cy = 5.5 * T;
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(t * 0.7);
+    ctx.strokeStyle = pal.curb; ctx.lineWidth = 2; ctx.setLineDash([6, 5]);
+    ctx.beginPath(); ctx.arc(0, 0, T * 0.62, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+    ctx.restore();
+    rr(ctx, cx - T * 0.26, cy - T * 0.06, T * 0.52, T * 0.4, 6); ctx.fillStyle = pal.accent; ctx.fill();
+    ctx.strokeStyle = pal.curb; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy - T * 0.06, T * 0.18, Math.PI, 2 * Math.PI); ctx.stroke();
+  } else if (lm === 'phasegrid') {
+    ctx.strokeStyle = pal.accent; ctx.lineWidth = 1.2;
+    const shift = (t * 22) % T;
+    for (let i = 0; i < 4; i++) {
+      ctx.beginPath(); ctx.moveTo(0, (i * 0.5 + 0.2) * T + shift * 0.3); ctx.lineTo(2.2 * T, (i * 0.5 + 0.2) * T + shift * 0.3); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(6.8 * T, (9.4 + i * 0.5) * T - shift * 0.3); ctx.lineTo(9 * T, (9.4 + i * 0.5) * T - shift * 0.3); ctx.stroke();
+    }
+    if (Math.sin(t * 17) > 0.92) { ctx.fillStyle = pal.accent; ctx.fillRect(0.2 * T, 1.1 * T, T * 0.7, 3); }
+  }
+  ctx.restore();
+}
+
+// Upgrade 2, 3, 4 & 5: Animated path data-pulses, Entry Breach portal, Reactive Core portal, Landmark, Overdrive/Boss lighting
+const _drawAmbient500 = drawAmbient;
+drawAmbient = function () {
+  if (!G || !G.path) return;
+  const T = tile, pal = levelPalette500(), t = G.t;
+  // 1. Signature landmark in dead zone
+  drawLandmark500(T, pal);
+  // 2. Animated data-pulse packets gliding along path centerline
+  const count = FXQ.high ? 7 : 3, spd = (G.od > 0 ? 2.4 : 1.15);
+  ctx.save();
+  for (let i = 0; i < count; i++) {
+    const d = ((t * spd + (i / count) * G.path.len) % G.path.len);
+    const p = { x: 0, y: 0 }; pathPos(d, p);
+    ctx.fillStyle = G.od > 0 ? '#ffd24a' : pal.curb;
+    ctx.globalAlpha = FXQ.high ? 0.65 : 0.4;
+    ctx.beginPath(); ctx.arc(p.x * T, p.y * T, T * (G.od > 0 ? 0.085 : 0.065), 0, 7); ctx.fill();
+  }
+  ctx.restore();
+  // 3. Glowing Entry Breach portal (top of path)
+  const ep = G.path.pts[0], ex = ep.x * T, ey = Math.max(T * 0.25, (ep.y + 1.15) * T);
+  const preWarn = (G.state === 'pre' || G.state === 'gap') ? (0.55 + 0.45 * Math.sin(t * 9)) : 0.4;
+  ctx.save();
+  ctx.strokeStyle = pal.accent; ctx.lineWidth = 2.2; ctx.globalAlpha = 0.55 + 0.35 * preWarn;
+  ctx.beginPath(); ctx.arc(ex, ey, T * (0.34 + 0.05 * Math.sin(t * 5)), 0, Math.PI); ctx.stroke();
+  if (FXQ.high) {
+    const eg = ctx.createRadialGradient(ex, ey, 2, ex, ey, T * 0.65);
+    eg.addColorStop(0, pal.accent); eg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.globalAlpha = 0.28 + 0.2 * preWarn; ctx.fillStyle = eg;
+    ctx.beginPath(); ctx.arc(ex, ey, T * 0.65, 0, 7); ctx.fill();
+  }
+  ctx.restore();
+  // 4. Reactive Core Server portal (aura shifts cyan -> amber -> red; shield-ripple on leak)
+  const [bc, br] = G.path.baseKey.split(',').map(Number);
+  const bx = (bc + 0.5) * T, by = (br + 0.5) * T;
+  const maxL = Math.max(1, G.maxLives || 20), ratio = G.lives / maxL;
+  const coreCol = ratio <= 0.25 ? '#ff4d6d' : (ratio <= 0.5 ? '#fbbf24' : pal.curb);
+  ctx.save();
+  if (FXQ.high) {
+    const cg = ctx.createRadialGradient(bx, by, T * 0.1, bx, by, T * 0.85);
+    cg.addColorStop(0, coreCol); cg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.globalAlpha = (ratio <= 0.25 ? 0.32 + 0.2 * Math.sin(t * 10) : 0.26);
+    ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(bx, by, T * 0.85, 0, 7); ctx.fill();
+  }
+  // Blinking rack LEDs
+  for (let j = 0; j < 3; j++) {
+    ctx.fillStyle = ((Math.floor(t * 3.5) + j) % 3 === 0) ? '#5dff9b' : coreCol;
+    ctx.globalAlpha = 0.9;
+    ctx.beginPath(); ctx.arc(bc * T + T * 0.3, br * T + T * (0.26 + j * 0.21), 2.3, 0, 7); ctx.fill();
+  }
+  // Shield-ripple ring on leak (driven by G.flash)
+  if (G.flash > 0) {
+    ctx.strokeStyle = '#ff5d7a'; ctx.lineWidth = 2.5; ctx.globalAlpha = Math.min(1, G.flash * 2.2);
+    ctx.beginPath(); ctx.arc(bx, by, T * (0.5 + (0.45 - G.flash) * 2.1), 0, 7); ctx.stroke();
+  }
+  ctx.restore();
+  // 5. Wave / Overdrive / Boss lighting shift
+  if (FXQ.high) {
+    if (G.od > 0) {
+      ctx.save();
+      const og = ctx.createRadialGradient(boardW * 0.5, boardH * 0.5, boardW * 0.3, boardW * 0.5, boardH * 0.5, boardH * 0.65);
+      og.addColorStop(0, 'rgba(255,210,74,0)'); og.addColorStop(1, 'rgba(255,210,74,0.16)');
+      ctx.fillStyle = og; ctx.fillRect(0, 0, boardW, boardH); ctx.restore();
+    } else if (G.boss && G.boss.active) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(244,63,94,' + (0.06 + 0.04 * Math.sin(t * 8)) + ')';
+      ctx.fillRect(0, 0, boardW, boardH); ctx.restore();
+    }
+  }
+};
+
+// ---------- Character Stories UI & Comic Flow ----------
+function characterStoriesHtml500(t) {
+  const list = t.heroes.filter((h) => h.story && h.signatureLevel);
+  if (!list.length) return '';
+  return '<h2>Character Stories</h2><div class="storyGrid" id="charStories">' + list.map((h) => {
+    const sl = h.signatureLevel, done = !!(P.storyCleared && P.storyCleared[h.id]);
+    return '<button class="storyCard" data-a="playstory" data-id="' + h.id + '">' +
+      '<canvas width="' + 46 * DPR + '" height="' + 46 * DPR + '" data-hero="' + h.id + '"></canvas>' +
+      '<div class="grow"><div class="sn">' + esc(h.name) + '</div><div class="sl">' + esc(sl.name) + '</div>' +
+      '<span class="sb' + (h.side === 'atk' ? ' atk' : '') + '">' + (h.side === 'atk' ? 'Attack' : 'Defend') + '</span></div>' +
+      (done ? '<span class="sck" title="Cleared">\u2713</span>' : '') + '</button>';
+  }).join('') + '</div>';
+}
+
+let storyTwistTimer500 = null;
+function clearStoryTwist500() {
+  if (storyTwistTimer500) { clearTimeout(storyTwistTimer500); storyTwistTimer500 = null; }
+  const el = document.getElementById('storyTwistToast'); if (el) el.remove();
+}
+function showStoryTwist500(h) {
+  if (!h || !h.story) return;
+  clearStoryTwist500();
+  const pal = (h.signatureLevel && h.signatureLevel.palette) || { curb: '#38bdf8' };
+  const div = document.createElement('div');
+  div.id = 'storyTwistToast';
+  div.style.borderColor = pal.curb;
+  div.innerHTML = '<canvas width="' + 46 * DPR + '" height="' + 46 * DPR + '" data-hero="' + h.id + '"></canvas>' +
+    '<div class="grow"><div class="twName">' + esc(h.name) + ' · MID-WAVE TWIST</div><div class="twLine">' + esc(h.story.quips.twist) + '</div></div>';
+  document.body.appendChild(div);
+  paintHeroCanvases(div);
+  storyTwistTimer500 = setTimeout(clearStoryTwist500, 3500);
+}
+
+function showStoryIntro500(h) {
+  if (!h || !h.story || !h.signatureLevel) return;
+  const sl = h.signatureLevel, pal = sl.palette || { floor: '#0e1629', curb: '#38bdf8', accent: '#facc15' };
+  const rival = HERO_BY_ID[h.story.rivalryId];
+  openModal(
+    '<div id="storyIntroCard" class="comicPanel comicIntro" data-hero-id="' + h.id + '" style="background:linear-gradient(155deg,' + pal.floor + ',#090e1d);border-color:' + pal.curb + '">' +
+      '<div class="badge acc" style="background:rgba(255,255,255,.1);color:' + pal.accent + '">' + esc(sl.name) + ' · ' + (h.side === 'atk' ? 'Attack' : 'Defend') + '</div>' +
+      '<canvas width="' + 96 * DPR + '" height="' + 96 * DPR + '" data-hero="' + h.id + '"></canvas>' +
+      '<div style="font-weight:800;font-size:17px">' + esc(h.name) + '</div>' +
+      (rival ? '<div class="comicMeta">Rival: ' + esc(rival.name) + '</div>' : '') +
+      '<div class="comicBubble">' + esc(h.story.quips.intro) + '</div>' +
+      '<div class="muted" style="font-size:11.5px">' + esc(sl.blurb) + '</div>' +
+      '<div class="btns" style="width:100%"><button class="pri" style="width:100%" data-a="modalbtn" data-v="go">Play</button></div>' +
+    '</div>',
+    () => { closeModal(); }
+  );
+  paintHeroCanvases(modalCard);
+  // Tap anywhere on the intro card to skip/start
+  const card = document.getElementById('storyIntroCard');
+  if (card) card.addEventListener('click', (ev) => { if (!ev.target.closest('button')) closeModal(); });
+}
+
+function startSignatureLevel500(heroId) {
+  const h = HERO_BY_ID[heroId];
+  if (!h || !h.signatureLevel) return;
+  clearStoryTwist500();
+  startMission(h.signatureLevel, null, h.side);
+  if (G) {
+    G.storyHero = h;
+    G.hero = h;
+    G.storyTwistShown = false;
+    bakeBg();
+    updateHud(true);
+    showStoryIntro500(h);
+  }
+}
+
+// Hook startWave for non-blocking Mid-Wave Twist comic toast
+const _startWave500 = startWave;
+startWave = function () {
+  const r = _startWave500();
+  if (G && G.storyHero && !G.storyTwistShown && (G.wave + 1) >= Math.ceil(G.waveN / 2)) {
+    G.storyTwistShown = true;
+    showStoryTwist500(G.storyHero);
+  }
+  return r;
+};
+
+// Hook endMission to persist storyCleared & show Victory comic banner
+const _endMission500 = endMission;
+endMission = function (won) {
+  clearStoryTwist500();
+  const sh = G && G.storyHero;
+  if (sh && won) {
+    P.storyCleared = P.storyCleared || {};
+    P.storyCleared[sh.id] = true;
+    saveNow();
+  }
+  const r = _endMission500(won);
+  if (sh && won && sh.story && modalCard) {
+    const inject = () => {
+      if (!modalCard || modalEl.hidden || modalCard.querySelector('.storyWinBanner')) return;
+      if (modalCard.querySelector('#qChoices')) return; // wait until after study check
+      const b = document.createElement('div'); b.className = 'storyWinBanner';
+      b.innerHTML = '<canvas width="' + 56 * DPR + '" height="' + 56 * DPR + '" data-hero="' + sh.id + '" data-pose="win"></canvas>' +
+        '<div class="grow"><div style="font-size:11px;font-weight:800;color:#fde047">STORY CLEARED · ' + esc(sh.name) + '</div><div style="font-size:13px;font-weight:700;margin-top:2px">' + esc(sh.story.quips.victory) + '</div></div>';
+      modalCard.insertBefore(b, modalCard.firstChild);
+      paintHeroCanvases(b);
+    };
+    setTimeout(inject, 60);
+    setTimeout(inject, 300);
+  }
+  return r;
+};
+
+// Upgrade paintHeroCanvases to respect data-pose (e.g. 'win')
+const _paintHero500 = paintHeroCanvases;
+paintHeroCanvases = function (root) {
+  _paintHero500(root);
+  (root || document).querySelectorAll('canvas[data-hero][data-pose]').forEach((cv) => {
+    const h = HERO_BY_ID[cv.dataset.hero]; if (!h) return;
+    const x = cv.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0);
+    x.clearRect(0, 0, cv.width / DPR, cv.height / DPR);
+    drawHero44(x, cv.width / DPR, h, !!cv.dataset.locked, false, cv.dataset.pose);
+  });
+};
+
+// Upgrade Hero Binder detail modal with 2-sentence backstory, rivalry, Play Story Level button & 3-panel comic strip
+const _showHeroDetail500 = showHeroDetail;
+showHeroDetail = function (id) {
+  const h = HERO_BY_ID[id], c = P.cards[id], t = THEME_BY_ID[h.theme];
+  if (!h || !h.story || !h.signatureLevel) return _showHeroDetail500(id);
+  const sel = P.heroes[h.side][h.theme] === id;
+  const cleared = !!(P.storyCleared && P.storyCleared[id]);
+  const pal = h.signatureLevel.palette || { floor: '#0e1629', curb: '#38bdf8' };
+  const rival = HERO_BY_ID[h.story.rivalryId];
+  const strip =
+    '<div class="comicStrip" id="binderComicStrip">' +
+      '<div class="comicPanel cP1" style="background:' + pal.floor + ';border-color:' + pal.curb + '">' +
+        '<canvas width="' + 52 * DPR + '" height="' + 52 * DPR + '" data-hero="' + id + '"></canvas>' +
+        '<div class="grow"><div class="cTag">1 · Intro</div><div class="cTxt">' + esc(h.story.quips.intro) + '</div></div>' +
+      '</div>' +
+      '<div class="comicPanel cP2' + (cleared ? '' : ' cLock') + '" style="background:' + pal.floor + ';border-color:' + pal.curb + '">' +
+        '<div class="cTag">2 · Twist</div>' +
+        '<canvas width="' + 44 * DPR + '" height="' + 44 * DPR + '" data-hero="' + id + '"' + (cleared ? '' : ' data-locked="1"') + '></canvas>' +
+        '<div class="cTxt">' + (cleared ? esc(h.story.quips.twist) : 'Clear story level to unlock') + '</div>' +
+      '</div>' +
+      '<div class="comicPanel cP3' + (cleared ? '' : ' cLock') + '" style="background:' + pal.floor + ';border-color:' + pal.curb + '">' +
+        '<div class="cTag">3 · Victory</div>' +
+        '<canvas width="' + 44 * DPR + '" height="' + 44 * DPR + '" data-hero="' + id + '" data-pose="win"' + (cleared ? '' : ' data-locked="1"') + '></canvas>' +
+        '<div class="cTxt">' + (cleared ? esc(h.story.quips.victory) : 'Clear story level to unlock') + '</div>' +
+      '</div>' +
+    '</div>';
+  openModal(
+    '<div style="text-align:center"><canvas width="' + 104 * DPR + '" height="' + 104 * DPR + '" data-hero="' + id + '"' + (c ? '' : ' data-locked="1"') + '></canvas></div>' +
+    '<h3 style="text-align:center;margin:4px 0 2px">' + esc(h.name) + '</h3>' +
+    '<div class="muted" style="text-align:center;font-size:12px">' + RARITY[h.rarity].name + ' · ' + esc(t.name) + ' · ' + esc(sideWord(t, h.side)) + (c ? ' · Lv ' + c.lvl : ' · Story preview') + '</div>' +
+    '<p style="font-size:12.5px;margin:8px 0 6px">' + esc(h.story.backstory) + '</p>' +
+    (rival ? '<p class="muted" style="font-size:12px;margin:0 0 6px"><b>Rival (' + esc(rival.name) + '):</b> ' + esc(h.story.rivalry) + '</p>' : '') +
+    (c ? '<p style="font-size:12px;margin:4px 0">\u26A1 <b>' + esc(h.power.name) + '</b>: ' + esc(heroDesc(h, c.lvl)) + ' · <span class="muted">' + esc(h.passive.desc) + '</span></p>' : '') +
+    strip +
+    '<div class="btns">' +
+      '<button class="pri" data-a="modalbtn" data-v="story">Play Story Level</button>' +
+      (c && !sel ? '<button data-a="modalbtn" data-v="pick">Use this hero</button>' : '') +
+      '<button data-a="modalbtn" data-v="close">Close</button>' +
+    '</div>',
+    (v) => {
+      if (v === 'story') { closeModal(); startSignatureLevel500(id); return; }
+      if (v === 'pick') { P.heroes[h.side][h.theme] = id; saveNow(); }
+      closeModal(); showScreen('binder');
+    }
+  );
+  paintHeroCanvases(modalCard);
+};
+
+// Wire playstory click handler
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-a="playstory"]');
+  if (!b) return;
+  ev.stopPropagation();
+  startSignatureLevel500(b.dataset.id);
+}, true);
+
+Object.assign(window.__TD, {
+  themes: () => THEMES.map((t) => ({ id: t.id, name: t.name, heroes: t.heroes.length, missions: t.missions.length })),
+  startSignature: (id) => startSignatureLevel500(id),
+  storyCleared: () => Object.assign({}, P.storyCleared || {}),
+  showHeroDetail: (id) => showHeroDetail(id),
+  triggerTwist: () => { if (G && G.storyHero) showStoryTwist500(G.storyHero); },
+});
 
 async function boot() {
   await loadSave();
@@ -5873,4 +6361,54 @@ async function boot() {
   setupUpdates();
 }
 boot();
+
+// v5.0.0-alpha.1: Settings grouped into 3 collapsible categories (open state kept in memory across re-renders).
+const settingsCatOpen500 = { gameplay: true, study: false, saveapp: false };
+function groupSettingsAlpha500() {
+  if (curScreen !== 'settings' || screenEl.querySelector('.setcat500')) return;
+  const nodes = [...screenEl.children];
+  const catOf = (el) => {
+    const grp = el.classList.contains('setgrp') ? el : el.closest && el.closest('.setgrp');
+    const t = grp ? ((grp.querySelector('h2') || {}).textContent || '') : '';
+    if (el.id === 'setAsl' || (el.classList.contains('set') && /^Study focus$/.test(((el.querySelector('.lbl') || {}).textContent || '')))) return 'study';
+    if (/Study/.test(t)) return 'mixed';
+    if (/Advanced/.test(t) || el.classList.contains('advset')) return 'saveapp';
+    return 'gameplay';
+  };
+  const buckets = { gameplay: [], study: [], saveapp: [] };
+  const keepTop = [];
+  for (const el of nodes) {
+    if (el.matches('h1, [data-a="nav"]')) { keepTop.push(el); continue; }
+    const c = catOf(el);
+    if (c === 'mixed') {
+      // "3. Study & Display" group: split Study focus into Study & Packs, rest into Gameplay & Display
+      const kids = [...el.children].filter((k) => k.tagName !== 'H2');
+      const studyKids = kids.filter((k) => /^Study focus$/.test(((k.querySelector('.lbl') || {}).textContent || '')));
+      const rest = kids.filter((k) => !studyKids.includes(k));
+      buckets.study.push(...studyKids);
+      if (rest.length) { const d = document.createElement('div'); d.className = 'setgrp'; rest.forEach((k) => d.appendChild(k)); buckets.gameplay.push(d); }
+      continue;
+    }
+    buckets[c].push(el);
+  }
+  // study focus may be a direct .set outside groups
+  const titles = { gameplay: 'Gameplay & Display', study: 'Study & Packs', saveapp: 'Save & App' };
+  const frag = document.createDocumentFragment();
+  keepTop.forEach((el) => frag.appendChild(el));
+  for (const key of ['gameplay', 'study', 'saveapp']) {
+    const d = document.createElement('details'); d.className = 'setcat500 advset'; d.dataset.cat = key; d.open = !!settingsCatOpen500[key];
+    const sm = document.createElement('summary'); sm.textContent = titles[key]; d.appendChild(sm);
+    buckets[key].forEach((el) => d.appendChild(el));
+    if (key === 'saveapp') {
+      const link = document.createElement('div'); link.className = 'set';
+      link.innerHTML = '<div class="lbl">Backups &amp; saves</div><div class="btns"><button data-a="nav" data-s="save">\u{1F4BE} Backups, export &amp; import</button></div><div class="hint">Download, restore, export, or import your save from the Save screen.</div>';
+      d.appendChild(link);
+    }
+    d.addEventListener('toggle', () => { if (d.isConnected) settingsCatOpen500[key] = d.open; });
+    frag.appendChild(d);
+  }
+  screenEl.innerHTML = '';
+  screenEl.appendChild(frag);
+}
+
 })();

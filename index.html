@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b1020">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="description" content="Ad-free tower defense with A+/Network+ study breaks.">
+<meta name="description" content="Tower defense with optional study breaks.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -307,6 +307,41 @@ details.advset[open] summary::after{content:'\25BE'}
 .coachstats span.guess{border-color:rgba(255,210,74,.45);color:#ffe28a}
 .coachstats span.slow{border-color:rgba(124,244,255,.4);color:#9fe6ff}
 .coachqs{margin:6px 0 8px;padding-left:16px;font-size:12px;color:var(--dim);line-height:1.45}
+
+/* v5.0.0-alpha.1: Character Stories, Comic Storyboards & Twist Toast */
+.storyGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.storyCard{display:flex;align-items:center;gap:8px;text-align:left;padding:8px;border-radius:14px;background:var(--panel);border:1px solid var(--line);position:relative;min-height:66px}
+.storyCard canvas{width:46px;height:46px;border-radius:10px;flex:0 0 46px}
+.storyCard .sn{font-size:13px;font-weight:800;line-height:1.15;color:var(--txt)}
+.storyCard .sl{font-size:11px;color:var(--dim);line-height:1.2;margin-top:2px}
+.storyCard .sb{font-size:10px;font-weight:700;margin-top:3px;display:inline-block;padding:1px 6px;border-radius:999px;background:rgba(56,189,248,.16);color:#7dd3fc}
+.storyCard .sb.atk{background:rgba(251,146,60,.18);color:#fdba74}
+.storyCard .sck{position:absolute;top:6px;right:7px;font-size:11px;font-weight:800;color:#5dff9b}
+.comicPanel{border-radius:14px;padding:10px;border:2px solid rgba(255,255,255,.16);position:relative;overflow:hidden;animation:pop .24s ease-out}
+.comicIntro{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.comicBubble{background:#fffdf5;color:#111827;border:2px solid #0f172a;border-radius:14px;padding:8px 12px;font-size:13.5px;font-weight:800;line-height:1.25;position:relative;box-shadow:0 3px 0 rgba(15,23,42,.45);max-width:100%}
+.comicBubble:before{content:'';position:absolute;top:-8px;left:50%;transform:translateX(-50%);border:6px solid transparent;border-bottom-color:#0f172a;border-top:0}
+.comicBubble:after{content:'';position:absolute;top:-5px;left:50%;transform:translateX(-50%);border:5px solid transparent;border-bottom-color:#fffdf5;border-top:0}
+.comicMeta{font-size:11.5px;color:#cbd5e1;font-weight:600}
+.comicStrip{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.comicStrip .cP1{grid-column:1 / span 2;display:flex;align-items:center;gap:10px}
+.comicStrip .cP2,.comicStrip .cP3{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.comicStrip .cTag{font-size:9.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#fde047}
+.comicStrip .cTxt{background:#fffdf5;color:#111827;border:1.5px solid #0f172a;border-radius:10px;padding:5px 7px;font-size:11px;font-weight:700;line-height:1.2;width:100%}
+.comicStrip .cLock{opacity:.6;filter:grayscale(.55)}
+#storyTwistToast{position:fixed;top:calc(52px + env(safe-area-inset-top));left:0;right:0;margin:0 auto;z-index:25;width:min(92vw,390px);pointer-events:none;display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:14px;background:rgba(10,16,36,.94);border:2px solid #38bdf8;box-shadow:0 8px 26px rgba(0,0,0,.55);animation:pop .22s ease-out}
+#storyTwistToast canvas{width:46px;height:46px;border-radius:10px;flex:0 0 46px}
+#storyTwistToast .twName{font-size:11px;font-weight:800;color:#fde047;letter-spacing:.3px}
+#storyTwistToast .twLine{font-size:12.5px;font-weight:700;color:#f8fafc;line-height:1.2;margin-top:2px}
+.storyWinBanner{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;margin-bottom:10px;border:2px solid #fbbf24;background:linear-gradient(135deg,rgba(251,191,36,.18),rgba(15,23,42,.9))}
+.storyWinBanner canvas{width:56px;height:56px;border-radius:10px;flex:0 0 56px}
+
+details.setcat500{margin-top:10px;padding:4px 10px 8px}
+details.setcat500 > summary{cursor:pointer;padding:8px 2px;color:var(--txt);font-size:15px}
+details.setcat500 > summary:after{content:'\25BE';color:var(--dim)}
+details.setcat500[open] > summary:after{content:'\25B4'}
+details.setcat500 .setgrp > h2{font-size:11.5px;margin:8px 0 2px}
+details.setcat500 details.advset{margin-top:8px}
 </style>
 <style id="asl457">
 .aslFig{position:relative;display:block;width:min(220px,60vw);max-height:34vh;margin:8px auto 6px;background:#fff;border-radius:12px;overflow:hidden}

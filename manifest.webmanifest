@@ -1,7 +1,7 @@
 {
   "name": "Spinner TD",
   "short_name": "Spinner TD",
-  "description": "Ad-free auto-battler tower defense with hero cards, rotating themes, play-either-side and optional study breaks.",
+  "description": "Auto-battler tower defense with hero cards, rotating themes, play-either-side and optional study breaks.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
