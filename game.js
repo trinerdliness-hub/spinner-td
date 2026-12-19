@@ -5,7 +5,7 @@
 (function () {
 // ============================================================ constants & data
 const SAVE_VER = 4, COLS = 9, ROWS = 12, STEP = 1 / 60, DAY_MS = 86400000;
-const APP_VERSION = '5.0.0-alpha.1', BACKUP_SLOTS = 5, BACKUP_MIN_GAP = 10 * 60000;
+const APP_VERSION = '5.0.0-alpha.2', BACKUP_SLOTS = 5, BACKUP_MIN_GAP = 10 * 60000;
 const SRS_DAYS = [1, 3, 7, 14], MASTER_DAYS = 30;
 const DPR = Math.min(2, window.devicePixelRatio || 1);
 const CHARGE_CAP = 20, CHARGE_MAX_T = 5, OD_BASE = 5;
@@ -737,11 +737,11 @@ function spawnEnemy(type, elite, dist) {
 }
 
 // ---------- modifiers
-const dmgMul = () => (d20On('d20Hit') && !G.atk ? D20.dmgComp : 1) * (G.atk ? 1 : 1 + 0.02 * pr('overclock')) * (1 + 0.1 * (G.cards.dmg || 0)) * (!G.atk && passiveV('dmg') ? 1 + passiveV('dmg') / 100 : 1);
-const rateMul = () => (1 + 0.15 * (G.cards.rate || 0)) * (!G.atk && G.od > 0 ? 1 + G.odMul * (G.odPower === 'surge' ? 1 + (G.surgeMul || 0.6) : 1) : 1) * (G.atk ? (hard() ? 1.2 : 1) : 1);
+const dmgMul = () => (d20On('d20Hit') && !G.atk ? D20.dmgComp : 1) * (G.atk ? 1 : 1 + 0.02 * pr('overclock')) * (1 + 0.1 * (G.cards.dmg || 0)) * (!G.atk && passiveV('dmg') ? 1 + passiveV('dmg') / 100 : 1) * cardBonusMulA2('dmg');
+const rateMul = () => (1 + 0.15 * (G.cards.rate || 0)) * (!G.atk && G.od > 0 ? 1 + G.odMul * (G.odPower === 'surge' ? 1 + (G.surgeMul || 0.6) : 1) : 1) * (G.atk ? (hard() ? 1.2 : 1) : 1) * cardBonusMulA2('rate');
 const rangeMul = () => 1 + 0.1 * (G.cards.range || 0);
 var costOf = (type, i) => Math.round(UNITS[type].cost[i] * (1 - 0.03 * pr('bulk')));
-const tankMaxHp = (tier) => UNITS.tank.hp[tier] * (1 + 0.4 * (G.cards.honey || 0)) * (1 + passiveV('honeypot') / 100) * (G.atk ? (hard() ? 1.25 : 1) : 1);
+const tankMaxHp = (tier) => UNITS.tank.hp[tier] * (1 + 0.4 * (G.cards.honey || 0)) * (1 + passiveV('honeypot') / 100) * (G.atk ? (hard() ? 1.25 : 1) : 1) * cardBonusMulA2('hp');
 
 // ---------- towers
 function tileKind(c, r) {
@@ -1332,6 +1332,14 @@ function bakeBg() {
   const gg = b.createLinearGradient(0, 0, 0, T * 0.9); gg.addColorStop(0, 'rgba(' + P_.entry + ',.55)'); gg.addColorStop(1, 'rgba(' + P_.entry + ',0)');
   b.fillStyle = gg; b.fillRect(gx - T * 0.42, 0, T * 0.84, T * 0.9);
 }
+function comicInkUnder(cx, cy, rad, w) {
+  ctx.save();
+  ctx.fillStyle = 'rgba(9,14,26,0.8)';
+  ctx.beginPath(); ctx.ellipse(cx + 2, cy + 3, rad * 1.02, rad * 0.8, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#090E1A'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.stroke();
+  ctx.restore();
+}
 function render() {
   const T = tile;
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -1358,7 +1366,7 @@ function render() {
     const t = G.towers[k], s = towerSprite(t.type, t.tier), cx = t.x * T, cy = t.y * T;
     const sc = t.pop > 0 ? 1 + 0.35 * (t.pop / 0.3) * Math.sin((1 - t.pop / 0.3) * Math.PI) : 1;
     if ((t.type === 'tank' && t.dead > 0) || t.destroyed) ctx.globalAlpha = 0.3;
-    const w = s.size * sc; ctx.drawImage(s.c, cx - w / 2, cy - w / 2, w, w);
+    const w = s.size * sc; comicInkUnder(cx, cy, w * 0.42, w); ctx.drawImage(s.c, cx - w / 2, cy - w / 2, w, w);
     ctx.globalAlpha = 1;
     if (t.type === 'rapid' || t.type === 'splash') {
       const len = T * (t.type === 'rapid' ? 0.36 : 0.3);
@@ -1388,8 +1396,8 @@ function render() {
     const s = enemySprite(e, e.hitT > 0);
     const bob = Math.sin((e.walk || 0) * 1.3 + e.wob) ;
     const cx = e.x * T, cy = e.y * T - Math.abs(bob) * T * (e.boss ? 0.03 : 0.06);
-    if (FXQ.high) { ctx.save(); ctx.translate(cx, cy); ctx.rotate(bob * 0.08); const sq = 1 + bob * 0.05; ctx.scale(1 / sq, sq); ctx.drawImage(s.c, -s.size / 2, -s.size / 2, s.size, s.size); ctx.restore(); }
-    else ctx.drawImage(s.c, cx - s.size / 2, cy - s.size / 2, s.size, s.size);
+    if (FXQ.high) { ctx.save(); ctx.translate(cx, cy); ctx.rotate(bob * 0.08); const sq = 1 + bob * 0.05; ctx.scale(1 / sq, sq); comicInkUnder(0, 0, s.size * 0.42, s.size); ctx.drawImage(s.c, -s.size / 2, -s.size / 2, s.size, s.size); ctx.restore(); }
+    else { comicInkUnder(cx, cy, s.size * 0.42, s.size); ctx.drawImage(s.c, cx - s.size / 2, cy - s.size / 2, s.size, s.size); }
     if (e.burnT > 0 && FXQ.high) { const g = glowDot('#ff7a3d', Math.round(s.size * 1.1)); ctx.globalAlpha = 0.45 + 0.2 * Math.sin(G.t * 14 + e.wob); ctx.drawImage(g.c, cx - g.size / 2, cy - g.size / 2, g.size, g.size); ctx.globalAlpha = 1; }
     if (e.stun > 0) { ctx.fillStyle = '#ffe28a'; for (let q = 0; q < 3; q++) { const a = G.t * 6 + q * 2.1; ctx.fillRect(cx + Math.cos(a) * s.size * 0.45 - 1.5, cy - s.size * 0.5 + Math.sin(a) * 3 - 1.5, 3, 3); } }
     if (e.slowT > 0) { const f = frostSprite(Math.round(s.size + 6)); ctx.drawImage(f.c, cx - f.size / 2, cy - f.size / 2, f.size, f.size); }
@@ -2056,7 +2064,7 @@ function showScreen(s) {
       '<div class="foot">No ads. No tracking. Works offline.<br>Difficulty: ' + diffName() + ' · Spin: ' + (P.settings.spin === 'auto' ? 'Auto' : 'Charge') + '</div>';
   } else if (s === 'binder') {
     const total = THEMES.reduce((n, t) => n + t.heroes.length, 0), have = THEMES.reduce((n, t) => n + t.heroes.filter((x) => P.cards[x.id]).length, 0);
-    h = back + '<h1>Card Binder</h1><p class="muted">' + have + ' of ' + total + ' heroes found. Duplicates level a hero up (max Lv ' + MAX_HLVL + ', +15% power per level).</p>' +
+    h = back + '<h1>Characters</h1><p class="muted">Unlock characters by earning stars in either mode. Spend hero shards to level up each character\'s unique card set.</p>' +
       THEMES.map((t) => ['def', 'atk'].map((side) => {
         const list = heroesOf(t, side), got = list.filter((x) => P.cards[x.id]).length, done = P.sets[t.id + '_' + side], rw = t.setRewards[side];
         return '<h2>' + esc(t.name) + ' · ' + esc(sideWord(t, side)) + ' <span class="muted">' + got + '/' + list.length + '</span></h2>' +
@@ -3156,12 +3164,18 @@ function focusCfg() { const f = P.settings.focus || (P.settings.focus = { mode: 
 function focusPool() {
   const f = focusCfg();
   let pool = QUESTIONS.filter((q) => f.exams.includes(q.examCode));
-  if (f.domains.length) { const d = pool.filter((q) => f.domains.includes(q.examCode + '|' + q.domain)); if (d.length) pool = d; }
+  const noneX = Array.isArray(f.noneExams) ? f.noneExams : [];
+  if (f.domains.length || noneX.length) {
+    pool = pool.filter((q) => {
+      if (noneX.includes(q.examCode)) return false;
+      return !f.domains.length || f.domains.includes(q.examCode + '|' + q.domain);
+    });
+  }
   // 'General' questions are off-exam basics: only in plain Mixed (all exams, no topic picked) or when General is picked explicitly
-  const plainMixed = f.mode === 'mixed' && f.exams.length === EXAMS.length && !f.domains.length;
+  const plainMixed = f.mode === 'mixed' && f.exams.length === EXAMS.length && !f.domains.length && !(Array.isArray(f.noneExams) && f.noneExams.length);
   const generalPicked = f.domains.some((k) => k.endsWith('|General'));
-  if (!plainMixed && !generalPicked) { const g = pool.filter((q) => q.domain !== 'General'); if (g.length) pool = g; }
-  return pool.length ? pool : QUESTIONS;
+  if (!plainMixed && !generalPicked) { const g = pool.filter((q) => q.domain !== 'General'); if (g.length || noneX.length) pool = g; }
+  return pool;
 }
 const isWeak = (q) => { const s = P.srs[q.id]; return !!s && (s.wrong > 0 && (s.box <= 2 || s.wrong >= s.right) ); };
 pickQuestion = function (tags, opts) {
@@ -3218,22 +3232,81 @@ pickQuestion = function (tags, opts) {
   lastQid = q.id;
   return q;
 };
+const focusOpenA2 = {};   // exam accordion open state, kept across re-renders (collapsed by default)
+const domKeyA2 = (d) => String(d == null ? '' : d).toLowerCase().trim();
+function topicGroupsA2(c) {
+  const map = new Map();
+  for (const q of QUESTIONS) {
+    if (q.examCode !== c) continue;
+    const k = domKeyA2(q.domain);
+    let grp = map.get(k);
+    if (!grp) { grp = { key: k, variants: new Map(), count: 0 }; map.set(k, grp); }
+    grp.count++; grp.variants.set(q.domain, (grp.variants.get(q.domain) || 0) + 1);
+  }
+  const titleCase = (s) => String(s).replace(/(^|[\s\/(-])([a-z])/g, (m, a, b) => a + b.toUpperCase());
+  const out = [...map.values()].map((grp) => {
+    const vs = [...grp.variants.entries()].sort((a, b) => b[1] - a[1]);
+    let label = vs[0][0];
+    if (vs.length > 1) label = titleCase(label);
+    return { key: grp.key, label, count: grp.count, keys: vs.map(([v]) => c + '|' + v) };
+  });
+  return out.sort((a, b) => a.label.localeCompare(b.label));
+}
+function weakStatusHtmlA2() {
+  const pool = focusPool();
+  const weak = pool.filter(isWeak);
+  const exams = EXAMS.filter(([c]) => focusCfg().exams.includes(c)).map(([c, n]) => {
+    const w = weak.filter((q) => q.examCode === c).length;
+    return '<span class="weakPillA2' + (w ? ' has' : '') + '">' + esc(n.replace(/ \S+$/, '')) + ' <b>' + w + '</b></span>';
+  }).join('');
+  const msg = weak.length
+    ? '<b>' + weak.length + '</b> weak question' + (weak.length === 1 ? '' : 's') + ' in your current selection. These come first.'
+    : 'No weak questions yet in your current selection. New questions come first until you miss some.';
+  return '<div class="weakStatusA2" id="weakStatusA2"><div>' + msg + '</div><div class="weakPillsA2">' + exams + '</div>' +
+    '<button class="ghost weakCoachA2" data-a="nav" data-s="coach">Open Weakness Coach \u2192</button></div>';
+}
+let focusReturnA2 = 'settings';
 function focusHtml() {
   const f = focusCfg();
-  const back = '<button class="ghost" data-a="nav" data-s="settings" style="margin:-6px 0 6px -8px">\u2190 Back</button>';
-  let h = back + '<h1>Study Focus</h1><p class="muted">Choose which questions the optional study breaks, practice, and revive draw from. ' + focusPool().length + ' of ' + QUESTIONS.length + ' questions match now.</p>' +
-    '<div class="set"><div class="lbl">Mode</div><div class="seg grow">' + [['mixed', 'Mixed'], ['weak', 'Weak areas only']].map(([v, l]) => '<button class="' + (f.mode === v ? 'on' : '') + '" data-a="fmode" data-v="' + v + '">' + l + '</button>').join('') + '</div>' +
-    '<div class="hint">Mixed: spaced repetition across your selection. Weak areas only: questions you got wrong or have low mastery come first.</div></div>' +
-    '<div class="set"><div class="lbl">Exams</div>' + EXAMS.map(([c, n]) => '<button class="chk' + (f.exams.includes(c) ? ' on' : '') + '" data-a="fexam" data-v="' + c + '">' + (f.exams.includes(c) ? '\u2611' : '\u2610') + ' ' + n + ' <span class="muted">(' + QUESTIONS.filter((q) => q.examCode === c).length + ')</span></button>').join('') + '</div>';
+  if (!Array.isArray(f.noneExams)) f.noneExams = [];
+  const backTo = focusReturnA2 === 'study' ? 'study' : 'settings';
+  const back = '<button class="ghost" data-a="nav" data-s="' + backTo + '" style="margin:-6px 0 6px -8px">\u2190 Back</button>';
+  let h = back + '<h1>Study Focus</h1><p class="muted">Choose which questions the optional study breaks, practice, and revive draw from. <b>' + focusPool().length + ' of ' + QUESTIONS.length + '</b> questions match now.</p>' +
+    '<div class="set"><div class="lbl">Mode</div><div class="seg grow">' + [['mixed', 'Mixed'], ['weak', 'Weak areas first']].map(([v, l]) => '<button class="' + (f.mode === v ? 'on' : '') + '" data-a="fmode" data-v="' + v + '">' + l + '</button>').join('') + '</div>' +
+    '<div class="hint">Mixed: spaced repetition across your selection. Weak areas first: questions you got wrong or have low mastery come first.</div></div>' +
+    (f.mode === 'weak' ? weakStatusHtmlA2() : '') +
+    '<h2 style="margin:12px 0 4px">Exams &amp; topics</h2><div class="focusAccs" id="focusAccs">';
+  const pool = focusPool();
   for (const [c, n] of EXAMS) {
-    if (!f.exams.includes(c)) continue;
-    const doms = [...new Set(QUESTIONS.filter((q) => q.examCode === c).map((q) => q.domain))];
-    h += '<div class="set"><div class="lbl">' + n + ' topics</div><div class="chips">' + doms.map((d) => { const k = c + '|' + d; const on = !f.domains.length || f.domains.includes(k); return '<button class="chip' + (f.domains.includes(k) ? ' on' : '') + '" data-a="fdom" data-v="' + esc(k) + '">' + esc(d) + ' <span class="muted">' + QUESTIONS.filter((q) => q.examCode === c && q.domain === d).length + '</span></button>'; }).join('') + '</div></div>';
+    const on = f.exams.includes(c);
+    const total = QUESTIONS.filter((q) => q.examCode === c).length;
+    const matched = on ? pool.filter((q) => q.examCode === c).length : 0;
+    const open = !!focusOpenA2[c];
+    const groups = topicGroupsA2(c);
+    const none = f.noneExams.includes(c);
+    const examHasPicks = f.domains.some((k) => k.startsWith(c + '|'));
+    const anyPicks = f.domains.length > 0;
+    h += '<div class="facc' + (on ? '' : ' off') + '" data-exam="' + c + '">' +
+      '<div class="faccHead" data-a="facctoggle" data-v="' + c + '" role="button" aria-expanded="' + open + '">' +
+        '<button class="faccChk" data-a="fexam" data-v="' + c + '" aria-label="Enable ' + esc(n) + '">' + (on ? '\u2611' : '\u2610') + '</button>' +
+        '<span class="faccName">' + esc(n) + '</span>' +
+        '<span class="faccBadge">' + matched + ' / ' + total + '</span>' +
+        '<span class="faccCaret">' + (open ? '\u25B4' : '\u25BE') + '</span>' +
+      '</div>';
+    if (open) {
+      h += '<div class="faccBody"><div class="faccQuick"><button data-a="fall" data-v="' + c + '">All</button><button data-a="fnone" data-v="' + c + '">None</button>' +
+        '<span class="muted">' + (none ? 'No topics selected' : (!examHasPicks ? 'All topics' : f.domains.filter((k) => k.startsWith(c + '|')).length + ' topic(s) selected')) + '</span></div>' +
+        '<div class="chips">' + groups.map((grp) => {
+          const picked = grp.keys.some((k) => f.domains.includes(k));
+          const active = on && !none && (!anyPicks || picked);
+          return '<button class="chip' + (picked ? ' on' : '') + (active ? ' act' : '') + '" data-a="fgrp" data-v="' + esc(c + '|' + grp.key) + '">' + esc(grp.label) + ' <span class="muted">' + grp.count + '</span></button>';
+        }).join('') + '</div></div>';
+    }
+    h += '</div>';
   }
-  h += '<div class="muted" style="font-size:12px">No topics selected means all topics. Study questions never block play and a wrong answer never costs anything.</div><div class="btns"><button data-a="freset">Reset to Mixed, all exams</button></div>';
+  h += '</div><div class="muted" style="font-size:12px;margin-top:8px">Tap an exam to open its topics. No topics selected means all topics. Study questions never block play and a wrong answer never costs anything.</div><div class="btns"><button data-a="freset">Reset to Mixed, all exams</button></div>';
   return h;
 }
-
 // ============================================================ v4: in-game UI (build tray, supers, stats toggle, attacker units)
 const BUILD_ORDER = ['rapid', 'splash', 'slow', 'tank', 'tesla', 'freeze', 'fire', 'mine'];
 let buildPage = 0;
@@ -3362,12 +3435,15 @@ function settingsV4Html() {
     '<div class="set"><div class="lbl">Show tower stats</div>' + seg('showStats', [['true', 'On'], ['false', 'Off']]) + '<div class="hint">Shows DPS, range, slow %, burn DPS and combo notes in the info panel. Also toggleable in a mission with the Stats button.</div></div>' +
     '<div class="set"><div class="lbl">Study focus</div><div class="btns"><button data-a="nav" data-s="focus">Choose exams and topics</button></div><div class="hint">' + esc(focusSummary()) + '</div></div>';
 }
-function focusSummary() { const f = focusCfg(); return (f.mode === 'weak' ? 'Weak areas only' : 'Mixed') + ' \u00b7 ' + f.exams.map((c) => (EXAMS.find((e) => e[0] === c) || [0, c])[1]).join(', ') + (f.domains.length ? ' \u00b7 ' + f.domains.length + ' topic(s)' : ' \u00b7 all topics'); }
+function focusSummary() { const f = focusCfg(); return (f.mode === 'weak' ? 'Weak areas first' : 'Mixed') + ' \u00b7 ' + f.exams.map((c) => (EXAMS.find((e) => e[0] === c) || [0, c])[1]).join(', ') + ((f.noneExams || []).length ? ' \u00b7 ' + f.noneExams.length + ' exam(s) with no topics' : '') + (f.domains.length ? ' \u00b7 ' + new Set(f.domains.map((k) => { const i = k.indexOf('|'); return k.slice(0, i + 1) + k.slice(i + 1).toLowerCase().trim(); })).size + ' topic(s)' : ((f.noneExams || []).length ? '' : ' \u00b7 all topics')); }
 const _showScreen = showScreen;
 showScreen = function (s) {
   if (s === 'quests' || s === 'focus') {
+    const keepF = s === 'focus' && curScreen === 'focus';
+    if (s === 'focus' && !keepF) focusReturnA2 = curScreen === 'study' ? 'study' : 'settings';
     curScreen = s; screenEl.hidden = false; closeModal(); bannerEl.hidden = true;
-    screenEl.innerHTML = s === 'quests' ? questsHtml() : focusHtml(); screenEl.scrollTop = 0;
+    const topF = keepF ? screenEl.scrollTop : 0;
+    screenEl.innerHTML = s === 'quests' ? questsHtml() : focusHtml(); screenEl.scrollTop = keepF ? topF : 0;
     return;
   }
   _showScreen(s);
@@ -3460,9 +3536,24 @@ document.addEventListener('click', (ev) => {
   else if (a === 'reroll') rerollQuest(+ds.i);
   else if (a === 'login') { const r = claimLogin(); if (r) rewardPop('Day ' + r.streak + ' streak: +' + r.rw.xp + ' XP' + (r.cards.length ? ' + card' : '')); showScreen('quests'); }
   else if (a === 'fmode') { focusCfg().mode = ds.v; saveNow(); showScreen('focus'); }
-  else if (a === 'fexam') { const f = focusCfg(); if (f.exams.includes(ds.v)) { if (f.exams.length > 1) f.exams = f.exams.filter((x) => x !== ds.v); } else f.exams.push(ds.v); f.domains = f.domains.filter((k) => f.exams.includes(k.split('|')[0])); saveNow(); showScreen('focus'); }
+  else if (a === 'fexam') { const f = focusCfg(); if (f.exams.includes(ds.v)) { if (f.exams.length > 1) f.exams = f.exams.filter((x) => x !== ds.v); } else f.exams.push(ds.v); f.domains = f.domains.filter((k) => f.exams.includes(k.split('|')[0])); if (Array.isArray(f.noneExams)) f.noneExams = f.noneExams.filter((k) => f.exams.includes(k)); saveNow(); showScreen('focus'); }
   else if (a === 'fdom') { const f = focusCfg(); f.domains = f.domains.includes(ds.v) ? f.domains.filter((x) => x !== ds.v) : f.domains.concat([ds.v]); saveNow(); showScreen('focus'); }
-  else if (a === 'freset') { P.settings.focus = { mode: 'mixed', exams: EXAMS.map((e) => e[0]), domains: [] }; saveNow(); showScreen('focus'); }
+  else if (a === 'facctoggle') { focusOpenA2[ds.v] = !focusOpenA2[ds.v]; showScreen('focus'); }
+  else if (a === 'fgrp') {
+    const f = focusCfg(); if (!Array.isArray(f.noneExams)) f.noneExams = [];
+    const [c, key] = [ds.v.slice(0, ds.v.indexOf('|')), ds.v.slice(ds.v.indexOf('|') + 1)];
+    const grp = topicGroupsA2(c).find((x) => x.key === key);
+    if (grp) {
+      if (f.noneExams.includes(c)) { f.noneExams = f.noneExams.filter((x) => x !== c); f.domains = f.domains.filter((k) => !k.startsWith(c + '|')); }
+      const picked = grp.keys.some((k) => f.domains.includes(k));
+      f.domains = picked ? f.domains.filter((k) => !grp.keys.includes(k)) : f.domains.concat(grp.keys.filter((k) => !f.domains.includes(k)));
+      if (!f.domains.some((k) => k.startsWith(c + '|')) && picked) { /* all deselected -> all topics for this exam */ }
+    }
+    saveNow(); showScreen('focus');
+  }
+  else if (a === 'fall') { const f = focusCfg(); if (!Array.isArray(f.noneExams)) f.noneExams = []; f.noneExams = f.noneExams.filter((x) => x !== ds.v); f.domains = f.domains.filter((k) => !k.startsWith(ds.v + '|')); if (!f.exams.includes(ds.v)) f.exams.push(ds.v); saveNow(); showScreen('focus'); }
+  else if (a === 'fnone') { const f = focusCfg(); if (!Array.isArray(f.noneExams)) f.noneExams = []; f.domains = f.domains.filter((k) => !k.startsWith(ds.v + '|')); if (!f.noneExams.includes(ds.v)) f.noneExams.push(ds.v); saveNow(); showScreen('focus'); }
+  else if (a === 'freset') { P.settings.focus = { mode: 'mixed', exams: EXAMS.map((e) => e[0]), domains: [], noneExams: [] }; saveNow(); showScreen('focus'); }
   if (a === 'set' && (ds.k === 'gfx')) { FXQ.autoLow = false; applyQuality(); }
   if (a === 'set' || a === 'mute') { audioVol(); }
   setTimeout(() => { if (!screenEl.hidden) applyThemeWords(screenEl); if (!modalEl.hidden) applyThemeWords(modalCard); }, 0);
@@ -4182,7 +4273,7 @@ rebuildActions = function () {
   if (wrap.clientHeight !== lastWrapH) { lastWrapH = wrap.clientHeight; layout(); if (G) bakeBg(); }
 };
 function branchTrayInfo() {
-  if (!G.armed && !G.sel) infoEl.innerHTML = 'Tap a tile, then a unit. Towers go beside the path, traps on it.';
+  if (!G.armed && !G.sel) infoEl.innerHTML = 'Tap beside the path, then pick a tower.';
 }
 
 // ---------- branches ----------
@@ -5355,6 +5446,8 @@ Object.assign(window.__TD, { eyeHidden: () => eyeHidden452, activeEnemies: () =>
 
 // ---------- v4.5.4: unified Android Back (history.pushState / popstate) ----------
 let qGuard452 = false, navGuard454 = false;
+let homeBackAtA2 = 0;
+try { history.replaceState({ tdRootA2: 1 }, ''); history.pushState({ tdNav454: 1, tdHomeA2: 1 }, ''); } catch (e) { /* ignore */ }
 function qOpen452() { return !!QA && !modalEl.hidden; }
 function hasBackLayer454() {
   if (qOpen452()) return true;
@@ -5394,7 +5487,13 @@ window.addEventListener('popstate', () => {
   } else if (!screenEl.hidden && curScreen !== 'home') {
     showScreen('home');
   } else {
-    // Already on Home with no modal: allow clean exit (no history loop)
+    // v5.0.0-alpha.2: Home sentinel. First Back on Home stays in the app (Samsung Internet standalone PWA);
+    // a second Back within 2.5 s is allowed to leave.
+    const now = Date.now();
+    if (now - homeBackAtA2 < 2500) { homeBackAtA2 = 0; return; }
+    homeBackAtA2 = now;
+    try { history.pushState({ tdNav454: 1, tdHomeA2: 1 }, ''); } catch (e) { /* ignore */ }
+    toast('Press Back again to exit', '#8f9dca');
     return;
   }
   if (hasBackLayer454()) ensureNavGuard454();
@@ -5593,11 +5692,11 @@ function reorganizeSettings454() {
     for (const it of items) d.appendChild(it);
     return d;
   };
-  wrap.appendChild(mkGrp('1. Run & Gameplay', g1));
-  wrap.appendChild(mkGrp('2. Audio & Feel', g2));
-  wrap.appendChild(mkGrp('3. Study & Display', g3));
+  wrap.appendChild(mkGrp('Run & Gameplay', g1));
+  wrap.appendChild(mkGrp('Audio & Feel', g2));
+  wrap.appendChild(mkGrp('Study & Display', g3));
   const adv = document.createElement('details'); adv.className = 'advset';
-  const sum = document.createElement('summary'); sum.textContent = '4. Advanced / Testing'; adv.appendChild(sum);
+  const sum = document.createElement('summary'); sum.textContent = 'Advanced / Testing'; adv.appendChild(sum);
   for (const it of g4) adv.appendChild(it);
   wrap.appendChild(adv);
   screenEl.innerHTML = '';
@@ -5752,9 +5851,9 @@ function aslSettingsHtml457() {
   const on = !!(P.settings && P.settings.aslPack === true);
   const credit = ASL_PACK457 ? ASL_PACK457.credit : 'ASL pack file not loaded.';
   return '<div class="set" id="setAsl"><div class="lbl">Optional Study Packs</div>' +
-    '<div class="row" style="justify-content:space-between;gap:8px"><span>ASL Fingerspelling &amp; Basics</span>' +
+    '<div class="row" style="justify-content:space-between;gap:8px"><span>ASL Fingerspelling &amp; Basics' + (ASL_QS457.length ? ' (' + ASL_QS457.length + ')' : '') + '</span>' +
     '<span class="seg"><button class="' + (!on ? 'on' : '') + '" data-a="aslpack" data-v="false">Off</button><button class="' + (on ? 'on' : '') + '" data-a="aslpack" data-v="true">On</button></span></div>' +
-    '<div class="hint">Off by default · excluded from CompTIA A+/Network+ stats. When on, ASL questions can mix into study breaks and Study Blitz, or use Drill ASL.</div>' +
+    '<div class="hint packsNoteA2">Packs are off by default and excluded from CompTIA A+/Network+ stats. When a pack is on, its questions can mix into study breaks and Study Blitz, or be drilled.</div>' +
     (on ? '<div class="btns"><button data-a="asldrill">Drill ASL</button></div>' : '') +
     '<div class="hint" style="font-size:11px">' + esc(credit) + ' Motion arrows for J and Z are added by Spinner TD.</div></div>';
 }
@@ -5865,7 +5964,7 @@ function packRowsHtml459() {
     const loaded = PACK_QS459[p.key].length;
     return '<div class="row packRow459" data-pack="' + p.key + '" style="justify-content:space-between;gap:8px;margin-top:10px"><span>' + esc(p.label) + (loaded ? ' (' + loaded + ')' : '') + '</span>' +
       '<span class="seg"><button class="' + (!on ? 'on' : '') + '" data-a="pack459" data-k="' + p.key + '" data-v="false">Off</button><button class="' + (on ? 'on' : '') + '" data-a="pack459" data-k="' + p.key + '" data-v="true">On</button></span></div>' +
-      '<div class="hint">Off by default · excluded from CompTIA A+/Network+ stats. When on, ' + esc(p.label) + ' questions can mix into study breaks and Study Blitz, or use ' + esc(p.drill) + '.' + (loaded ? '' : ' (Pack file not loaded.)') + '</div>' +
+      (loaded ? '' : '<div class="hint">(Pack file not loaded.)</div>') +
       (on && loaded ? '<div class="btns"><button data-a="packdrill459" data-k="' + p.key + '">' + esc(p.drill) + '</button></div>' : '');
   }).join('');
 }
@@ -5988,6 +6087,7 @@ bakeBg = function () {
     b.lineWidth = w; b.strokeStyle = col; b.lineJoin = 'round'; b.lineCap = 'round'; b.setLineDash(dash || []); b.stroke();
     b.restore();
   };
+  strokePath(T * 0.88 + 5, '#090E1A', null, 1); // comic ink outline around path curb
   strokePath(T * 0.88, pal.curb, null, 0.35);
   strokePath(T * 0.82, '#040712', null, 0.92);
   strokePath(T * 0.72, pal.path, null, 1);
@@ -6009,7 +6109,7 @@ bakeBg = function () {
   const bx = bc * T, by = br * T;
   rr(b, bx + T * 0.12, by + T * 0.08, T * 0.76, T * 0.84, T * 0.14);
   b.fillStyle = pal.baseFill; b.fill();
-  b.strokeStyle = pal.curb; b.lineWidth = 2; b.stroke();
+  b.strokeStyle = '#090E1A'; b.lineWidth = 2.5; b.stroke();
   for (let j = 0; j < 3; j++) { b.fillStyle = '#070b18'; b.fillRect(bx + T * 0.22, by + T * (0.2 + j * 0.21), T * 0.56, T * 0.12); }
 };
 
@@ -6203,7 +6303,7 @@ function showStoryIntro500(h) {
   const sl = h.signatureLevel, pal = sl.palette || { floor: '#0e1629', curb: '#38bdf8', accent: '#facc15' };
   const rival = HERO_BY_ID[h.story.rivalryId];
   openModal(
-    '<div id="storyIntroCard" class="comicPanel comicIntro" data-hero-id="' + h.id + '" style="background:linear-gradient(155deg,' + pal.floor + ',#090e1d);border-color:' + pal.curb + '">' +
+    '<div id="storyIntroCard" class="comicPanel comicIntro' + (h.side === 'atk' ? ' hack' : '') + '" data-hero-id="' + h.id + '" style="background:linear-gradient(155deg,' + pal.floor + ',#090e1d);border-color:' + pal.curb + '">' +
       '<div class="badge acc" style="background:rgba(255,255,255,.1);color:' + pal.accent + '">' + esc(sl.name) + ' · ' + (h.side === 'atk' ? 'Attack' : 'Defend') + '</div>' +
       '<canvas width="' + 96 * DPR + '" height="' + 96 * DPR + '" data-hero="' + h.id + '"></canvas>' +
       '<div style="font-weight:800;font-size:17px">' + esc(h.name) + '</div>' +
@@ -6357,7 +6457,7 @@ async function boot() {
   await loadPacks459();
   applyQuality(); refreshDaily();
   layout(); updateHud(true); refreshAutoOdBtn(); showScreen('home');
-  if (dailyState().loginClaimed !== dailyState().day) setTimeout(() => { if (!screenEl.hidden && curScreen === 'home') rewardPop('Daily streak reward ready in Quests'); }, 800);
+  if (dailyState().loginClaimed !== dailyState().day) setTimeout(() => { if (!screenEl.hidden && curScreen === 'home' && modalEl.hidden && !(G && screenEl.hidden)) rewardPop('Daily streak reward ready in Quests'); }, 800);
   setupUpdates();
 }
 boot();
@@ -6410,5 +6510,491 @@ function groupSettingsAlpha500() {
   screenEl.innerHTML = '';
   screenEl.appendChild(frag);
 }
+
+
+// ============================================================ v5.0.0-alpha.2 bundle: Back/Exit safety + character unlocks + unique card sets
+function cardBonusMulA2(stat) { try { return G && !G.atk && typeof window.__heroBonusA2 === 'function' ? 1 + window.__heroBonusA2(G.heroId, stat) : 1; } catch (e) { return 1; } }
+(function bundleA2() {
+  window.__heroBonusA2 = (hid, stat) => heroBonusA2(hid, stat);
+  // ---------- 1. Story intro no longer starts the mission; explicit Back / Play ----------
+  let pendingStoryA2 = null;
+  showStoryIntro500 = function (h, previewOnly) {
+    if (!h || !h.story || !h.signatureLevel) return;
+    pendingStoryA2 = h.id;
+    const sl = h.signatureLevel, pal = sl.palette || { floor: '#0e1629', curb: '#38bdf8', accent: '#facc15' };
+    const rival = HERO_BY_ID[h.story.rivalryId];
+    const locked = !charUnlockedA2(h.id);
+    openModal(
+      '<div id="storyIntroCard" class="comicPanel comicIntro' + (h.side === 'atk' ? ' hack' : '') + '" data-hero-id="' + h.id + '" style="background:linear-gradient(155deg,' + pal.floor + ',#090e1d);border-color:' + pal.curb + '">' +
+        '<button class="ghost introBackA2" data-intro-back="1" style="align-self:flex-start;margin:-4px 0 2px -8px">\u2190 Back</button>' +
+        '<div class="badge acc" style="background:rgba(255,255,255,.1);color:' + pal.accent + '">' + esc(sl.name) + ' \u00b7 ' + (h.side === 'atk' ? 'Attack' : 'Defend') + '</div>' +
+        '<canvas width="' + 96 * DPR + '" height="' + 96 * DPR + '" data-hero="' + h.id + '"' + (locked ? ' data-locked="1"' : '') + '></canvas>' +
+        '<div style="font-weight:800;font-size:17px">' + esc(h.name) + '</div>' +
+        (rival ? '<div class="comicMeta">Rival: ' + esc(rival.name) + '</div>' : '') +
+        '<div class="comicBubble">' + esc(h.story.quips.intro) + '</div>' +
+        '<div class="muted" style="font-size:11.5px">' + esc(sl.blurb) + '</div>' +
+        (locked ? '<div class="lockNoteA2">\u{1F512} Locked \u00b7 ' + esc(unlockTextA2(h.id)) + '</div>' : '') +
+        '<div class="btns" style="width:100%">' +
+          (locked ? '<button disabled style="flex:1;opacity:.6">\u{1F512} Story level locked</button>' : '<button class="pri" style="flex:1" data-intro-play="1">\u25B6 Play</button>') +
+          '<button style="flex:1" data-intro-back="1">Back</button>' +
+        '</div>' +
+      '</div>',
+      () => { closeModal(); }
+    );
+    modalCard.dataset.storyIntroA2 = '1';
+    paintHeroCanvases(modalCard);
+  };
+  function closeIntroA2() { pendingStoryA2 = null; delete modalCard.dataset.storyIntroA2; closeModal(); }
+  function playIntroA2() {
+    const id = pendingStoryA2; pendingStoryA2 = null; delete modalCard.dataset.storyIntroA2; closeModal();
+    if (id && charUnlockedA2(id)) launchSignatureA2(id);
+  }
+  function launchSignatureA2(id) {
+    const h = HERO_BY_ID[id];
+    if (!h || !h.signatureLevel) return;
+    clearStoryTwist500();
+    startMission(h.signatureLevel, null, h.side);
+    if (G) { G.storyHero = h; G.hero = h; G.storyTwistShown = false; G.introPausedA2 = false; bakeBg(); updateHud(true); }
+  }
+  startSignatureLevel500 = function (heroId) {
+    const h = HERO_BY_ID[heroId];
+    if (!h || !h.signatureLevel) return;
+    showStoryIntro500(h, true);
+  };
+  document.addEventListener('click', (ev) => {
+    if (modalEl.hidden || !modalCard.dataset.storyIntroA2) return;
+    const back = ev.target.closest('[data-intro-back]');
+    const play = ev.target.closest('[data-intro-play]');
+    if (back) { ev.preventDefault(); ev.stopPropagation(); closeIntroA2(); return; }
+    if (play) { ev.preventDefault(); ev.stopPropagation(); playIntroA2(); return; }
+  }, true);
+
+  // popstate: story intro Back never drops into a mission; live mission Back opens Pause/Exit
+  window.addEventListener('popstate', () => {
+    // runs after the existing handler; nothing extra needed if intro is preview-only
+  });
+  const _popExisting = null;
+
+  // ---------- Exit / Pause control ----------
+  const pb = document.getElementById('bPause');
+  if (pb) { pb.innerHTML = '\u275A\u275A<span class="exitLblA2">Exit</span>'; pb.setAttribute('aria-label', 'Pause / Exit'); pb.classList.add('exitBtnA2'); }
+  showPause = function () {
+    G.paused = true;
+    openModal('<h3>Paused</h3><p class="muted">' + esc(G.m.name) + ' \u00b7 wave ' + Math.min(G.waveN, G.wave + 1) + '/' + G.waveN + '. Your run is saved at each wave end.</p>' +
+      '<div class="btns"><button class="pri" data-a="resume">\u25B6 Resume</button></div>' +
+      '<div class="btns"><button data-a="restart">\u21BB Restart</button><button class="exitMenuA2" data-a="quit">\u23F9 Exit to Menu</button></div>' +
+      '<details class="pausemoreA2"><summary><span class="pmCaretA2"></span>Settings</summary>' +
+      '<div class="set"><div class="lbl">Spin meter</div>' + seg('spin', [['auto', 'Auto'], ['charge', 'Charge']]) + '</div>' +
+      '<div class="set"><div class="lbl">Auto overdrive</div>' + seg('autoOverdrive', [['true', 'On'], ['false', 'Off']]) + '</div>' +
+      '<div class="set"><div class="lbl">Sound</div>' + seg('sound', [['true', 'On'], ['false', 'Off']]) + '</div>' +
+      '<div class="set"><div class="lbl">Haptics</div>' + seg('haptics', [['true', 'On'], ['false', 'Off']]) + '</div></details>');
+    modalCard.dataset.pauseA2 = '1';
+  };
+
+  // ---------- 2. Character unlocks over time ----------
+  const STARTERS_A2 = ['nd_d_intern', 'nd_a_kiddie'];
+  const starsAllA2 = () => starsTotal('def') + starsTotal('atk');
+  const UNLOCK_A2 = {
+    nd_d_sysadmin: { txt: 'Earn 2 stars (any mode)', ok: () => starsAllA2() >= 2, prog: () => [Math.min(2, starsAllA2()), 2] },
+    nd_a_phish:    { txt: 'Earn 4 stars (any mode)', ok: () => starsAllA2() >= 4, prog: () => [Math.min(4, starsAllA2()), 4] },
+    nd_d_soc:      { txt: 'Earn 6 stars (any mode)', ok: () => starsTotal('def') + starsTotal('atk') >= 6, prog: () => [Math.min(6, starsTotal('def') + starsTotal('atk')), 6] },
+    nd_a_ransom:   { txt: 'Earn 10 stars (any mode)', ok: () => starsTotal('def') + starsTotal('atk') >= 10, prog: () => [Math.min(10, starsTotal('def') + starsTotal('atk')), 10] },
+    nd_d_zerotrust:{ txt: 'Earn 16 stars (any mode)', ok: () => starsTotal('def') + starsTotal('atk') >= 16, prog: () => [Math.min(16, starsTotal('def') + starsTotal('atk')), 16] },
+    nd_a_apt:      { txt: 'Earn 22 stars (any mode)', ok: () => starsTotal('def') + starsTotal('atk') >= 22, prog: () => [Math.min(22, starsTotal('def') + starsTotal('atk')), 22] },
+  };
+  function ensureCharStateA2() {
+    if (!P.charUnlocksA2 || typeof P.charUnlocksA2 !== 'object') {
+      P.charUnlocksA2 = {};
+      // alpha.1 -> alpha.2: starter pair only; card ownership no longer grants a character
+    }
+    // equipped hero must be unlocked; otherwise fall back to the starter for that side
+    for (const t of THEMES) for (const side of ['def', 'atk']) {
+      const sel = P.heroes[side] && P.heroes[side][t.id];
+      if (sel && !P.charUnlocksA2[sel]) {
+        const starter = STARTERS_A2.find((id) => HERO_BY_ID[id] && HERO_BY_ID[id].side === side && HERO_BY_ID[id].theme === t.id);
+        if (starter) P.heroes[side][t.id] = starter;
+      }
+    }
+    for (const id of STARTERS_A2) P.charUnlocksA2[id] = true;
+    if (!P.charCardsA2 || typeof P.charCardsA2 !== 'object') P.charCardsA2 = {};
+    if (typeof P.heroShardsA2 !== 'number') P.heroShardsA2 = 0;
+  }
+  function charUnlockedA2(id) { ensureCharStateA2(); return !!P.charUnlocksA2[id]; }
+  function unlockReadyA2(id) { const u = UNLOCK_A2[id]; return !!u && u.ok(); }
+  function unlockTextA2(id) {
+    const u = UNLOCK_A2[id]; if (!u) return 'Starter';
+    const [a, b] = u.prog();
+    return u.txt + ' (' + a + '/' + b + ')' + (u.ok() ? ' \u00b7 ready to unlock' : '');
+  }
+  
+
+  // Card drops no longer unlock characters by themselves; unlocks follow the visible paths.
+  const _addCardToA2 = addCardTo;
+  addCardTo = function (p, id) {
+    const save = P; P = p;
+    let locked = false;
+    try { ensureCharStateA2(); locked = !P.charUnlocksA2[id] && !p.cards[id]; } catch (e) { locked = false; }
+    P = save;
+    if (locked) { p.heroShardsA2 = (p.heroShardsA2 || 0) + 1; return { id, isNew: false, levelUp: 0, dust: 0, shards: 1 }; }
+    return _addCardToA2(p, id);
+  };
+  // ---------- Unique card sets ----------
+  const CARDSETS_A2 = {
+    nd_d_intern:    [['Ticket Queue', 'rapid', 'dmg'], ['Password Reset', 'slow', 'rate'], ['Remote Session', 'tesla', 'dmg']],
+    nd_d_sysadmin:  [['Patch Tuesday', 'splash', 'dmg'], ['Firewall Rule', 'tank', 'hp'], ['Backup Restore', 'mine', 'dmg']],
+    nd_d_soc:       [['Alert Triage', 'rapid', 'rate'], ['Log Sweep', 'freeze', 'rate'], ['Incident Drill', 'fire', 'dmg']],
+    nd_d_zerotrust: [['Verify Always', 'tesla', 'dmg'], ['Micro-segment', 'tank', 'hp'], ['Least Privilege', 'slow', 'rate']],
+    nd_a_kiddie:    [['Copy-Paste Script', 'basic', 'hp'], ['Lag Spike', 'fast', 'spd'], ['Desk Lamp HQ', 'basic', 'atk']],
+    nd_a_phish:     [['Golden Hook', 'fast', 'spd'], ['Fake Coupon', 'basic', 'hp'], ['Spam Blast', 'heavy', 'atk']],
+    nd_a_ransom:    [['Crown Key', 'heavy', 'atk'], ['Locked Files', 'heavy', 'hp'], ['Ransom Note', 'basic', 'spd']],
+    nd_a_apt:       [['Silent Footprint', 'fast', 'spd'], ['Long Dwell', 'heavy', 'hp'], ['Zero-Day', 'heavy', 'atk']],
+  };
+  const STAT_A2 = { dmg: ['damage', 4], rate: ['fire rate', 3], hp: ['HP', 5], spd: ['speed', 3], atk: ['attack', 4] };
+  const MAX_CARD_LV_A2 = 5;
+  const cardCostA2 = (lvl) => 2 * lvl; // Lv1->2 costs 2, then 4, 6, 8
+  function cardLvA2(hid, i) { ensureCharStateA2(); const m = P.charCardsA2[hid] || {}; return Math.max(1, Math.min(MAX_CARD_LV_A2, m[i] | 0 || 1)); }
+  function heroBonusA2(hid, stat) {
+    const set = CARDSETS_A2[hid]; if (!set || !hid || !charUnlockedA2(hid)) return 0;
+    let pct = 0;
+    set.forEach((c, i) => { if (c[2] === stat) pct += STAT_A2[stat][1] * (cardLvA2(hid, i) - 1); });
+    return pct / 100;
+  }
+  const activeHeroA2 = () => (G && G.heroId) || null;
+
+
+
+  function applyAtkBonusA2(e) {
+    if (!G || !G.atk || !e) return;
+    const hid = activeHeroA2();
+    const hp = heroBonusA2(hid, 'hp'), spd = heroBonusA2(hid, 'spd'), atk = heroBonusA2(hid, 'atk');
+    if (hp) { e.baseHp *= 1 + hp; e.hp = e.maxHp = e.baseHp; }
+    if (spd) e.baseSpeed *= 1 + spd;
+    if (atk) e.baseAtk *= 1 + atk;
+  }
+  const _spawnA2 = spawnEnemy;
+  spawnEnemy = function (type, elite, atPath) { const e = _spawnA2(type, elite, atPath); if (e && e.side === 'atk') applyAtkBonusA2(e); return e; };
+
+  // Tank HP bonus
+
+
+  const _quitA2 = quitToMenu;
+  quitToMenu = function () {
+    const live = G && G.state !== 'done' && !G.shardPaidA2;
+    if (live) { ensureCharStateA2(); P.heroShardsA2 += 1; G.shardPaidA2 = true; }
+    return _quitA2();
+  };
+  // Shards from play (both modes)
+  const _endA2 = endMission;
+  endMission = function (won) {
+    const live = G && G.state !== 'done';
+    const r = _endA2(won);
+    if (!live) return r;
+    ensureCharStateA2();
+    const gain = won ? 3 : 1;
+    P.heroShardsA2 += gain;
+    if (G) G.shardPaidA2 = true;
+    saveNow();
+    return r;
+  };
+
+  // ---------- Binder / stories UI ----------
+  function decorateBinderA2() {
+    if (curScreen !== 'binder') return;
+    ensureCharStateA2();
+    const h1 = screenEl.querySelector('h1');
+    if (h1) h1.textContent = 'Characters';
+    if (!screenEl.querySelector('.shardBarA2')) {
+      const bar = document.createElement('div'); bar.className = 'shardBarA2';
+      bar.innerHTML = '\u{1F48E} <b>' + P.heroShardsA2 + '</b> hero shards \u00b7 earned by playing (+3 win, +1 loss)';
+      const p = screenEl.querySelector('p.muted'); if (p) p.after(bar); else screenEl.prepend(bar);
+    }
+    screenEl.querySelectorAll('.bcard[data-id]').forEach((btn) => {
+      const id = btn.dataset.id, h = HERO_BY_ID[id]; if (!h) return;
+      const un = charUnlockedA2(id);
+      btn.classList.toggle('locked', !un);
+      const cv = btn.querySelector('canvas'); if (cv) { if (un) delete cv.dataset.locked; else cv.dataset.locked = '1'; }
+      const bn = btn.querySelector('.bn'), br = btn.querySelector('.br');
+      if (bn) bn.textContent = h.name;
+      btn.querySelectorAll('.unlockA2').forEach((x) => x.remove());
+      const tag = document.createElement('div'); tag.className = 'unlockA2';
+      if (un) { tag.textContent = STARTERS_A2.includes(id) ? 'Starter' : 'Unlocked'; if (br && !P.cards[id]) br.textContent = RARITY[h.rarity].name; }
+      else { const u = UNLOCK_A2[id]; const [a, b] = u ? u.prog() : [0, 1]; tag.innerHTML = (u && u.ok() ? '\u2728 Unlock ready' : '\u{1F512} ' + esc(u ? u.txt : '')) + '<div class="dupbar"><i style="width:' + Math.round(100 * a / b) + '%"></i></div>'; }
+      btn.appendChild(tag);
+    });
+  }
+  function decorateStoriesA2() {
+    ensureCharStateA2();
+    screenEl.querySelectorAll('.storyCard[data-id]').forEach((btn) => {
+      const id = btn.dataset.id;
+      btn.querySelectorAll('.lockBadgeA2').forEach((x) => x.remove());
+      if (!charUnlockedA2(id)) {
+        btn.classList.add('storyLockedA2');
+        const s = document.createElement('span'); s.className = 'lockBadgeA2';
+        s.textContent = unlockReadyA2(id) ? '\u2728' : '\u{1F512}';
+        btn.appendChild(s);
+      } else btn.classList.remove('storyLockedA2');
+    });
+  }
+  const _showScreenA2 = showScreen;
+  showScreen = function (s) {
+    ensureCharStateA2();
+    _showScreenA2(s);
+    decorateBinderA2();
+    decorateStoriesA2();
+    if (hasBackLayer454()) ensureNavGuard454();
+  };
+
+  const CARD_ROLE_A2 = { rapid: 'Rapid', splash: 'Splash', slow: 'Slow/Cold', tank: 'Tank', tesla: 'Tesla', freeze: 'Freeze', fire: 'Fire', mine: 'Mine', basic: 'Basic', fast: 'Fast', heavy: 'Heavy' };
+  function cardRoleA2(k) { const s = CARD_ROLE_A2[k] || String(k); return s.charAt(0).toUpperCase() + s.slice(1); }
+  function cardSetHtmlA2(id) {
+    const set = CARDSETS_A2[id] || [];
+    const un = charUnlockedA2(id);
+    return '<div class="cardSetA2" id="cardSetA2"><div class="csHead"><b>Unique card set</b><span class="muted">\u{1F48E} ' + P.heroShardsA2 + ' shards</span></div>' +
+      set.map((c, i) => {
+        const lv = cardLvA2(id, i), st = STAT_A2[c[2]], maxed = lv >= MAX_CARD_LV_A2, cost = cardCostA2(lv);
+        const unitName = cardRoleA2(c[1]);
+        return '<div class="csRow" data-card="' + i + '"><div class="grow"><b>' + esc(c[0]) + '</b> <span class="muted">\u00b7 ' + esc(unitName) + '</span>' +
+          '<div class="csLv">' + (lv === 1 ? 'Lv 1 (base)' : 'Lv ' + lv + (maxed ? ' \u00b7 MAX' : '') + ' \u00b7 +' + (st[1] * (lv - 1)) + '% ' + st[0]) + (maxed ? '' : ' <span class="csNext">\u2192 next +' + (st[1] * lv) + '% ' + st[0] + '</span>') + '</div></div>' +
+          (maxed ? '<button disabled>Max</button>' : '<button class="' + (un && P.heroShardsA2 >= cost ? 'pri' : '') + '" data-cardup-hero="' + id + '" data-cardup="' + i + '"' + (un ? '' : ' disabled') + '>Upgrade<br><small>\u{1F48E} ' + cost + '</small></button>') +
+          '</div>';
+      }).join('') + (un ? '' : '<div class="muted" style="font-size:12px">Unlock this character to level its cards.</div>') + '</div>';
+  }
+  function unlockBlockA2(id) {
+    if (charUnlockedA2(id)) return '';
+    const ready = unlockReadyA2(id);
+    return '<div class="lockNoteA2">\u{1F512} ' + esc(unlockTextA2(id)) + '</div>' + (ready ? '<div class="btns"><button class="pri" data-unlock-a2="' + id + '">Unlock Now</button></div>' : '');
+  }
+
+  const _detailA2 = showHeroDetail;
+  showHeroDetail = function (id) {
+    ensureCharStateA2();
+    _detailA2(id);
+    const h = HERO_BY_ID[id]; if (!h || modalEl.hidden) return;
+    const un = charUnlockedA2(id);
+    const btns = modalCard.querySelector('.btns');
+    const story = modalCard.querySelector('[data-v="story"]');
+    if (story && !un) { story.disabled = true; story.classList.remove('pri'); story.textContent = '\u{1F512} Story level locked'; }
+    const pick = modalCard.querySelector('[data-v="pick"]');
+    if (pick && !un) pick.remove();
+    const wrap = document.createElement('div');
+    wrap.innerHTML = unlockBlockA2(id) + cardSetHtmlA2(id);
+    if (btns) btns.before(...wrap.childNodes); else modalCard.appendChild(wrap);
+    modalCard.dataset.detailA2 = id;
+  };
+  document.addEventListener('click', (ev) => {
+    const up = ev.target.closest('[data-cardup]');
+    if (up) {
+      ev.preventDefault(); ev.stopPropagation();
+      const hid = up.dataset.cardupHero, i = +up.dataset.cardup;
+      ensureCharStateA2();
+      if (!charUnlockedA2(hid)) return;
+      const lv = cardLvA2(hid, i); if (lv >= MAX_CARD_LV_A2) return;
+      const cost = cardCostA2(lv);
+      if (P.heroShardsA2 < cost) { rewardPop('Need ' + cost + ' shards'); return; }
+      P.heroShardsA2 -= cost;
+      P.charCardsA2[hid] = P.charCardsA2[hid] || {};
+      P.charCardsA2[hid][i] = lv + 1;
+      saveNow();
+      showHeroDetail(hid);
+      rewardPop(CARDSETS_A2[hid][i][0] + ' \u2192 Lv ' + (lv + 1));
+      return;
+    }
+    const ub = ev.target.closest('[data-unlock-a2]');
+    if (ub) {
+      ev.preventDefault(); ev.stopPropagation();
+      const id = ub.dataset.unlockA2;
+      if (unlockReadyA2(id)) { P.charUnlocksA2[id] = true; if (!P.cards[id]) P.cards[id] = { lvl: 1, dup: 0, fresh: false }; saveNow(); showHeroDetail(id); rewardPop(HERO_BY_ID[id].name + ' unlocked!'); decorateBinderA2(); }
+    }
+  }, true);
+
+  // Locked heroes selected? keep selection on unlocked ones
+  Object.assign(window.__TD, {
+    charState: () => { ensureCharStateA2(); return { unlocks: Object.assign({}, P.charUnlocksA2), cards: JSON.parse(JSON.stringify(P.charCardsA2)), shards: P.heroShardsA2 }; },
+    setShards: (n) => { ensureCharStateA2(); P.heroShardsA2 = n; saveNow(); },
+    heroBonus: (hid, stat) => heroBonusA2(hid, stat),
+    unlockAllA2: () => { ensureCharStateA2(); for (const id in HERO_BY_ID) { P.charUnlocksA2[id] = true; if (!P.cards[id]) P.cards[id] = { lvl: 1, dup: 0, fresh: false }; } saveNow(); },
+    pendingStory: () => pendingStoryA2, studyBreak: () => doStudyBreak(),
+    dmgMulNow: () => dmgMul(),
+  });
+
+// ============================================================ pre-push refinement: PvZ Heroes comic visual pass + UX fixes
+(function refineC() {
+  const INK = '#090E1A';
+  const isAtkSide = () => !!(G && G.atk);
+  // C1: faction board palettes
+  const _palC = levelPalette500;
+  levelPalette500 = function () {
+    const p = _palC();
+    if (isAtkSide()) return Object.assign({}, p, { floor: '#081812', floor2: '#06120D', tileA: '#102B20', tileB: '#0D251B', blocked: '#0A1E16' });
+    return Object.assign({}, p, { floor: '#0A1328', floor2: '#081024', tileA: '#112142', tileB: '#0F1D3B', blocked: '#0B1730' });
+  };
+  const _bakeC = bakeBg;
+  bakeBg = function () {
+    _bakeC();
+    if (!G || !G.path) return;
+    const b = bgCv.getContext('2d'); b.setTransform(DPR, 0, 0, DPR, 0, 0);
+    const T = tile, atk = isAtkSide();
+    // faint 2-tone diagonal halftone dots (10-12% opacity)
+    b.save();
+    const step = Math.max(7, T * 0.28);
+    for (let y = step / 2, row = 0; y < boardH; y += step, row++) {
+      for (let x = step / 2 + (row % 2 ? step / 2 : 0); x < boardW; x += step) {
+        b.fillStyle = ((row + Math.round(x / step)) % 2) ? (atk ? 'rgba(163,230,53,0.11)' : 'rgba(56,189,248,0.11)') : (atk ? 'rgba(244,114,182,0.10)' : 'rgba(250,204,21,0.10)');
+        b.beginPath(); b.arc(x, y, Math.max(1.2, T * 0.045), 0, Math.PI * 2); b.fill();
+      }
+    }
+    b.restore();
+    // faction crest watermark in a dead-zone corner tile
+    const corners = [[0, 0], [COLS - 1, 0], [0, ROWS - 1], [COLS - 1, ROWS - 1], [COLS - 2, 0], [1, ROWS - 1]];
+    let spot = null;
+    for (const [c, r] of corners) { const k = tileKind(c, r); if ((k === 'blocked' || k === 'open') && !G.occ.has(c + ',' + r)) { spot = [c, r]; break; } }
+    if (spot) {
+      const cx = (spot[0] + 0.5) * T, cy = (spot[1] + 0.5) * T;
+      b.save(); b.translate(cx, cy); b.rotate(-0.18); b.globalAlpha = 0.55;
+      b.font = '900 ' + Math.round(T * 0.5) + 'px system-ui, sans-serif'; b.textAlign = 'center'; b.textBaseline = 'middle';
+      b.lineWidth = 2.5; b.strokeStyle = INK;
+      const txt = atk ? '#!' : '</>';
+      b.strokeText(txt, 0, 0);
+      b.fillStyle = atk ? '#A3E635' : '#38BDF8'; b.fillText(txt, 0, 0);
+      b.restore();
+    }
+  };
+
+  // ink ring + offset shadow behind towers/enemies (drawn under sprites)
+  function inkUnder(cx, cy, rad) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(9,14,26,0.85)';
+    ctx.beginPath(); ctx.ellipse(cx + 2, cy + 3, rad, rad * 0.92, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = INK; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(cx, cy, rad * 0.98, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+  // starburst SFX
+  let burstC = null;
+  function heroSfx() { const h = heroOf(); return (h && h.story && h.story.sfx) || (isAtkSide() ? '*BREACH!*' : '*ZAP!*'); }
+  function showBurst(text) {
+    if (!G) return;
+    burstC = { text, t: 0.8 };
+  }
+  function drawBurst() {
+    if (!burstC || !G) return;
+    const k = Math.max(0, burstC.t / 0.8);
+    const cx = boardW * 0.5, cy = boardH * 0.38, R = Math.min(boardW, boardH) * 0.24;
+    ctx.save(); ctx.globalAlpha = Math.min(1, k * 2.5);
+    ctx.translate(cx, cy); ctx.rotate(-6 * Math.PI / 180);
+    const pop = 1 + (1 - k) * 0.08;
+    ctx.scale(pop, pop);
+    ctx.beginPath();
+    for (let i = 0; i < 20; i++) { const a = (i / 20) * Math.PI * 2 - Math.PI / 2; const rr2 = i % 2 ? R * 0.72 : R; const x = Math.cos(a) * rr2 * 1.25, y = Math.sin(a) * rr2 * 0.8; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(9,14,26,0.9)'; ctx.save(); ctx.translate(2, 3); ctx.fill(); ctx.restore();
+    ctx.fillStyle = isAtkSide() ? '#F472B6' : '#FACC15'; ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = INK; ctx.stroke();
+    ctx.fillStyle = INK; ctx.font = 'italic 900 ' + Math.round(R * 0.42) + 'px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(burstC.text, 0, 0);
+    ctx.restore();
+  }
+  const _odC = triggerOD;
+  triggerOD = function (m) { const r = _odC(m); if (G && G.od > 0) showBurst(heroSfx()); return r; };
+  const _ultC = fireUlt;
+  fireUlt = function () { const before = G && G.ultUsed; const r = _ultC(); if (G && G.ultUsed && !before) showBurst(heroSfx()); return r; };
+  const _atkC = fireAtkSuper;
+  fireAtkSuper = function () { const before = G && G.atkSuperUsed; const r = _atkC(); if (G && G.atkSuperUsed && !before) showBurst(heroSfx()); return r; };
+
+  const _renderC = render;
+  render = function () {
+    _renderC();
+    if (!G) return;
+    drawBurst();
+  };
+  const _updateC = update;
+  update = function (dt) { const r = _updateC(dt); if (burstC) { burstC.t -= dt; if (burstC.t <= 0) burstC = null; } return r; };
+
+  // ---------- A1: hide reward popup while a mission is live ----------
+  const _rewardC = rewardPop;
+  rewardPop = function (text) {
+    if (G && screenEl.hidden) { pendingMenuPopC = text; return; }
+    return _rewardC(text);
+  };
+  let pendingMenuPopC = null;
+  const _quitC = quitToMenu;
+  quitToMenu = function () { const r = _quitC(); if (pendingMenuPopC && curScreen === 'home') { const t = pendingMenuPopC; pendingMenuPopC = null; setTimeout(() => _rewardC(t), 300); } return r; };
+
+  const _startC = startMission;
+  startMission = function () { const r = _startC.apply(this, arguments); document.querySelectorAll('.rpop').forEach((e) => { pendingMenuPopC = pendingMenuPopC || e.textContent; e.remove(); }); return r; };
+  // ---------- A4/C2/C3: character sheet close button, monikers, comic styling ----------
+  const _detailC = showHeroDetail;
+  showHeroDetail = function (id) {
+    _detailC(id);
+    if (modalEl.hidden) return;
+    const h = HERO_BY_ID[id]; if (!h) return;
+    if (!modalCard.querySelector('.sheetCloseC')) {
+      const x = document.createElement('button'); x.className = 'sheetCloseC'; x.setAttribute('aria-label', 'Close'); x.dataset.sheetClose = '1'; x.textContent = '\u2715';
+      modalCard.insertBefore(x, modalCard.firstChild);
+    }
+    modalCard.classList.add('comicSheetC');
+    modalCard.dataset.side = h.side;
+    if (h.story && h.story.moniker && !modalCard.querySelector('.monikerC')) {
+      const m = document.createElement('div'); m.className = 'monikerC ' + (h.side === 'atk' ? 'hack' : 'prog'); m.textContent = h.story.moniker;
+      const h3 = modalCard.querySelector('h3'); if (h3) h3.after(m);
+    }
+    const panels = modalCard.querySelectorAll('.comicPanel');
+    panels.forEach((pn, i) => {
+      pn.classList.add('comicInkC');
+      const txt = pn.querySelector('.cTxt');
+      if (txt && !txt.classList.contains('bubbleC')) txt.classList.add('bubbleC');
+      if (i === 0 && h.story && h.story.sfx && !pn.classList.contains('cLock') && !pn.querySelector('.sfxPillC')) {
+        const s = document.createElement('span'); s.className = 'sfxPillC'; s.textContent = h.story.sfx; pn.appendChild(s);
+      }
+    });
+    const intro = modalCard.querySelector('#storyIntroCard');
+    void intro;
+  };
+  document.addEventListener('click', (ev) => {
+    const x = ev.target.closest('[data-sheet-close]');
+    if (!x) return;
+    ev.preventDefault(); ev.stopPropagation();
+    closeModal();
+  }, true);
+  // intro card SFX pill
+  const _introC = showStoryIntro500;
+  showStoryIntro500 = function (h, previewOnly) {
+    _introC(h, previewOnly);
+    const card = document.getElementById('storyIntroCard');
+    if (card && h && h.story && h.story.sfx && !card.querySelector('.sfxPillC')) { const s = document.createElement('span'); s.className = 'sfxPillC'; s.textContent = h.story.sfx; card.appendChild(s); }
+    if (card && h && h.story && h.story.moniker && !card.querySelector('.monikerC')) { const m = document.createElement('div'); m.className = 'monikerC ' + (h.side === 'atk' ? 'hack' : 'prog'); m.textContent = h.story.moniker; const nm = card.children[3]; if (nm) nm.after(m); }
+  };
+
+  // binder faction headers + trading card monikers
+  const _showC = showScreen;
+  showScreen = function (s) {
+    _showC(s);
+    if (curScreen !== 'binder') return;
+    screenEl.querySelectorAll('h2').forEach((h2) => {
+      if (h2.querySelector('.facBadgeC')) return;
+      const t = h2.textContent;
+      if (/Defenders/.test(t)) h2.innerHTML = '<span class="facBadgeC prog">PROGRAMMERS <b>&lt;/&gt;</b></span> <span class="muted">' + esc(t.split('·').pop().trim()) + '</span>';
+      else if (/Intruders|Attackers/.test(t)) h2.innerHTML = '<span class="facBadgeC hack">HACKERS <b>#!</b></span> <span class="muted">' + esc(t.split('·').pop().trim()) + '</span>';
+    });
+    screenEl.querySelectorAll('.bcard[data-id]').forEach((btn) => {
+      const h = HERO_BY_ID[btn.dataset.id]; if (!h) return;
+      btn.classList.add('tcardC', h.side === 'atk' ? 'hack' : 'prog');
+      if (h.story && h.story.moniker && !btn.querySelector('.monikerC')) { const m = document.createElement('div'); m.className = 'monikerC ' + (h.side === 'atk' ? 'hack' : 'prog'); m.textContent = h.story.moniker; btn.appendChild(m); }
+    });
+    screenEl.querySelectorAll('.storyCard[data-id]').forEach((btn) => btn.classList.add('tcardC'));
+  };
+  // story cards on home
+  const _showHomeC = showScreen;
+  showScreen = function (s) {
+    _showHomeC(s);
+    screenEl.querySelectorAll('.storyCard[data-id]').forEach((btn) => {
+      const h = HERO_BY_ID[btn.dataset.id]; if (!h || !h.story) return;
+      btn.classList.add(h.side === 'atk' ? 'hack' : 'prog', 'tcardC');
+      const sl = btn.querySelector('.sl'); if (sl && h.signatureLevel) sl.textContent = h.signatureLevel.name;
+    });
+  };
+})();
+
+})();
 
 })();

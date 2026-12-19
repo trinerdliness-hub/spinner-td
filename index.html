@@ -350,6 +350,94 @@ details.setcat500 details.advset{margin-top:8px}
 .aslArrow path{fill:none;stroke:#1f6bff;stroke-width:9;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
 .aslArrow path.hd{stroke-width:9}
 .aslMotionNote{text-align:center;font-size:12px;color:#9fb3ff;margin-bottom:6px}
+
+/* v5.0.0-alpha.2: Study Focus exam accordions */
+.focusAccs{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.facc{border:1px solid var(--line,#3a4660);border-radius:12px;background:var(--panel,#1b2233);overflow:hidden}
+.facc.off{opacity:.62}
+.faccHead{display:flex;align-items:center;gap:10px;min-height:52px;padding:4px 12px 4px 6px;cursor:pointer;user-select:none}
+.faccChk{flex:0 0 auto;min-width:44px;min-height:44px;padding:0;font-size:22px;background:transparent;border:0;box-shadow:none;color:var(--good)}
+.facc.off .faccChk{color:var(--dim)}
+.faccName{flex:1 1 auto;font-weight:800;font-size:15px}
+.faccBadge{flex:0 0 auto;font-size:12px;font-weight:800;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.08);white-space:nowrap}
+.faccCaret{flex:0 0 auto;width:18px;text-align:center;color:var(--dim);font-size:16px}
+.faccBody{padding:6px 10px 10px;border-top:1px solid var(--line,#3a4660)}
+.faccQuick{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.faccQuick button{min-height:34px;padding:0 14px;font-size:12px;font-weight:800;border-radius:8px}
+.faccQuick .muted{font-size:12px;margin-left:auto}
+.faccBody .chip{min-height:36px}
+.faccBody .chip.act:not(.on){border-color:var(--acc)}
+/* v5.0.0-alpha.2: menu popups sit at the top so they never cover topic chips or settings rows */
+body:has(#screen:not([hidden])) .rpop{top:calc(6px + env(safe-area-inset-top));bottom:auto}
+
+/* v5.0.0-alpha.2 bundle: Exit button, unlocks, card sets */
+#bPause.exitBtnA2{display:flex;align-items:center;gap:4px;padding:0 10px;border-color:#ff9f43;color:#ffd9b0;font-weight:900}
+#bPause .exitLblA2{font-size:13px;letter-spacing:.3px}
+.exitMenuA2{border-color:#ff5d7a;color:#ffb3c1;font-weight:800}
+.pausemoreA2{margin-top:10px}
+.pausemoreA2 summary{cursor:pointer;color:var(--dim);font-size:13px;padding:4px 0}
+.shardBarA2{margin:6px 0 4px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:13px}
+.bcard .unlockA2{font-size:11px;margin-top:4px;color:var(--dim);line-height:1.25}
+.bcard .unlockA2 .dupbar{margin-top:3px}
+.bcard.locked .bn{color:var(--txt)}
+.storyCard{position:relative}
+.storyCard .lockBadgeA2{position:absolute;top:4px;right:6px;font-size:13px}
+.storyCard.storyLockedA2{opacity:.8}
+.lockNoteA2{margin:8px 0 4px;padding:6px 10px;border-radius:8px;background:rgba(255,159,67,.12);border:1px solid rgba(255,159,67,.45);font-size:12.5px;text-align:center}
+.introBackA2{min-height:36px}
+.cardSetA2{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.csHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.csRow{display:flex;align-items:center;gap:8px;padding:6px 8px;margin-bottom:6px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);text-align:left}
+.csRow button{min-height:42px;padding:2px 10px;font-size:12px;font-weight:800;line-height:1.15;flex:0 0 auto}
+.csLv{font-size:12px;margin-top:2px}
+.csNext{color:var(--good)}
+body:has(#modal:not([hidden])) .rpop{display:none}
+/* playthrough review: menu reward popup sits below the Back row and never drifts above the viewport */
+body:has(#screen:not([hidden])) .rpop{top:calc(64px + env(safe-area-inset-top));bottom:auto;animation-name:rpopMenu}
+@keyframes rpopMenu{0%{opacity:0;transform:translate(-50%,-8px) scale(.85)}20%{opacity:1;transform:translate(-50%,0) scale(1.04)}80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,0)}}
+.weakStatusA2{margin-top:8px;padding:8px 10px;border:1px solid rgba(255,210,74,.45);border-radius:10px;background:rgba(255,210,74,.07);font-size:13px}
+.weakPillsA2{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.weakPillA2{font-size:12px;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.07);color:var(--dim)}
+.weakPillA2.has{color:#ffd24a;background:rgba(255,210,74,.14)}
+.weakCoachA2{margin-top:4px;min-height:36px;padding:0 4px;font-size:12.5px}
+/* playthrough review: menu reward popup sits in the top-right beside the Back button, clear of the screen title */
+body:has(#screen:not([hidden])) .rpop{top:calc(8px + env(safe-area-inset-top));left:auto;right:10px;transform:none;max-width:62%;animation-name:rpopMenuR}
+@keyframes rpopMenuR{0%{opacity:0;transform:translateY(-6px) scale(.9)}20%{opacity:1;transform:none scale(1.03)}80%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+
+/* pre-push refinement: comic visual pass */
+.pmCaretA2::before { content: '\25B8  '; }
+.pausemoreA2[open] .pmCaretA2::before { content: '\25BE  '; }
+.pausemoreA2 summary { cursor: pointer; }
+.sheetCloseC { position: sticky; top: 0; float: right; z-index: 5; width: 40px; height: 40px; min-width: 40px; border-radius: 50%; border: 2.5px solid #090E1A; background: #FACC15; color: #090E1A; font-size: 20px; font-weight: 900; line-height: 1; box-shadow: 2px 3px 0 #090E1A; margin: 0 0 4px 8px; }
+.monikerC { font-style: italic; font-weight: 800; font-size: 11.5px; margin: 2px 0; }
+.monikerC.prog { color: #7dd3fc; }
+.monikerC.hack { color: #bef264; }
+.facBadgeC { display: inline-block; padding: 3px 10px; border-radius: 999px; border: 2px solid #090E1A; font-weight: 900; letter-spacing: .6px; box-shadow: 2px 2px 0 #090E1A; }
+.facBadgeC.prog { background: linear-gradient(90deg, #0e7490, #155e75); color: #FACC15; }
+.facBadgeC.hack { background: linear-gradient(90deg, #3f6212, #701a75); color: #d9f99d; }
+.bcard.tcardC { border: 2.5px solid #090E1A !important; box-shadow: 0 4px 0 #090E1A !important; border-radius: 8px; overflow: hidden;
+  background-image: radial-gradient(rgba(255,255,255,0.08) 1.5px, transparent 1.5px), linear-gradient(180deg, #112142, #0A1328); background-size: 8px 8px, auto; }
+.bcard.tcardC.hack { background-image: radial-gradient(rgba(255,255,255,0.08) 1.5px, transparent 1.5px), linear-gradient(180deg, #102B20, #081812); }
+.bcard.tcardC::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 5px; background: var(--rc, #8f9dca); border-bottom: 1.5px solid #090E1A; }
+.bcard.tcardC.fresh::after { top: 9px; }
+canvas[data-hero] { border-radius: 8px; border: 2.5px solid #090E1A; box-sizing: border-box;
+  background: radial-gradient(circle at 50% 45%, rgba(250,204,21,.35) 0 6%, transparent 7%), repeating-conic-gradient(from 0deg at 50% 45%, rgba(56,189,248,.28) 0deg 9deg, rgba(17,33,66,.9) 9deg 18deg), #0A1328;
+  filter: drop-shadow(-1.5px -1.5px 0 rgba(255,255,255,.9)); }
+.storyCard.hack canvas[data-hero], .bcard.hack canvas[data-hero], .comicSheetC[data-side="atk"] canvas[data-hero], #storyIntroCard.hack canvas { background: radial-gradient(circle at 50% 45%, rgba(244,114,182,.35) 0 6%, transparent 7%), repeating-conic-gradient(from 0deg at 50% 45%, rgba(163,230,53,.28) 0deg 9deg, rgba(16,43,32,.9) 9deg 18deg), #081812; }
+.comicSheetC { position: relative; }
+.comicStrip .comicPanel { position: relative; border-radius: 6px !important; border: 2.5px solid #090E1A !important; box-shadow: 3px 4px 0 #090E1A; margin: 6px 4px; }
+.comicStrip .cP1 { transform: rotate(-0.7deg); }
+.comicStrip .cP2 { transform: rotate(1deg); }
+.comicStrip .cP3 { transform: rotate(-0.9deg); }
+.comicPanel .cTag { display: inline-block; background: #FACC15; color: #090E1A !important; transform: skewX(-8deg); border: 1.5px solid #090E1A; padding: 1px 7px; font-weight: 900; text-transform: uppercase; }
+.comicSheetC[data-side="atk"] .comicPanel .cTag { background: #A3E635; }
+.bubbleC { position: relative; background: #fff; color: #090E1A !important; border: 2px solid #090E1A; border-radius: 10px; padding: 4px 8px; margin-top: 4px; font-weight: 700; }
+.bubbleC::before { content: ''; position: absolute; left: -9px; top: 8px; border: 5px solid transparent; border-right-color: #090E1A; }
+.cP2 .bubbleC::before, .cP3 .bubbleC::before { left: auto; right: -9px; border-right-color: transparent; border-left-color: #090E1A; }
+.sfxPillC { position: absolute; top: 2px; right: 4px; background: #F472B6; color: #090E1A; font: italic 900 12px system-ui, sans-serif; padding: 5px 9px; transform: rotate(-6deg);
+  clip-path: polygon(50% 0%, 61% 18%, 80% 8%, 78% 28%, 100% 30%, 84% 46%, 98% 64%, 78% 66%, 80% 90%, 61% 78%, 50% 100%, 39% 78%, 20% 90%, 22% 66%, 2% 64%, 16% 46%, 0% 30%, 22% 28%, 20% 8%, 39% 18%); }
+#storyIntroCard { position: relative; border: 2.5px solid #090E1A !important; border-radius: 6px; box-shadow: 3px 4px 0 #090E1A; }
+#storyIntroCard .comicBubble { background: #fff; color: #090E1A; border: 2px solid #090E1A; border-radius: 10px; }
 </style>
 </head>
 <body>
