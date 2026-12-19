@@ -5,7 +5,7 @@
 (function () {
 // ============================================================ constants & data
 const SAVE_VER = 4, COLS = 9, ROWS = 12, STEP = 1 / 60, DAY_MS = 86400000;
-const APP_VERSION = '5.0.0-alpha.2', BACKUP_SLOTS = 5, BACKUP_MIN_GAP = 10 * 60000;
+const APP_VERSION = '5.0.0-alpha.3', BACKUP_SLOTS = 5, BACKUP_MIN_GAP = 10 * 60000;
 const SRS_DAYS = [1, 3, 7, 14], MASTER_DAYS = 30;
 const DPR = Math.min(2, window.devicePixelRatio || 1);
 const CHARGE_CAP = 20, CHARGE_MAX_T = 5, OD_BASE = 5;
@@ -228,6 +228,8 @@ function migrateProfile(o) {
   if (p.settings.showStats === undefined) p.settings.showStats = true;
   if (p.settings.testMode === undefined) p.settings.testMode = false;
   p.storyCleared = Object.assign({}, (o && o.storyCleared) || {});
+  p.storyArcs = JSON.parse(JSON.stringify((o && o.storyArcs) || {}));
+  for (const k in p.storyCleared) { if (p.storyCleared[k] && (!p.storyArcs[k] || !p.storyArcs[k][1])) { p.storyArcs[k] = p.storyArcs[k] || {}; p.storyArcs[k][1] = { clears: 1, stars: 1 }; } }
   if (o && o.selectedTheme && !THEME_BY_ID[o.selectedTheme]) p.selectedTheme = THEMES[0].id;
   if (p.settings && p.settings.theme && p.settings.theme !== 'auto' && !THEME_BY_ID[p.settings.theme]) p.settings.theme = 'auto';
   for (const side of ['def', 'atk']) {
@@ -246,6 +248,7 @@ function migrateProfile(o) {
     Object.assign(p, fresh);
     p.settings = keepSettings; p.srs = keepSrs || {}; p.stats = keepStats || fresh.stats; p.created = keepCreated || fresh.created;
     p.storyCleared = {};
+    p.storyArcs = {};
     p.alphaResetVersion = ALPHA_RESET_VERSION;
     p.flags.alphaResetAt = Date.now();
   }
@@ -379,7 +382,7 @@ const setXpBonus = () => { let b = 0; for (const t of THEMES) for (const side of
 const selectedHero = (th, side) => { if (G && G.storyHero && G.storyHero.side === side && G.storyHero.theme === th.id) return G.storyHero; const id = P.heroes[side] && P.heroes[side][th.id]; return id && P.cards[id] ? HERO_BY_ID[id] : null; };
 
 // ---------- goals ----------
-function starsTotal(side) { let n = 0; const rec = side === 'atk' ? P.atkMissions : P.missions; for (const k in rec) n += rec[k].stars || 0; return n; }
+function starsTotal(side) { let n = 0; const rec = side === 'atk' ? P.atkMissions : P.missions; for (const k in rec) n += rec[k].stars || 0; if (P.storyArcs) { for (const hid in P.storyArcs) { const h = HERO_BY_ID[hid]; if (!h || h.side !== side) continue; const arc = P.storyArcs[hid]; for (const st in arc) n += (arc[st] && arc[st].stars) || 0; } } return n; }
 function clearsTotal(side) { let n = 0; const rec = side === 'atk' ? P.atkMissions : P.missions; for (const k in rec) if (rec[k].clears) n++; return n; }
 function themeCleared(t, side) { const rec = side === 'atk' ? P.atkMissions : P.missions; return t.missions.every((m) => rec[m.id] && rec[m.id].clears); }
 function maxHeroLvl() { let m = 0; for (const k in P.cards) m = Math.max(m, P.cards[k].lvl); return m; }
@@ -669,7 +672,7 @@ function startMission(m, snap, side) {
   screenEl.hidden = true; closeModal();
   layout(); bakeBg(); takeSnapshot(); saveNow();
   updateBanner(); rebuildActions(); updateHud(true); refreshAutoOdBtn();
-  toast(m.name + (atk ? ' · Attack' : ''), '#9fe6ff');
+  toast(String(m.id).startsWith('sig_') ? m.name.split(':')[0] + (m.storyStageA3 ? ' · Stage ' + m.storyStageA3 : '') + (atk ? ' · Attack' : ' · Defend') : m.name + (atk ? ' · Attack' : ''), '#9fe6ff');
   startLoop();
 }
 function applyThemeChrome() {
@@ -813,17 +816,36 @@ function burst(x, y, color, n, spd) {
 function ring(x, y, r, color) { const p = alloc(parts); if (!p) return; p.active = true; p.k = 1; p.x = x; p.y = y; p.size = r; p.life = p.max = 0.4; p.color = color; }
 function floatText(x, y, s, color) {
   const t = alloc(texts); if (!t) return;
-  let fy = y;
-  for (let step = 0; step < 4; step++) {
-    let hit = false;
+  const T = tile || 40;
+  // v5.0.0-alpha.3 polish: stagger simultaneous popups so they stack cleanly and stay inside the board
+  ctx.save(); ctx.font = 'bold ' + Math.round(T * 0.32) + 'px system-ui';
+  const widthOf = (str) => Math.min(ctx.measureText(str).width, boardW - 16);
+  const w = widthOf(s), h = Math.round(T * 0.32) + 4, stepPx = 18;
+  let px = Math.max(w / 2 + 8, Math.min(boardW - w / 2 - 8, x * T));
+  let py = Math.max(h / 2 + 4, Math.min(boardH - h / 2 - 4, y * T));
+  const y0 = py;
+  const overlaps = (cx, cy) => {
     for (let i = 0; i < texts.length; i++) {
-      const o = texts[i];
-      if (o.active && Math.abs(o.x - x) < 1.25 && Math.abs(o.y - fy) < 0.48) { hit = true; break; }
+      const o = texts[i]; if (!o.active) continue;
+      const ow = widthOf(o.s);
+      const ox = Math.max(ow / 2 + 8, Math.min(boardW - ow / 2 - 8, o.x * T));
+      const oy = o.y * T;
+      const boxHit = Math.abs(ox - cx) < (ow + w) / 2 + 2 && Math.abs(oy - cy) < h;
+      const nearHit = Math.abs(ox - cx) < 70 && Math.abs(oy - cy) < stepPx;
+      if (boxHit || nearHit) return true;
     }
-    if (!hit) break;
-    fy -= 0.5;
+    return false;
+  };
+  const down = y0 < boardH * 0.25;
+  for (let step = 0; step < 10 && overlaps(px, py); step++) {
+    const k = Math.floor(step / 2) + 1, dir = (step % 2 === 0) === down ? 1 : -1;
+    const cand = y0 + dir * k * stepPx;
+    if (cand < h / 2 + 4 || cand > boardH - h / 2 - 4) continue;
+    py = cand;
+    if (!overlaps(px, py)) break;
   }
-  t.active = true; t.x = x; t.y = Math.max(0.7, fy); t.s = s; t.color = color; t.life = t.max = 0.9;
+  ctx.restore();
+  t.active = true; t.x = px / T; t.y = py / T; t.s = s; t.color = color; t.life = t.max = 0.9;
 }
 
 // ---------- combat
@@ -892,7 +914,8 @@ function toggleAutoOD() {
 function refreshAutoOdBtn() {
   const b = document.getElementById('autoOdBtn'); if (!b) return;
   const on = P.settings.autoOverdrive !== false, charge = P.settings.spin === 'charge';
-  b.textContent = charge ? 'Auto OD: n/a (Charge)' : 'Auto OD: ' + (on ? 'ON' : 'OFF');
+  b.textContent = charge ? 'Charge' : 'Auto OD: ' + (on ? 'ON' : 'OFF');
+  b.setAttribute('aria-label', charge ? 'Spin mode is Charge; auto overdrive not applicable' : 'Auto overdrive toggle');
   b.classList.toggle('on', on && !charge); b.classList.toggle('off', !on || charge);
   b.setAttribute('aria-pressed', String(on));
 }
@@ -1552,7 +1575,7 @@ function rebuildAtkActions() {
   lastCoinsUi = -1; refreshActionStates();
 }
 function atkInfo() {
-  return ['basic', 'fast', 'heavy'].map((k) => eName(k) + ' T' + (G.tier[k] + 1)).join(' \u00b7 ') + '<br><span class="muted">Tap a unit to deploy. Tap the same unit again to select it for upgrade.</span>';
+  return ['basic', 'fast', 'heavy'].map((k) => eName(k) + ' T' + (G.tier[k] + 1)).join(' \u00b7 ');
 }
 function refreshActionStates() {
   if (!G) return;
@@ -5472,6 +5495,10 @@ window.addEventListener('popstate', () => {
     try { history.pushState({ tdNav454: 1 }, ''); navGuard454 = true; } catch (e) { /* ignore */ }
     return;
   }
+  if (G && G.rivalInterruptA3 && !modalEl.hidden) {
+    try { history.pushState({ tdNav454: 1 }, ''); navGuard454 = true; } catch (e) { /* ignore */ }
+    return;
+  }
   qGuard452 = false;
   navGuard454 = false;
   // 2. Unwind topmost layer: (a) open modal, (b) selected tower panel, (c) pause active mission, (d) sub-screen -> Home
@@ -6443,7 +6470,7 @@ document.addEventListener('click', (ev) => {
 
 Object.assign(window.__TD, {
   themes: () => THEMES.map((t) => ({ id: t.id, name: t.name, heroes: t.heroes.length, missions: t.missions.length })),
-  startSignature: (id) => startSignatureLevel500(id),
+  startSignature: (id, st) => startSignatureLevel500(id, st),
   storyCleared: () => Object.assign({}, P.storyCleared || {}),
   showHeroDetail: (id) => showHeroDetail(id),
   triggerTwist: () => { if (G && G.storyHero) showStoryTwist500(G.storyHero); },
@@ -6995,6 +7022,846 @@ function cardBonusMulA2(stat) { try { return G && !G.atk && typeof window.__hero
   };
 })();
 
+})();
+
+
+
+// ============================================================ v5.0.0-alpha.3: Full Rivalry Story Arcs (3-Stage Mini-Arcs, 3-Panel Canvas 2D Storyboards, Live Rival Interrupts, Rival Boss, Victory Finale)
+(function alpha3StoryArcs() {
+  const INK = '#090E1A';
+  const STAGE_DEFS = [
+    { idx: 1, tag: 'Stage 1', name: 'Opening Skirmish', blurb: 'Hold the line on the signature map and establish your counter-strategy.', twistHint: 'Mid-wave Rival Interrupt with emergency counter-supply.' },
+    { idx: 2, tag: 'Stage 2', name: 'Rival Escalation', blurb: 'Faster waves, armored elites, and tighter margins as the feud heats up.', twistHint: 'Escalated wave speed + reinforced Rival Interrupt squad.' },
+    { idx: 3, tag: 'Stage 3', name: 'Rival Showdown (Boss)', blurb: 'Final clash against your arch-nemesis as a Named Rival Boss! (+2 bonus shards)', twistHint: 'Named Rival Boss wave with signature boss ability & HP bar!' },
+  ];
+
+  const RIVAL_TAUNTS = {
+    nd_d_intern: {
+      1: "Hope you like 999 unread tickets, rookie—my copy-paste flood is live!",
+      2: "Still awake? I just pasted a turbo script from page two of the forum!",
+      3: "Enough warmups! I'm crashing your lobby router myself—*CTRL+V!*"
+    },
+    nd_d_sysadmin: {
+      1: "Free pizza in the breakroom, Sam! Just click this totally normal link!",
+      2: "Nice duct tape—too bad my VIP admin badge just walked past your racks!",
+      3: "Step aside, wrench-boy! I'm taking the whole datacenter on the company dime!"
+    },
+    nd_d_soc: {
+      1: "Cute little monitors, darling—wait till my royal encryption dims every screen!",
+      2: "Your radar is blinking red? That's just my glitter-trail rolling in!",
+      3: "Bow to Her Royal Lockdown! Your SOC is about to become my velvet vault!"
+    },
+    nd_d_zerotrust: {
+      1: "Three badges and a velvet rope? Good thing ghosts don't use the front door.",
+      2: "Seal the lobby all you want—I'm already drifting through your side vents.",
+      3: "Let's test that shiny shield against a real zero-day phantom!"
+    },
+    nd_a_kiddie: {
+      1: "Hey! Stop spamming my help desk with forum scripts—I just poured this coffee!",
+      2: "Forty red alerts?! Jokes on you, I'm mashing every patch button at once!",
+      3: "Ticket closed, script blocked—I'm locking down your bedroom Wi-Fi myself!"
+    },
+    nd_a_phish: {
+      1: "I spotted your fake pizza email a mile away, Phil—enjoy my decoy rack!",
+      2: "Keep reeling, con-man! Every server you grabbed is bolted-down honeypot!",
+      3: "Time to meet the Iron Wrench face-to-face—no refunds on this firewall!"
+    },
+    nd_a_ransom: {
+      1: "Nice tiara, Queen—shame your malware lights up my neon radar like a flare!",
+      2: "Spotlight's on you! Cranking Overdrive before you can encrypt a single byte!",
+      3: "Target locked! Your royal lockdown ends right here on my console!"
+    },
+    nd_a_apt: {
+      1: "No badge, no entry—and stealth mode doesn't count as a VIP pass!",
+      2: "Heard you in the side vent! Sealing every bulkhead on this grid!",
+      3: "End of the line, Phantom! Nothing slips past the Unbreakable Bouncer!"
+    },
+  };
+
+  const BOSS_ABILS = {
+    nd_a_kiddie: { name: 'Script Flood', mech: 'summon', shieldType: 'energy', sfx: '*CTRL+V!*' },
+    nd_a_phish:  { name: 'Admin Spoof', mech: 'shield', shieldType: 'energy', sfx: '*YOINK!*' },
+    nd_a_ransom: { name: 'Royal Lockdown', mech: 'finale', shieldType: 'fire', sfx: '*CLANK!*' },
+    nd_a_apt:    { name: 'Phantom Blink', mech: 'shield', shieldType: 'energy', sfx: '*WHOOSH!*' },
+    nd_d_intern: { name: 'Ticket Barrage', mech: 'summon', shieldType: 'energy', sfx: '*PING!*' },
+    nd_d_sysadmin:{ name: 'Rack Fortress', mech: 'shield', shieldType: 'fire', sfx: '*CLANG!*' },
+    nd_d_soc:    { name: 'Radar Lock', mech: 'shield', shieldType: 'energy', sfx: '*LOCK-ON!*' },
+    nd_d_zerotrust:{ name: 'Vault Seal', mech: 'finale', shieldType: 'fire', sfx: '*DENIED!*' },
+  };
+
+  const STORY_LINES_A3 = {"nd_d_intern": {"1": {"p1": "Have you tried turning your evil plot off and back on again?", "p2": "Hope you like 999 unread tickets, rookie—my copy-paste flood is live!", "p3": "Every ticket you send, I close before lunch!", "ir": "Copy-paste all you want—I'm speed-running every ticket!", "ih": "Whoa—forty red alerts at once?! Time to mash every button!", "vic": "Bug squashed, ticket closed, and my coffee's still hot!"}, "2": {"p1": "Espresso number three. Bring on the next flood!", "p2": "Still awake? I just pasted a turbo script from page two of the forum!", "p3": "Turbo script? I'll close it in turbo time!", "ir": "Faster waves, faster pastes—can your keyboard keep up?", "ih": "Patch incoming—every button on this desk is mine!", "vic": "Round two closed, and the printer finally stopped jamming!"}, "3": {"p1": "Final ticket of the day: one Copy-Paste Menace.", "p2": "Enough warmups! I'm crashing your lobby router myself—CTRL+V!", "p3": "Showdown time—let's close this feud for good!", "ir": "Boss mode on! My mega-script is coming for your router!", "ih": "Overdrive ready—your copy-paste days are over!", "vic": "Final boss ticket closed—clocking out a hero!"}}, "nd_d_sysadmin": {"1": {"p1": "Touch one wire in my rack and you're meeting the wrench!", "p2": "Free pizza in the breakroom, Sam! Just click this totally normal link!", "p3": "Nobody phishes my servers and gets away clean!", "ir": "Free pizza, free admin rights—who's hungry?", "ih": "Ha! That shiny server you bit is pure bolted-down decoy!", "vic": "All green LEDs across the board—didn't even need a reboot."}, "2": {"p1": "Duct tape, spare parts, and a very patient wrench.", "p2": "Nice duct tape—too bad my VIP admin badge just walked past your racks!", "p3": "That badge is fake, Phil—and so is your pizza!", "ir": "My bait gets shinier every round, wrench-boy!", "ih": "Decoys armed—let him bite the bolted-down one!", "vic": "Bait taken, racks safe, and the tape still holds!"}, "3": {"p1": "Last aisle, last stand—Phil meets the Iron Wrench.", "p2": "Step aside, wrench-boy! I'm taking the whole datacenter on the company dime!", "p3": "Boss or bait, you're getting bolted down tonight!", "ir": "Time for my biggest catch—the whole server room!", "ih": "Wrench up! This datacenter stays mine!", "vic": "Phish caught, racks humming—reboot not required!"}}, "nd_d_soc": {"1": {"p1": "Visor hot, radar locked—let's see who's crashing the server!", "p2": "Cute little monitors, darling—wait till my royal encryption dims every screen!", "p3": "Your glitter-trail is already lighting up my radar!", "ir": "Dim my screens? I'll dim your crown first!", "ih": "Spotted the real signal behind the noise—cranking Overdrive!", "vic": "Zero threats left on radar and a brand-new high score!"}, "2": {"p1": "Six screens, one visor, and no blind spots tonight.", "p2": "Your radar is blinking red? That's just my glitter-trail rolling in!", "p3": "Glitter can't hide from a neon visor!", "ir": "Let's see your radar track a royal escape act!", "ih": "Threat hunt engaged—marking every encrypted byte!", "vic": "Trail tracked, screens bright, high score climbing!"}, "3": {"p1": "Final scan: Her Royal Lockdown, right in my sights.", "p2": "Bow to Her Royal Lockdown! Your SOC is about to become my velvet vault!", "p3": "No coronation today—your vault gets unlocked!", "ir": "Guards! Lock every screen in the war room!", "ih": "Lock-on complete—this kingdom falls on my console!", "vic": "Queen dethroned, radar clear—new high score!"}}, "nd_d_zerotrust": {"1": {"p1": "No badge, no entry—and being a ghost isn't a VIP pass!", "p2": "Three badges and a velvet rope? Good thing ghosts don't use the front door.", "p3": "Every door, vent, and packet gets checked twice!", "ir": "Shadows slip where bouncers never look.", "ih": "Movement in the side vent?! Locking down every bulkhead!", "vic": "Zero breaches, zero exceptions, and not a scratch on the shield."}, "2": {"p1": "Second shift at the rope—still checking every ID twice.", "p2": "Seal the lobby all you want—I'm already drifting through your side vents.", "p3": "Vents sealed, bulkheads locked—nowhere left to drift!", "ir": "Sealed vents? I wrote the book on side doors.", "ih": "Shield raised—no exceptions, not even for ghosts!", "vic": "Phantom turned away, shield shining, rope still velvet!"}, "3": {"p1": "Final check: the Ghost in the Code meets the Bouncer.", "p2": "Let's test that shiny shield against a real zero-day phantom!", "p3": "Test away—this shield has zero exceptions!", "ir": "One last slip through the cracks, bouncer!", "ih": "Denied! This vault stays sealed!", "vic": "Zero breaches, ghost gone, shield spotless!"}}, "nd_a_kiddie": {"1": {"p1": "Behold my 'original' mega-hack from page four of a forum!", "p2": "Hey! Stop spamming my help desk with forum scripts—I just poured this coffee!", "p3": "Your coffee break ends when my flood begins!", "ir": "Spam? I call it efficiency, rookie!", "ih": "Whoa, it actually compiled?! Hit paste again—flood the lane!", "vic": "Top of the leaderboard, and Mom didn't even unplug the router!"}, "2": {"p1": "Forum page five has an even bigger mega-hack!", "p2": "Forty red alerts?! Jokes on you, I'm mashing every patch button at once!", "p3": "Mash away—I've got forty more tabs open!", "ir": "Patch buttons can't out-click my paste key!", "ih": "Turbo paste engaged—flood every lane twice!", "vic": "Leaderboard updated, router still humming!"}, "3": {"p1": "Boss run: one Intern, one lobby router, zero mercy.", "p2": "Ticket closed, script blocked—I'm locking down your bedroom Wi-Fi myself!", "p3": "Lock my Wi-Fi? I'll paste my way right through!", "ir": "Close this ticket if you can, sidekick!", "ih": "Mega-paste finale—let's crash that lobby!", "vic": "Top score, Wi-Fi mine, and bedtime is cancelled!"}}, "nd_a_phish": {"1": {"p1": "Congrats, lucky winner—just click my shiny hook to claim it!", "p2": "I spotted your fake pizza email a mile away, Phil—enjoy my decoy rack!", "p3": "Decoys can't resist a golden hook!", "ir": "Spotted me? Then you've already taken the bait.", "ih": "Jackpot, an admin key! Whole crew's on the company dime!", "vic": "Pleasure doing business—don't forget to check your spam folder!"}, "2": {"p1": "New bait today: totally real prize vouchers!", "p2": "Keep reeling, con-man! Every server you grabbed is bolted-down honeypot!", "p3": "Honeypots still click when the prize looks sweet!", "ir": "Reel me in? I'm the one holding the line!", "ih": "VIP badge spoofed—walking right past the racks!", "vic": "Another catch logged—spam folder filling up nicely!"}, "3": {"p1": "Final cast: the Iron Wrench himself takes the hook.", "p2": "Time to meet the Iron Wrench face-to-face—no refunds on this firewall!", "p3": "No refunds, no problem—I'm taking the whole rack!", "ir": "Face-to-face? Perfect, my best bait is up close!", "ih": "Golden hook finale—reel in the datacenter!", "vic": "Biggest catch yet—check your spam folder, Sam!"}}, "nd_a_ransom": {"1": {"p1": "Bow to your Queen and pay the royal unlock fee before zero!", "p2": "Nice tiara, Queen—shame your malware lights up my neon radar like a flare!", "p3": "A flare? Darling, it's a royal spotlight!", "ir": "Radar or not, my coronation proceeds on schedule.", "ih": "Guards, raise the encryption armor—nobody ruins my coronation!", "vic": "Every file locked in gold—this kingdom is officially mine!"}, "2": {"p1": "Round two of the coronation—polish the padlocks!", "p2": "Spotlight's on you! Cranking Overdrive before you can encrypt a single byte!", "p3": "Overdrive? My armor was built for spotlights!", "ir": "Crank away—gold locks faster than radar blinks!", "ih": "Royal guard deployed—encrypt the war room!", "vic": "Second vault sealed, crown gleaming brighter!"}, "3": {"p1": "Final decree: the Neon Tracker kneels or pays.", "p2": "Target locked! Your royal lockdown ends right here on my console!", "p3": "Locked on? Then watch the Queen lock everything else!", "ir": "Your console is about to become my throne!", "ih": "Coronation finale—raise the golden armor!", "vic": "Kingdom secured, files in gold—long live the Queen!"}}, "nd_a_apt": {"1": {"p1": "Ignore the cold breeze—you'll only notice I was here tomorrow.", "p2": "No badge, no entry—and stealth mode doesn't count as a VIP pass!", "p3": "Badges are for people who use doors.", "ir": "Then enjoy the lobby—I'll take the vents.", "ih": "Front hall's sealed—slipping sideways through the shadows!", "vic": "In, out, and gone before the alarm light finished blinking."}, "2": {"p1": "The vents remember me. The logs do not.", "p2": "Heard you in the side vent! Sealing every bulkhead on this grid!", "p3": "Seal them—shadows don't need bulkheads.", "ir": "Heard me? Then you're already too late.", "ih": "Sideways again, through the quietest node.", "vic": "Grid crossed, no footprints, alarm still asleep."}, "3": {"p1": "Final drift: past the Bouncer, into the core.", "p2": "End of the line, Phantom! Nothing slips past the Unbreakable Bouncer!", "p3": "Every line ends somewhere—mine ends inside.", "ir": "Nothing slips past? Watch the shadows.", "ih": "Last shadow, last slip—core, here I come!", "vic": "In, out, gone—and the Bouncer never saw me leave."}}};
+  const linesA3 = (id, st) => (STORY_LINES_A3[id] && STORY_LINES_A3[id][String(st)]) || null;
+  function ensureArcsA3() {
+    if (!P.storyArcs || typeof P.storyArcs !== 'object') P.storyArcs = {};
+    return P.storyArcs;
+  }
+  function arcRecA3(heroId, stageIdx) {
+    const a = ensureArcsA3()[heroId];
+    return (a && a[stageIdx]) ? a[stageIdx] : { clears: 0, stars: 0 };
+  }
+  function stageUnlockedA3(heroId, stageIdx) {
+    if (typeof window.__TD !== 'undefined' && window.__TD.charState) {
+      const st = window.__TD.charState();
+      if (!st.unlocks || !st.unlocks[heroId]) return false;
+    }
+    if (stageIdx <= 1) return true;
+    return arcRecA3(heroId, stageIdx - 1).clears > 0;
+  }
+  function buildStageMissionA3(h, stageIdx) {
+    const sl = h.signatureLevel;
+    const def = STAGE_DEFS[stageIdx - 1] || STAGE_DEFS[0];
+    const day = Math.min(12, sl.day + (stageIdx - 1));
+    const waves = stageIdx === 1 ? sl.waves : Math.max(6, sl.waves);
+    return Object.assign({}, sl, {
+      id: 'sig_' + h.id + (stageIdx === 1 ? '' : '_s' + stageIdx),
+      day,
+      waves,
+      boss: stageIdx === 3,
+      storyStageA3: stageIdx,
+      name: sl.name + ' · ' + def.tag + ': ' + def.name,
+      blurb: stageIdx === 1 ? sl.blurb : def.blurb,
+    });
+  }
+
+  // ---------- Canvas 2D Comic Helpers ----------
+  function drawHalftoneA3(x, w, h, atk) {
+    const g = x.createLinearGradient(0, 0, w, h);
+    if (atk) { g.addColorStop(0, '#102B20'); g.addColorStop(1, '#071710'); }
+    else { g.addColorStop(0, '#132852'); g.addColorStop(1, '#091328'); }
+    x.fillStyle = g; x.fillRect(0, 0, w, h);
+    const step = 9;
+    for (let py = 4, r = 0; py < h; py += step, r++) {
+      for (let px = 4 + (r % 2 ? 4.5 : 0); px < w; px += step) {
+        x.fillStyle = ((r + Math.round(px / step)) % 2)
+          ? (atk ? 'rgba(163,230,53,0.13)' : 'rgba(56,189,248,0.13)')
+          : (atk ? 'rgba(244,114,182,0.11)' : 'rgba(250,204,21,0.11)');
+        x.beginPath(); x.arc(px, py, 1.5, 0, Math.PI * 2); x.fill();
+      }
+    }
+    // watermark crest
+    x.save(); x.globalAlpha = 0.22; x.font = '900 28px system-ui, sans-serif';
+    x.fillStyle = atk ? '#A3E635' : '#38BDF8'; x.textAlign = 'right'; x.textBaseline = 'bottom';
+    x.fillText(atk ? '#!' : '</>', w - 8, h - 4); x.restore();
+  }
+
+  function drawStarburstA3(x, cx, cy, R, text, bg) {
+    x.save(); x.translate(cx, cy); x.rotate(-0.11);
+    x.beginPath();
+    for (let i = 0; i < 20; i++) {
+      const a = (i / 20) * Math.PI * 2 - Math.PI / 2;
+      const r2 = i % 2 ? R * 0.68 : R;
+      const px = Math.cos(a) * r2 * 1.38, py = Math.sin(a) * r2 * 0.72;
+      i ? x.lineTo(px, py) : x.moveTo(px, py);
+    }
+    x.closePath();
+    x.fillStyle = INK; x.save(); x.translate(2, 3); x.fill(); x.restore();
+    x.fillStyle = bg || '#FACC15'; x.fill();
+    x.lineWidth = 2.2; x.strokeStyle = INK; x.stroke();
+    x.fillStyle = INK; x.font = 'italic 900 ' + Math.max(10, Math.round(R * 0.44)) + 'px system-ui, sans-serif';
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText(text, 0, 1);
+    x.restore();
+  }
+
+  function drawCaptionA3(x, tx, ty, label, bg) {
+    x.save(); x.translate(tx, ty); x.transform(1, 0, -0.14, 1, 0, 0);
+    x.font = '900 10px system-ui, sans-serif';
+    const tw = x.measureText(label).width + 14;
+    x.fillStyle = INK; x.fillRect(2, 2, tw, 18);
+    x.fillStyle = bg || '#FACC15'; x.fillRect(0, 0, tw, 18);
+    x.strokeStyle = INK; x.lineWidth = 1.8; x.strokeRect(0, 0, tw, 18);
+    x.fillStyle = INK; x.textAlign = 'left'; x.textBaseline = 'middle';
+    x.fillText(label, 7, 9.5);
+    x.restore();
+  }
+
+  function drawPortraitBoxA3(x, px, py, sz, hero, pose, locked) {
+    x.save();
+    x.fillStyle = INK; rr(x, px + 2, py + 3, sz, sz, 9); x.fill();
+    rr(x, px, py, sz, sz, 9);
+    x.fillStyle = hero.side === 'atk' ? '#0F2E22' : '#12264D'; x.fill();
+    x.save(); x.translate(px, py); drawHero44(x, sz, hero, !!locked, false, pose || ''); x.restore();
+    rr(x, px, py, sz, sz, 9); x.lineWidth = 2.5; x.strokeStyle = INK; x.stroke();
+    x.strokeStyle = 'rgba(255,255,255,0.65)'; x.lineWidth = 1.5;
+    x.beginPath(); x.moveTo(px + 6, py + 2); x.lineTo(px + sz * 0.6, py + 2); x.stroke();
+    x.restore();
+  }
+
+  function drawHeroPropsA3(x, heroId, w, h) {
+    x.save(); x.lineWidth = 2.2; x.strokeStyle = INK;
+    const rx = w * 0.56, ry = h * 0.5;
+    if (heroId === 'nd_d_intern') {
+      // Server rack + espresso mug + sticky tickets
+      x.fillStyle = '#1e293b'; rr(x, rx + 26, 18, 52, 86, 6); x.fill(); x.stroke();
+      for (let i = 0; i < 4; i++) {
+        x.fillStyle = '#0f172a'; x.fillRect(rx + 33, 27 + i * 18, 38, 11);
+        x.fillStyle = i % 2 ? '#38bdf8' : '#4ade80'; x.beginPath(); x.arc(rx + 38, 32.5 + i * 18, 2.5, 0, 7); x.fill();
+      }
+      // Espresso mug
+      x.fillStyle = '#f8fafc'; rr(x, rx - 22, 62, 32, 34, 6); x.fill(); x.stroke();
+      x.beginPath(); x.arc(rx + 10, 78, 9, -1.3, 1.3); x.stroke();
+      x.strokeStyle = '#fde047'; x.lineWidth = 2;
+      for (let s = 0; s < 3; s++) { x.beginPath(); x.moveTo(rx - 14 + s * 8, 56); x.quadraticCurveTo(rx - 10 + s * 8, 46, rx - 14 + s * 8, 38); x.stroke(); }
+      // Yellow ticket note
+      x.strokeStyle = INK; x.fillStyle = '#facc15'; x.save(); x.translate(rx - 12, 24); x.rotate(-0.15); x.fillRect(0, 0, 24, 18); x.strokeRect(0, 0, 24, 18); x.restore();
+    } else if (heroId === 'nd_d_sysadmin') {
+      // Duct-tape roll + wrench + rack
+      x.fillStyle = '#1e3a5f'; rr(x, rx + 32, 18, 48, 86, 6); x.fill(); x.stroke();
+      x.fillStyle = '#94a3b8'; x.beginPath(); x.arc(rx - 6, 74, 22, 0, 7); x.fill(); x.stroke();
+      x.fillStyle = '#0f172a'; x.beginPath(); x.arc(rx - 6, 74, 9, 0, 7); x.fill(); x.stroke();
+      x.save(); x.translate(rx + 4, 48); x.rotate(-0.55); x.fillStyle = '#cbd5e1'; rr(x, -26, -6, 54, 12, 4); x.fill(); x.stroke();
+      x.beginPath(); x.arc(-26, 0, 11, 0.6, 5.7); x.fill(); x.stroke(); x.restore();
+    } else if (heroId === 'nd_d_soc') {
+      // Triple glowing SOC monitors + radar sweep
+      for (let i = 0; i < 3; i++) {
+        const mx = rx - 24 + i * 38, my = i === 1 ? 22 : 34;
+        x.fillStyle = '#0f172a'; rr(x, mx, my, 34, 28, 4); x.fill(); x.stroke();
+        x.strokeStyle = i === 1 ? '#f472b6' : '#38bdf8'; x.lineWidth = 1.8;
+        x.beginPath(); x.moveTo(mx + 4, my + 16); x.lineTo(mx + 12, my + 10); x.lineTo(mx + 20, my + 20); x.lineTo(mx + 30, my + 9); x.stroke();
+        x.strokeStyle = INK; x.lineWidth = 2;
+      }
+      x.fillStyle = '#134e4a'; x.beginPath(); x.arc(rx + 30, 82, 24, 0, 7); x.fill(); x.stroke();
+      x.strokeStyle = '#5eead4'; x.beginPath(); x.arc(rx + 30, 82, 14, 0, 7); x.stroke();
+      x.beginPath(); x.moveTo(rx + 30, 82); x.lineTo(rx + 48, 70); x.stroke();
+    } else if (heroId === 'nd_d_zerotrust') {
+      // Golden padlock vault + laser beams
+      x.strokeStyle = '#38bdf8'; x.lineWidth = 2;
+      x.beginPath(); x.moveTo(rx - 30, 18); x.lineTo(rx + 90, 96); x.moveTo(rx + 90, 18); x.lineTo(rx - 30, 96); x.stroke();
+      x.strokeStyle = INK; x.lineWidth = 2.4;
+      x.beginPath(); x.arc(rx + 28, 48, 18, Math.PI, 0); x.lineWidth = 7; x.strokeStyle = '#eab308'; x.stroke();
+      x.lineWidth = 2.2; x.strokeStyle = INK; x.fillStyle = '#facc15'; rr(x, rx + 4, 48, 48, 44, 8); x.fill(); x.stroke();
+      x.fillStyle = INK; x.beginPath(); x.arc(rx + 28, 66, 6, 0, 7); x.fill(); x.fillRect(rx + 25, 68, 6, 12);
+    } else if (heroId === 'nd_a_kiddie') {
+      // Glowing hacker laptop + forum window
+      x.fillStyle = '#052e16'; rr(x, rx - 14, 26, 76, 48, 6); x.fill(); x.stroke();
+      x.fillStyle = '#4ade80'; x.font = 'bold 10px monospace'; x.fillText('CTRL+V >>', rx - 4, 46); x.fillText('FORUM PG.4', rx - 4, 62);
+      x.fillStyle = '#334155'; x.beginPath(); x.moveTo(rx - 22, 74); x.lineTo(rx + 70, 74); x.lineTo(rx + 82, 92); x.lineTo(rx - 30, 92); x.closePath(); x.fill(); x.stroke();
+    } else if (heroId === 'nd_a_phish') {
+      // Golden fishing hook + envelope bait
+      x.strokeStyle = '#fde047'; x.lineWidth = 2.2; x.beginPath(); x.moveTo(rx + 28, 8); x.lineTo(rx + 28, 52); x.stroke();
+      x.strokeStyle = '#facc15'; x.lineWidth = 4; x.beginPath(); x.arc(rx + 18, 56, 12, 0, Math.PI * 1.15); x.stroke();
+      x.strokeStyle = INK; x.lineWidth = 2.2; x.fillStyle = '#fef08a'; rr(x, rx - 18, 62, 50, 32, 4); x.fill(); x.stroke();
+      x.beginPath(); x.moveTo(rx - 18, 64); x.lineTo(rx + 7, 80); x.lineTo(rx + 32, 64); x.stroke();
+    } else if (heroId === 'nd_a_ransom') {
+      // Encrypted crown terminal + locked files
+      x.fillStyle = '#3b0764'; rr(x, rx - 10, 32, 72, 56, 8); x.fill(); x.stroke();
+      x.fillStyle = '#facc15'; x.beginPath(); x.moveTo(rx + 6, 32); x.lineTo(rx + 12, 14); x.lineTo(rx + 26, 26); x.lineTo(rx + 40, 14); x.lineTo(rx + 46, 32); x.closePath(); x.fill(); x.stroke();
+      x.fillStyle = '#f472b6'; rr(x, rx + 12, 50, 28, 24, 5); x.fill(); x.stroke();
+      x.fillStyle = INK; x.beginPath(); x.arc(rx + 26, 61, 4, 0, 7); x.fill();
+    } else {
+      // APT Phantom shadowy grid nodes
+      const pts = [[rx - 18, 30], [rx + 24, 22], [rx + 68, 38], [rx + 4, 78], [rx + 56, 82]];
+      x.strokeStyle = '#c084fc'; x.lineWidth = 2;
+      for (let i = 0; i < pts.length - 1; i++) { x.beginPath(); x.moveTo(pts[i][0], pts[i][1]); x.lineTo(pts[i + 1][0], pts[i + 1][1]); x.stroke(); }
+      for (const [nx, ny] of pts) { x.fillStyle = '#a855f7'; x.beginPath(); x.arc(nx, ny, 7, 0, 7); x.fill(); x.strokeStyle = INK; x.stroke(); }
+    }
+    x.restore();
+  }
+
+  function drawStoryPanelA3(cv, h, rival, panelIdx, stageDef, locked) {
+    const w = cv.width / DPR, hh = cv.height / DPR;
+    const x = cv.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0);
+    const atk = h.side === 'atk';
+    drawHalftoneA3(x, w, hh, atk);
+
+    if (panelIdx === 1) {
+      drawHeroPropsA3(x, h.id, w, hh);
+      drawPortraitBoxA3(x, 14, 28, 72, h, '', locked);
+      drawCaptionA3(x, 12, 7, 'PANEL 1 · SETUP', atk ? '#A3E635' : '#FACC15');
+    } else if (panelIdx === 2) {
+      // Opposing faction slash + speed lines + rival crash-in + SFX starburst
+      const rAtk = rival && rival.side === 'atk';
+      x.save();
+      x.fillStyle = rAtk ? 'rgba(163,230,53,0.22)' : 'rgba(56,189,248,0.22)';
+      x.beginPath(); x.moveTo(w * 0.32, 0); x.lineTo(w, 0); x.lineTo(w, hh); x.lineTo(w * 0.16, hh); x.closePath(); x.fill();
+      x.strokeStyle = rAtk ? '#A3E635' : '#38BDF8'; x.lineWidth = 2;
+      for (let i = 0; i < 8; i++) {
+        x.beginPath(); x.moveTo(w * 0.18 + i * 16, 12 + (i % 3) * 28); x.lineTo(w * 0.58 + i * 10, 26 + (i % 3) * 24); x.stroke();
+      }
+      x.restore();
+      if (rival) drawPortraitBoxA3(x, w - 88, 26, 72, rival, '', false);
+      const sfxTxt = (rival && rival.story && rival.story.sfx) || (h.story && h.story.sfx) || '*BOOM!*';
+      drawStarburstA3(x, w * 0.36, hh * 0.58, 36, sfxTxt, rAtk ? '#F472B6' : '#FACC15');
+      drawCaptionA3(x, 12, 7, 'PANEL 2 · RIVAL CRASH-IN', rAtk ? '#F472B6' : '#38BDF8');
+    } else {
+      // Panel 3: Split-panel VS showdown
+      x.save();
+      x.fillStyle = atk ? '#132852' : '#102B20';
+      x.beginPath(); x.moveTo(w * 0.54, 0); x.lineTo(w, 0); x.lineTo(w, hh); x.lineTo(w * 0.44, hh); x.closePath(); x.fill();
+      x.strokeStyle = INK; x.lineWidth = 4;
+      x.beginPath(); x.moveTo(w * 0.54, 0); x.lineTo(w * 0.44, hh); x.stroke();
+      x.restore();
+      drawPortraitBoxA3(x, 16, 28, 68, h, 'win', locked);
+      if (rival) drawPortraitBoxA3(x, w - 84, 28, 68, rival, '', false);
+      drawStarburstA3(x, w * 0.5, hh * 0.54, 26, 'VS', '#FACC15');
+      drawCaptionA3(x, 12, 7, 'PANEL 3 · ' + stageDef.tag.toUpperCase(), '#FACC15');
+    }
+    // Outer ink frame
+    x.strokeStyle = INK; x.lineWidth = 3; x.strokeRect(1.5, 1.5, w - 3, hh - 3);
+  }
+
+  function drawInterruptCanvasA3(cv, h, rival, bossSoon) {
+    const w = cv.width / DPR, hh = cv.height / DPR;
+    const x = cv.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0);
+    drawHalftoneA3(x, w, hh, rival.side === 'atk');
+    x.save();
+    x.fillStyle = h.side === 'atk' ? '#102B20' : '#132852';
+    x.beginPath(); x.moveTo(w * 0.52, 0); x.lineTo(w, 0); x.lineTo(w, hh); x.lineTo(w * 0.44, hh); x.closePath(); x.fill();
+    x.strokeStyle = INK; x.lineWidth = 4; x.beginPath(); x.moveTo(w * 0.52, 0); x.lineTo(w * 0.44, hh); x.stroke();
+    x.restore();
+    drawPortraitBoxA3(x, 14, 30, 74, rival, '', false);
+    drawPortraitBoxA3(x, w - 88, 30, 74, h, 'win', false);
+    const sfxTxt = bossSoon ? '*BOSS!*' : ((rival.story && rival.story.sfx) || '*TWIST!*');
+    drawStarburstA3(x, w * 0.5, hh * 0.56, 30, sfxTxt, '#F472B6');
+    drawCaptionA3(x, 10, 6, bossSoon ? 'FINAL WAVE · RIVAL BOSS' : 'RIVAL INTERRUPT!', '#FACC15');
+    x.strokeStyle = INK; x.lineWidth = 3; x.strokeRect(1.5, 1.5, w - 3, hh - 3);
+  }
+
+  function drawVictoryCanvasA3(cv, h, rival) {
+    const w = cv.width / DPR, hh = cv.height / DPR;
+    const x = cv.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0);
+    drawHalftoneA3(x, w, hh, h.side === 'atk');
+    // Golden victory sunburst rays behind hero
+    x.save(); x.translate(82, hh * 0.52);
+    for (let i = 0; i < 12; i++) {
+      x.rotate(Math.PI / 6);
+      x.fillStyle = i % 2 ? 'rgba(250,204,21,0.25)' : 'rgba(255,255,255,0.08)';
+      x.beginPath(); x.moveTo(0, 0); x.lineTo(-10, -120); x.lineTo(10, -120); x.closePath(); x.fill();
+    }
+    x.restore();
+    drawPortraitBoxA3(x, 22, 26, 82, h, 'win', false);
+    if (rival) {
+      x.save(); x.globalAlpha = 0.78;
+      x.translate(w - 58, hh - 52); x.rotate(0.18);
+      drawPortraitBoxA3(x, -26, -26, 52, rival, '', true);
+      // Dizzy stars
+      x.fillStyle = '#FACC15'; x.font = 'bold 14px system-ui'; x.fillText('★  ★', -18, -30);
+      x.restore();
+    }
+    const winSfx = h.side === 'atk' ? '*PWNED!*' : ((h.story && h.story.sfx) || '*DENIED!*');
+    drawStarburstA3(x, w * 0.54, 46, 32, winSfx, '#FACC15');
+    drawCaptionA3(x, 12, 6, 'STAGE VICTORY!', '#5dff9b');
+    x.strokeStyle = INK; x.lineWidth = 3; x.strokeRect(1.5, 1.5, w - 3, hh - 3);
+  }
+
+  // ---------- Arc Selector Modal ----------
+  let arcHeroA3 = null, pendingHeroA3 = null, pendingStageA3 = 1, fromArcA3 = false, panelStepA3 = 1;
+
+  function openStoryArcA3(heroId) {
+    const h = HERO_BY_ID[heroId];
+    if (!h || !h.story || !h.signatureLevel) return;
+    arcHeroA3 = heroId;
+    const rival = HERO_BY_ID[h.story.rivalryId];
+    const heroUnlocked = stageUnlockedA3(heroId, 1);
+    const UNLOCK_TXT_A3 = { nd_d_sysadmin: 'Earn 2 stars (any mode)', nd_a_phish: 'Earn 4 stars (any mode)', nd_d_soc: 'Earn 6 stars (any mode)', nd_a_ransom: 'Earn 10 stars (any mode)', nd_d_zerotrust: 'Earn 16 stars (any mode)', nd_a_apt: 'Earn 22 stars (any mode)' };
+    const lockTxt = !heroUnlocked ? (UNLOCK_TXT_A3[heroId] || 'Earn more stars in either mode') : '';
+    const rows = STAGE_DEFS.map((st) => {
+      const rec = arcRecA3(heroId, st.idx);
+      const un = stageUnlockedA3(heroId, st.idx);
+      const starsStr = rec.stars ? '\u2605'.repeat(rec.stars) + '\u2606'.repeat(3 - rec.stars) : '';
+      return '<div class="arcStageRowA3' + (un ? '' : ' locked') + '" data-stage="' + st.idx + '">' +
+        '<div class="grow">' +
+          '<div class="arcStTitle">' + esc(st.tag + ': ' + st.name) + (st.idx === 3 ? ' <span class="bossTagA3">BOSS</span>' : '') + '</div>' +
+          '<div class="muted" style="font-size:11.5px">' + esc(st.idx === 1 ? h.signatureLevel.blurb : st.blurb) + '</div>' +
+          (rec.clears > 0 ? '<div class="arcStarsA3">' + starsStr + ' · Cleared</div>' : (!un ? '<div class="muted" style="font-size:11px">\u{1F512} ' + (heroUnlocked ? 'Clear Stage ' + (st.idx - 1) + ' to unlock' : 'Unlock ' + esc(h.name) + ' first') + '</div>' : '')) +
+        '</div>' +
+        (un ? '<button class="pri arcPlayBtnA3" data-arc-stage="' + st.idx + '">' + (rec.clears > 0 ? 'Replay' : '\u25B6 Play') + '</button>'
+            : '<button disabled style="opacity:.55">\u{1F512}</button>') +
+      '</div>';
+    }).join('');
+
+    openModal(
+      '<div id="storyArcCard" class="comicArcA3 ' + (h.side === 'atk' ? 'hack' : 'prog') + '" data-hero-id="' + h.id + '">' +
+        '<button class="ghost" data-arc-back="1" style="align-self:flex-start;margin:-4px 0 4px -8px">\u2190 Back</button>' +
+        '<div class="arcHeadA3">' +
+          '<canvas width="' + 56 * DPR + '" height="' + 56 * DPR + '" data-hero="' + h.id + '"' + (heroUnlocked ? '' : ' data-locked="1"') + '></canvas>' +
+          '<div class="grow">' +
+            '<div class="arcIssueA3">' + esc(h.signatureLevel.name) + '</div>' +
+            '<div style="font-weight:900;font-size:16px">' + esc(h.name) + '</div>' +
+            '<div class="monikerC ' + (h.side === 'atk' ? 'hack' : 'prog') + '">' + esc(h.story.moniker || '') + '</div>' + (rival ? '<div class="arcVsA3">VS ' + esc(rival.name) + '</div>' : '') +
+          '</div>' +
+        '</div>' +
+        (!heroUnlocked ? '<div class="lockNoteA2">\u{1F512} Locked · ' + esc(lockTxt) + '</div>' : '') +
+        '<div class="arcListA3">' + rows + '</div>' +
+      '</div>',
+      () => { closeModal(); }
+    );
+    modalCard.dataset.storyArcA3 = heroId;
+    paintHeroCanvases(modalCard);
+    ensureNavGuard454();
+  }
+
+  // ---------- 3-Panel Illustrated Canvas 2D Storyboard ----------
+  function renderStoryboardStepA3() {
+    const wrap = document.getElementById('storyboardPanelsA3');
+    if (!wrap) return;
+    wrap.querySelectorAll('.sbPanelA3').forEach((el) => {
+      const idx = +el.dataset.panel;
+      el.hidden = idx > panelStepA3;
+    });
+    const nextBtn = modalCard.querySelector('[data-intro-next="1"]');
+    if (nextBtn) {
+      if (panelStepA3 >= 3) { nextBtn.hidden = true; }
+      else { nextBtn.hidden = false; nextBtn.textContent = 'Next Panel (' + panelStepA3 + '/3) \u2192'; }
+    }
+    const skipBtn = modalCard.querySelector('[data-intro-skip="1"]');
+    if (skipBtn) skipBtn.hidden = panelStepA3 >= 3;
+  }
+
+  function showStoryboardA3(h, stageIdx, openedFromArc) {
+    if (!h || !h.story || !h.signatureLevel) return;
+    stageIdx = Math.max(1, Math.min(3, stageIdx || 1));
+    pendingHeroA3 = h.id;
+    pendingStageA3 = stageIdx;
+    fromArcA3 = !!openedFromArc;
+    panelStepA3 = 1;
+    const rival = HERO_BY_ID[h.story.rivalryId];
+    const stDef = STAGE_DEFS[stageIdx - 1];
+    const locked = !stageUnlockedA3(h.id, stageIdx);
+    const L3 = linesA3(h.id, stageIdx);
+    const taunt = L3 ? L3.p2 : ((RIVAL_TAUNTS[h.id] && RIVAL_TAUNTS[h.id][stageIdx]) || "Think you can stop me?");
+    const p1Line = L3 ? L3.p1 : h.story.quips.intro;
+    const p3Line = L3 ? L3.p3 : h.story.quips.twist;
+
+    openModal(
+      '<div id="storyIntroCard" class="comicPanel comicIntro sbWrapA3' + (h.side === 'atk' ? ' hack' : '') + '" data-hero-id="' + h.id + '" data-stage="' + stageIdx + '">' +
+        '<div class="sbTopBarA3">' +
+          '<button class="ghost introBackA2" data-intro-back="1">\u2190 Back</button>' +
+          '<span class="badge acc">' + esc(h.signatureLevel.name.split(':')[0] + ' · ' + stDef.tag) + '</span>' +
+          '<button class="ghost" data-intro-skip="1">Skip \u23ED</button>' +
+        '</div>' +
+        '<div id="storyboardPanelsA3" class="sbPanelsA3">' +
+          '<div class="sbPanelA3 p1" data-panel="1">' +
+            '<canvas class="sbCanvasA3" data-sb="1" width="' + Math.round(332 * DPR) + '" height="' + Math.round(118 * DPR) + '"></canvas>' +
+            '<div class="comicBubble bubbleC">' + esc(p1Line) + '</div>' +
+          '</div>' +
+          '<div class="sbPanelA3 p2" data-panel="2" hidden>' +
+            '<canvas class="sbCanvasA3" data-sb="2" width="' + Math.round(332 * DPR) + '" height="' + Math.round(118 * DPR) + '"></canvas>' +
+            '<div class="comicBubble bubbleC rivalBubA3"><b>' + esc(rival ? rival.name : 'Rival') + ':</b> ' + esc(taunt) + '</div>' +
+          '</div>' +
+          '<div class="sbPanelA3 p3" data-panel="3" hidden>' +
+            '<canvas class="sbCanvasA3" data-sb="3" width="' + Math.round(332 * DPR) + '" height="' + Math.round(118 * DPR) + '"></canvas>' +
+            '<div class="comicBubble bubbleC"><b>' + esc(h.name) + ':</b> ' + esc(p3Line) + '</div>' +
+            '<div class="twistPrevA3">\u26A1 ' + esc(stDef.twistHint) + '</div>' +
+          '</div>' +
+        '</div>' +
+        (locked ? '<div class="lockNoteA2">\u{1F512} Locked · ' + (stageIdx > 1 ? 'Clear Stage ' + (stageIdx - 1) + ' first' : 'Earn more stars in either mode') + '</div>' : '') +
+        '<div class="btns" style="width:100%">' +
+          '<button data-intro-next="1" style="flex:1">Next Panel (1/3) \u2192</button>' +
+          (locked ? '<button disabled style="flex:1;opacity:.6">\u{1F512} Locked</button>'
+                  : '<button class="pri" style="flex:1" data-intro-play="1">\u25B6 Play Stage</button>') +
+        '</div>' +
+      '</div>',
+      () => { pendingHeroA3 = null; closeModal(); }
+    );
+    modalCard.dataset.storyIntroA3 = '1';
+    modalCard.querySelectorAll('canvas[data-sb]').forEach((cv) => {
+      drawStoryPanelA3(cv, h, rival, +cv.dataset.sb, stDef, locked);
+    });
+    renderStoryboardStepA3();
+    ensureNavGuard454();
+  }
+
+  function launchStoryStageA3(heroId, stageIdx) {
+    const h = HERO_BY_ID[heroId];
+    if (!h || !h.signatureLevel) return;
+    if (!stageUnlockedA3(heroId, stageIdx)) return;
+    const m = buildStageMissionA3(h, stageIdx);
+    const rival = HERO_BY_ID[h.story.rivalryId];
+    clearStoryTwist500();
+    startMission(m, null, h.side);
+    if (G) {
+      G.storyHero = h;
+      G.hero = h;
+      G.heroId = h.id;
+      G.storyRival = rival || null;
+      G.storyStage = stageIdx;
+      G.storyTwistShown = false;
+      G.storyInterruptShownA3 = false;
+      G.storyBossInterruptShown = false;
+      G.rivalInterruptA3 = false;
+      G.lastTwistAppliedA3 = null;
+      // Stage 2 & 3 escalation tweaks
+      if (stageIdx === 2) {
+        if (G.atk) G.coins += 25;
+        else G.coins += 20;
+      } else if (stageIdx === 3) {
+        if (G.atk) G.coins += 45;
+        else G.coins += 35;
+      }
+      bakeBg();
+      updateHud(true);
+    }
+  }
+
+  // Override showStoryIntro500 and startSignatureLevel500
+  showStoryIntro500 = function (h, previewOnly) { showStoryboardA3(h, 1, false); };
+  startSignatureLevel500 = function (heroId, stageIdx) {
+    const h = HERO_BY_ID[heroId];
+    if (!h || !h.signatureLevel) return;
+    showStoryboardA3(h, stageIdx || 1, false);
+  };
+
+  // Capture clicks on Home .storyCard -> open Arc Selector; plus Arc Selector & Storyboard controls
+  document.addEventListener('click', (ev) => {
+    const sc = ev.target.closest('.storyCard[data-a="playstory"]');
+    if (sc && !screenEl.hidden) {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      openStoryArcA3(sc.dataset.id);
+      return;
+    }
+    if (modalEl.hidden) return;
+    if (modalCard.dataset.storyArcA3) {
+      const bk = ev.target.closest('[data-arc-back]');
+      if (bk) { ev.preventDefault(); ev.stopPropagation(); delete modalCard.dataset.storyArcA3; closeModal(); return; }
+      const st = ev.target.closest('[data-arc-stage]');
+      if (st) {
+        ev.preventDefault(); ev.stopPropagation();
+        const hid = modalCard.dataset.storyArcA3, idx = +st.dataset.arcStage;
+        delete modalCard.dataset.storyArcA3;
+        showStoryboardA3(HERO_BY_ID[hid], idx, true);
+        return;
+      }
+    }
+    if (modalCard.dataset.storyIntroA3) {
+      const bk = ev.target.closest('[data-intro-back]');
+      if (bk) {
+        ev.preventDefault(); ev.stopPropagation();
+        const hid = pendingHeroA3, backToArc = fromArcA3;
+        pendingHeroA3 = null; delete modalCard.dataset.storyIntroA3; closeModal();
+        if (backToArc && hid) openStoryArcA3(hid);
+        return;
+      }
+      const nx = ev.target.closest('[data-intro-next]');
+      if (nx) {
+        ev.preventDefault(); ev.stopPropagation();
+        if (panelStepA3 < 3) { panelStepA3++; renderStoryboardStepA3(); }
+        return;
+      }
+      const sk = ev.target.closest('[data-intro-skip]');
+      if (sk) {
+        ev.preventDefault(); ev.stopPropagation();
+        panelStepA3 = 3; renderStoryboardStepA3();
+        return;
+      }
+      const pl = ev.target.closest('[data-intro-play]');
+      if (pl) {
+        ev.preventDefault(); ev.stopPropagation();
+        const hid = pendingHeroA3, st = pendingStageA3;
+        pendingHeroA3 = null; delete modalCard.dataset.storyIntroA3; closeModal();
+        if (hid) launchStoryStageA3(hid, st);
+        return;
+      }
+      const cv = ev.target.closest('.sbCanvasA3');
+      if (cv && panelStepA3 < 3) {
+        ev.preventDefault(); ev.stopPropagation();
+        panelStepA3++; renderStoryboardStepA3();
+        return;
+      }
+    }
+    if (modalCard.dataset.rivalInterruptA3) {
+      const go = ev.target.closest('[data-interrupt-go]');
+      if (go) {
+        ev.preventDefault(); ev.stopPropagation();
+        resumeFromRivalInterruptA3();
+        return;
+      }
+    }
+    if (modalCard.dataset.victoryFinaleA3) {
+      const nx = ev.target.closest('[data-finale-next]');
+      if (nx) {
+        ev.preventDefault(); ev.stopPropagation();
+        const hid = nx.dataset.hero, st = +nx.dataset.stage;
+        delete modalCard.dataset.victoryFinaleA3;
+        quitToMenu();
+        showStoryboardA3(HERO_BY_ID[hid], st, true);
+        return;
+      }
+      const rp = ev.target.closest('[data-finale-replay]');
+      if (rp) {
+        ev.preventDefault(); ev.stopPropagation();
+        const hid = rp.dataset.hero, st = +rp.dataset.stage;
+        delete modalCard.dataset.victoryFinaleA3;
+        closeModal();
+        launchStoryStageA3(hid, st);
+        return;
+      }
+      const mn = ev.target.closest('[data-finale-menu]');
+      if (mn) {
+        ev.preventDefault(); ev.stopPropagation();
+        delete modalCard.dataset.victoryFinaleA3;
+        closeModal();
+        quitToMenu();
+        return;
+      }
+    }
+  }, true);
+
+  // Also intercept "Play Story Level" inside Character Sheet -> open Arc Selector
+  const _detailA3 = showHeroDetail;
+  showHeroDetail = function (id) {
+    _detailA3(id);
+    if (modalEl.hidden) return;
+    const btn = modalCard.querySelector('[data-v="story"]');
+    if (btn && !btn.disabled) {
+      btn.textContent = '\u{1F4D6} Story Arc (3 Stages)';
+      btn.addEventListener('click', (ev) => {
+        ev.preventDefault(); ev.stopImmediatePropagation();
+        closeModal();
+        openStoryArcA3(id);
+      }, true);
+    }
+  };
+
+  // ---------- Named Rival Boss (Stage 3) ----------
+  const _bossDefA3 = bossDef;
+  bossDef = function () {
+    if (G && G.storyStage === 3 && G.storyRival) {
+      const rv = G.storyRival;
+      const ab = BOSS_ABILS[rv.id] || { name: 'Rival Surge', mech: 'shield', shieldType: 'energy', sfx: '*BOOM!*' };
+      return {
+        name: rv.name + ' · ' + (rv.story && rv.story.moniker ? rv.story.moniker : 'Rival Boss'),
+        rivalHero: rv,
+        mech: ab.mech,
+        shieldType: ab.shieldType,
+        immune: '',
+        immuneLabel: 'RIVAL BOSS · ' + ab.name.toUpperCase(),
+        tele: ab.name,
+        cadence: 10,
+      };
+    }
+    return _bossDefA3();
+  };
+
+  const _spawnBossA3 = spawnBoss;
+  spawnBoss = function () {
+    const e = _spawnBossA3();
+    if (e && G && G.storyStage === 3 && G.storyRival) {
+      e.rivalHero = G.storyRival;
+      e.rivalName = G.storyRival.name;
+      e.rivalMoniker = (G.storyRival.story && G.storyRival.story.moniker) || 'Rival Boss';
+      toast('RIVAL BOSS: ' + e.rivalName + '!', '#ff5d7a');
+    }
+    return e;
+  };
+
+  function spawnAttackerRivalBossA3() {
+    if (!G || !G.atk || !G.storyRival || (G.boss && G.boss.active)) return null;
+    const rv = G.storyRival;
+    const [bc, br] = G.path.baseKey.split(',').map(Number);
+    const fake = {
+      active: true, boss: true, elite: true, type: 'boss',
+      x: bc + 0.5, y: br + 0.5, r: 0.62, dist: G.path.len,
+      hp: G.baseHp, maxHp: G.baseMax, phase: 1,
+      bossShield: Math.round(G.baseMax * 0.2), bossShieldMax: Math.round(G.baseMax * 0.2),
+      cadence: 10, tele: 0, teleT: 0, enraged: false,
+      rivalHero: rv, rivalName: rv.name, rivalMoniker: (rv.story && rv.story.moniker) || 'Rival Boss',
+      atkFortress: true,
+    };
+    G.boss = fake;
+    toast('RIVAL BOSS: ' + rv.name + ' guards the core!', '#ff5d7a');
+    return fake;
+  }
+
+  // Keep attacker fortress boss HP synced with baseHp and draw Rival Boss portrait & crown on boss bar
+  const _updateA3 = update;
+  update = function (dt) {
+    const r = _updateA3(dt);
+    if (G && G.boss && G.boss.atkFortress) {
+      G.boss.hp = Math.max(0, G.baseHp);
+      G.boss.maxHp = Math.max(1, G.baseMax);
+      if (G.boss.hp <= 0) G.boss.active = false;
+    }
+    return r;
+  };
+
+  const _renderA3 = render;
+  render = function () {
+    _renderA3();
+    if (!G || !G.boss || !G.boss.active || !G.boss.rivalHero) return;
+    const b = G.boss, rv = b.rivalHero, T = tile;
+    // Draw Rival mini portrait + crown badge on the boss unit on the board
+    ctx.save();
+    const bx = b.x * T, by = b.y * T, sz = Math.max(28, Math.round(T * 0.85));
+    ctx.translate(bx - sz / 2, by - sz / 2);
+    rr(ctx, -2, -2, sz + 4, sz + 4, 8); ctx.fillStyle = '#FACC15'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = INK; ctx.stroke();
+    drawHero44(ctx, sz, rv, false, false, '');
+    ctx.font = 'bold 14px system-ui'; ctx.textAlign = 'center'; ctx.fillText('\u{1F451}', sz / 2, -4);
+    ctx.restore();
+  };
+
+  // ---------- Live Mid-Mission Rival Interrupt Panel ----------
+  function showRivalInterruptA3(bossSoon) {
+    if (!G || !G.storyHero || !G.storyRival) return;
+    const h = G.storyHero, rv = G.storyRival, st = G.storyStage || 1;
+    G.paused = true;
+    G.rivalInterruptA3 = true;
+    clearStoryTwist500();
+    const LI = linesA3(h.id, st);
+    const taunt = LI ? LI.ir : ((RIVAL_TAUNTS[h.id] && RIVAL_TAUNTS[h.id][st]) || "Surprise! Didn't expect me here!");
+    const reply = LI ? LI.ih : ((h.story && h.story.quips.twist) || "Bring it on!");
+    const twistDesc = G.atk
+      ? (bossSoon ? 'Rival Boss enters! Defender reinforces turrets · Attacker gains +35 Energy & +50% Surge charge!'
+                  : 'Defender deploys an emergency turret · Attacker triggers Zero-Day Window (+35 Energy & +50% Surge)!')
+      : (bossSoon ? 'Named Rival Boss incoming! Hero triggers Emergency Patch (+40 Coins & +50% Overdrive)!'
+                  : 'Rival deploys 3 shielded speed-boosted units · Hero triggers Emergency Patch (+40 Coins & +50% Overdrive)!');
+
+    openModal(
+      '<div id="rivalInterruptCard" class="comicInterruptA3" data-hero-id="' + h.id + '" data-rival-id="' + rv.id + '">' +
+        '<canvas id="rivalInterruptCv" width="' + Math.round(332 * DPR) + '" height="' + Math.round(136 * DPR) + '"></canvas>' +
+        '<div class="bubbleC rivalBubA3"><b>' + esc(rv.name) + ':</b> ' + esc(taunt) + '</div>' +
+        '<div class="bubbleC"><b>' + esc(h.name) + ':</b> ' + esc(reply) + '</div>' +
+        '<div class="twistBadgeA3"><b>GAMEPLAY TWIST:</b> ' + esc(twistDesc) + '</div>' +
+        '<div class="btns" style="width:100%"><button class="pri" style="width:100%" data-interrupt-go="1">\u25B6 Continue</button></div>' +
+      '</div>',
+      () => { resumeFromRivalInterruptA3(); }
+    );
+    modalCard.dataset.rivalInterruptA3 = '1';
+    const cv = document.getElementById('rivalInterruptCv');
+    if (cv) drawInterruptCanvasA3(cv, h, rv, !!bossSoon);
+    ensureNavGuard454();
+  }
+
+  function resumeFromRivalInterruptA3() {
+    delete modalCard.dataset.rivalInterruptA3;
+    closeModal();
+    if (!G) return;
+    G.rivalInterruptA3 = false;
+    G.paused = false;
+    // Apply real gameplay twist!
+    if (G.atk) {
+      // Defender reinforces an existing tower or adds one; Attacker gets +35 energy & +50% charge
+      const boosted = G.towers.filter((t) => !t.destroyed);
+      if (boosted.length) {
+        const t = boosted[0];
+        t.maxHp = Math.round((t.maxHp || 100) * 1.25);
+        t.hp = t.maxHp;
+        ring(t.x, t.y, 1.2, '#38bdf8');
+      }
+      G.coins += 35;
+      addCharge(CHARGE_CAP * 0.5);
+      floatText(4.5, 5.5, '+35 Energy · +50% Surge!', '#a3e635');
+      G.lastTwistAppliedA3 = { side: 'atk', coinsDelta: 35, chargeDelta: CHARGE_CAP * 0.5 };
+    } else {
+      // Rival spawns 3 speed-boosted shielded units; Hero gets +40 coins & +50% overdrive charge
+      let spawned = 0;
+      for (let i = 0; i < 3; i++) {
+        const e = spawnEnemy(i === 2 ? 'fast' : 'basic', false, 0.25 + i * 0.35);
+        if (e) { e.speed *= 1.3; e.shield = Math.max(e.shield || 0, 35); spawned++; }
+      }
+      G.coins += 40;
+      addCharge(CHARGE_CAP * 0.5);
+      floatText(4.5, 5.5, '+40c · +50% OD!', '#5dff9b');
+      G.lastTwistAppliedA3 = { side: 'def', spawned, coinsDelta: 40, chargeDelta: CHARGE_CAP * 0.5 };
+    }
+    updateHud(true);
+  }
+
+  // Hook startWave for Stage 2 escalation, Stage 3 Rival Boss, and Mid-Mission Rival Interrupt
+  const _startWaveA3 = startWave;
+  startWave = function () {
+    const r = _startWaveA3();
+    if (!G || !G.storyHero) return r;
+    const wNum = G.wave + 1;
+    // Stage 2 escalation: faster spawn cadence + extra elite
+    if (G.storyStage === 2 && !G.atk && G.spawnQ && G.spawnQ.length) {
+      G.spawnQ.forEach((s) => { s.t *= 0.86; });
+      if (wNum >= 3) G.spawnQ.push({ t: 3.5, type: 'heavy', elite: true });
+    }
+    // Stage 3 final wave: Named Rival Boss!
+    if (G.storyStage === 3 && wNum === G.waveN) {
+      if (G.atk) {
+        spawnAttackerRivalBossA3();
+      } else {
+        if (!G.spawnQ.some((s) => s.boss)) G.spawnQ.push({ t: 1.8, boss: true });
+      }
+      if (!G.storyBossInterruptShown) {
+        G.storyBossInterruptShown = true;
+        showRivalInterruptA3(true);
+        return r;
+      }
+    }
+    // Mid-wave Rival Interrupt
+    if (!G.storyInterruptShownA3 && wNum >= Math.ceil(G.waveN / 2)) {
+      G.storyInterruptShownA3 = true;
+      showRivalInterruptA3(false);
+    }
+    return r;
+  };
+
+  // ---------- Playable Victory Comic Finale Panel ----------
+  const _endMissionA3 = endMission;
+  endMission = function (won) {
+    const sh = G && G.storyHero;
+    const st = (G && G.storyStage) || 1;
+    const rv = G && G.storyRival;
+    let bossBonusShards = 0;
+    if (sh && won) {
+      const arcs = ensureArcsA3();
+      arcs[sh.id] = arcs[sh.id] || {};
+      const rec = arcs[sh.id][st] || (arcs[sh.id][st] = { clears: 0, stars: 0 });
+      const earnedStars = G.atk
+        ? ((G.wave + 1) <= Math.ceil(G.waveN * 0.6) ? 3 : (G.wave + 1) <= Math.ceil(G.waveN * 0.85) ? 2 : 1)
+        : (G.livesLost === 0 ? 3 : G.livesLost <= 3 ? 2 : 1);
+      rec.clears = (rec.clears || 0) + 1;
+      rec.stars = Math.max(rec.stars || 0, earnedStars);
+      if (st === 3 && !rec.bossShardPaid) {
+        rec.bossShardPaid = true;
+        bossBonusShards = 2;
+        P.heroShardsA2 = (P.heroShardsA2 || 0) + 2;
+      }
+      P.storyCleared = P.storyCleared || {};
+      P.storyCleared[sh.id] = true;
+      saveNow();
+    }
+    if (sh && won && sh.story && G) {
+      G.victoryFinalePendingA3 = { sh, st, rv, bossBonusShards };
+    }
+    const r = _endMissionA3(won);
+    return r;
+  };
+  const _showResultsA3 = showResults;
+  showResults = function () {
+    const r = _showResultsA3();
+    if (G && G.victoryFinalePendingA3 && R && R.won) {
+      const { sh, st, rv, bossBonusShards } = G.victoryFinalePendingA3;
+      const earnedStars = R.stars || 1;
+      const totalShardsGain = 3 + (bossBonusShards || 0);
+      const starsHtml = '\u2605'.repeat(earnedStars) + '\u2606'.repeat(3 - earnedStars);
+      const stDef = STAGE_DEFS[st - 1] || STAGE_DEFS[0];
+      openModal(
+        '<div id="victoryFinaleCard" class="comicFinaleA3" data-hero-id="' + sh.id + '" data-stage="' + st + '">' +
+          '<canvas id="victoryFinaleCv" width="' + Math.round(332 * DPR) + '" height="' + Math.round(132 * DPR) + '"></canvas>' +
+          '<div class="finaleHeadA3"><b>' + esc(sh.name) + '</b> · ' + esc(stDef.tag + ': ' + stDef.name) + '</div>' +
+          '<div class="bubbleC">' + esc((linesA3(sh.id, st) || {}).vic || sh.story.quips.victory) + '</div>' +
+          '<div class="finaleRewardsA3">' +
+            '<span class="finalePillA3 gold">' + starsHtml + '</span>' +
+            '<span class="finalePillA3">\u{1F48E} +' + totalShardsGain + ' shards' + (bossBonusShards ? ' (incl. +2 Boss!)' : '') + '</span>' +
+          '</div>' +
+          '<div class="btns" style="width:100%">' +
+            (st < 3 ? '<button class="pri" style="flex:1" data-finale-next="1" data-hero="' + sh.id + '" data-stage="' + (st + 1) + '">\u25B6 Next Stage</button>' : '') +
+            '<button style="flex:1" data-finale-replay="1" data-hero="' + sh.id + '" data-stage="' + st + '">\u21BB Replay</button>' +
+            '<button style="flex:1" data-finale-menu="1">\u2190 Back to Menu</button>' +
+          '</div>' +
+        '</div>',
+        () => { closeModal(); quitToMenu(); }
+      );
+      modalCard.dataset.victoryFinaleA3 = '1';
+      const cv = document.getElementById('victoryFinaleCv');
+      if (cv) drawVictoryCanvasA3(cv, sh, rv);
+    }
+    return r;
+  };
+
+  // Expose alpha.3 test & inspection helpers on __TD
+  Object.assign(window.__TD, {
+    openStoryArc: (id) => openStoryArcA3(id),
+    storyArcs: () => JSON.parse(JSON.stringify(ensureArcsA3())),
+    launchStoryStage: (id, st) => launchStoryStageA3(id, st || 1),
+    triggerRivalInterrupt: (bossSoon) => showRivalInterruptA3(!!bossSoon),
+    spawnRivalBoss: () => (G && G.atk ? spawnAttackerRivalBossA3() : spawnBoss()),
+    winMissionA3: () => { if (G) endMission(true); },
+  });
 })();
 
 })();

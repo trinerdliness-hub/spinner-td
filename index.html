@@ -438,6 +438,38 @@ canvas[data-hero] { border-radius: 8px; border: 2.5px solid #090E1A; box-sizing:
   clip-path: polygon(50% 0%, 61% 18%, 80% 8%, 78% 28%, 100% 30%, 84% 46%, 98% 64%, 78% 66%, 80% 90%, 61% 78%, 50% 100%, 39% 78%, 20% 90%, 22% 66%, 2% 64%, 16% 46%, 0% 30%, 22% 28%, 20% 8%, 39% 18%); }
 #storyIntroCard { position: relative; border: 2.5px solid #090E1A !important; border-radius: 6px; box-shadow: 3px 4px 0 #090E1A; }
 #storyIntroCard .comicBubble { background: #fff; color: #090E1A; border: 2px solid #090E1A; border-radius: 10px; }
+
+/* v5.0.0-alpha.3: Rivalry Story Arcs, 3-Panel Canvas Storyboards, Rival Interrupt & Victory Finale */
+.comicArcA3 { display: flex; flex-direction: column; gap: 8px; text-align: left; }
+.arcHeadA3 { display: flex; align-items: center; gap: 10px; background: rgba(9,14,26,.55); border: 2px solid #090E1A; border-radius: 8px; padding: 8px; box-shadow: 2px 3px 0 #090E1A; }
+.arcIssueA3 { font-size: 11px; font-weight: 900; color: #FACC15; text-transform: uppercase; letter-spacing: .5px; }
+.arcListA3 { display: flex; flex-direction: column; gap: 8px; }
+.arcStageRowA3 { display: flex; align-items: center; gap: 8px; padding: 9px 10px; border-radius: 8px; border: 2.5px solid #090E1A; background: #132245; box-shadow: 2px 3px 0 #090E1A; }
+.comicArcA3.hack .arcStageRowA3 { background: #112B20; }
+.arcStageRowA3.locked { opacity: .68; background: #111626; }
+.arcStTitle { font-weight: 900; font-size: 13px; }
+.bossTagA3 { display: inline-block; background: #ff5d7a; color: #090E1A; font-size: 10px; font-weight: 900; padding: 1px 6px; border-radius: 4px; border: 1.5px solid #090E1A; margin-left: 4px; }
+.arcStarsA3 { font-size: 11.5px; font-weight: 800; color: #FACC15; margin-top: 2px; }
+.arcPlayBtnA3 { min-width: 76px; font-size: 12.5px; padding: 8px 10px; }
+.sbWrapA3 { display: flex; flex-direction: column; gap: 8px; text-align: left; padding: 10px !important; }
+.sbTopBarA3 { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; }
+.sbTopBarA3 button { min-height: 36px; padding: 4px 8px; font-size: 12.5px; }
+.sbPanelsA3 { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.sbPanelA3 { display: flex; flex-direction: column; gap: 5px; }
+.sbPanelA3.p1 { transform: rotate(-0.6deg); }
+.sbPanelA3.p2 { transform: rotate(0.7deg); }
+.sbPanelA3.p3 { transform: rotate(-0.5deg); }
+.sbCanvasA3, #rivalInterruptCv, #victoryFinaleCv { width: 100%; height: auto; display: block; border-radius: 6px; border: 2.5px solid #090E1A; box-shadow: 3px 4px 0 #090E1A; }
+.rivalBubA3 { background: #fef3c7 !important; }
+.twistPrevA3 { font-size: 11.5px; font-weight: 800; color: #090E1A; background: #FACC15; border: 2px solid #090E1A; border-radius: 6px; padding: 4px 8px; box-shadow: 2px 2px 0 #090E1A; }
+.comicInterruptA3, .comicFinaleA3 { display: flex; flex-direction: column; gap: 8px; text-align: left; }
+.twistBadgeA3 { font-size: 12px; color: #090E1A; background: #FACC15; border: 2px solid #090E1A; border-radius: 8px; padding: 7px 9px; box-shadow: 2px 3px 0 #090E1A; line-height: 1.3; }
+.finaleHeadA3 { font-size: 13px; color: #e8eeff; }
+.finaleRewardsA3 { display: flex; gap: 8px; flex-wrap: wrap; }
+.finalePillA3 { background: #17254a; border: 2px solid #090E1A; border-radius: 999px; padding: 4px 10px; font-size: 12.5px; font-weight: 900; box-shadow: 2px 2px 0 #090E1A; }
+.finalePillA3.gold { background: #FACC15; color: #090E1A; }
+.arcVsA3 { font-size: 11.5px; font-weight: 800; color: #f9a8d4; }
+#storyboardPanelsA3 .bubbleC, #rivalInterruptCard .bubbleC, #victoryFinaleCard .bubbleC { overflow-wrap: anywhere; line-height: 1.3; }
 </style>
 </head>
 <body>
