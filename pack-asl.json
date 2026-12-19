@@ -1360,6 +1360,576 @@
         "asl",
         "workplace"
       ]
+    },
+    {
+      "id": "ASL-PA-01",
+      "question": "You want to ask a deaf Process Assistant 'Where should I go?' in ASL. Which is the natural way?",
+      "choices": [
+        "Sign GO first, then WHERE with raised eyebrows",
+        "Sign GO, then WHERE at the end, with eyebrows lowered",
+        "Sign WHERE with raised eyebrows and a smile, like a yes/no question",
+        "Spell G-O only and point at yourself"
+      ],
+      "answerIndex": 1,
+      "explanation": "ASL WH-questions put the question word at the end (or both ends) with lowered eyebrows: 'GO WHERE?'",
+      "hint": "In this language, question words usually come last, and the brows move down for this kind of question.",
+      "deepExplanation": "ASL grammar often uses topic-comment order, and WH-questions (who, what, where, when, why, how) are marked by furrowed, lowered eyebrows, often with the WH-word at the end. So a natural version is to sign GO, then WHERE at the end, with lowered brows. Raised eyebrows mark yes/no questions instead.",
+      "wrongReasons": [
+        "The order is right, but raised eyebrows mark a yes/no question, not a WH-question.",
+        "",
+        "Raised eyebrows signal a yes/no question, not a WH-question.",
+        "Fingerspelling alone is unclear and leaves out the question."
+      ],
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "PA",
+      "domain": "ASL Amazon PA & warehouse floor",
+      "difficulty": 2,
+      "tags": [
+        "asl",
+        "workplace"
+      ]
+    },
+    {
+      "id": "ASL-PA-02",
+      "question": "How can you ask a PA in ASL which station or lane you should work at?",
+      "choices": [
+        "Point to yourself, sign WORK, then WHERE with lowered eyebrows",
+        "Wave both hands to mean any station",
+        "Sign STATION only, with no question marker",
+        "Sign FINISH and walk away"
+      ],
+      "answerIndex": 0,
+      "explanation": "Pointing to yourself sets 'me', WORK gives the topic, and WHERE at the end with lowered eyebrows makes it a question.",
+      "hint": "Use pointing to set who you mean, then a job sign, then a question sign at the end.",
+      "deepExplanation": "ASL uses pointing (indexing) for pronouns. A clear question is ME WORK WHERE, with the WH-question facial expression of lowered eyebrows. The PA can then point to the station or lane.",
+      "wrongReasons": [
+        "",
+        "Waving does not ask a question.",
+        "Without a question marker it is a statement, not a question.",
+        "This says you are done, not asking for an assignment."
+      ],
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "PA",
+      "domain": "ASL Amazon PA & warehouse floor",
+      "difficulty": 2,
+      "tags": [
+        "asl",
+        "workplace"
+      ]
+    },
+    {
+      "id": "ASL-PA-03",
+      "question": "You finished your assigned work and want to tell the PA in ASL. Which sign fits 'finished / done'?",
+      "choices": [
+        "Both open hands, palms facing you, flip outward to palms facing forward",
+        "A flat hand circles on the chest",
+        "A fist nods up and down",
+        "Index finger taps the chin"
+      ],
+      "answerIndex": 0,
+      "explanation": "FINISH/DONE is signed with both open hands flipping outward so the palms end up facing forward.",
+      "hint": "Think of a quick motion of both open hands, like shaking something off.",
+      "deepExplanation": "The sign FINISH (also meaning done or already) uses both open hands, palms toward the signer, quickly turning outward. In ASL, FINISH also marks completed actions, as in 'WORK FINISH'.",
+      "wrongReasons": [
+        "",
+        "This is PLEASE.",
+        "This is YES.",
+        "This is not the sign for finished."
+      ],
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "PA",
+      "domain": "ASL Amazon PA & warehouse floor",
+      "difficulty": 2,
+      "tags": [
+        "asl",
+        "workplace"
+      ]
+    },
+    {
+      "id": "ASL-PA-04",
+      "question": "How do you tell a PA in ASL that you need more work?",
+      "choices": [
+        "Sign WORK, then MORE by tapping the fingertips of both flat O-hands together",
+        "Sign STOP twice",
+        "Sign BREAK and point to the door",
+        "Shake your head while signing HELP"
+      ],
+      "answerIndex": 0,
+      "explanation": "MORE is signed by tapping the fingertips of both flattened O-hands together; WORK MORE means 'more work'.",
+      "hint": "One part names the task, and the other part means additional.",
+      "deepExplanation": "MORE uses both hands with fingers and thumb pinched together (flattened O), tapping the fingertips together. Combined with WORK it clearly asks for more work.",
+      "wrongReasons": [
+        "",
+        "This asks things to halt.",
+        "This asks for a rest.",
+        "This mixes a negative with a request for assistance."
+      ],
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "PA",
+      "domain": "ASL Amazon PA & warehouse floor",
+      "difficulty": 2,
+      "tags": [
+        "asl",
+        "workplace"
+      ]
+    },
+    {
+      "id": "ASL-PA-05",
+      "question": "Your handheld scanner is not working and you want to report it to a PA in ASL. Which approach is clear?",
+      "choices": [
+        "Fingerspell S-C-A-N-N-E-R (or point to it), then sign BROKEN by twisting both S-hands apart as if snapping something",
+        "Sign GOOD and smile",
+        "Point at the scanner and sign THANK YOU",
+        "Sign YES repeatedly"
+      ],
+      "answerIndex": 0,
+      "explanation": "BROKEN is signed with both S-hands held together, twisting outward as if breaking something; naming the scanner first sets the topic.",
+      "hint": "Identify the device, then use the gesture that looks like breaking a stick in two.",
+      "deepExplanation": "ASL often sets the topic first: point to or fingerspell the scanner, then sign BROKEN. BROKEN uses two S-hands that twist apart, like snapping a stick. You can add WORK NOT or HELP if needed.",
+      "wrongReasons": [
+        "",
+        "This says everything is fine.",
+        "Thanking does not report a problem.",
+        "This agrees rather than reports."
+      ],
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "PA",
+      "domain": "ASL Amazon PA & warehouse floor",
+      "difficulty": 2,
+      "tags": [
+        "asl",
+        "workplace"
+      ]
+    },
+    {
+      "id": "ASL-PA-06",
+      "question": "You need help moving a heavy pallet and want to ask a coworker for a team lift in ASL. What is the key sign to use?",
+      "choices": [
+        "HELP: a thumbs-up fist resting on the other flat palm, both hands rising together",
+        "SORRY: a fist circling on the chest",
+        "PLEASE: a flat hand circling on the chest",
+        "STOP: a flat hand chopping onto the other palm"
+      ],
+      "answerIndex": 0,
+      "explanation": "HELP is signed by placing a thumbs-up fist on the flat palm of the other hand and lifting both hands together.",
+      "hint": "Think of the sign where one hand supports and raises the other.",
+      "deepExplanation": "HELP shows one hand supporting and lifting the other. You can point to the heavy item and to the coworker, then sign HELP to ask for a team lift.",
+      "wrongReasons": [
+        "",
+        "This apologizes.",
+        "This adds politeness but does not ask for assistance by itself.",
+        "This asks someone to halt."
+      ],
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "PA",
+      "domain": "ASL Amazon PA & warehouse floor",
+      "difficulty": 2,
+      "tags": [
+        "asl",
+        "workplace"
+      ]
+    },
+    {
+      "id": "ASL-PA-07",
+      "question": "How do you ask a PA in ASL when your break is?",
+      "choices": [
+        "Sign BREAK, then WHEN with lowered eyebrows",
+        "Sign BREAK with raised eyebrows only",
+        "Sign TIME and walk away",
+        "Fingerspell B and point down"
+      ],
+      "answerIndex": 0,
+      "explanation": "BREAK followed by WHEN, with the WH-question expression of lowered eyebrows, asks when the break is.",
+      "hint": "Name the rest period, then end with the question word for time, with brows down.",
+      "deepExplanation": "WHEN is signed with one index finger circling and landing on the other index finger. As a WH-question, WHEN comes at the end and the eyebrows are lowered: BREAK WHEN?",
+      "wrongReasons": [
+        "",
+        "Raised eyebrows mark yes/no questions, so this would ask whether there is a break.",
+        "This does not ask a question.",
+        "This is unclear."
+      ],
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "PA",
+      "domain": "ASL Amazon PA & warehouse floor",
+      "difficulty": 2,
+      "tags": [
+        "asl",
+        "workplace"
+      ]
+    },
+    {
+      "id": "ASL-PA-08",
+      "question": "How is the idea of 'shift ends' or 'work is over' commonly expressed in ASL?",
+      "choices": [
+        "Sign WORK, then FINISH (both open hands flipping outward)",
+        "Sign START by twisting an index finger between the fingers of the other hand",
+        "Sign AGAIN",
+        "Sign WAIT"
+      ],
+      "answerIndex": 0,
+      "explanation": "WORK FINISH expresses that the work or shift is done; FINISH uses both open hands flipping outward.",
+      "hint": "Combine the job gesture with the one that means completed.",
+      "deepExplanation": "ASL marks completion with FINISH. WORK FINISH, perhaps followed by TIME with a question, communicates that the shift is over or asks when it ends.",
+      "wrongReasons": [
+        "",
+        "This means begin.",
+        "This means repeat.",
+        "This means hold on."
+      ],
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "PA",
+      "domain": "ASL Amazon PA & warehouse floor",
+      "difficulty": 2,
+      "tags": [
+        "asl",
+        "workplace"
+      ]
+    },
+    {
+      "id": "ASL-PA-09",
+      "question": "You did not catch what a deaf coworker signed. How do you ask 'Can you repeat / slow down, please?' politely in ASL?",
+      "choices": [
+        "Sign AGAIN (bent hand taps into the other palm) or SLOW, and add PLEASE",
+        "Sign FAST and turn away",
+        "Sign NO and walk away",
+        "Clap loudly"
+      ],
+      "answerIndex": 0,
+      "explanation": "AGAIN is signed by tapping a bent hand into the opposite palm; SLOW is signed by sliding one hand slowly up the back of the other. PLEASE adds politeness.",
+      "hint": "Use the sign for 'once more' or the one for a slower pace, plus a polite sign.",
+      "deepExplanation": "AGAIN uses a bent hand whose fingertips tap into the upward palm of the other hand. SLOW slides one hand slowly up the back of the other. Adding PLEASE, a flat hand circling on the chest, keeps it polite.",
+      "wrongReasons": [
+        "",
+        "Going faster makes it harder to follow.",
+        "This ends the conversation.",
+        "Sound does not help and can startle."
+      ],
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "PA",
+      "domain": "ASL Amazon PA & warehouse floor",
+      "difficulty": 2,
+      "tags": [
+        "asl",
+        "workplace"
+      ]
+    },
+    {
+      "id": "ASL-PA-10",
+      "question": "How do you sign 'I understand' in ASL?",
+      "choices": [
+        "Hold an S-hand at the forehead and flick the index finger up",
+        "Wave an open hand side to side",
+        "Tap a fist on the chest",
+        "Point to your ear"
+      ],
+      "answerIndex": 0,
+      "explanation": "UNDERSTAND is signed by holding an S-hand at the forehead and flicking the index finger upward, like a light bulb turning on.",
+      "hint": "It happens near the top of the face and looks like a light switching on.",
+      "deepExplanation": "UNDERSTAND uses an S-hand near the forehead; the index finger flicks up. Adding a head nod shows agreement. 'I don't understand' can be signed with a shake of the head or the sign CONFUSED.",
+      "wrongReasons": [
+        "",
+        "This does not mean understand.",
+        "This is not the sign.",
+        "This is not the sign."
+      ],
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "PA",
+      "domain": "ASL Amazon PA & warehouse floor",
+      "difficulty": 2,
+      "tags": [
+        "asl",
+        "workplace"
+      ]
+    },
+    {
+      "id": "ASL-PA-11",
+      "question": "How can you tell a deaf coworker 'I'm learning ASL'?",
+      "choices": [
+        "Point to yourself, sign LEARN (lifting from the open palm to the forehead), then fingerspell A-S-L",
+        "Point to yourself and sign FINISH",
+        "Sign TEACH toward yourself and shake your head",
+        "Fingerspell L only"
+      ],
+      "answerIndex": 0,
+      "explanation": "LEARN takes knowledge from the open palm up to the forehead; pointing to yourself and fingerspelling A-S-L completes 'I'm learning ASL'.",
+      "hint": "Refer to yourself, then use the gesture that moves knowledge up to the head, then spell the language.",
+      "deepExplanation": "LEARN is made by placing the fingertips on the open palm, then lifting the hand to the forehead as if taking information into the mind. ME LEARN A-S-L is a clear, friendly statement.",
+      "wrongReasons": [
+        "",
+        "This says you are done.",
+        "This changes the meaning to teaching.",
+        "One letter is unclear."
+      ],
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "PA",
+      "domain": "ASL Amazon PA & warehouse floor",
+      "difficulty": 2,
+      "tags": [
+        "asl",
+        "workplace"
+      ]
+    },
+    {
+      "id": "ASL-PA-12",
+      "question": "You want to ask a PA whether voluntary time off (VTO) is available today. Which ASL question style fits a yes/no question?",
+      "choices": [
+        "Sign V-T-O TODAY, with eyebrows raised and head tilted slightly forward",
+        "Sign V-T-O TODAY, with eyebrows lowered",
+        "Sign V-T-O WHY, with raised eyebrows",
+        "Do not use any facial expression"
+      ],
+      "answerIndex": 0,
+      "explanation": "Yes/no questions in ASL use raised eyebrows and a slight forward head tilt; lowered eyebrows mark WH-questions.",
+      "hint": "For a question answered with yes or no, the brows go up.",
+      "deepExplanation": "ASL uses non-manual markers on the face. Yes/no questions raise the eyebrows and tilt the head forward. WH-questions lower the eyebrows. Facial expression is part of the grammar, not optional.",
+      "wrongReasons": [
+        "",
+        "Lowered eyebrows mark WH-questions.",
+        "WHY makes it a different question, and raised brows do not match a WH-word.",
+        "Without the facial marker, it may look like a statement."
+      ],
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "PA",
+      "domain": "ASL Amazon PA & warehouse floor",
+      "difficulty": 2,
+      "tags": [
+        "asl",
+        "workplace"
+      ]
+    },
+    {
+      "id": "ASL-EV-01",
+      "question": "You want to sign 'cold beer' in ASL. Which combination is correct?",
+      "choices": [
+        "COLD: both S-hands shiver near the body; BEER: a B-hand rubs down the cheek twice",
+        "COLD: fan the face with an open hand; BEER: tip an imaginary cup to the mouth once",
+        "COLD: rub both palms together; BEER: a fist circles on the chest",
+        "HOT: claw hand turns away from the mouth; BEER: a B-hand taps the chin"
+      ],
+      "answerIndex": 0,
+      "explanation": "COLD uses both S-hands shaking as if shivering; BEER uses a B-hand brushing down the cheek twice.",
+      "hint": "Think of shivering fists, then a flat hand brushing the side of the face.",
+      "deepExplanation": "COLD is signed with both S-hands held in front of the body, shaking as if shivering. BEER is signed by rubbing a B-hand down the cheek twice, near where beer foam might sit. Together, COLD BEER is a natural phrase. Signs can vary by region, so check with your deaf coworkers for the local version.",
+      "wrongReasons": [
+        "",
+        "Fanning suggests heat, and one tipping motion is closer to drinking in general.",
+        "Rubbing palms is not COLD, and a circling fist is SORRY.",
+        "HOT is the opposite, and tapping the chin is not BEER."
+      ],
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "EV",
+      "domain": "ASL everyday & off-the-clock",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "everyday"
+      ]
+    },
+    {
+      "id": "ASL-EV-02",
+      "question": "How is COFFEE signed in ASL?",
+      "choices": [
+        "One S-hand circles on top of the other S-hand, like an old coffee grinder",
+        "A C-hand taps the chin",
+        "Both hands clap",
+        "A flat hand rubs the stomach"
+      ],
+      "answerIndex": 0,
+      "explanation": "COFFEE is signed by moving one S-hand in a circle on top of the other S-hand, like grinding coffee beans.",
+      "hint": "The motion imitates an old-fashioned kitchen appliance used to crush beans.",
+      "deepExplanation": "COFFEE uses two S-hands, one resting on the other, with the top hand circling like turning a coffee grinder handle.",
+      "wrongReasons": [
+        "",
+        "This is not COFFEE.",
+        "This is applause.",
+        "This relates to hunger or food."
+      ],
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "EV",
+      "domain": "ASL everyday & off-the-clock",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "everyday"
+      ]
+    },
+    {
+      "id": "ASL-EV-03",
+      "question": "How is HUNGRY signed in ASL?",
+      "choices": [
+        "A C-hand moves down the center of the chest",
+        "An S-hand circles on the other S-hand",
+        "A flat hand touches the forehead",
+        "Both fists shiver"
+      ],
+      "answerIndex": 0,
+      "explanation": "HUNGRY is signed with a C-hand moving downward along the center of the chest, tracing the path to the stomach.",
+      "hint": "The hand traces toward the stomach, as if showing it is empty.",
+      "deepExplanation": "HUNGRY uses a C-handshape placed on the chest and moved down toward the stomach, as if showing an empty stomach.",
+      "wrongReasons": [
+        "",
+        "This is COFFEE.",
+        "This is not HUNGRY.",
+        "This is COLD."
+      ],
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "EV",
+      "domain": "ASL everyday & off-the-clock",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "everyday"
+      ]
+    },
+    {
+      "id": "ASL-EV-04",
+      "question": "How is TIRED signed in ASL?",
+      "choices": [
+        "Both bent hands touch the chest with fingertips, then droop forward and down",
+        "Both S-hands shiver",
+        "A fist nods",
+        "Index fingers hook together"
+      ],
+      "answerIndex": 0,
+      "explanation": "TIRED is signed with both bent hands touching the chest, then rotating forward and drooping down.",
+      "hint": "The hands start high and sag, like slumping.",
+      "deepExplanation": "TIRED uses both bent hands with fingertips on the chest; the hands rotate forward and drop, showing a slumping, worn-out feeling.",
+      "wrongReasons": [
+        "",
+        "This is COLD.",
+        "This is YES.",
+        "This is not TIRED."
+      ],
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "EV",
+      "domain": "ASL everyday & off-the-clock",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "everyday"
+      ]
+    },
+    {
+      "id": "ASL-EV-05",
+      "question": "How is WEEKEND signed in ASL?",
+      "choices": [
+        "Compound WEEK + END: dominant index finger slides across the non-dominant palm (WEEK), then the dominant flat hand slides across and drops off the fingertips (END)",
+        "Both hands wave goodbye",
+        "A fist circles on the chest",
+        "Point backward over the shoulder"
+      ],
+      "answerIndex": 0,
+      "explanation": "Standard ASL signs WEEKEND as the compound WEEK + END: index finger slides across the palm for WEEK, then a flat hand slides off the fingertips/edge for END.",
+      "hint": "It is a compound of two signs: one for a seven-day stretch, followed by the sign for finishing or stopping.",
+      "deepExplanation": "WEEKEND is signed as the compound WEEK + END: slide your dominant index finger across your upward non-dominant palm (WEEK), then slide your dominant flat hand across the top of the non-dominant hand and drop it off the fingertips/edge (END). Signs can vary by region, so check with your deaf coworkers for the local version.",
+      "wrongReasons": [
+        "",
+        "Waving goodbye is BYE, not WEEKEND.",
+        "A fist circling on the chest is SORRY.",
+        "Pointing backward over the shoulder indicates the past."
+      ],
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "EV",
+      "domain": "ASL everyday & off-the-clock",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "everyday"
+      ]
+    },
+    {
+      "id": "ASL-EV-06",
+      "question": "How is HOME signed in ASL?",
+      "choices": [
+        "Flattened O-hand touches the cheek near the mouth, then moves to touch the cheek near the ear",
+        "Flat hand taps the chest",
+        "Both hands form a roof",
+        "Index finger points up"
+      ],
+      "answerIndex": 0,
+      "explanation": "HOME combines the spots for EAT and SLEEP: a flattened O touches the cheek near the mouth, then near the ear.",
+      "hint": "It combines the spots used for eating and sleeping.",
+      "deepExplanation": "HOME is a compound of EAT and SLEEP. A flattened O-hand touches the cheek near the mouth (eat), then moves back to touch the cheek near the ear (sleep).",
+      "wrongReasons": [
+        "",
+        "This is not HOME.",
+        "This can mean house or roof in some contexts, but not the usual HOME sign described here.",
+        "This is not HOME."
+      ],
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "EV",
+      "domain": "ASL everyday & off-the-clock",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "everyday"
+      ]
+    },
+    {
+      "id": "ASL-EV-07",
+      "question": "How is FRIEND signed in ASL?",
+      "choices": [
+        "The index fingers of both X-hands hook together, then switch and hook again",
+        "Both hands shake",
+        "A flat hand circles the chest",
+        "Thumbs point down"
+      ],
+      "answerIndex": 0,
+      "explanation": "FRIEND is signed by hooking the index fingers of both X-hands together, then reversing and hooking again.",
+      "hint": "Two hooked fingers link, then link the other way.",
+      "deepExplanation": "FRIEND uses both hands in X-handshapes; the bent index fingers hook together, then the hands switch positions and hook again, showing a mutual bond.",
+      "wrongReasons": [
+        "",
+        "This is a greeting.",
+        "This is PLEASE.",
+        "This is not FRIEND."
+      ],
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "EV",
+      "domain": "ASL everyday & off-the-clock",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "everyday"
+      ]
     }
   ]
 }

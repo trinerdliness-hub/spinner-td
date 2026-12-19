@@ -5,7 +5,7 @@
 (function () {
 // ============================================================ constants & data
 const SAVE_VER = 4, COLS = 9, ROWS = 12, STEP = 1 / 60, DAY_MS = 86400000;
-const APP_VERSION = '4.5.7', BACKUP_SLOTS = 5, BACKUP_MIN_GAP = 10 * 60000;
+const APP_VERSION = '4.5.8', BACKUP_SLOTS = 5, BACKUP_MIN_GAP = 10 * 60000;
 const SRS_DAYS = [1, 3, 7, 14], MASTER_DAYS = 30;
 const DPR = Math.min(2, window.devicePixelRatio || 1);
 const CHARGE_CAP = 20, CHARGE_MAX_T = 5, OD_BASE = 5;
@@ -5683,7 +5683,7 @@ askQuestion = function (opts, cb) {
   try {
     if (QA && isAslQ457(QA.q)) {
       const badge = modalCard.querySelector('.badge.acc');
-      if (badge) badge.textContent = 'ASL · ' + (QA.q.objective === 'FS' ? 'Fingerspelling' : 'Workplace & Deaf culture') + ' · not counted in CompTIA stats';
+      if (badge) badge.textContent = 'ASL · ' + ({ FS: 'Fingerspelling', WK: 'Workplace & Deaf culture', PA: 'Amazon PA & warehouse floor', EV: 'Everyday & off-the-clock' }[QA.q.objective] || 'Study Pack') + ' · not counted in CompTIA stats';
       const qt = modalCard.querySelector('.qtext');
       const vis = aslVisual457(QA.q);
       if (qt && vis) qt.insertAdjacentHTML('beforebegin', vis);

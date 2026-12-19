@@ -2035,7 +2035,15 @@
       "tags": [
         "nd2"
       ],
-      "domain": "Hardware"
+      "domain": "Hardware",
+      "hint": "The plug fitting tells you nothing about what the hardware behind it can actually do.",
+      "deepExplanation": "A connector can fit while the port behind it lacks video output (DisplayPort Alt Mode) or power delivery. Cables also vary in what they carry. Checking the laptop's port capabilities and using a rated cable or dock explains the failure.",
+      "wrongReasons": [
+        "Video over this connector is possible when the port supports an alternate mode.",
+        "",
+        "Speeds depend on the USB version implemented, not the connector shape.",
+        "Docks can use several video outputs, not just one legacy type."
+      ]
     },
     {
       "id": "220-1201-3.1-0004",
@@ -2055,7 +2063,15 @@
       "tags": [
         "nd1"
       ],
-      "domain": "Hardware"
+      "domain": "Hardware",
+      "hint": "Three of these carry digital signals; pick the older blue 15-pin one.",
+      "deepExplanation": "Older monitors used an analog signal carried over a 15-pin D-sub connector. Newer display connections send digital signals.",
+      "wrongReasons": [
+        "This carries digital audio and video.",
+        "This carries digital video.",
+        "The D suffix means digital only.",
+        ""
+      ]
     },
     {
       "id": "220-1201-3.4-0005",
@@ -2075,7 +2091,15 @@
       "tags": [
         "nd3"
       ],
-      "domain": "Hardware"
+      "domain": "Hardware",
+      "hint": "Think of the protocol designed for flash storage that talks directly over the PCIe bus.",
+      "deepExplanation": "Flash drives can use older disk interfaces, but a protocol built for flash over PCIe gives much higher throughput and lower latency. It is common on M.2 SSDs.",
+      "wrongReasons": [
+        "",
+        "This is the older disk interface that tops out much lower.",
+        "This external interface is slower.",
+        "This is a legacy parallel disk interface."
+      ]
     },
     {
       "id": "220-1201-3.3-0006",
@@ -2095,7 +2119,15 @@
       "tags": [
         "nd3"
       ],
-      "domain": "Hardware"
+      "domain": "Hardware",
+      "hint": "PCIe devices negotiate down to the fastest speed both ends support.",
+      "deepExplanation": "PCIe is backward and forward compatible across generations. The link runs at the lower of the two generations.",
+      "wrongReasons": [
+        "The card cannot exceed what the slot supports.",
+        "",
+        "The link only drops to the slot's generation, not further.",
+        "Mismatched generations still work."
+      ]
     },
     {
       "id": "220-1201-3.3-0007",
@@ -2115,7 +2147,15 @@
       "tags": [
         "nd3"
       ],
-      "domain": "Hardware"
+      "domain": "Hardware",
+      "hint": "Look for the smaller outline memory module made for tight spaces.",
+      "deepExplanation": "Laptops and compact PCs use a shorter memory module than desktops.",
+      "wrongReasons": [
+        "This is the full-size desktop module.",
+        "This is a transceiver form factor.",
+        "This is a storage form factor.",
+        ""
+      ]
     },
     {
       "id": "220-1201-3.3-0008",
@@ -2135,7 +2175,15 @@
       "tags": [
         "nd3"
       ],
-      "domain": "Hardware"
+      "domain": "Hardware",
+      "hint": "The extra bits are used to detect and fix mistakes in stored data.",
+      "deepExplanation": "Error-correcting memory adds bits so it can fix single-bit errors and detect some multi-bit errors. It is common in servers.",
+      "wrongReasons": [
+        "It does not increase speed.",
+        "",
+        "It does not encrypt.",
+        "It does not compress."
+      ]
     },
     {
       "id": "220-1201-3.3-0009",
@@ -2155,7 +2203,15 @@
       "tags": [
         "nd3"
       ],
-      "domain": "Hardware"
+      "domain": "Hardware",
+      "hint": "Each memory standard has a different notch position and electrical requirements.",
+      "deepExplanation": "Memory generations differ physically and electrically, so a board supports only the generation it was designed for.",
+      "wrongReasons": [
+        "",
+        "Capacity does not make generations compatible.",
+        "Error correction does not make generations compatible.",
+        "Channel mode does not change compatibility."
+      ]
     },
     {
       "id": "220-1201-3.4-0010",
@@ -2175,7 +2231,15 @@
       "tags": [
         "nd3"
       ],
-      "domain": "Hardware"
+      "domain": "Hardware",
+      "hint": "Think of the array type that splits data for speed but keeps no copy or parity.",
+      "deepExplanation": "Striping spreads data across disks for performance. Without mirroring or parity, losing one disk loses the array.",
+      "wrongReasons": [
+        "This mirrors data.",
+        "",
+        "This uses parity.",
+        "This combines mirrors and stripes."
+      ]
     },
     {
       "id": "220-1201-3.4-0011",
@@ -2195,7 +2259,15 @@
       "tags": [
         "nd3"
       ],
-      "domain": "Hardware"
+      "domain": "Hardware",
+      "hint": "Think of the array that keeps an identical copy on a second disk.",
+      "deepExplanation": "Mirroring writes the same data to two disks, so one can fail without data loss.",
+      "wrongReasons": [
+        "This stripes without redundancy.",
+        "This uses distributed parity.",
+        "",
+        "This uses double parity."
+      ]
     },
     {
       "id": "220-1201-3.4-0012",
@@ -2215,7 +2287,15 @@
       "tags": [
         "nd3"
       ],
-      "domain": "Hardware"
+      "domain": "Hardware",
+      "hint": "Think about how many disks single distributed parity needs, and how many losses it tolerates.",
+      "deepExplanation": "Single-parity striping needs at least three drives and survives one drive failure.",
+      "wrongReasons": [
+        "Two drives are used for mirroring.",
+        "Two-failure tolerance needs double parity.",
+        "Single parity cannot survive two failures.",
+        ""
+      ]
     },
     {
       "id": "220-1201-3.4-0013",
@@ -2235,7 +2315,15 @@
       "tags": [
         "nd3"
       ],
-      "domain": "Hardware"
+      "domain": "Hardware",
+      "hint": "Think of the parity array that adds a second parity block.",
+      "deepExplanation": "Double distributed parity lets an array survive two drive failures.",
+      "wrongReasons": [
+        "This has single parity.",
+        "",
+        "This mirrors.",
+        "This has no redundancy."
+      ]
     },
     {
       "id": "220-1201-3.4-0014",
@@ -2255,7 +2343,15 @@
       "tags": [
         "nd3"
       ],
-      "domain": "Hardware"
+      "domain": "Hardware",
+      "hint": "Think of mirrored pairs that are then striped together.",
+      "deepExplanation": "Combining mirroring and striping gives performance and redundancy, needing at least four drives.",
+      "wrongReasons": [
+        "This uses single parity.",
+        "This uses double parity.",
+        "",
+        "This stripes without redundancy."
+      ]
     },
     {
       "id": "220-1201-3.4-0015",
@@ -2275,7 +2371,15 @@
       "tags": [
         "nd3"
       ],
-      "domain": "Hardware"
+      "domain": "Hardware",
+      "hint": "Redundancy protects against hardware failure, not against mistakes or malicious changes.",
+      "deepExplanation": "An array writes changes to all members, so accidental deletion, corruption, or ransomware affects every copy. Separate backups are still needed.",
+      "wrongReasons": [
+        "",
+        "Speed is not the reason.",
+        "Arrays work with many drive types.",
+        "Arrays can be monitored."
+      ]
     },
     {
       "id": "220-1201-5.6-0016",
@@ -2379,7 +2483,15 @@
       "tags": [
         "nd3"
       ],
-      "domain": "Virtualization & cloud"
+      "domain": "Virtualization & cloud",
+      "hint": "Think about which hypervisor class is installed straight onto the server hardware.",
+      "deepExplanation": "A bare-metal hypervisor runs directly on hardware without a host operating system.",
+      "wrongReasons": [
+        "This runs on top of a host OS.",
+        "This connects virtual machines to networks.",
+        "",
+        "This shares the host kernel rather than being a hypervisor type."
+      ]
     },
     {
       "id": "220-1201-4.1-0020",
@@ -2399,7 +2511,15 @@
       "tags": [
         "nd3"
       ],
-      "domain": "Virtualization & cloud"
+      "domain": "Virtualization & cloud",
+      "hint": "Think of saving the state of a virtual machine so you can roll back later.",
+      "deepExplanation": "A snapshot records a virtual machine's state at a moment in time for quick rollback. It is not a substitute for backups.",
+      "wrongReasons": [
+        "It is stored with the VM, not offsite.",
+        "It is not a network adapter.",
+        "",
+        "It is not a cloud model."
+      ]
     },
     {
       "id": "220-1201-4.2-0021",
@@ -2419,7 +2539,15 @@
       "tags": [
         "nd3"
       ],
-      "domain": "Virtualization & cloud"
+      "domain": "Virtualization & cloud",
+      "hint": "The user just uses the application; the provider runs everything underneath.",
+      "deepExplanation": "When the provider delivers a complete application over the internet, the model is software as a service.",
+      "wrongReasons": [
+        "",
+        "This provides infrastructure like VMs.",
+        "This provides a development platform.",
+        "This is not cloud."
+      ]
     },
     {
       "id": "220-1201-4.2-0022",
@@ -2439,7 +2567,15 @@
       "tags": [
         "nd3"
       ],
-      "domain": "Virtualization & cloud"
+      "domain": "Virtualization & cloud",
+      "hint": "You manage the OS, so you are renting infrastructure rather than a finished app.",
+      "deepExplanation": "Renting virtual machines and storage where you manage the OS is infrastructure as a service.",
+      "wrongReasons": [
+        "This delivers finished apps.",
+        "This manages the OS for you.",
+        "",
+        "This delivers virtual desktops."
+      ]
     },
     {
       "id": "220-1201-4.2-0023",
@@ -2459,7 +2595,15 @@
       "tags": [
         "nd3"
       ],
-      "domain": "Virtualization & cloud"
+      "domain": "Virtualization & cloud",
+      "hint": "Think of resources stretching and shrinking automatically as load changes.",
+      "deepExplanation": "Automatic scaling up and down with demand is a core cloud property.",
+      "wrongReasons": [
+        "This tracks usage for billing.",
+        "This captures state.",
+        "",
+        "This isolates risky software."
+      ]
     },
     {
       "id": "220-1202-1.1-0001",
@@ -2479,7 +2623,15 @@
       "tags": [
         "nd1"
       ],
-      "domain": "Operating systems"
+      "domain": "Operating systems",
+      "hint": "Think of the command that tells you which folder you are in right now.",
+      "deepExplanation": "This command prints the path of the directory you are currently in.",
+      "wrongReasons": [
+        "This lists files.",
+        "",
+        "This changes directory.",
+        "This prints file contents."
+      ]
     },
     {
       "id": "220-1202-1.9-0002",
@@ -2499,7 +2651,15 @@
       "tags": [
         "nd1"
       ],
-      "domain": "Operating systems"
+      "domain": "Operating systems",
+      "hint": "Look for the command that searches text for a pattern.",
+      "deepExplanation": "A text search command finds lines containing a word inside files.",
+      "wrongReasons": [
+        "",
+        "This locates files by name.",
+        "This prints files.",
+        "This changes permissions."
+      ]
     },
     {
       "id": "220-1202-1.9-0003",
@@ -2519,7 +2679,15 @@
       "tags": [
         "nd3"
       ],
-      "domain": "Operating systems"
+      "domain": "Operating systems",
+      "hint": "Look for the command that reports free disk space per filesystem.",
+      "deepExplanation": "This command shows filesystem usage, including how full each mounted filesystem is.",
+      "wrongReasons": [
+        "This lists processes.",
+        "",
+        "This shows live process usage.",
+        "This searches text."
+      ]
     },
     {
       "id": "220-1202-1.9-0004",
@@ -2539,7 +2707,15 @@
       "tags": [
         "nd3"
       ],
-      "domain": "Operating systems"
+      "domain": "Operating systems",
+      "hint": "Look for the command that continuously refreshes the process list.",
+      "deepExplanation": "This command shows a live, updating view of processes and resource usage.",
+      "wrongReasons": [
+        "This shows disk space.",
+        "This prints the directory.",
+        "This changes permissions.",
+        ""
+      ]
     },
     {
       "id": "220-1202-2.1-0005",
@@ -2559,7 +2735,15 @@
       "tags": [
         "nd3"
       ],
-      "domain": "Security"
+      "domain": "Security",
+      "hint": "Read is 4, write is 2, execute is 1; add them for owner, group, and others.",
+      "deepExplanation": "Numeric modes add permission values for each class. The owner gets read and write, and group and others get read only.",
+      "wrongReasons": [
+        "",
+        "This adds execute for everyone.",
+        "This gives write to everyone.",
+        "This removes write from the owner."
+      ]
     },
     {
       "id": "220-1202-2.1-0006",
@@ -2579,7 +2763,15 @@
       "tags": [
         "nd3"
       ],
-      "domain": "Security"
+      "domain": "Security",
+      "hint": "The first digit gives the owner everything; the others get read and execute.",
+      "deepExplanation": "In numeric mode, 7 means read, write, execute and 5 means read and execute.",
+      "wrongReasons": [
+        "",
+        "This gives read and write to the owner only.",
+        "This gives everything to everyone.",
+        "This gives the owner everything and nothing to others."
+      ]
     },
     {
       "id": "220-1202-1.1-0007",
@@ -2599,7 +2791,15 @@
       "tags": [
         "nd3"
       ],
-      "domain": "Operating systems"
+      "domain": "Operating systems",
+      "hint": "Account details are readable by all, but the hashes are kept in a separate protected file.",
+      "deepExplanation": "Password hashes are stored separately from the account list in a file only root can read.",
+      "wrongReasons": [
+        "",
+        "This lists accounts and is world-readable.",
+        "This maps hostnames.",
+        "This lists filesystems."
+      ]
     },
     {
       "id": "220-1202-1.1-0008",
@@ -2619,7 +2819,15 @@
       "tags": [
         "nd3"
       ],
-      "domain": "Operating systems"
+      "domain": "Operating systems",
+      "hint": "Think of the file that lists which filesystems are mounted when the system starts.",
+      "deepExplanation": "This file lists filesystems and mount points used at boot.",
+      "wrongReasons": [
+        "This lists DNS servers.",
+        "This holds password hashes.",
+        "This lists accounts.",
+        ""
+      ]
     },
     {
       "id": "220-1202-1.6-0009",
@@ -2695,7 +2903,15 @@
       "tags": [
         "nd3"
       ],
-      "domain": "Operating systems"
+      "domain": "Operating systems",
+      "hint": "Look for the Windows command that scans protected operating system files and replaces damaged ones.",
+      "deepExplanation": "This command scans protected system files and replaces corrupted ones.",
+      "wrongReasons": [
+        "This checks the disk filesystem.",
+        "This manages partitions.",
+        "",
+        "This erases a volume."
+      ]
     },
     {
       "id": "220-1202-1.6-0012",
@@ -2715,7 +2931,15 @@
       "tags": [
         "nd3"
       ],
-      "domain": "Operating systems"
+      "domain": "Operating systems",
+      "hint": "Look for the graphical tool named after the disks it manages.",
+      "deepExplanation": "This Windows tool initializes disks, creates partitions, and assigns drive letters.",
+      "wrongReasons": [
+        "This manages hardware drivers.",
+        "This shows processes.",
+        "This configures boot options.",
+        ""
+      ]
     },
     {
       "id": "220-1202-2.4-0013",
@@ -2791,7 +3015,15 @@
       "tags": [
         "nd3"
       ],
-      "domain": "Security"
+      "domain": "Security",
+      "hint": "Think of malware that replicates itself across networks without a user action.",
+      "deepExplanation": "This malware copies itself to other systems over the network without needing a host file.",
+      "wrongReasons": [
+        "This disguises itself as legitimate software.",
+        "This secretly gathers information.",
+        "",
+        "This shows unwanted ads."
+      ]
     },
     {
       "id": "220-1202-2.5-0016",
@@ -2811,7 +3043,15 @@
       "tags": [
         "nd3"
       ],
-      "domain": "Security"
+      "domain": "Security",
+      "hint": "Match the attack name to the channel: a phone call.",
+      "deepExplanation": "Social engineering over voice calls has its own name, based on voice phishing.",
+      "wrongReasons": [
+        "This arrives by text message.",
+        "This is following someone through a door.",
+        "",
+        "This searches trash."
+      ]
     },
     {
       "id": "220-1202-2.5-0017",
@@ -2831,7 +3071,15 @@
       "tags": [
         "nd3"
       ],
-      "domain": "Security"
+      "domain": "Security",
+      "hint": "Think of following closely behind someone into a secure area.",
+      "deepExplanation": "Entering a secure area by following an authorized person is a physical social engineering attack.",
+      "wrongReasons": [
+        "This is fraudulent email.",
+        "This is watching someone type.",
+        "",
+        "This targets executives."
+      ]
     },
     {
       "id": "220-1202-2.1-0018",
@@ -2851,7 +3099,15 @@
       "tags": [
         "nd3"
       ],
-      "domain": "Security"
+      "domain": "Security",
+      "hint": "Think of granting only the minimum rights required to do the job.",
+      "deepExplanation": "Limiting access to what is needed reduces damage from mistakes or compromise.",
+      "wrongReasons": [
+        "",
+        "Admin rights for all increase risk.",
+        "Disabling accounts is not the concept.",
+        "Shared passwords weaken accountability."
+      ]
     },
     {
       "id": "220-1202-2.6-0019",
@@ -2927,7 +3183,15 @@
       "tags": [
         "nd3"
       ],
-      "domain": "Security"
+      "domain": "Security",
+      "hint": "Saved snapshots of the system can hold copies of malicious files.",
+      "deepExplanation": "Malware can survive inside restore points, so they are disabled during cleanup and re-enabled afterward.",
+      "wrongReasons": [
+        "",
+        "Speed is not the reason.",
+        "Space is not the reason.",
+        "It does not update antivirus."
+      ]
     },
     {
       "id": "220-1202-1.1-0022",
@@ -2947,7 +3211,15 @@
       "tags": [
         "nd3"
       ],
-      "domain": "Operating systems"
+      "domain": "Operating systems",
+      "hint": "Think of the file system that supports permissions and large files.",
+      "deepExplanation": "Modern Windows installations use a file system with security permissions and journaling.",
+      "wrongReasons": [
+        "This has a 4 GB file limit.",
+        "This is used on flash drives.",
+        "",
+        "This is a Linux file system."
+      ]
     },
     {
       "id": "220-1202-1.1-0023",
@@ -2967,7 +3239,15 @@
       "tags": [
         "nd3"
       ],
-      "domain": "Operating systems"
+      "domain": "Operating systems",
+      "hint": "The file size field is 32 bits, so the limit is just under that power of two in gigabytes.",
+      "deepExplanation": "FAT32 stores file size in a 32-bit field, limiting a single file to just under four gigabytes.",
+      "wrongReasons": [
+        "This is too small.",
+        "This exceeds the limit.",
+        "There is a limit.",
+        ""
+      ]
     },
     {
       "id": "220-1201-3.2-0024",
@@ -2987,7 +3267,15 @@
       "tags": [
         "nd1"
       ],
-      "domain": "Hardware"
+      "domain": "Hardware",
+      "hint": "Unsaved work disappears when power is lost, which points to volatile memory.",
+      "deepExplanation": "Active programs and unsaved data are held in volatile memory, which is cleared when power is removed. Saved files are on storage.",
+      "wrongReasons": [
+        "",
+        "Storage keeps data without power.",
+        "This supplies power.",
+        "This handles graphics."
+      ]
     },
     {
       "id": "220-1201-3.1-0025",
@@ -3007,7 +3295,15 @@
       "tags": [
         "nd2"
       ],
-      "domain": "Hardware"
+      "domain": "Hardware",
+      "hint": "Look for the eight-pin modular plug used on twisted-pair network cables.",
+      "deepExplanation": "Wired Ethernet uses an eight-position modular connector.",
+      "wrongReasons": [
+        "This is a phone connector.",
+        "This is a video connector.",
+        "",
+        "This is a USB connector."
+      ]
     },
     {
       "id": "220-1201-2.1-0026",
@@ -5799,7 +6095,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Cables & connectors"
+      "domain": "Cables & connectors",
+      "hint": "This generation is marketed as SuperSpeed USB, twice the rate of the previous generation.",
+      "deepExplanation": "USB generations are named by speed; this one doubles the earlier SuperSpeed rate.",
+      "wrongReasons": [
+        "This is the previous generation.",
+        "This uses two lanes.",
+        "",
+        "This is a later standard."
+      ]
     },
     {
       "id": "220-1201-3.1-0029",
@@ -5819,7 +6123,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Cables & connectors"
+      "domain": "Cables & connectors",
+      "hint": "The original SuperSpeed USB rate is in the single-digit gigabits.",
+      "deepExplanation": "The first SuperSpeed USB generation runs at a rate well above USB 2.0.",
+      "wrongReasons": [
+        "This is USB 2.0.",
+        "",
+        "This is the next generation.",
+        "This is a later standard."
+      ]
     },
     {
       "id": "220-1201-3.1-0030",
@@ -5839,7 +6151,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Cables & connectors"
+      "domain": "Cables & connectors",
+      "hint": "The x2 means two lanes, doubling the single-lane rate of that generation.",
+      "deepExplanation": "Using two lanes doubles the per-lane rate. Gen 2x2 uses two 10 Gbps lanes for 20 Gbps.",
+      "wrongReasons": [
+        "This is single lane.",
+        "This is an earlier generation.",
+        "This is a later standard.",
+        ""
+      ]
     },
     {
       "id": "220-1201-3.1-0031",
@@ -5859,7 +6179,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Cables & connectors"
+      "domain": "Cables & connectors",
+      "hint": "USB cable length limits are a few meters, far shorter than copper Ethernet.",
+      "deepExplanation": "USB 2.0 passive cables are typically limited to about five meters.",
+      "wrongReasons": [
+        "This is shorter than the typical limit.",
+        "This is the Ethernet copper limit.",
+        "This is shorter than the typical limit.",
+        ""
+      ]
     },
     {
       "id": "220-1201-3.1-0032",
@@ -5879,7 +6207,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Cables & connectors"
+      "domain": "Cables & connectors",
+      "hint": "Look for the small USB plug variants that came before USB-C.",
+      "deepExplanation": "Before USB-C, small devices used smaller USB plug versions.",
+      "wrongReasons": [
+        "This is serial.",
+        "This is phone.",
+        "",
+        "This is power."
+      ]
     },
     {
       "id": "220-1201-3.1-0033",
@@ -5899,7 +6235,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Cables & connectors"
+      "domain": "Cables & connectors",
+      "hint": "Think of the threaded coaxial connector.",
+      "deepExplanation": "Coaxial cable for TV and cable internet uses a threaded connector.",
+      "wrongReasons": [
+        "This is Ethernet.",
+        "",
+        "This is phone.",
+        "This is serial."
+      ]
     },
     {
       "id": "220-1201-3.1-0034",
@@ -5919,7 +6263,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Cables & connectors"
+      "domain": "Cables & connectors",
+      "hint": "Look for the D-shaped serial connector.",
+      "deepExplanation": "Legacy serial ports use a nine-pin D-sub connector.",
+      "wrongReasons": [
+        "This is a power connector.",
+        "This is Ethernet.",
+        "This is video.",
+        ""
+      ]
     },
     {
       "id": "220-1201-3.1-0035",
@@ -5939,7 +6291,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Cables & connectors"
+      "domain": "Cables & connectors",
+      "hint": "Think of the four-pin peripheral power connector from older PCs.",
+      "deepExplanation": "Older drives and fans used a four-pin peripheral power connector.",
+      "wrongReasons": [
+        "This carries data.",
+        "This is a phone connector.",
+        "This is coax.",
+        ""
+      ]
     },
     {
       "id": "220-1201-3.1-0036",
@@ -5959,7 +6319,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Cables & connectors"
+      "domain": "Cables & connectors",
+      "hint": "This display connector comes in variants marked by letter suffixes.",
+      "deepExplanation": "DVI has digital-only, analog-only, and combined variants.",
+      "wrongReasons": [
+        "",
+        "It is not analog only.",
+        "It does not carry audio.",
+        "It is a PC display connector."
+      ]
     },
     {
       "id": "220-1201-3.1-0037",
@@ -5979,7 +6347,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Cables & connectors"
+      "domain": "Cables & connectors",
+      "hint": "This interface can combine several kinds of traffic, but only on connections that support it.",
+      "deepExplanation": "This high-speed interface can carry multiple kinds of traffic over a compatible USB-C connection.",
+      "wrongReasons": [
+        "",
+        "Not every USB-C port supports it.",
+        "It is digital.",
+        "It is much faster."
+      ]
     },
     {
       "id": "220-1201-3.3-0038",
@@ -5999,7 +6375,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Motherboards, PCIe & RAM"
+      "domain": "Motherboards, PCIe & RAM",
+      "hint": "Think of the common lane counts, which grow by doubling.",
+      "deepExplanation": "PCIe slots come in widths measured in lanes. PCIe lanes come as x1, x4, x8, and x16; more lanes means more bandwidth.",
+      "wrongReasons": [
+        "",
+        "These are not standard widths.",
+        "These are not standard widths.",
+        "These are not typical slot widths."
+      ]
     },
     {
       "id": "220-1201-3.3-0039",
@@ -6019,7 +6403,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Motherboards, PCIe & RAM"
+      "domain": "Motherboards, PCIe & RAM",
+      "hint": "Think about how throughput of each PCIe connection scales from one generation to the next.",
+      "deepExplanation": "PCIe bandwidth per lane roughly doubles with each generation.",
+      "wrongReasons": [
+        "It increases.",
+        "",
+        "It changes.",
+        "It doubles, not triples."
+      ]
     },
     {
       "id": "220-1201-3.3-0040",
@@ -6039,7 +6431,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Motherboards, PCIe & RAM"
+      "domain": "Motherboards, PCIe & RAM",
+      "hint": "Physical size matters in one direction but not the other.",
+      "deepExplanation": "PCIe slots can accept smaller cards, though a larger card cannot fit a smaller slot.",
+      "wrongReasons": [
+        "Sizes can differ.",
+        "",
+        "Long cards cannot fit short slots.",
+        "No adapter is generally needed."
+      ]
     },
     {
       "id": "220-1201-3.3-0041",
@@ -6059,7 +6459,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Motherboards, PCIe & RAM"
+      "domain": "Motherboards, PCIe & RAM",
+      "hint": "M.2 slots may work with different drive interfaces, and the notch positions differ between them.",
+      "deepExplanation": "M.2 drives may use NVMe or SATA, and the slot must support the interface and keying.",
+      "wrongReasons": [
+        "Display is unrelated.",
+        "Network leases are unrelated.",
+        "",
+        "Printers are unrelated."
+      ]
     },
     {
       "id": "220-1201-3.3-0042",
@@ -6079,7 +6487,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Motherboards, PCIe & RAM"
+      "domain": "Motherboards, PCIe & RAM",
+      "hint": "Look for the full-size memory module.",
+      "deepExplanation": "Desktops and servers use full-size memory modules.",
+      "wrongReasons": [
+        "This is the laptop module.",
+        "",
+        "This is storage.",
+        "This is storage."
+      ]
     },
     {
       "id": "220-1201-3.3-0043",
@@ -6099,7 +6515,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Motherboards, PCIe & RAM"
+      "domain": "Motherboards, PCIe & RAM",
+      "hint": "Memory channels pair specific positions, often color-coded, listed in the documentation.",
+      "deepExplanation": "Motherboards pair slots into channels, and matched modules should go in the recommended slots.",
+      "wrongReasons": [
+        "",
+        "Slot choice matters.",
+        "PSU location is irrelevant.",
+        "Color coding varies."
+      ]
     },
     {
       "id": "220-1201-3.3-0044",
@@ -6119,7 +6543,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Motherboards, PCIe & RAM"
+      "domain": "Motherboards, PCIe & RAM",
+      "hint": "Error correction needs support from the processor and the board.",
+      "deepExplanation": "ECC works only if the CPU and motherboard support it.",
+      "wrongReasons": [
+        "Power is unrelated.",
+        "Display is unrelated.",
+        "Network is unrelated.",
+        ""
+      ]
     },
     {
       "id": "220-1201-3.3-0045",
@@ -6139,7 +6571,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Motherboards, PCIe & RAM"
+      "domain": "Motherboards, PCIe & RAM",
+      "hint": "Mixed memory settles on a common timing and rate that every module can handle.",
+      "deepExplanation": "When modules of different speeds are mixed, they run at the highest speed supported by all of them, often the slowest module.",
+      "wrongReasons": [
+        "It cannot exceed the slowest.",
+        "It does not halve.",
+        "It usually still boots.",
+        ""
+      ]
     },
     {
       "id": "220-1201-3.4-0046",
@@ -6159,7 +6599,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Storage & RAID"
+      "domain": "Storage & RAID",
+      "hint": "Double parity needs data drives plus two parity's worth.",
+      "deepExplanation": "RAID 6 needs at least four drives. RAID 6 needs at least 4 drives and survives 2 failures.",
+      "wrongReasons": [
+        "Too few.",
+        "Too few.",
+        "More than needed.",
+        ""
+      ]
     },
     {
       "id": "220-1201-3.4-0047",
@@ -6179,7 +6627,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Storage & RAID"
+      "domain": "Storage & RAID",
+      "hint": "Striped mirrors need two mirrored pairs.",
+      "deepExplanation": "RAID 10 needs at least four drives. RAID 10 (striped mirrors) needs at least 4 drives.",
+      "wrongReasons": [
+        "Too few.",
+        "",
+        "Too few.",
+        "More than needed."
+      ]
     },
     {
       "id": "220-1201-3.4-0048",
@@ -6199,7 +6655,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Storage & RAID"
+      "domain": "Storage & RAID",
+      "hint": "One drive is a copy of the other.",
+      "deepExplanation": "Mirroring duplicates data, so usable space is half the total.",
+      "wrongReasons": [
+        "Not all space is usable.",
+        "Incorrect fraction.",
+        "",
+        "Incorrect fraction."
+      ]
     },
     {
       "id": "220-1201-3.4-0049",
@@ -6219,7 +6683,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Storage & RAID"
+      "domain": "Storage & RAID",
+      "hint": "Parity is spread across the array but equals one disk of capacity.",
+      "deepExplanation": "RAID 5 uses the equivalent of one drive's capacity for parity.",
+      "wrongReasons": [
+        "That is RAID 6.",
+        "Incorrect.",
+        "Parity is used.",
+        ""
+      ]
     },
     {
       "id": "220-1201-3.4-0050",
@@ -6239,7 +6711,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Storage & RAID"
+      "domain": "Storage & RAID",
+      "hint": "Look for the enterprise drive interface that grew out of an older parallel standard.",
+      "deepExplanation": "Enterprise storage often uses a serial SCSI interface.",
+      "wrongReasons": [
+        "",
+        "This is consumer external.",
+        "This is video.",
+        "This is phone."
+      ]
     },
     {
       "id": "220-1201-3.4-0051",
@@ -6259,7 +6739,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Storage & RAID"
+      "domain": "Storage & RAID",
+      "hint": "One connector is noticeably narrower than the other.",
+      "deepExplanation": "SATA data uses seven pins and SATA power uses fifteen.",
+      "wrongReasons": [
+        "",
+        "Reversed.",
+        "Incorrect.",
+        "Incorrect."
+      ]
     },
     {
       "id": "220-1201-3.4-0052",
@@ -6279,7 +6767,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Storage & RAID"
+      "domain": "Storage & RAID",
+      "hint": "Think of the built-in monitoring system inside the storage device.",
+      "deepExplanation": "Drives report health attributes through a self-monitoring system.",
+      "wrongReasons": [
+        "Not a RAID level.",
+        "",
+        "Not scheduling.",
+        "Not a file system."
+      ]
     },
     {
       "id": "220-1201-3.4-0053",
@@ -6299,7 +6795,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Storage & RAID"
+      "domain": "Storage & RAID",
+      "hint": "M.2 sizes are named by width and length in millimeters.",
+      "deepExplanation": "A common M.2 size is 22 mm wide and 80 mm long. M.2 lengths include 2242, 2260, and 2280.",
+      "wrongReasons": [
+        "This is a drive bay size.",
+        "",
+        "This is a drive bay size.",
+        "Not common."
+      ]
     },
     {
       "id": "220-1201-5.6-0054",
@@ -6375,7 +6879,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Printers"
+      "domain": "Printers",
+      "hint": "Loose powder or a contaminated imaging surface leaves marks.",
+      "deepExplanation": "Speckles often come from toner leaking or debris on the drum.",
+      "wrongReasons": [
+        "",
+        "Driver language affects formatting.",
+        "An empty tray stops printing.",
+        "Network issues stop jobs."
+      ]
     },
     {
       "id": "220-1201-5.6-0057",
@@ -6395,7 +6907,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Printers"
+      "domain": "Printers",
+      "hint": "Something from an earlier page repeats faintly on later pages.",
+      "deepExplanation": "Ghosting happens when the drum or fuser does not fully clear the previous image.",
+      "wrongReasons": [
+        "The spooler affects job delivery.",
+        "",
+        "Paper thickness is not the main cause.",
+        "A missing driver prevents printing."
+      ]
     },
     {
       "id": "220-1201-5.6-0058",
@@ -6415,7 +6935,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Printers"
+      "domain": "Printers",
+      "hint": "Grinding is a sound from moving parts.",
+      "deepExplanation": "Grinding noises point to mechanical problems such as gears or jams.",
+      "wrongReasons": [
+        "Drivers do not make noise.",
+        "Network settings do not make noise.",
+        "Ink level does not cause grinding.",
+        ""
+      ]
     },
     {
       "id": "220-1201-5.6-0059",
@@ -6435,7 +6963,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Printers"
+      "domain": "Printers",
+      "hint": "Pending output that will not clear is a software queue problem.",
+      "deepExplanation": "Clearing stuck jobs and restarting the spooler service, then printing a test page, resolves queue problems.",
+      "wrongReasons": [
+        "The fuser is unrelated to stuck jobs.",
+        "Formatting is drastic.",
+        "Resolution is unrelated.",
+        ""
+      ]
     },
     {
       "id": "220-1201-5.6-0060",
@@ -6455,7 +6991,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Printers"
+      "domain": "Printers",
+      "hint": "The particles are very fine, and ordinary cleaning equipment can blow them back out.",
+      "deepExplanation": "Use a vacuum designed for toner or a damp wipe; avoid regular vacuums and compressed air.",
+      "wrongReasons": [
+        "",
+        "A regular vacuum can spread toner.",
+        "Blowing toner spreads it and is a health risk.",
+        "Water can smear toner."
+      ]
     },
     {
       "id": "220-1201-4.1-0061",
@@ -6475,7 +7019,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Virtualization & cloud"
+      "domain": "Virtualization & cloud",
+      "hint": "A hosted hypervisor runs as an application inside an operating system.",
+      "deepExplanation": "Type 2 hypervisors run on top of a host OS; desktop virtualization software is an example.",
+      "wrongReasons": [
+        "This is a Type 1 hypervisor.",
+        "This is Type 1.",
+        "Firmware is not a hypervisor.",
+        ""
+      ]
     },
     {
       "id": "220-1201-4.1-0062",
@@ -6495,7 +7047,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Virtualization & cloud"
+      "domain": "Virtualization & cloud",
+      "hint": "In virtualization, the host provides resources and something runs on top of it.",
+      "deepExplanation": "In virtualization, the guest is the VM. The VM is the guest; the host is the machine or hypervisor underneath.",
+      "wrongReasons": [
+        "This is the host.",
+        "This manages VMs.",
+        "",
+        "This provides services."
+      ]
     },
     {
       "id": "220-1201-4.1-0063",
@@ -6515,7 +7075,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Virtualization & cloud"
+      "domain": "Virtualization & cloud",
+      "hint": "Think of a safe, isolated area used to test unknown files.",
+      "deepExplanation": "Sandboxing isolates software so it cannot affect the host.",
+      "wrongReasons": [
+        "Unrelated.",
+        "",
+        "Unrelated.",
+        "Unrelated."
+      ]
     },
     {
       "id": "220-1201-4.2-0064",
@@ -6535,7 +7103,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Virtualization & cloud"
+      "domain": "Virtualization & cloud",
+      "hint": "You deploy apps but the provider manages the OS.",
+      "deepExplanation": "Platform as a service provides a managed platform for apps and databases.",
+      "wrongReasons": [
+        "This requires managing the OS.",
+        "This delivers finished software.",
+        "",
+        "This is local."
+      ]
     },
     {
       "id": "220-1201-4.2-0065",
@@ -6555,7 +7131,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Virtualization & cloud"
+      "domain": "Virtualization & cloud",
+      "hint": "Think of the ability to grow, not the automatic growing.",
+      "deepExplanation": "Scalability is the ability to increase capacity; elasticity is automatic scaling.",
+      "wrongReasons": [
+        "This is automatic.",
+        "Unrelated.",
+        "Unrelated.",
+        ""
+      ]
     },
     {
       "id": "220-1201-4.2-0066",
@@ -6575,7 +7159,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Virtualization & cloud"
+      "domain": "Virtualization & cloud",
+      "hint": "Several organizations with shared needs share one cloud.",
+      "deepExplanation": "A community cloud is shared by organizations with common concerns.",
+      "wrongReasons": [
+        "",
+        "This is for one organization.",
+        "This is open to anyone.",
+        "This mixes models."
+      ]
     },
     {
       "id": "220-1201-2.1-0067",
@@ -6595,7 +7187,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "General"
+      "domain": "General",
+      "hint": "Divide bits by eight to get bytes.",
+      "deepExplanation": "Network speeds are in bits, file sizes in bytes, so divide by eight.",
+      "wrongReasons": [
+        "This confuses bits and bytes.",
+        "This multiplies instead.",
+        "",
+        "Incorrect conversion."
+      ]
     },
     {
       "id": "220-1201-2.1-0068",
@@ -6615,7 +7215,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "General"
+      "domain": "General",
+      "hint": "A byte is a small fixed group of bits.",
+      "deepExplanation": "One byte contains eight bits. A byte is 8 bits.",
+      "wrongReasons": [
+        "Too few.",
+        "Too many.",
+        "This is a kilobyte in bytes.",
+        ""
+      ]
     },
     {
       "id": "220-1201-2.1-0069",
@@ -6635,7 +7243,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "General"
+      "domain": "General",
+      "hint": "Add the place values of the bits that are set, starting from the right.",
+      "deepExplanation": "Binary place values double from the right. Place values 8 and 2 are set: 8 + 2 = 10.",
+      "wrongReasons": [
+        "Too small.",
+        "Too big.",
+        "",
+        "Doubled."
+      ]
     },
     {
       "id": "220-1201-2.1-0070",
@@ -6655,7 +7271,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "General"
+      "domain": "General",
+      "hint": "Hex digits go up to F, which is fifteen; multiply the first digit by sixteen and add.",
+      "deepExplanation": "Hexadecimal is base sixteen. 0x1F = 16 + 15 = 31.",
+      "wrongReasons": [
+        "Too small.",
+        "",
+        "Too small.",
+        "Too small."
+      ]
     },
     {
       "id": "220-1202-1.1-0024",
@@ -6675,7 +7299,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Linux commands & files"
+      "domain": "Linux commands & files",
+      "hint": "Files whose names begin with a dot are hidden; look for the option meaning all.",
+      "deepExplanation": "The option that lists all entries, including hidden ones, shows dot files.",
+      "wrongReasons": [
+        "This gives a long listing.",
+        "This shows human-readable sizes.",
+        "",
+        "This reverses sort order."
+      ]
     },
     {
       "id": "220-1202-1.1-0025",
@@ -6695,7 +7327,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Linux commands & files"
+      "domain": "Linux commands & files",
+      "hint": "Look for the command used when a file should end up somewhere else or under a new name.",
+      "deepExplanation": "One command both moves files and renames them. mv moves or renames; cp copies; rm deletes.",
+      "wrongReasons": [
+        "This copies.",
+        "",
+        "This deletes.",
+        "This prints contents."
+      ]
     },
     {
       "id": "220-1202-1.1-0026",
@@ -6715,7 +7355,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Linux commands & files"
+      "domain": "Linux commands & files",
+      "hint": "Look for the command whose name comes from joining files together end to end.",
+      "deepExplanation": "This command outputs file contents to the terminal.",
+      "wrongReasons": [
+        "This prints the directory.",
+        "This changes directory.",
+        "",
+        "This shows manuals."
+      ]
     },
     {
       "id": "220-1202-1.1-0027",
@@ -6735,7 +7383,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Linux commands & files"
+      "domain": "Linux commands & files",
+      "hint": "Look for the tool that shows the documentation pages.",
+      "deepExplanation": "This command displays documentation for commands. man shows manual pages, e.g. man chmod.",
+      "wrongReasons": [
+        "This searches text.",
+        "",
+        "This finds files.",
+        "This shows processes."
+      ]
     },
     {
       "id": "220-1202-1.1-0028",
@@ -6755,7 +7411,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Linux commands & files"
+      "domain": "Linux commands & files",
+      "hint": "Look for the shortcut symbol that stands for your personal folder.",
+      "deepExplanation": "Using the tilde with cd returns to the home directory.",
+      "wrongReasons": [
+        "This goes up one level.",
+        "This goes to the root.",
+        "",
+        "This stays in the current directory."
+      ]
     },
     {
       "id": "220-1202-1.1-0029",
@@ -6775,7 +7439,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Linux commands & files"
+      "domain": "Linux commands & files",
+      "hint": "Think of the local file that maps names to addresses without DNS.",
+      "deepExplanation": "This file holds static hostname-to-IP mappings. /etc/hosts holds static name-to-IP entries; /etc/resolv.conf lists DNS resolvers.",
+      "wrongReasons": [
+        "This lists DNS servers.",
+        "This lists filesystems.",
+        "This lists accounts.",
+        ""
+      ]
     },
     {
       "id": "220-1202-1.1-0030",
@@ -6795,7 +7467,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Linux commands & files"
+      "domain": "Linux commands & files",
+      "hint": "Think of the file that tells the system which name servers to query.",
+      "deepExplanation": "This file lists DNS servers the system queries. /etc/resolv.conf lists DNS resolvers.",
+      "wrongReasons": [
+        "This maps names locally.",
+        "This holds password hashes.",
+        "This lists filesystems.",
+        ""
+      ]
     },
     {
       "id": "220-1202-1.1-0031",
@@ -6815,7 +7495,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Linux commands & files"
+      "domain": "Linux commands & files",
+      "hint": "This account list file is readable by everyone, unlike the hash file.",
+      "deepExplanation": "User account information is stored in a world-readable file, while hashes are separate.",
+      "wrongReasons": [
+        "This holds hashes.",
+        "This maps hosts.",
+        "This lists filesystems.",
+        ""
+      ]
     },
     {
       "id": "220-1202-1.1-0032",
@@ -6835,7 +7523,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Linux commands & files"
+      "domain": "Linux commands & files",
+      "hint": "Firmware hands off to a small program that loads the kernel.",
+      "deepExplanation": "The bootloader loads the kernel; then the init system starts services.",
+      "wrongReasons": [
+        "",
+        "This starts services after the kernel.",
+        "This installs software.",
+        "This is an editor."
+      ]
     },
     {
       "id": "220-1202-1.1-0033",
@@ -6855,7 +7551,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Linux commands & files"
+      "domain": "Linux commands & files",
+      "hint": "Think of the package tool used on Debian-based systems.",
+      "deepExplanation": "Debian-based systems use this package manager. apt is used on Debian/Ubuntu; dnf is used on the Fedora/RHEL family.",
+      "wrongReasons": [
+        "This is used on Fedora/RHEL.",
+        "",
+        "This is not a Windows tool.",
+        "This is for macOS mostly."
+      ]
     },
     {
       "id": "220-1202-1.1-0034",
@@ -6875,7 +7579,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Linux commands & files"
+      "domain": "Linux commands & files",
+      "hint": "Look for the successor to yum.",
+      "deepExplanation": "Fedora and RHEL family systems use this package manager.",
+      "wrongReasons": [
+        "This is Debian/Ubuntu.",
+        "This is not Debian.",
+        "This is a Windows command.",
+        ""
+      ]
     },
     {
       "id": "220-1202-1.1-0035",
@@ -6895,7 +7607,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Linux commands & files"
+      "domain": "Linux commands & files",
+      "hint": "Look for the simple terminal editor known for its on-screen shortcuts.",
+      "deepExplanation": "This beginner-friendly terminal editor is listed in the objectives.",
+      "wrongReasons": [
+        "This edits the Windows registry.",
+        "This is a Windows editor.",
+        "",
+        "This manages disks."
+      ]
     },
     {
       "id": "220-1202-1.1-0036",
@@ -6915,7 +7635,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "File systems"
+      "domain": "File systems",
+      "hint": "Look for the FAT successor designed for flash media and large files.",
+      "deepExplanation": "This file system works across operating systems and supports large files.",
+      "wrongReasons": [
+        "This limits files to 4 GB.",
+        "This is Linux native.",
+        "",
+        "This is Windows native."
+      ]
     },
     {
       "id": "220-1202-1.1-0037",
@@ -6935,7 +7663,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "File systems"
+      "domain": "File systems",
+      "hint": "Look for the journaling file system commonly used as the Linux default.",
+      "deepExplanation": "Linux commonly uses this journaling file system. ext4 is a common Linux default; NTFS is the modern Windows default.",
+      "wrongReasons": [
+        "",
+        "This is Windows.",
+        "This is older FAT.",
+        "This is for flash media."
+      ]
     },
     {
       "id": "220-1202-1.9-0038",
@@ -6955,7 +7691,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Linux commands & files"
+      "domain": "Linux commands & files",
+      "hint": "Look for the command that locates files by name or attributes, not the text inside them.",
+      "deepExplanation": "This command searches for files by name and other attributes.",
+      "wrongReasons": [
+        "This searches file contents.",
+        "This lists processes.",
+        "This shows disk usage.",
+        ""
+      ]
     },
     {
       "id": "220-1202-1.9-0039",
@@ -6975,7 +7719,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Linux commands & files"
+      "domain": "Linux commands & files",
+      "hint": "Look for the command that prints a snapshot of the processes running now.",
+      "deepExplanation": "This command lists processes at a moment in time. ps lists processes; ps aux is a common full snapshot. top is the live view.",
+      "wrongReasons": [
+        "This shows disk space.",
+        "This mounts filesystems.",
+        "This transfers data.",
+        ""
+      ]
     },
     {
       "id": "220-1202-1.9-0040",
@@ -6995,7 +7747,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Linux commands & files"
+      "domain": "Linux commands & files",
+      "hint": "Look for the command that reports how much space a folder uses, as opposed to free space.",
+      "deepExplanation": "This command reports space used by directories. du shows usage of a folder (du -sh *); df shows free space on filesystems.",
+      "wrongReasons": [
+        "",
+        "This shows free space per filesystem.",
+        "This shows memory.",
+        "This lists files."
+      ]
     },
     {
       "id": "220-1202-1.9-0041",
@@ -7015,7 +7775,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Linux commands & files"
+      "domain": "Linux commands & files",
+      "hint": "Look for the command that inspects and repairs a filesystem, usually while unmounted.",
+      "deepExplanation": "This command checks and repairs filesystems, usually unmounted.",
+      "wrongReasons": [
+        "This attaches filesystems.",
+        "This changes permissions.",
+        "This shows processes.",
+        ""
+      ]
     },
     {
       "id": "220-1202-1.9-0042",
@@ -7035,7 +7803,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Linux commands & files"
+      "domain": "Linux commands & files",
+      "hint": "Look for the command used to transfer data from URLs.",
+      "deepExplanation": "This command makes web requests from the terminal.",
+      "wrongReasons": [
+        "This queries DNS.",
+        "",
+        "This tests reachability.",
+        "This prints the directory."
+      ]
     },
     {
       "id": "220-1202-1.9-0043",
@@ -7055,7 +7831,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Linux commands & files"
+      "domain": "Linux commands & files",
+      "hint": "Look for the DNS lookup utility.",
+      "deepExplanation": "This command queries DNS servers. dig (or nslookup) performs DNS lookups.",
+      "wrongReasons": [
+        "",
+        "This shows disk space.",
+        "This shows disk usage.",
+        "This changes permissions."
+      ]
     },
     {
       "id": "220-1202-2.1-0044",
@@ -7075,7 +7859,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Linux permissions & accounts"
+      "domain": "Linux permissions & accounts",
+      "hint": "Look for the command that changes who owns a file, not its permission bits.",
+      "deepExplanation": "This command changes file ownership. chown changes owner (and maybe group); chmod changes permissions.",
+      "wrongReasons": [
+        "This changes permissions.",
+        "This switches user.",
+        "",
+        "This searches text."
+      ]
     },
     {
       "id": "220-1202-2.1-0045",
@@ -7095,7 +7887,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Linux permissions & accounts"
+      "domain": "Linux permissions & accounts",
+      "hint": "Look for the command that runs one command with administrator rights without logging in as root.",
+      "deepExplanation": "This command runs a single command with elevated privileges.",
+      "wrongReasons": [
+        "",
+        "This changes permissions.",
+        "This lists files.",
+        "This shows manuals."
+      ]
     },
     {
       "id": "220-1202-2.1-0046",
@@ -7115,7 +7915,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Linux permissions & accounts"
+      "domain": "Linux permissions & accounts",
+      "hint": "Permission values are powers of two: read is four, write is two, and execute is the lowest bit.",
+      "deepExplanation": "Permission values are read 4, write 2, execute 1. r=4, w=2, x=1.",
+      "wrongReasons": [
+        "This is write.",
+        "This is read.",
+        "This is all three.",
+        ""
+      ]
     },
     {
       "id": "220-1202-2.1-0047",
@@ -7135,7 +7943,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Linux permissions & accounts"
+      "domain": "Linux permissions & accounts",
+      "hint": "The owner digit is six; work out which two permission values add up to it.",
+      "deepExplanation": "Six equals read plus write. 644 is rw-r--r--: the owner can read and write.",
+      "wrongReasons": [
+        "This lacks write.",
+        "This adds execute.",
+        "This gives nothing.",
+        ""
+      ]
     },
     {
       "id": "220-1202-2.1-0048",
@@ -7155,7 +7971,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Linux permissions & accounts"
+      "domain": "Linux permissions & accounts",
+      "hint": "Think of granting only the minimum rights required to do the job.",
+      "deepExplanation": "Limiting access to what is needed reduces risk. Least privilege means giving only the access needed.",
+      "wrongReasons": [
+        "",
+        "Admin for all increases risk.",
+        "No passwords weakens security.",
+        "Shared accounts remove accountability."
+      ]
     },
     {
       "id": "220-1202-1.6-0049",
@@ -7175,7 +7999,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Windows tools & commands"
+      "domain": "Windows tools & commands",
+      "hint": "Look for the tool named after disks.",
+      "deepExplanation": "This tool manages partitions and drive letters. Disk Management handles partitions, new disks, and drive letters.",
+      "wrongReasons": [
+        "",
+        "This manages drivers.",
+        "This shows logs.",
+        "This schedules tasks."
+      ]
     },
     {
       "id": "220-1202-1.6-0050",
@@ -7195,7 +8027,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Windows tools & commands"
+      "domain": "Windows tools & commands",
+      "hint": "Look for the Windows tool that runs jobs automatically at set times.",
+      "deepExplanation": "This tool runs tasks at set times. Task Scheduler runs scheduled jobs.",
+      "wrongReasons": [
+        "This shows logs.",
+        "This manages services.",
+        "This edits the registry.",
+        ""
+      ]
     },
     {
       "id": "220-1202-1.6-0051",
@@ -7215,7 +8055,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Windows tools & commands"
+      "domain": "Windows tools & commands",
+      "hint": "Think of the console for managing accounts on this PC, missing from Home editions.",
+      "deepExplanation": "This console manages local users and groups and is not in Home editions.",
+      "wrongReasons": [
+        "This shows processes.",
+        "This frees space.",
+        "",
+        "This shows system details."
+      ]
     },
     {
       "id": "220-1202-1.6-0052",
@@ -7235,7 +8083,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Windows tools & commands"
+      "domain": "Windows tools & commands",
+      "hint": "Think of the tool that sets policies for the computer and its users on Pro editions.",
+      "deepExplanation": "This editor configures local group policy on Pro and higher.",
+      "wrongReasons": [
+        "This manages certificates.",
+        "This shows performance.",
+        "",
+        "This shows resource use."
+      ]
     },
     {
       "id": "220-1202-1.6-0053",
@@ -7255,7 +8111,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Windows tools & commands"
+      "domain": "Windows tools & commands",
+      "hint": "Look for the Windows tool that records counters over time.",
+      "deepExplanation": "This tool tracks performance counters over time. Performance Monitor shows counters.",
+      "wrongReasons": [
+        "",
+        "This manages drivers.",
+        "This manages disks.",
+        "This manages certificates."
+      ]
     },
     {
       "id": "220-1202-1.6-0054",
@@ -7275,7 +8139,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Windows tools & commands"
+      "domain": "Windows tools & commands",
+      "hint": "Think of the tool that breaks down live usage by CPU, memory, disk, and network.",
+      "deepExplanation": "This tool shows detailed live resource usage. Resource Monitor gives a finer live view than Task Manager.",
+      "wrongReasons": [
+        "This edits the registry.",
+        "This frees space.",
+        "This configures boot.",
+        ""
+      ]
     },
     {
       "id": "220-1202-1.6-0055",
@@ -7295,7 +8167,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Windows tools & commands"
+      "domain": "Windows tools & commands",
+      "hint": "Think of the tool that produces a hardware and software inventory report.",
+      "deepExplanation": "This tool shows hardware and software inventory. msinfo32 shows system inventory.",
+      "wrongReasons": [
+        "This schedules tasks.",
+        "",
+        "This shows logs.",
+        "This manages disks."
+      ]
     },
     {
       "id": "220-1202-1.6-0056",
@@ -7315,7 +8195,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Windows tools & commands"
+      "domain": "Windows tools & commands",
+      "hint": "Think of the utility with boot, startup, and services tabs used for troubleshooting.",
+      "deepExplanation": "This utility configures startup and boot options. msconfig handles boot and startup troubleshooting.",
+      "wrongReasons": [
+        "This manages certificates.",
+        "This handles printing.",
+        "This frees space.",
+        ""
+      ]
     },
     {
       "id": "220-1202-1.6-0057",
@@ -7335,7 +8223,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Windows tools & commands"
+      "domain": "Windows tools & commands",
+      "hint": "Look for the command that opens a small window showing which Windows release is installed.",
+      "deepExplanation": "This command opens a window showing the Windows version.",
+      "wrongReasons": [
+        "",
+        "This shows the user.",
+        "This shows the computer name.",
+        "This shows policy results."
+      ]
     },
     {
       "id": "220-1202-1.3-0058",
@@ -7355,7 +8251,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Windows tools & commands"
+      "domain": "Windows tools & commands",
+      "hint": "Look for the command that applies policies right away, as opposed to showing the result.",
+      "deepExplanation": "This command refreshes group policy immediately. gpupdate applies policy; gpresult shows the resulting policy.",
+      "wrongReasons": [
+        "This shows policy results.",
+        "This checks system files.",
+        "",
+        "This checks disks."
+      ]
     },
     {
       "id": "220-1202-1.3-0059",
@@ -7375,7 +8279,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Windows tools & commands"
+      "domain": "Windows tools & commands",
+      "hint": "Look for the Windows command that scans a volume for file system errors.",
+      "deepExplanation": "This command checks a volume for file system errors.",
+      "wrongReasons": [
+        "",
+        "This erases a volume.",
+        "This manages partitions.",
+        "This copies files."
+      ]
     },
     {
       "id": "220-1202-1.3-0060",
@@ -7395,7 +8307,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Windows tools & commands"
+      "domain": "Windows tools & commands",
+      "hint": "Think of the command that empties stored name-resolution entries.",
+      "deepExplanation": "This switch clears the DNS resolver cache. ipconfig /flushdns clears the DNS cache.",
+      "wrongReasons": [
+        "This renews a lease.",
+        "This shows details.",
+        "This shows connections.",
+        ""
+      ]
     },
     {
       "id": "220-1202-1.3-0061",
@@ -7415,7 +8335,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Windows tools & commands"
+      "domain": "Windows tools & commands",
+      "hint": "Look for the command that reports the account you are signed in as.",
+      "deepExplanation": "This command shows the current user. whoami shows the current user.",
+      "wrongReasons": [
+        "This shows the computer name.",
+        "",
+        "This shows the version.",
+        "This lists files."
+      ]
     },
     {
       "id": "220-1202-1.3-0062",
@@ -7435,7 +8363,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Windows tools & commands"
+      "domain": "Windows tools & commands",
+      "hint": "Look for the Windows copy tool built for large or repeated copies.",
+      "deepExplanation": "This command copies files and folders reliably. robocopy is the robust copy tool.",
+      "wrongReasons": [
+        "",
+        "This makes directories.",
+        "This removes directories.",
+        "This traces routes."
+      ]
     },
     {
       "id": "220-1202-1.3-0063",
@@ -7455,7 +8391,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Windows tools & commands"
+      "domain": "Windows tools & commands",
+      "hint": "Think of the command family for network shares, with a subcommand meaning connect.",
+      "deepExplanation": "This command maps network drives. net use maps network shares; net user manages user accounts.",
+      "wrongReasons": [
+        "This manages users.",
+        "This shows connections.",
+        "This queries DNS.",
+        ""
+      ]
     },
     {
       "id": "220-1202-2.4-0064",
@@ -7475,7 +8419,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Security & malware"
+      "domain": "Security & malware",
+      "hint": "Think of malware that conceals itself deep in the operating system and can hide other malware too.",
+      "deepExplanation": "This malware hides itself and other malware deep in the system.",
+      "wrongReasons": [
+        "This shows ads.",
+        "",
+        "This self-replicates.",
+        "This demands payment."
+      ]
     },
     {
       "id": "220-1202-2.4-0065",
@@ -7495,7 +8447,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Security & malware"
+      "domain": "Security & malware",
+      "hint": "Think of malware that secretly records what you type.",
+      "deepExplanation": "This malware captures typed input. A keylogger records keystrokes.",
+      "wrongReasons": [
+        "This mines currency.",
+        "",
+        "This shows ads.",
+        "This infects boot sectors."
+      ]
     },
     {
       "id": "220-1202-2.4-0066",
@@ -7515,7 +8475,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Security & malware"
+      "domain": "Security & malware",
+      "hint": "Think of malware that quietly uses your CPU or GPU for someone else's profit.",
+      "deepExplanation": "This malware uses CPU or GPU resources to mine cryptocurrency.",
+      "wrongReasons": [
+        "This spies.",
+        "",
+        "This demands payment.",
+        "This disguises itself."
+      ]
     },
     {
       "id": "220-1202-2.4-0067",
@@ -7535,7 +8503,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Security & malware"
+      "domain": "Security & malware",
+      "hint": "Think of the classic malware that attaches to files and needs a host to spread.",
+      "deepExplanation": "This malware infects files and spreads when they run.",
+      "wrongReasons": [
+        "This spreads on its own over networks.",
+        "",
+        "This hides.",
+        "This shows ads."
+      ]
     },
     {
       "id": "220-1202-2.5-0068",
@@ -7555,7 +8531,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Security & malware"
+      "domain": "Security & malware",
+      "hint": "Think of phishing aimed at the biggest fish.",
+      "deepExplanation": "Phishing targeted at executives has a special name.",
+      "wrongReasons": [
+        "This is voice phishing.",
+        "",
+        "This is SMS phishing.",
+        "This is physical following."
+      ]
     },
     {
       "id": "220-1202-2.5-0069",
@@ -7575,7 +8559,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Security & malware"
+      "domain": "Security & malware",
+      "hint": "Think of phishing that arrives as a text message.",
+      "deepExplanation": "Phishing through text messages has its own name. Smishing is phishing by SMS/text.",
+      "wrongReasons": [
+        "This is voice.",
+        "This targets executives.",
+        "",
+        "This is watching over a shoulder."
+      ]
     },
     {
       "id": "220-1202-2.5-0070",
@@ -7595,7 +8587,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Security & malware"
+      "domain": "Security & malware",
+      "hint": "Think of searching garbage for information.",
+      "deepExplanation": "Going through trash for sensitive data is a social engineering technique.",
+      "wrongReasons": [
+        "",
+        "This is following through a door.",
+        "This is watching a screen.",
+        "This is pretending to be someone."
+      ]
     },
     {
       "id": "220-1202-2.5-0071",
@@ -7615,7 +8615,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Security & malware"
+      "domain": "Security & malware",
+      "hint": "Think of watching someone type from behind.",
+      "deepExplanation": "Looking over someone's shoulder to capture information is a social engineering technique.",
+      "wrongReasons": [
+        "This searches trash.",
+        "This is voice phishing.",
+        "This follows through doors.",
+        ""
+      ]
     },
     {
       "id": "220-1202-2.1-0072",
@@ -7635,7 +8643,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Security & malware"
+      "domain": "Security & malware",
+      "hint": "Think of the policy that blocks further logins after repeated failures.",
+      "deepExplanation": "This policy stops brute-force attempts by locking the account.",
+      "wrongReasons": [
+        "",
+        "This blanks the screen.",
+        "This is a limited account.",
+        "This limits access rights."
+      ]
     },
     {
       "id": "220-1202-2.1-0073",
@@ -7655,7 +8671,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Security & malware"
+      "domain": "Security & malware",
+      "hint": "Credentials set at the factory are publicly known.",
+      "deepExplanation": "Changing the default admin password is a basic router hardening step.",
+      "wrongReasons": [
+        "Keeping defaults is insecure.",
+        "This encryption is broken.",
+        "",
+        "Disabling the firewall reduces protection."
+      ]
     },
     {
       "id": "220-1202-2.6-0074",
@@ -7675,7 +8699,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Malware removal"
+      "domain": "Malware removal",
+      "hint": "After confirming infection, cut the machine off from the network.",
+      "deepExplanation": "The next step is to isolate the infected system. Step 2 is quarantine: disconnect the infected system from the network.",
+      "wrongReasons": [
+        "This comes after isolation.",
+        "This is the last step.",
+        "Scheduling comes later.",
+        ""
+      ]
     },
     {
       "id": "220-1202-2.6-0075",
@@ -7695,7 +8727,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Malware removal"
+      "domain": "Malware removal",
+      "hint": "Before cleaning, stop snapshots from preserving malware.",
+      "deepExplanation": "After quarantine, disable System Restore in Windows Home.",
+      "wrongReasons": [
+        "Remediation comes after.",
+        "",
+        "It should be disabled, not enabled.",
+        "Education is last."
+      ]
     },
     {
       "id": "220-1202-2.6-0076",
@@ -7715,7 +8755,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Malware removal"
+      "domain": "Malware removal",
+      "hint": "After cleaning, make sure protection is current and scheduled.",
+      "deepExplanation": "After remediation, update anti-malware and schedule scans.",
+      "wrongReasons": [
+        "Isolation comes earlier.",
+        "Disabling restore comes earlier.",
+        "Education is last.",
+        ""
+      ]
     },
     {
       "id": "220-1202-2.6-0077",
@@ -7735,7 +8783,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Malware removal"
+      "domain": "Malware removal",
+      "hint": "A full rebuild is used when cleaning does not work.",
+      "deepExplanation": "Reimaging or reinstalling is used when malware cannot be fully removed.",
+      "wrongReasons": [
+        "It is not first.",
+        "Education comes after.",
+        "It is a recognized option.",
+        ""
+      ]
     },
     {
       "id": "220-1202-2.6-0078",
@@ -7755,7 +8811,15 @@
       "tags": [
         "v4"
       ],
-      "domain": "Malware removal"
+      "domain": "Malware removal",
+      "hint": "Before the final step, turn protection and snapshots back on.",
+      "deepExplanation": "Before educating the user, re-enable System Restore and create a restore point in Windows Home.",
+      "wrongReasons": [
+        "Isolation is early.",
+        "",
+        "Disabling is earlier.",
+        "Investigation is first."
+      ]
     },
     {
       "id": "N10-009-1.1-0168",
@@ -9595,7 +10659,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Networking"
+      "domain": "Networking",
+      "hint": "Think of the tap-to-pay frequency, in the megahertz range rather than gigahertz.",
+      "deepExplanation": "This short-range technology operates at a low radio frequency for taps within a few centimeters.",
+      "wrongReasons": [
+        "This is a Wi-Fi band.",
+        "This is used by some RFID.",
+        "This is a Wi-Fi band.",
+        ""
+      ]
     },
     {
       "id": "220-1201-2.2-0072",
@@ -9615,7 +10687,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Networking"
+      "domain": "Networking",
+      "hint": "Think of the personal area network technology used for wireless accessories.",
+      "deepExplanation": "This technology pairs peripherals over short distances in the 2.4 GHz band.",
+      "wrongReasons": [
+        "",
+        "This works over centimeters.",
+        "This uses tags and readers.",
+        "This needs line of sight."
+      ]
     },
     {
       "id": "220-1201-1.3-0073",
@@ -9635,7 +10715,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Networking"
+      "domain": "Networking",
+      "hint": "Look for the newest cellular generation in the list.",
+      "deepExplanation": "The newest cellular generation offers higher speeds and lower latency.",
+      "wrongReasons": [
+        "",
+        "This is Wi-Fi.",
+        "This is older.",
+        "This is much older."
+      ]
     },
     {
       "id": "220-1201-1.3-0074",
@@ -9655,7 +10743,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Networking"
+      "domain": "Networking",
+      "hint": "Think of sharing a phone's mobile data connection with another device.",
+      "deepExplanation": "Sharing a phone's cellular connection with another device over USB, Bluetooth, or Wi-Fi is called tethering.",
+      "wrongReasons": [
+        "This forwards ports.",
+        "",
+        "This links Bluetooth devices.",
+        "This is a switching concept."
+      ]
     },
     {
       "id": "220-1201-2.4-0075",
@@ -9675,7 +10771,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Networking"
+      "domain": "Networking",
+      "hint": "Think of the service that automatically assigns IP addresses.",
+      "deepExplanation": "Home routers usually run this service to assign addresses.",
+      "wrongReasons": [
+        "This is monitoring.",
+        "",
+        "This resolves names.",
+        "This transfers files."
+      ]
     },
     {
       "id": "220-1201-2.5-0076",
@@ -9695,7 +10799,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Networking"
+      "domain": "Networking",
+      "hint": "Look for the device named after the provider's coaxial network.",
+      "deepExplanation": "This device connects to the provider over coax. A cable modem connects over coax from the cable provider. DSL uses phone lines, and an ONT terminates fiber.",
+      "wrongReasons": [
+        "",
+        "This uses phone lines.",
+        "This terminates fiber.",
+        "This provides Wi-Fi."
+      ]
     },
     {
       "id": "220-1201-2.5-0077",
@@ -9715,7 +10827,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Networking"
+      "domain": "Networking",
+      "hint": "Look for the device named for the kind of light-carrying cable it ends.",
+      "deepExplanation": "This device converts fiber service for use inside the premises.",
+      "wrongReasons": [
+        "This adds power to Ethernet.",
+        "",
+        "This filters DSL.",
+        "This uses coax."
+      ]
     },
     {
       "id": "220-1201-2.7-0078",
@@ -9735,7 +10855,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Networking"
+      "domain": "Networking",
+      "hint": "Think of the broadband service delivered over phone lines.",
+      "deepExplanation": "This service uses existing telephone copper. DSL runs over telephone copper lines. Cable uses coax, and fiber uses optical cable.",
+      "wrongReasons": [
+        "This uses coax.",
+        "This uses space links.",
+        "",
+        "This uses glass fiber."
+      ]
     },
     {
       "id": "220-1201-2.7-0079",
@@ -9755,7 +10883,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Networking"
+      "domain": "Networking",
+      "hint": "Signals must travel to orbit and back.",
+      "deepExplanation": "This connection type has high latency due to long distances to satellites.",
+      "wrongReasons": [
+        "Lower latency.",
+        "",
+        "Low latency.",
+        "Lower latency."
+      ]
     },
     {
       "id": "220-1201-2.8-0080",
@@ -9775,7 +10911,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Networking"
+      "domain": "Networking",
+      "hint": "Think of a tool that sends a signal on one end of a cable so you can find the other end.",
+      "deepExplanation": "This tool traces a cable by tone. A tone generator puts a signal on one end and the probe finds it at the other end. A certifier tests performance instead.",
+      "wrongReasons": [
+        "This loops signals.",
+        "This attaches connectors.",
+        "",
+        "This measures performance."
+      ]
     },
     {
       "id": "220-1201-3.2-0081",
@@ -9795,7 +10939,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Cables & connectors"
+      "domain": "Cables & connectors",
+      "hint": "Look for the oval reversible USB connector.",
+      "deepExplanation": "This reversible connector is common on modern devices.",
+      "wrongReasons": [
+        "This is older.",
+        "This is rectangular.",
+        "This is older.",
+        ""
+      ]
     },
     {
       "id": "220-1201-3.2-0082",
@@ -9815,7 +10967,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Cables & connectors"
+      "domain": "Cables & connectors",
+      "hint": "Look for the common TV digital audio/video connector.",
+      "deepExplanation": "This connector carries digital audio and video. HDMI carries digital audio and video on one cable. VGA is analog video only.",
+      "wrongReasons": [
+        "",
+        "This is network.",
+        "This is audio only.",
+        "This is analog video."
+      ]
     },
     {
       "id": "220-1201-3.2-0083",
@@ -9835,7 +10995,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Cables & connectors"
+      "domain": "Cables & connectors",
+      "hint": "Look for the plug older Apple laptops used, which also carried early Thunderbolt.",
+      "deepExplanation": "This connector was used on older Apple laptops and supports earlier Thunderbolt.",
+      "wrongReasons": [
+        "This is DVI.",
+        "",
+        "This is TV.",
+        "This is newer."
+      ]
     },
     {
       "id": "220-1201-1.2-0084",
@@ -9855,7 +11023,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Hardware"
+      "domain": "Hardware",
+      "hint": "Think of the laptop's built-in pointing surface.",
+      "deepExplanation": "This laptop component translates finger movement into pointer movement.",
+      "wrongReasons": [
+        "A stylus is separate.",
+        "This powered older backlights.",
+        "",
+        "This is software."
+      ]
     },
     {
       "id": "220-1201-3.1-0085",
@@ -9875,7 +11051,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Hardware"
+      "domain": "Hardware",
+      "hint": "If the image is there but dark, the illumination behind the panel is the suspect.",
+      "deepExplanation": "A dim image visible with a flashlight suggests the backlight or its power circuit failed.",
+      "wrongReasons": [
+        "",
+        "Memory failure would prevent an image.",
+        "The touchpad is unrelated.",
+        "A GPU failure usually means no image."
+      ]
     },
     {
       "id": "220-1201-3.5-0086",
@@ -9895,7 +11079,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Motherboards, PCIe & RAM"
+      "domain": "Motherboards, PCIe & RAM",
+      "hint": "Look for the smallest ITX form factor.",
+      "deepExplanation": "This is the smallest common motherboard form factor.",
+      "wrongReasons": [
+        "This is full size.",
+        "",
+        "This is mid size.",
+        "This is larger than ATX."
+      ]
     },
     {
       "id": "220-1201-3.5-0087",
@@ -9915,7 +11107,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Motherboards, PCIe & RAM"
+      "domain": "Motherboards, PCIe & RAM",
+      "hint": "Look for the modern firmware interface.",
+      "deepExplanation": "This firmware replaced legacy BIOS. UEFI replaces legacy BIOS, adds Secure Boot, and boots from GPT disks. POST is the self-test that runs at power-on.",
+      "wrongReasons": [
+        "This is a security chip.",
+        "This is the power-on self test.",
+        "",
+        "This stores settings."
+      ]
     },
     {
       "id": "220-1201-3.4-0088",
@@ -9935,7 +11135,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Storage & RAID"
+      "domain": "Storage & RAID",
+      "hint": "Distributed parity with one-drive tolerance.",
+      "deepExplanation": "This RAID level uses distributed parity and survives one failure.",
+      "wrongReasons": [
+        "No redundancy.",
+        "",
+        "Survives two.",
+        "Mirroring."
+      ]
     },
     {
       "id": "220-1201-3.4-0089",
@@ -9955,7 +11163,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Storage & RAID"
+      "domain": "Storage & RAID",
+      "hint": "Mirroring halves the total capacity.",
+      "deepExplanation": "Four drives mirrored in pairs and striped give half the raw capacity.",
+      "wrongReasons": [
+        "",
+        "This is a quarter.",
+        "Too much.",
+        "This is all raw capacity."
+      ]
     },
     {
       "id": "220-1201-3.4-0090",
@@ -9975,7 +11191,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Storage & RAID"
+      "domain": "Storage & RAID",
+      "hint": "Think of flash storage.",
+      "deepExplanation": "This drive uses flash memory with no moving parts.",
+      "wrongReasons": [
+        "This uses discs.",
+        "This uses tape.",
+        "This has spinning platters.",
+        ""
+      ]
     },
     {
       "id": "220-1201-3.6-0091",
@@ -9995,7 +11219,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Hardware"
+      "domain": "Hardware",
+      "hint": "Look for the efficiency certification.",
+      "deepExplanation": "This rating indicates power supply efficiency. 80 PLUS ratings (Bronze, Gold, Platinum, and so on) show efficiency. Wattage is total output, not efficiency.",
+      "wrongReasons": [
+        "",
+        "This counts rails.",
+        "This describes cabling.",
+        "This is capacity."
+      ]
     },
     {
       "id": "220-1201-3.5-0092",
@@ -10015,7 +11247,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Hardware"
+      "domain": "Hardware",
+      "hint": "Think of the battery-backed settings memory.",
+      "deepExplanation": "Firmware settings are stored in memory kept alive by a small battery.",
+      "wrongReasons": [
+        "This is graphics memory.",
+        "This is CPU memory.",
+        "",
+        "This is a security chip."
+      ]
     },
     {
       "id": "220-1201-3.8-0093",
@@ -10035,7 +11275,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Hardware"
+      "domain": "Hardware",
+      "hint": "Think of receipt printers using heat.",
+      "deepExplanation": "This printer uses heat on special paper. Thermal printers heat special paper to form the image, common for receipts. They need no ink or toner.",
+      "wrongReasons": [
+        "This uses toner.",
+        "This strikes a ribbon.",
+        "",
+        "This sprays ink."
+      ]
     },
     {
       "id": "220-1201-3.8-0094",
@@ -10055,7 +11303,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Hardware"
+      "domain": "Hardware",
+      "hint": "Think of the printer that strikes pins against a ribbon.",
+      "deepExplanation": "This printer strikes a ribbon and can make carbon copies.",
+      "wrongReasons": [
+        "",
+        "This uses toner.",
+        "This sprays ink.",
+        "This uses heat."
+      ]
     },
     {
       "id": "220-1201-3.8-0095",
@@ -10075,7 +11331,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Hardware"
+      "domain": "Hardware",
+      "hint": "Think of melting toner with heat and pressure.",
+      "deepExplanation": "This step bonds toner to the paper. The fuser uses heat and pressure to bond toner to the paper. The order is processing, charging, exposing, developing, transferring, fusing, cleaning.",
+      "wrongReasons": [
+        "This charges the drum.",
+        "This applies toner.",
+        "",
+        "This writes the image."
+      ]
     },
     {
       "id": "220-1201-3.8-0096",
@@ -10095,7 +11359,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Hardware"
+      "domain": "Hardware",
+      "hint": "Think of the laser writing the image.",
+      "deepExplanation": "This step uses the laser to write the image on the drum.",
+      "wrongReasons": [
+        "This applies toner.",
+        "",
+        "This charges the drum.",
+        "This moves toner to paper."
+      ]
     },
     {
       "id": "220-1201-3.2-0097",
@@ -10115,7 +11387,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Hardware"
+      "domain": "Hardware",
+      "hint": "Look for the connection that carries information to and from a desktop hard drive.",
+      "deepExplanation": "Desktop drives use this data cable. SATA drives use a 7-pin SATA data cable to the motherboard and a 15-pin SATA power connector from the PSU.",
+      "wrongReasons": [
+        "",
+        "This supplies power.",
+        "This is older power.",
+        "This extends PCIe."
+      ]
     },
     {
       "id": "220-1201-4.1-0098",
@@ -10135,7 +11415,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Virtualization & cloud"
+      "domain": "Virtualization & cloud",
+      "hint": "Look for the CPU feature that supports virtual machines.",
+      "deepExplanation": "Hardware virtualization must be enabled for many hypervisors.",
+      "wrongReasons": [
+        "",
+        "This verifies boot.",
+        "This stores keys.",
+        "This speeds startup."
+      ]
     },
     {
       "id": "220-1201-4.2-0099",
@@ -10155,7 +11443,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Virtualization & cloud"
+      "domain": "Virtualization & cloud",
+      "hint": "Think of an environment dedicated to one organization only.",
+      "deepExplanation": "This deployment model serves a single organization.",
+      "wrongReasons": [
+        "This is shared by several.",
+        "",
+        "This mixes models.",
+        "This is open to the public."
+      ]
     },
     {
       "id": "220-1201-5.1-0100",
@@ -10231,7 +11527,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Hardware"
+      "domain": "Hardware",
+      "hint": "A bulging case means a safety hazard inside.",
+      "deepExplanation": "Stop using the device and replace the swollen battery safely.",
+      "wrongReasons": [
+        "",
+        "Updates do not fix swelling.",
+        "Freezing is unsafe.",
+        "Charging can worsen it."
+      ]
     },
     {
       "id": "220-1201-5.5-0103",
@@ -10279,7 +11583,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Printers"
+      "domain": "Printers",
+      "hint": "Toner must be bonded by heat to stay on the page.",
+      "deepExplanation": "If toner rubs off, the heating and pressure assembly is likely failing.",
+      "wrongReasons": [
+        "The wiper cleans the drum.",
+        "This transfers toner.",
+        "This feeds paper.",
+        ""
+      ]
     },
     {
       "id": "220-1202-1.1-0079",
@@ -10299,7 +11611,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "File systems"
+      "domain": "File systems",
+      "hint": "The Windows boot volume uses the modern Windows file system.",
+      "deepExplanation": "Windows boot drives with GPT use this file system.",
+      "wrongReasons": [
+        "",
+        "This is used for the EFI partition.",
+        "This is for flash media.",
+        "This is Linux."
+      ]
     },
     {
       "id": "220-1202-1.1-0080",
@@ -10319,7 +11639,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "File systems"
+      "domain": "File systems",
+      "hint": "Look for the file system Apple made the default starting with High Sierra.",
+      "deepExplanation": "Modern macOS uses this file system. APFS (Apple File System) replaced Mac OS Extended (HFS+) as the default in macOS High Sierra. NTFS is Windows.",
+      "wrongReasons": [
+        "",
+        "This is FAT.",
+        "This is Linux.",
+        "This is Windows."
+      ]
     },
     {
       "id": "220-1202-1.3-0081",
@@ -10339,7 +11667,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Operating systems"
+      "domain": "Operating systems",
+      "hint": "Home lacks these business features; the next edition adds them.",
+      "deepExplanation": "This edition is the lowest with BitLocker and group policy editing.",
+      "wrongReasons": [
+        "This is restricted.",
+        "",
+        "This lacks them.",
+        "This is old."
+      ]
     },
     {
       "id": "220-1202-1.5-0082",
@@ -10359,7 +11695,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Operating systems"
+      "domain": "Operating systems",
+      "hint": "Look for the Windows command that shows what is in the current folder.",
+      "deepExplanation": "This command lists files in Windows. dir lists directory contents in the Windows command prompt. ls is the Linux equivalent, and type shows a file's contents.",
+      "wrongReasons": [
+        "This shows file contents.",
+        "This is Linux.",
+        "",
+        "This changes directory."
+      ]
     },
     {
       "id": "220-1202-1.5-0083",
@@ -10379,7 +11723,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Operating systems"
+      "domain": "Operating systems",
+      "hint": "Look for the Windows Recovery Environment command that fixes the boot record and boot configuration.",
+      "deepExplanation": "This command repairs boot records. bootrec /fixmbr, /fixboot, and /rebuildbcd repair boot records. sfc repairs system files, and chkdsk checks the file system.",
+      "wrongReasons": [
+        "This checks disks.",
+        "",
+        "This checks system files.",
+        "This manages partitions."
+      ]
     },
     {
       "id": "220-1202-1.5-0084",
@@ -10399,7 +11751,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Operating systems"
+      "domain": "Operating systems",
+      "hint": "Look for the Windows command that lists each hop and the time to reach it.",
+      "deepExplanation": "This command shows hops and times. tracert lists each hop to a destination. ping tests reachability to one host, and nslookup queries DNS.",
+      "wrongReasons": [
+        "",
+        "This shows connections.",
+        "This queries DNS.",
+        "This tests reachability."
+      ]
     },
     {
       "id": "220-1202-1.5-0085",
@@ -10419,7 +11779,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Operating systems"
+      "domain": "Operating systems",
+      "hint": "Look for the Windows command-line tool that creates, deletes, and formats partitions.",
+      "deepExplanation": "This tool manages partitions from the command line.",
+      "wrongReasons": [
+        "",
+        "This formats only.",
+        "This shows policy.",
+        "This copies files."
+      ]
     },
     {
       "id": "220-1202-1.4-0086",
@@ -10439,7 +11807,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Windows tools & commands"
+      "domain": "Windows tools & commands",
+      "hint": "Think of the console opened with Ctrl+Shift+Esc.",
+      "deepExplanation": "This console shows processes and can end frozen apps.",
+      "wrongReasons": [
+        "",
+        "This manages drivers.",
+        "This frees space.",
+        "This shows logs."
+      ]
     },
     {
       "id": "220-1202-1.4-0087",
@@ -10459,7 +11835,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Windows tools & commands"
+      "domain": "Windows tools & commands",
+      "hint": "Think of the tool that opens the Windows settings database for manual edits.",
+      "deepExplanation": "This tool edits the registry. regedit opens the Registry Editor. Back up the registry or create a restore point before changing it.",
+      "wrongReasons": [
+        "This manages services.",
+        "",
+        "This manages the computer.",
+        "This edits policy."
+      ]
     },
     {
       "id": "220-1202-1.6-0088",
@@ -10479,7 +11863,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Windows tools & commands"
+      "domain": "Windows tools & commands",
+      "hint": "Look for the Control Panel item about programs.",
+      "deepExplanation": "This item uninstalls desktop programs. Programs and Features uninstalls or changes desktop programs. Settings > Apps does the same in newer Windows.",
+      "wrongReasons": [
+        "This manages the firewall.",
+        "",
+        "This configures boot.",
+        "This manages drivers."
+      ]
     },
     {
       "id": "220-1202-2.2-0089",
@@ -10499,7 +11891,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Windows tools & commands"
+      "domain": "Windows tools & commands",
+      "hint": "Look for the full-disk encryption feature.",
+      "deepExplanation": "This feature encrypts whole drives and uses the TPM.",
+      "wrongReasons": [
+        "These control access.",
+        "This encrypts individual files.",
+        "This is for removable drives.",
+        ""
+      ]
     },
     {
       "id": "220-1202-1.8-0090",
@@ -10519,7 +11919,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Operating systems"
+      "domain": "Operating systems",
+      "hint": "Think of the macOS tool that partitions, erases, and runs First Aid.",
+      "deepExplanation": "This tool installs, erases, and repairs disks. Disk Utility manages disks and volumes on macOS. Time Machine is the backup tool.",
+      "wrongReasons": [
+        "",
+        "This searches.",
+        "This backs up.",
+        "This browses files."
+      ]
     },
     {
       "id": "220-1202-1.8-0091",
@@ -10539,7 +11947,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Operating systems"
+      "domain": "Operating systems",
+      "hint": "Look for the macOS backup feature.",
+      "deepExplanation": "This feature makes automatic backups. Time Machine keeps hourly, daily, and weekly backups on macOS. File History is the Windows feature.",
+      "wrongReasons": [
+        "This is Windows.",
+        "This manages windows.",
+        "",
+        "This manages disks."
+      ]
     },
     {
       "id": "220-1202-1.9-0092",
@@ -10559,7 +11975,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Operating systems"
+      "domain": "Operating systems",
+      "hint": "Look for the Linux command that changes permission bits.",
+      "deepExplanation": "This command changes permissions. chmod changes permission bits. chown changes the owner, and passwd changes a password.",
+      "wrongReasons": [
+        "",
+        "This changes passwords.",
+        "This elevates.",
+        "This changes owner."
+      ]
     },
     {
       "id": "220-1202-1.2-0093",
@@ -10579,7 +12003,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Operating systems"
+      "domain": "Operating systems",
+      "hint": "Think of reinstalling Windows over itself while keeping data.",
+      "deepExplanation": "This install type keeps files, apps, and settings.",
+      "wrongReasons": [
+        "This deploys images.",
+        "",
+        "This wipes everything.",
+        "This automates installs."
+      ]
     },
     {
       "id": "220-1202-1.9-0094",
@@ -10599,7 +12031,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Linux commands & files"
+      "domain": "Linux commands & files",
+      "hint": "Look for the list command.",
+      "deepExplanation": "This command lists directory contents. ls lists files and directories. pwd prints the current directory, and cd changes it.",
+      "wrongReasons": [
+        "This prints the directory path.",
+        "",
+        "This deletes.",
+        "This changes directory."
+      ]
     },
     {
       "id": "220-1202-1.9-0095",
@@ -10619,7 +12059,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Linux commands & files"
+      "domain": "Linux commands & files",
+      "hint": "Ubuntu uses the Debian package tool; refresh the package lists, then install the newer versions.",
+      "deepExplanation": "Ubuntu updates use these apt commands. On Debian/Ubuntu, apt update refreshes package lists and apt upgrade installs updates. dnf and yum are for the Fedora/RHEL family.",
+      "wrongReasons": [
+        "This is Fedora.",
+        "",
+        "This is older.",
+        "This is Arch."
+      ]
     },
     {
       "id": "220-1202-2.2-0096",
@@ -10639,7 +12087,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Security"
+      "domain": "Security",
+      "hint": "Look for the prompt that asks before admin changes.",
+      "deepExplanation": "This feature prompts before changes needing administrator rights.",
+      "wrongReasons": [
+        "",
+        "This backs up files.",
+        "This signs in.",
+        "This encrypts drives."
+      ]
     },
     {
       "id": "220-1202-2.3-0097",
@@ -10659,7 +12115,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Security"
+      "domain": "Security",
+      "hint": "Think of the mode that uses one shared key.",
+      "deepExplanation": "Personal mode uses a shared passphrase. Personal mode uses one pre-shared key for everyone. Enterprise uses 802.1X with individual credentials.",
+      "wrongReasons": [
+        "",
+        "This uses individual logins.",
+        "This is broken.",
+        "This has no security."
+      ]
     },
     {
       "id": "220-1202-2.4-0098",
@@ -10679,7 +12143,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Security"
+      "domain": "Security",
+      "hint": "Think of malware that encrypts or locks a device and demands payment.",
+      "deepExplanation": "This malware encrypts or locks and demands payment.",
+      "wrongReasons": [
+        "This hides.",
+        "This spies.",
+        "",
+        "This shows ads."
+      ]
     },
     {
       "id": "220-1202-2.5-0099",
@@ -10699,7 +12171,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Security & malware"
+      "domain": "Security & malware",
+      "hint": "Think of leaving an infected USB drive where someone is tempted to pick it up and plug it in.",
+      "deepExplanation": "Leaving infected drives for people to plug in is a social engineering attack.",
+      "wrongReasons": [
+        "This is voice.",
+        "This follows.",
+        "This watches.",
+        ""
+      ]
     },
     {
       "id": "220-1202-4.3-0100",
@@ -10719,7 +12199,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Security"
+      "domain": "Security",
+      "hint": "Keep copies that ransomware cannot reach.",
+      "deepExplanation": "Offline or off-site copies allow recovery; the common rule is three copies, two media, one off-site.",
+      "wrongReasons": [
+        "This locks the screen.",
+        "Updates protect.",
+        "This reorganizes files.",
+        ""
+      ]
     },
     {
       "id": "220-1202-2.6-0101",
@@ -10739,7 +12227,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Malware removal"
+      "domain": "Malware removal",
+      "hint": "After turning off restore points, clean the system.",
+      "deepExplanation": "Next is remediation: update and scan. The order is: investigate, quarantine, disable System Restore, remediate, schedule scans and updates, enable System Restore, educate. So remediation follows disabling System Restore.",
+      "wrongReasons": [
+        "",
+        "Education is last.",
+        "Scheduling comes later.",
+        "Quarantine is earlier."
+      ]
     },
     {
       "id": "220-1202-2.8-0102",
@@ -10759,7 +12255,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Security & malware"
+      "domain": "Security & malware",
+      "hint": "Think of erasing the device from afar.",
+      "deepExplanation": "This feature erases a lost phone remotely. Remote wipe, through find-my-device services or MDM, erases a lost or stolen phone. A screen lock and encryption protect data until then.",
+      "wrongReasons": [
+        "This mirrors screens.",
+        "This installs apps.",
+        "This shares data.",
+        ""
+      ]
     },
     {
       "id": "220-1202-3.1-0103",
@@ -10835,7 +12339,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Security"
+      "domain": "Security",
+      "hint": "Think of the document that spells out permitted and prohibited use of company systems.",
+      "deepExplanation": "This policy defines allowed use of company systems.",
+      "wrongReasons": [
+        "This is billing.",
+        "This records changes.",
+        "",
+        "This maps the network."
+      ]
     },
     {
       "id": "220-1202-4.8-0106",
@@ -10855,7 +12367,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Security"
+      "domain": "Security",
+      "hint": "Think of the classic Windows command-line script, not PowerShell or a Linux shell script.",
+      "deepExplanation": "Batch files automate Windows command-line tasks. Batch files (.bat) run Command Prompt commands. Shell scripts (.sh) are for Linux/macOS, and PowerShell uses .ps1.",
+      "wrongReasons": [
+        "This is Python.",
+        "",
+        "This is PowerShell.",
+        "This is Linux."
+      ]
     },
     {
       "id": "220-1202-4.3-0107",
@@ -10875,7 +12395,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Security"
+      "domain": "Security",
+      "hint": "Compare with the backup type that copies changes since the last backup of any kind.",
+      "deepExplanation": "This backup copies changes since the last full backup and leaves the archive bit unchanged.",
+      "wrongReasons": [
+        "",
+        "This copies everything.",
+        "This is constructed.",
+        "This clears the archive bit."
+      ]
     },
     {
       "id": "220-1202-4.4-0108",
@@ -10895,7 +12423,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Security"
+      "domain": "Security",
+      "hint": "Think of grounding yourself with a strap.",
+      "deepExplanation": "An antistatic strap connected to ground protects components from static.",
+      "wrongReasons": [
+        "",
+        "Magnets can harm drives.",
+        "Carpet builds static.",
+        "Unplug the PSU first."
+      ]
     },
     {
       "id": "220-1202-2.8-0109",
@@ -10915,7 +12451,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Security"
+      "domain": "Security",
+      "hint": "Think of the platform that pushes settings, apps, and security rules to phones and tablets.",
+      "deepExplanation": "This system manages mobile devices centrally. MDM enforces policies, pushes apps, and can remotely lock or wipe phones and tablets.",
+      "wrongReasons": [
+        "",
+        "This is firmware.",
+        "This handles printing.",
+        "This handles storage."
+      ]
     },
     {
       "id": "220-1202-4.6-0110",
@@ -10935,7 +12479,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Security"
+      "domain": "Security",
+      "hint": "Follow the organization's procedure to confirm who is asking first.",
+      "deepExplanation": "Verify identity according to policy before resetting passwords.",
+      "wrongReasons": [
+        "Passwords should not be emailed.",
+        "Resetting without verification is risky.",
+        "",
+        "Permanent disabling is excessive."
+      ]
     },
     {
       "id": "220-1202-4.8-0111",
@@ -10955,7 +12507,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Security"
+      "domain": "Security",
+      "hint": "Think of the variable that lists folders searched for commands.",
+      "deepExplanation": "This variable lets commands run from any folder. The PATH variable lists folders searched for executables, so commands in those folders run from anywhere.",
+      "wrongReasons": [
+        "This sets the prompt.",
+        "This is temp files.",
+        "",
+        "This is the home directory."
+      ]
     },
     {
       "id": "220-1202-4.9-0112",
@@ -10975,7 +12535,15 @@
       "tags": [
         "v45"
       ],
-      "domain": "Security"
+      "domain": "Security",
+      "hint": "Look for the built-in Windows tool that shows another PC's screen over the network.",
+      "deepExplanation": "This built-in tool provides remote desktop access over its well-known port.",
+      "wrongReasons": [
+        "This is secure shell.",
+        "",
+        "This is unencrypted remote terminal.",
+        "This is third-party."
+      ]
     },
     {
       "id": "N10-009-2.1-0501",
