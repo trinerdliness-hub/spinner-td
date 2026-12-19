@@ -5,7 +5,7 @@
 (function () {
 // ============================================================ constants & data
 const SAVE_VER = 4, COLS = 9, ROWS = 12, STEP = 1 / 60, DAY_MS = 86400000;
-const APP_VERSION = '5.0.0-alpha.7', BACKUP_SLOTS = 5, BACKUP_MIN_GAP = 10 * 60000;
+const APP_VERSION = '5.0.0-alpha.8', BACKUP_SLOTS = 5, BACKUP_MIN_GAP = 10 * 60000;
 const SRS_DAYS = [1, 3, 7, 14], MASTER_DAYS = 30;
 const DPR = Math.min(2, window.devicePixelRatio || 1);
 const CHARGE_CAP = 20, CHARGE_MAX_T = 5, OD_BASE = 5;
@@ -241,6 +241,8 @@ function migrateProfile(o) {
   if (typeof p.patrolLastClaim !== 'number' || !(p.patrolLastClaim > 0)) p.patrolLastClaim = Date.now() - 2 * 3600 * 1000;
   if (!p.patrolQuick || typeof p.patrolQuick !== 'object') p.patrolQuick = { day: '', used: 0 };
   if (o && typeof o.coreStudyKeys === 'number') p.coreStudyKeys = o.coreStudyKeys;
+  // v5.0.0-alpha.8: Hero & Card Collection, Coins & Rare/Epic pity counters persist
+  if (o && o.collectionA8 && typeof o.collectionA8 === 'object') p.collectionA8 = JSON.parse(JSON.stringify(o.collectionA8));
   for (const k in p.storyCleared) { if (p.storyCleared[k] && (!p.storyArcs[k] || !p.storyArcs[k][1])) { p.storyArcs[k] = p.storyArcs[k] || {}; p.storyArcs[k][1] = { clears: 1, stars: 1 }; } }
   if (o && o.selectedTheme && !THEME_BY_ID[o.selectedTheme]) p.selectedTheme = THEMES[0].id;
   if (p.settings && p.settings.theme && p.settings.theme !== 'auto' && !THEME_BY_ID[p.settings.theme]) p.settings.theme = 'auto';

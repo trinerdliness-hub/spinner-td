@@ -10,6 +10,8 @@
     smith:     { id: 'smith',     icon: '\u{1F5A5}\uFE0F', name: 'Server Rack', sub: 'Blacksmith', kind: 'buff', color: '#facc15', desc: 'Neighbors gain +10% ATK every Day!' },
     mirror:    { id: 'mirror',    icon: '\u{1FA9E}', name: 'Load Balancer',   sub: 'Mirror',   kind: 'buff',  color: '#f472b6', desc: 'Duplicates tower shots & spawns a bonus copy of an adjacent unit.' },
   };
+  // v5.0.0-alpha.8: Hero & Card Collection bonuses (Lv.1 cards = 1.0, so base balance is unchanged).
+  const a8GridBonus = (cardId) => { try { const c = window.__TD && window.__TD.collectionA8; return c && c.gridBonus ? (c.gridBonus(cardId) || 1) : 1; } catch (e) { return 1; } };
   const CARD_IDS = Object.keys(CARDS);
   const RUNES = [
     { id: 'expand', icon: '\u{1F5FA}\uFE0F', name: 'Expand Rune',  desc: 'Unlocks 3 adjacent cells around your grid!' },
@@ -242,7 +244,7 @@
   // ---------- combat ----------
   function smithBonusFor(c, r) {
     let b = 0;
-    for (const [x, y] of neighbors(c, r)) { const n = GB.cells[key(x, y)]; if (n.card === 'smith') b += 0.10 * n.stars * GB.day; }
+    for (const [x, y] of neighbors(c, r)) { const n = GB.cells[key(x, y)]; if (n.card === 'smith') b += 0.10 * n.stars * GB.day * a8GridBonus('smith'); }
     return b;
   }
   function mirrorAdjacent(c, r) { return neighbors(c, r).some(([x, y]) => GB.cells[key(x, y)].card === 'mirror'); }
@@ -260,9 +262,9 @@
       const p = cellCenter(cl.c, cl.r);
       for (let i = 0; i < n; i++) {
         const ranged = cl.card === 'archers';
-        const hp = (ranged ? 22 : 40) * (1 + 0.5 * (cl.stars - 1));
+        const hp = (ranged ? 22 : 40) * (1 + 0.5 * (cl.stars - 1)) * a8GridBonus(cl.card);
         GB.units.push({ type: ranged ? 'archer' : 'warrior', x: p.x + (i - (n - 1) / 2) * 12, y: p.y + (ranged ? 10 : -4),
-          hp, maxHp: hp, dmg: (ranged ? 7 : 9) * (1 + 0.6 * (cl.stars - 1)) * (1 + cl.atkBonus) * GB.dmgMul, atkT: Math.random() * 0.4, r: 11 });
+          hp, maxHp: hp, dmg: (ranged ? 7 : 9) * (1 + 0.6 * (cl.stars - 1)) * (1 + cl.atkBonus) * GB.dmgMul * a8GridBonus(cl.card), hpMulA8: a8GridBonus(cl.card), atkT: Math.random() * 0.4, r: 11 });
       }
     }
     for (const k in GB.cells) GB.cells[k].fireT = 0.6;
@@ -327,7 +329,7 @@
       const p = cellCenter(cl.c, cl.r);
       const live = GB.enemies.filter((e) => e.hp > 0);
       if (!live.length) { cl.beam = null; continue; }
-      const mul = (1 + 0.6 * (cl.stars - 1)) * (1 + cl.atkBonus) * GB.dmgMul;
+      const mul = (1 + 0.6 * (cl.stars - 1)) * (1 + cl.atkBonus) * GB.dmgMul * a8GridBonus(cl.card);
       if (cl.card === 'cannon') {
         cl.fireT -= dt;
         if (cl.fireT <= 0) {
@@ -348,7 +350,7 @@
             const ex = e.x - p.x, ey = e.y - p.y;
             const proj = (ex * dx + ey * dy) / len;
             const perp = Math.abs(ex * dy - ey * dx) / len;
-            if (proj > 0 && perp < e.r + 7) hitEnemy(e, 4.2 * mul * (cl.beamMirror ? 1.6 : 1), '#e9d5ff', true);
+            if (proj > 0 && perp < e.r + 7) hitEnemy(e, 4.2 * mul * (cl.beamMirror ? 1 + 0.6 * a8GridBonus('mirror') : 1), '#e9d5ff', true);
           }
         }
       }
