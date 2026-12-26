@@ -5,7 +5,7 @@
 (function () {
 // ============================================================ constants & data
 const SAVE_VER = 4, COLS = 9, ROWS = 12, STEP = 1 / 60, DAY_MS = 86400000;
-const APP_VERSION = '5.0.0-beta.1', BACKUP_SLOTS = 5, BACKUP_MIN_GAP = 10 * 60000;
+const APP_VERSION = '5.0.0-beta.2', BACKUP_SLOTS = 5, BACKUP_MIN_GAP = 10 * 60000;
 const SRS_DAYS = [1, 3, 7, 14], MASTER_DAYS = 30;
 const DPR = Math.min(2, window.devicePixelRatio || 1);
 const CHARGE_CAP = 20, CHARGE_MAX_T = 5, OD_BASE = 5;
@@ -96,7 +96,7 @@ function newProfile() {
     snapshot: null, savedAt: 0, created: Date.now(),
     cards: {}, heroes: { def: {}, atk: {} }, goals: {}, sets: {}, cosmetics: {}, flags: {},
     atkMissions: {}, stats2: { atkWins: 0, defWins: 0, cardsEarned: 0, ods: 0 },
-    daily: null, mastery: {}, runs: 0, pity: 0, ultCharge: 0 };
+    daily: null, mastery: {}, runs: 0, pity: 0, ultCharge: 0, alphaResetVersion: '5.0.0-alpha.1', betaResetVersion: '5.0.0-beta.2' };
 }
 const pr = (id) => P.perks[id] || 0;
 const hard = () => P.settings.diff === 'hard' || P.settings.diff === 'normal' || P.settings.diff === 'veteran';
@@ -106,6 +106,7 @@ const parTime = (m) => Math.round(m.waves * 22 + 30);
 const xpNeed = (L) => Math.round(80 * Math.pow(L, 1.15));
 
 const ALPHA_RESET_VERSION = '5.0.0-alpha.1';
+const BETA_RESET_VERSION = '5.0.0-beta.2';
 const DB_NAME = 'spinner-td', DB_STORE = 'kv', LS_KEY = 'spinner-td-save';
 let dbP = null;
 function db() {
@@ -171,7 +172,10 @@ async function loadSave() {
   if (best && validProfile(best)) {
     const old = (best.v || 1) < SAVE_VER;
     if (old) await keepPreCopy(JSON.stringify(best), 'migrate-v' + (best.v || 1));
+    const betaResetDue = best.betaResetVersion !== BETA_RESET_VERSION;
+    if (betaResetDue) await keepPreCopy(JSON.stringify(best), 'pre-beta-reset-5.0.0-beta.2');
     P = migrateProfile(best);
+    if (betaResetDue) { P.flags.betaResetSaved = true; await saveNow(); }
     lastSavedAt = P.savedAt || 0;
     if (old) { await maybeBackup(JSON.stringify(P), true, 'after migration'); saveNow(); }
     else if (P.flags && P.flags.alphaResetAt && !P.flags.alphaResetSaved) { P.flags.alphaResetSaved = true; saveNow(); }
@@ -265,6 +269,23 @@ function migrateProfile(o) {
     p.storyArcs = {};
     p.alphaResetVersion = ALPHA_RESET_VERSION;
     p.flags.alphaResetAt = Date.now();
+  }
+  // v5.0.0-beta.2: one-time clean Beta reset to Level 1. Game progress is wiped; study data is kept intact.
+  if (!o || o.betaResetVersion !== BETA_RESET_VERSION) { // raw save: mergeProfile() fills defaults from newProfile()
+    const keepSettings = Object.assign({}, p.settings);
+    const keepSrs = p.srs, keepStats = p.stats, keepStreak = p.streak, keepCreated = p.created;
+    const keepStudyGoal = p.goals && p.goals.study25; // already-claimed study goal must not pay out XP again
+    const fresh = newProfile();
+    for (const k of Object.keys(p)) if (!(k in fresh)) delete p[k];
+    Object.assign(p, JSON.parse(JSON.stringify(fresh)));
+    p.settings = keepSettings; p.srs = keepSrs || {}; p.stats = keepStats || fresh.stats;
+    p.streak = keepStreak || 0; p.created = keepCreated || fresh.created;
+    if (keepStudyGoal) p.goals.study25 = keepStudyGoal;
+    p.storyCleared = {}; p.storyArcs = {};
+    p.alphaResetVersion = ALPHA_RESET_VERSION;
+    p.betaResetVersion = BETA_RESET_VERSION;
+    p.flags.betaResetAt = Date.now();
+    p.flags.betaResetSaved = false;
   }
   p.v = SAVE_VER;
   ensureStarters(p);
