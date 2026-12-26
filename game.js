@@ -5,7 +5,7 @@
 (function () {
 // ============================================================ constants & data
 const SAVE_VER = 4, COLS = 9, ROWS = 12, STEP = 1 / 60, DAY_MS = 86400000;
-const APP_VERSION = '5.0.0-beta.4', BACKUP_SLOTS = 5, BACKUP_MIN_GAP = 10 * 60000;
+const APP_VERSION = '5.0.0-beta.5', BACKUP_SLOTS = 5, BACKUP_MIN_GAP = 10 * 60000;
 const SRS_DAYS = [1, 3, 7, 14], MASTER_DAYS = 30;
 const DPR = Math.min(2, window.devicePixelRatio || 1);
 const CHARGE_CAP = 20, CHARGE_MAX_T = 5, OD_BASE = 5;
@@ -1764,8 +1764,8 @@ document.addEventListener('click', (ev) => {
 
 // ============================================================ modals & flows
 let modalHandler = null;
-function openModal(html, handler) { modalCard.innerHTML = html; modalHandler = handler || null; modalEl.hidden = false; }
-function closeModal() { modalEl.hidden = true; modalCard.innerHTML = ''; modalHandler = null; }
+function openModal(html, handler) { modalCard.classList.remove('qPinned'); modalCard.innerHTML = html; modalHandler = handler || null; modalEl.hidden = false; }
+function closeModal() { modalCard.classList.remove('qPinned'); modalEl.hidden = true; modalCard.innerHTML = ''; modalHandler = null; }
 function confirmBox(msg, yes) {
   openModal('<h3>Are you sure?</h3><p class="muted">' + msg + '</p><div class="btns"><button data-a="modalbtn" data-v="no">Cancel</button><button class="pri" data-a="modalbtn" data-v="yes">Yes</button></div>',
     (v) => { closeModal(); if (v === 'yes') yes(); });
@@ -1938,8 +1938,32 @@ function answerQ(i) {
     '<div class="expl"><b style="color:' + (QA.correct ? 'var(--good)' : 'var(--bad)') + '">' + (QA.correct ? 'Correct.' : 'Not quite. It\u2019s back in your review queue.') + '</b><br>' + esc(q.explanation) + '</div>' +
     '<div class="qtie">' + esc(tie) + '</div>' +
     '<div class="qtools"><button id="qMoreBtn" data-a="qexplain">Explain more</button><button id="qGuessBtn" data-a="qguess">No clue / Guessed</button></div>' +
-    '<div id="qMoreBox" class="qmore" hidden>' + moreHtml + '</div>' +
-    '<button class="pri" style="width:100%" data-a="qdone">Continue</button>';
+    '<div id="qMoreBox" class="qmore" hidden>' + moreHtml + '</div>';
+  pinStudyContinue();
+}
+// Sticky-Continue UX fix: after answering, the card body scrolls inside .qScroll while Continue stays pinned in a footer.
+function pinStudyContinue() {
+  try {
+    let body = modalCard.querySelector(':scope > .qScroll');
+    if (!body) {
+      body = document.createElement('div');
+      body.className = 'qScroll';
+      while (modalCard.firstChild) body.appendChild(modalCard.firstChild);
+      modalCard.appendChild(body);
+    }
+    let foot = modalCard.querySelector(':scope > .qContinueFoot');
+    if (!foot) {
+      foot = document.createElement('div');
+      foot.className = 'qContinueFoot';
+      foot.innerHTML = '<button class="pri" style="width:100%" data-a="qdone">Continue</button>';
+      modalCard.appendChild(foot);
+    }
+    modalCard.classList.add('qPinned');
+    modalCard.scrollTop = 0;
+    body.scrollTop = 0;
+  } catch (e) { /* fall back to inline Continue */
+    if (!modalCard.querySelector('[data-a="qdone"]')) $('#qAfter').insertAdjacentHTML('beforeend', '<button class="pri" style="width:100%" data-a="qdone">Continue</button>');
+  }
 }
 function finishQ() { const qa = QA; QA = null; closeModal(); if (qa) qa.cb(qa.correct, qa); }
 function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
@@ -8171,6 +8195,414 @@ function finishTwistA7(won) {
     freshProfile: () => migrateProfile(newProfile()),
     showScreenB3: (s) => showScreen(s),
     upgradeCostMultB3: () => call('upgradeCostMult', 1),
+  });
+})();
+
+// ============================================================ v5.0.0-beta.5 (local): Fork-Bomb Swarm Engine for 2D Defender
+// Zombie Daemon (producer) -> Packet Mirror (adjacency multiplier) -> Core Dump Cannon (on-death payoff).
+// Self-contained: wraps existing hooks, adds 3 tower types, leaves classic towers/levels/saves untouched.
+(function synergy2d() {
+  const SYN = ['daemon', 'mirror', 'coredump'];
+  const isSyn = (k) => SYN.includes(k);
+  const SYN_UNITS = {
+    daemon:   { cost: [60, 55, 100],  range: [2.2, 2.5, 2.8], spawn: [3.4, 2.8, 2.3], count: [1, 2, 2], chip: [4, 6, 9] },
+    mirror:   { cost: [75, 70, 130],  range: [2.0, 2.2, 2.4], cloneCd: [2.2, 1.8, 1.5], shotMul: [0.6, 0.75, 0.9] },
+    coredump: { cost: [90, 85, 150],  range: [2.6, 2.9, 3.2], dmg: [7, 11, 16], rate: [0.8, 0.9, 1.0], shock: [16, 24, 34], shockR: [4.5, 5.0, 5.5] },
+  };
+  const SYN_SKIN = {
+    daemon:   { name: 'Zombie Daemon', short: 'Daemon', color: '#a3ff5c', info: 'Spawns decoy packets that march back up the path, chip and briefly slow intruders, then expire.' },
+    mirror:   { name: 'Packet Mirror', short: 'Mirror', color: '#c084fc', info: 'Links to adjacent towers: clones an extra decoy per adjacent Daemon spawn, and mirrors adjacent tower shots on a cooldown.' },
+    coredump: { name: 'Core Dump Cannon', short: 'CoreDump', color: '#ff7a3d', info: 'Modest baseline shot, plus a piercing shockwave bolt at the lead intruder whenever an allied decoy dies or expires.' },
+  };
+  for (const th of THEMES) { th.units = th.units || {}; for (const k of SYN) if (!th.units[k]) th.units[k] = SYN_SKIN[k]; }
+  const DECOY_CAP = 40, OVERFLOW_CAP = 25, OVERFLOW_DMG = 0.08, DECOY_TTL = 4.5, DECOY_SPEED = 1.25;
+  const SHOCK_PER_FRAME = 6, MIRROR_SHOT_CAP = 12;
+
+  function synClass() {
+    try { const D = window.__DND; const SL = D && typeof D.slots === 'function' ? D.slots() : null; if (!SL || !Array.isArray(SL.slots)) return null; const s = SL.slots[SL.activeSlot]; return s && typeof s.classId === 'string' ? s.classId : null; } catch (e) { return null; }
+  }
+  const alive = (t) => t && !(t.dead > 0) && !t.destroyed;
+  function adjacent(m, o) {
+    const dc = Math.abs(m.c - o.c), dr = Math.abs(m.r - o.r);
+    if (dc + dr === 0) return false;
+    if (synClass() === 'sysadmin') return dc <= 1 && dr <= 1;       // SysAdmin: 8-neighbor links
+    return dc + dr === 1;                                          // default: orthogonal only
+  }
+  function mirrorsNextTo(t) { return G.towers.filter((m) => m.type === 'mirror' && alive(m) && adjacent(m, t)); }
+  function mirrorCd(m) {
+    let cd = SYN_UNITS.mirror.cloneCd[m.tier];
+    const c = synClass();
+    if (c === 'netmage') cd *= 0.8;
+    if (c === 'sysadmin') cd /= 1.15;
+    return cd;
+  }
+  function synInit(g) {
+    if (!g) return;
+    g.decoys = []; g.overflowStacks = 0; g.overflowFrac = 0; g.synShots = []; g.synBeams = [];
+    g.synStats = { spawned: 0, cloned: 0, decoyDeaths: 0, triggers: 0, shockShots: 0, mirrorShots: 0, overflowEvents: 0, peakDecoys: 0 };
+    g.synFrame = 0;
+  }
+
+  // ---------- costs / placement ----------
+  const _costSyn = costOf;
+  costOf = function (type, i) { if (isSyn(type)) return Math.round(SYN_UNITS[type].cost[i] * (1 - 0.03 * pr('bulk'))); return _costSyn(type, i); };
+  const _canPlaceSyn = canPlace;
+  canPlace = function (type, c, r) {
+    if (!isSyn(type) || !G) return _canPlaceSyn(type, c, r);
+    if (G.atk) return 'Defender only';
+    const k = tileKind(c, r);
+    if (G.occ.has(c + ',' + r)) return 'occupied';
+    if (k === 'path') return SYN_SKIN[type].name + ' goes beside the path';
+    if (k !== 'open') return 'Can\u2019t build there';
+    return '';
+  };
+  const _placeSyn = placeTower;
+  placeTower = function (type, c, r, free, from) {
+    const t = _placeSyn(type, c, r, free, from);
+    if (t && isSyn(type)) { t.cd = type === 'daemon' ? 1.2 : 0; t.synMcd = 0; t.shockQ = 0; t.shockFrame = -1; t.shockN = 0; t.links = 0; }
+    return t;
+  };
+
+  // ---------- decoys ----------
+  function nearestPathDist(x, y) {
+    const { pts, cum } = G.path; let best = 0, bd = Infinity;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[i], b = pts[i + 1];
+      const vx = b.x - a.x, vy = b.y - a.y, L2 = vx * vx + vy * vy || 1;
+      const u = Math.max(0, Math.min(1, ((x - a.x) * vx + (y - a.y) * vy) / L2));
+      const px = a.x + vx * u, py = a.y + vy * u, d = Math.hypot(px - x, py - y);
+      if (d < bd) { bd = d; best = cum[i] + Math.hypot(px - a.x, py - a.y); }
+    }
+    return { dist: best, gap: bd };
+  }
+  function addOverflow() {
+    G.synStats.overflowEvents++;
+    if (G.overflowStacks < OVERFLOW_CAP) { G.overflowStacks++; if (G.overflowStacks === 1 || G.overflowStacks % 5 === 0) floatText(COLS / 2, 1.2, 'OVERFLOW x' + G.overflowStacks, '#ff7a3d'); }
+  }
+  // returns true if a decoy entity was created
+  function spawnDecoy(dist, chip, src, clone) {
+    if (G.decoys.length >= DECOY_CAP) { addOverflow(); return false; }
+    const d = { dist: Math.max(0.05, Math.min(G.path.len - 0.05, dist)), ttl: DECOY_TTL, chip, src, clone: !!clone, wob: Math.random() * 6.28, x: 0, y: 0, dead: false };
+    pathPos(d.dist, d); G.decoys.push(d);
+    G.synStats.spawned++; if (clone) G.synStats.cloned++;
+    G.synStats.peakDecoys = Math.max(G.synStats.peakDecoys, G.decoys.length);
+    ring(d.x, d.y, 0.35, clone ? '#c084fc' : '#a3ff5c');
+    return true;
+  }
+  function daemonSpawn(t) {
+    const u = SYN_UNITS.daemon, np = nearestPathDist(t.x, t.y);
+    const n = u.count[t.tier];
+    for (let i = 0; i < n; i++) spawnDecoy(np.dist + (i - (n - 1) / 2) * 0.3, u.chip[t.tier], t, false);
+    // each adjacent Packet Mirror clones one extra decoy (stacking across mirrors)
+    const ms = mirrorsNextTo(t);
+    ms.forEach((m, j) => { spawnDecoy(np.dist + 0.45 + j * 0.25, u.chip[t.tier], t, true); m.flash = 0.18; m.synPulse = 0.35; });
+    t.flash = 0.15; burst(t.x, t.y, '#a3ff5c', 4, 1.6);
+  }
+  function decoyDie(d, hitEnemy) {
+    if (d.dead) return; d.dead = true;
+    G.synStats.decoyDeaths++;
+    burst(d.x, d.y, hitEnemy ? '#eaffb0' : '#7fbf5a', hitEnemy ? 6 : 3, 1.8);
+    // On-death trigger: every Core Dump Cannon queues a shockwave
+    for (const t of G.towers) if (t.type === 'coredump' && alive(t)) { t.shockQ = Math.min(24, (t.shockQ || 0) + 1); G.synStats.triggers++; }
+  }
+  function updateDecoys(dt) {
+    if (!G.decoys.length) return;
+    for (const d of G.decoys) {
+      if (d.dead) continue;
+      d.ttl -= dt;
+      d.dist -= DECOY_SPEED * dt;
+      pathPos(Math.max(0, d.dist), d);
+      if (d.ttl <= 0 || d.dist <= 0.05) { decoyDie(d, false); continue; }
+      for (let i = 0; i < enemies.length; i++) {
+        const e = enemies[i]; if (!e.active || e.y < -0.2) continue;
+        if (Math.abs(e.dist - d.dist) > 0.36) continue;
+        dmgCredit2d = 'daemon'; hurt(e, d.chip * dmgMul(), false, 'kinetic'); dmgCredit2d = null;
+        if (e.active && !e.slowImmune) { const res = (e.boss || e.elite) ? 0.5 : 1; e.slowP = Math.max(e.slowP || 0, 0.25 * res); e.slowT = Math.max(e.slowT || 0, 0.7); }
+        decoyDie(d, true);
+        break;
+      }
+    }
+    G.decoys = G.decoys.filter((d) => !d.dead);
+  }
+
+  // ---------- shots (custom list, never touches the shared shot pool) ----------
+  function synShot(t, e, dmg, kind, pierce) {
+    if (!e || !e.active) return false;
+    if (G.synShots.length > 80) G.synShots.shift();
+    G.synShots.push({ x: t.x, y: t.y, target: e, tuid: e.uid, tx: e.x, ty: e.y, dmg, kind, pierce: !!pierce, src: t, speed: kind === 'shock' ? 16 : 13 });
+    t.angle = Math.atan2(e.y - t.y, e.x - t.x); t.flash = 0.1;
+    return true;
+  }
+  function updateSynShots(dt) {
+    for (let i = G.synShots.length - 1; i >= 0; i--) {
+      const s = G.synShots[i];
+      const ok = s.target && s.target.active && s.target.uid === s.tuid;
+      if (ok) { s.tx = s.target.x; s.ty = s.target.y; }
+      const dx = s.tx - s.x, dy = s.ty - s.y, d = Math.hypot(dx, dy), stp = s.speed * dt;
+      if (!ok && d > 0.2) { G.synShots.splice(i, 1); continue; }
+      if (d <= stp + 0.12) {
+        G.synShots.splice(i, 1);
+        if (ok) {
+          dmgCredit2d = s.src ? s.src.type : null; hurt(s.target, s.dmg, s.pierce, s.kind === 'shock' ? 'blast' : 'kinetic'); dmgCredit2d = null;
+          if (s.kind === 'shock') { ring(s.tx, s.ty, 0.7, '#ffb35c'); sparks(s.tx, s.ty, '#ff7a3d', 6); } else sparks(s.tx, s.ty, s.kind === 'mirror' ? '#c084fc' : '#ff7a3d', 3);
+        }
+      } else { s.x += dx / d * stp; s.y += dy / d * stp; }
+    }
+    for (let i = G.synBeams.length - 1; i >= 0; i--) { G.synBeams[i].life -= dt; if (G.synBeams[i].life <= 0) G.synBeams.splice(i, 1); }
+  }
+
+  // ---------- Packet Mirror: mirrored bonus shots ----------
+  let mirrorGuard = false, mirrorFrame = -1, mirrorFrameN = 0;
+  function onTowerFired(t, e, dmg) {
+    if (mirrorGuard || !G || G.atk || !t || !isSyn(t.type) && !t.type) return;
+    if (t.type === 'mirror') return;
+    for (const m of mirrorsNextTo(t)) {
+      if (m.synMcd > 0) continue;
+      if (mirrorFrame !== G.synFrame) { mirrorFrame = G.synFrame; mirrorFrameN = 0; }
+      if (mirrorFrameN >= MIRROR_SHOT_CAP) break;
+      let tgt = e && e.active ? e : pickTarget(m, SYN_UNITS.mirror.range[m.tier] * rangeMul() + 1.5);
+      if (!tgt) continue;
+      const base = dmg > 0 ? dmg : 6;
+      mirrorGuard = true;
+      try { synShot(m, tgt, base * SYN_UNITS.mirror.shotMul[m.tier] * dmgMul(), 'mirror', false); } finally { mirrorGuard = false; }
+      mirrorFrameN++; G.synStats.mirrorShots++;
+      m.synMcd = mirrorCd(m); m.synPulse = 0.3;
+    }
+  }
+  const _fireSyn = fire;
+  fire = function (t, e, dmg) { const r = _fireSyn(t, e, dmg); try { onTowerFired(t, e, dmg); } catch (x) {} return r; };
+
+  // ---------- tower updates ----------
+  const _updTowerSyn = updTower;
+  updTower = function (t, dt) {
+    if (!isSyn(t.type)) return _updTowerSyn(t, dt);
+    if (t.pop > 0) t.pop -= dt; if (t.flash > 0) t.flash -= dt;
+    if (G.atk) return;
+    if (t.locked > 0) { t.locked -= dt; return; }
+    if (t.type === 'daemon') {
+      if (G.state !== 'wave') return;   // daemons idle between waves (no decoy churn / overflow farming in gaps)
+      t.cd -= dt * rateMul();
+      if (t.cd <= 0) { t.cd = SYN_UNITS.daemon.spawn[t.tier]; daemonSpawn(t); }
+    } else if (t.type === 'coredump') {
+      t.cd -= dt * rateMul() * (serverLinked2d(t) ? 1.15 : 1);
+      if (t.cd <= 0) {
+        const u = SYN_UNITS.coredump, e = pickTarget(t, u.range[t.tier] * rangeMul());
+        if (!e) { t.cd = 0; return; }
+        t.cd = 1 / u.rate[t.tier];
+        const dmg = u.dmg[t.tier] * dmgMul();
+        if (synShot(t, e, dmg, 'base', false)) onTowerFired(t, e, dmg);
+      }
+    }
+  };
+  const _updNewSyn = updNewDef;
+  updNewDef = function (t, dt) {
+    const f0 = t.flash || 0;
+    const r = _updNewSyn(t, dt);
+    try { if (t && t.type === 'tesla' && t.flash > f0 && !G.atk) onTowerFired(t, null, V4_UNITS.tesla.dmg[t.tier]); } catch (x) {}
+    return r;
+  };
+
+  function shockTarget(t) {
+    const R = SYN_UNITS.coredump.shockR[t.tier] * rangeMul(), R2 = R * R;
+    let lead = null, near = null, nd = Infinity;
+    for (let i = 0; i < enemies.length; i++) {
+      const e = enemies[i]; if (!e.active || e.y < -0.2) continue;
+      if (!lead || e.dist > lead.dist) lead = e;
+      const dx = e.x - t.x, dy = e.y - t.y, d2 = dx * dx + dy * dy;
+      if (d2 <= R2 && d2 < nd) { nd = d2; near = e; }
+    }
+    if (lead && (lead.x - t.x) ** 2 + (lead.y - t.y) ** 2 <= R2) return lead;
+    return near;
+  }
+  function shockDmg(t) {
+    let d = SYN_UNITS.coredump.shock[t.tier] * dmgMul();
+    d *= 1 + OVERFLOW_DMG * Math.min(OVERFLOW_CAP, G.overflowStacks || 0);
+    if (synClass() === 'firewall_brute') d *= 1.25;
+    return d;
+  }
+  function processShocks() {
+    for (const t of G.towers) {
+      if (t.type !== 'coredump' || !(t.shockQ > 0) || !alive(t)) continue;
+      if (t.shockFrame !== G.synFrame) { t.shockFrame = G.synFrame; t.shockN = 0; }
+      while (t.shockQ > 0 && t.shockN < SHOCK_PER_FRAME) {
+        const e = shockTarget(t);
+        if (!e) { t.shockQ = 0; break; }       // nothing to hit: drop stale triggers instead of hoarding
+        t.shockQ--; t.shockN++;
+        const dmg = shockDmg(t);
+        synShot(t, e, dmg, 'shock', true);
+        if (G.synBeams.length < 30) G.synBeams.push({ x1: t.x, y1: t.y, x2: e.x, y2: e.y, life: 0.22, max: 0.22 });
+        G.synStats.shockShots++;
+        onTowerFired(t, e, dmg);
+      }
+    }
+  }
+
+  const _updateV4Syn = updateV4;
+  updateV4 = function (dt) {
+    const r = _updateV4Syn(dt);
+    if (!G || G.atk) return r;
+    if (!Array.isArray(G.decoys)) synInit(G);
+    G.synFrame++;
+    for (const t of G.towers) { if (t.type === 'mirror') { if (t.synMcd > 0) t.synMcd -= dt; if (t.synPulse > 0) t.synPulse -= dt; } }
+    if (G.state === 'wave' || G.state === 'gap' || G.state === 'pre') updateDecoys(dt);
+    processShocks();
+    updateSynShots(dt);
+    // overflow stacks decay slowly between waves (1 stack per 3 s)
+    if (G.overflowStacks > 0 && G.state !== 'wave') { G.overflowFrac = (G.overflowFrac || 0) + dt / 3; while (G.overflowFrac >= 1 && G.overflowStacks > 0) { G.overflowFrac -= 1; G.overflowStacks--; } }
+    return r;
+  };
+
+  const _startSyn = startMission;
+  startMission = function (m, snap, side) { const r = _startSyn(m, snap, side); synInit(G); return r; };
+  const _waveSyn = waveCleared;
+  waveCleared = function () {
+    // decoys don't carry across waves; clear quietly (no shockwave spam on an empty board)
+    if (G && !G.atk && Array.isArray(G.decoys)) { G.decoys = []; G.synShots = []; G.synBeams = []; for (const t of G.towers) if (t.type === 'coredump') t.shockQ = 0; }
+    return _waveSyn();
+  };
+
+  // ---------- drawing ----------
+  const _drawTowerSyn = drawTower;
+  drawTower = function (x, s, type, tier, skin) {
+    if (!isSyn(type)) return _drawTowerSyn(x, s, type, tier, skin);
+    const u = SYN_SKIN[type], c = s / 2;
+    rr(x, s * 0.08, s * 0.08, s * 0.84, s * 0.84, s * 0.2);
+    x.fillStyle = '#17224d'; x.fill();
+    x.lineWidth = 1.5 + tier * 0.7; x.strokeStyle = u.color; x.globalAlpha = 0.5 + 0.25 * tier; x.stroke(); x.globalAlpha = 1;
+    x.fillStyle = u.color; x.strokeStyle = u.color;
+    if (type === 'daemon') {           // little zombie head with antenna
+      rr(x, c - s * 0.2, c - s * 0.16, s * 0.4, s * 0.36, s * 0.08); x.fill();
+      x.strokeStyle = u.color; x.lineWidth = 1.5; x.beginPath(); x.moveTo(c, c - s * 0.16); x.lineTo(c, c - s * 0.3); x.stroke();
+      x.beginPath(); x.arc(c, c - s * 0.32, s * 0.035, 0, 7); x.fill();
+      x.fillStyle = '#0d1f05'; x.fillRect(c - s * 0.12, c - s * 0.07, s * 0.08, s * 0.08); x.fillRect(c + s * 0.04, c - s * 0.07, s * 0.08, s * 0.08);
+      x.fillRect(c - s * 0.1, c + s * 0.09, s * 0.2, s * 0.035);
+    } else if (type === 'mirror') {    // diamond mirror with reflection line
+      x.save(); x.translate(c, c); x.rotate(Math.PI / 4); x.globalAlpha = 0.35; x.fillRect(-s * 0.2, -s * 0.2, s * 0.4, s * 0.4); x.globalAlpha = 1; x.lineWidth = 2; x.strokeRect(-s * 0.2, -s * 0.2, s * 0.4, s * 0.4); x.restore();
+      x.strokeStyle = '#67e8f9'; x.lineWidth = 2; x.beginPath(); x.moveTo(c - s * 0.1, c + s * 0.1); x.lineTo(c + s * 0.1, c - s * 0.1); x.stroke();
+    } else {                           // cannon barrel + dump core
+      x.fillRect(c - s * 0.06, c - s * 0.32, s * 0.12, s * 0.3);
+      x.beginPath(); x.arc(c, c + s * 0.05, s * 0.2, 0, 7); x.fill();
+      x.fillStyle = '#3a1406'; x.beginPath(); x.arc(c, c + s * 0.05, s * 0.09, 0, 7); x.fill();
+    }
+    x.fillStyle = '#fff';
+    for (let i = 0; i <= tier; i++) { x.beginPath(); x.arc(c + (i - tier / 2) * s * 0.13, s * 0.83, s * 0.04, 0, 7); x.fill(); }
+  };
+
+  function drawSynergy(T) {
+    if (!G || G.atk || !Array.isArray(G.decoys)) return;
+    ctx.save();
+    // mirror links
+    ctx.lineCap = 'round';
+    for (const m of G.towers) {
+      if (m.type !== 'mirror' || !alive(m)) continue;
+      for (const o of G.towers) {
+        if (o === m || !alive(o) || !adjacent(m, o)) continue;
+        const pulse = m.synPulse > 0 ? 0.95 : 0.6;
+        ctx.strokeStyle = o.type === 'daemon' ? 'rgba(103,232,249,' + pulse + ')' : 'rgba(192,132,252,' + (pulse * 0.8) + ')';
+        ctx.lineWidth = Math.max(1.5, T * (m.synPulse > 0 ? 0.07 : 0.045));
+        ctx.setLineDash([T * 0.16, T * 0.12]); ctx.lineDashOffset = -(G.t || 0) * T * 0.9;
+        ctx.beginPath(); ctx.moveTo(m.x * T, m.y * T); ctx.lineTo(o.x * T, o.y * T); ctx.stroke();
+      }
+    }
+    ctx.setLineDash([]);
+    // shockwave beams
+    for (const b of G.synBeams) {
+      const a = b.life / b.max;
+      ctx.strokeStyle = 'rgba(255,150,70,' + (0.85 * a) + ')'; ctx.lineWidth = Math.max(3, T * 0.16 * a + 1);
+      ctx.beginPath(); ctx.moveTo(b.x1 * T, b.y1 * T); ctx.lineTo(b.x2 * T, b.y2 * T); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,240,210,' + (0.9 * a) + ')'; ctx.lineWidth = Math.max(1, T * 0.05);
+      ctx.beginPath(); ctx.moveTo(b.x1 * T, b.y1 * T); ctx.lineTo(b.x2 * T, b.y2 * T); ctx.stroke();
+    }
+    // decoys: small lime packets (violet outline if mirror-cloned) with a TTL ring
+    for (const d of G.decoys) {
+      const cx = d.x * T, cy = d.y * T, s = T * 0.2;
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(Math.PI / 4 + Math.sin((G.t || 0) * 6 + d.wob) * 0.15);
+      ctx.fillStyle = d.clone ? '#d8b4fe' : '#bef264'; ctx.strokeStyle = '#0b1020'; ctx.lineWidth = 1.5;
+      ctx.fillRect(-s / 2, -s / 2, s, s); ctx.strokeRect(-s / 2, -s / 2, s, s);
+      ctx.restore();
+      ctx.strokeStyle = 'rgba(190,242,100,.55)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(cx, cy, T * 0.19, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0, d.ttl / DECOY_TTL)); ctx.stroke();
+    }
+    // custom shots
+    for (const s of G.synShots) {
+      const col = s.kind === 'shock' ? '#ff9a4d' : s.kind === 'mirror' ? '#c084fc' : '#ffb35c';
+      const g = glowDot(col, Math.round(T * (s.kind === 'shock' ? 0.5 : 0.32)));
+      ctx.drawImage(g.c, s.x * T - g.size / 2, s.y * T - g.size / 2, g.size, g.size);
+    }
+    // overflow badge on Core Dump Cannons + board HUD
+    const ov = G.overflowStacks || 0;
+    if (ov > 0) {
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = 'bold ' + Math.max(9, Math.round(T * 0.24)) + 'px system-ui';
+      for (const t of G.towers) if (t.type === 'coredump') {
+        const txt = '+' + Math.round(ov * OVERFLOW_DMG * 100) + '%', w = ctx.measureText(txt).width + 8;
+        ctx.fillStyle = 'rgba(40,12,4,.85)'; ctx.fillRect(t.x * T - w / 2, t.y * T + T * 0.3, w, T * 0.28);
+        ctx.strokeStyle = '#ff7a3d'; ctx.lineWidth = 1; ctx.strokeRect(t.x * T - w / 2, t.y * T + T * 0.3, w, T * 0.28);
+        ctx.fillStyle = '#ffd2b0'; ctx.fillText(txt, t.x * T, t.y * T + T * 0.44);
+      }
+      const label = 'OVERFLOW x' + ov + '  Core Dump +' + Math.round(ov * OVERFLOW_DMG * 100) + '%';
+      ctx.font = 'bold ' + Math.max(10, Math.round(T * 0.3)) + 'px system-ui';
+      const w = ctx.measureText(label).width + 14, h = Math.max(16, T * 0.42);
+      ctx.fillStyle = 'rgba(40,12,4,.82)'; rr(ctx, boardW / 2 - w / 2, 4, w, h, 6); ctx.fill();
+      ctx.strokeStyle = '#ff7a3d'; ctx.lineWidth = 1.5; rr(ctx, boardW / 2 - w / 2, 4, w, h, 6); ctx.stroke();
+      ctx.fillStyle = '#ffd2b0'; ctx.fillText(label, boardW / 2, 4 + h / 2);
+    }
+    ctx.restore();
+  }
+  const _renderSyn = render;
+  render = function () {
+    _renderSyn();
+    if (!G || G.state === 'done') return;
+    try {
+      const T = tile; let ox = 0, oy = 0;
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      drawSynergy(T);
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    } catch (e) { /* never break the frame */ }
+  };
+
+  // ---------- UI ----------
+  function synStatsText(k, i) {
+    const u = SYN_UNITS[k];
+    if (k === 'daemon') return 'spawns ' + u.count[i] + ' decoy' + (u.count[i] > 1 ? 's' : '') + ' every ' + u.spawn[i] + ' s \u00b7 decoy chip ' + u.chip[i] + ' + 25% micro-slow \u00b7 TTL ' + DECOY_TTL + ' s \u00b7 range ' + u.range[i];
+    if (k === 'mirror') return 'clone cd ' + u.cloneCd[i] + ' s \u00b7 mirrored shot ' + Math.round(u.shotMul[i] * 100) + '% dmg \u00b7 +1 decoy per adjacent Daemon spawn';
+    return Math.round(u.dmg[i] * u.rate[i]) + ' dps baseline \u00b7 shockwave ' + u.shock[i] + ' piercing per decoy death \u00b7 shock range ' + u.shockR[i];
+  }
+  const _towerStatsSyn = towerStats;
+  towerStats = function (t) { if (t && isSyn(t.type)) return showStats() ? synStatsText(t.type, t.tier) : SYN_SKIN[t.type].info; return _towerStatsSyn(t); };
+  const _armedStatsSyn = armedStats;
+  armedStats = function (k) { if (isSyn(k)) return synStatsText(k, 0); return _armedStatsSyn(k); };
+  const _rebuildSyn = rebuildActions;
+  rebuildActions = function () {
+    _rebuildSyn();
+    if (!G || G.atk) return;
+    if (G.selTower && isSyn(G.selTower.type)) {
+      // classic panel shows a Target button for unknown types; these towers auto-target
+      const mb = actionsEl.querySelector('[data-a="mode"]');
+      if (mb) { mb.outerHTML = '<button class="ub dis" disabled>Target<span class="sub">auto</span></button>'; }
+      return;
+    }
+    if (G.selTower || !actionsEl.classList.contains('tray')) return;
+    if (actionsEl.querySelector('[data-k="daemon"]')) return;
+    actionsEl.insertAdjacentHTML('beforeend', SYN.map((k) => '<button class="ub synbtn' + (G.armed === k ? ' armed' : '') + '" data-a="unit" data-k="' + k + '"><canvas width="' + 34 * DPR + '" height="' + 34 * DPR + '" data-icon="' + k + '"></canvas>' + SYN_SKIN[k].short + '<span class="cost">' + costOf(k, 0) + '</span></button>').join(''));
+    actionsEl.querySelectorAll('canvas[data-icon]').forEach((c) => { if (!isSyn(c.dataset.icon)) return; const x = c.getContext('2d'); x.scale(DPR, DPR); drawTower(x, 34, c.dataset.icon, 0); });
+    actionsEl.classList.add('syn3');
+    lastCoinsUi = -1; refreshActionStates();
+    if (wrap.clientHeight !== lastWrapH) { lastWrapH = wrap.clientHeight; layout(); if (G) bakeBg(); }
+  };
+
+  // debug/QA hooks (read-only friendly)
+  Object.assign(window.__TD, {
+    syn: {
+      types: SYN.slice(), units: SYN_UNITS, cap: DECOY_CAP, overflowCap: OVERFLOW_CAP,
+      state: () => G ? { decoys: (G.decoys || []).length, clones: (G.decoys || []).filter((d) => d.clone).length, overflow: G.overflowStacks || 0, stats: Object.assign({}, G.synStats || {}), cls: synClass(), shots: (G.synShots || []).length } : null,
+      links: () => { if (!G) return []; const out = []; for (const m of G.towers) if (m.type === 'mirror') for (const o of G.towers) if (o !== m && adjacent(m, o)) out.push([m.c + ',' + m.r, o.type, o.c + ',' + o.r]); return out; },
+      forceSpawn: (n) => { if (!G) return 0; const d = G.towers.find((t) => t.type === 'daemon'); const at = d ? nearestPathDist(d.x, d.y).dist : G.path.len * 0.5; for (let i = 0; i < n; i++) spawnDecoy(at + (i % 5) * 0.2, SYN_UNITS.daemon.chip[d ? d.tier : 0], d || null, false); return G.decoys.length; },
+      reset: () => synInit(G),
+      mirrorCd: (c, r) => { const m = G && G.occ.get(c + ',' + r); return m && m.type === 'mirror' ? mirrorCd(m) : null; },
+      dmgMul: () => dmgMul(),
+      shockDmg: (c, r) => { const t = G && G.occ.get(c + ',' + r); return t && t.type === 'coredump' ? shockDmg(t) : null; },
+    },
   });
 })();
 

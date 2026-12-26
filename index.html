@@ -252,6 +252,10 @@ input[type=range]{height:44px}
 .d20pause summary{font-weight:800;color:#c084fc}
 #toast{position:fixed;top:46%;bottom:auto;font-size:18px;z-index:6}
 body:has(#screen:not([hidden])) #toast{top:auto;bottom:calc(100px + env(safe-area-inset-bottom))}
+/* Sticky Continue (beta.5 local): answered study question scrolls above a pinned Continue footer */
+#modalCard.qPinned:has(> .qContinueFoot){display:flex;flex-direction:column;overflow:hidden;max-height:calc(100dvh - 32px);padding-bottom:0}
+#modalCard.qPinned:has(> .qContinueFoot) > .qScroll{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:8px}
+#modalCard.qPinned > .qContinueFoot{flex:0 0 auto;position:sticky;bottom:0;margin:0 -18px;padding:10px 18px calc(14px + env(safe-area-inset-bottom,0px));background:var(--panel);border-top:1px solid var(--line);box-shadow:0 -8px 16px rgba(0,0,0,.28);border-radius:0 0 20px 20px;z-index:2}
 #modalCard .pausefoot{position:sticky;bottom:-18px;margin:10px -18px -18px;padding:10px 18px 14px;background:var(--panel);border-top:1px solid var(--line)}
 /* v4.2: build tray shows every unit in a 2x4 grid (no hidden horizontal swipe); branch picker */
 #row:has(#actions.grp){display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
@@ -679,6 +683,7 @@ canvas[data-hero] { border-radius: 8px; border: 2.5px solid #090E1A; box-sizing:
 <link rel="stylesheet" href="collection_a8.css">
 <link rel="stylesheet" href="merge_v510.css">
 <link rel="stylesheet" href="dnd_beta3.css">
+<link rel="stylesheet" href="intro-manga.css">
 </head>
 <body>
 <div id="app">
@@ -717,5 +722,21 @@ canvas[data-hero] { border-radius: 8px; border: 2.5px solid #090E1A; box-sizing:
 <script>window.SPINNER_FLAGS = window.SPINNER_FLAGS || { enable3D4D: false, enableAttacker: false };</script>
 <script src="merge_v510.js"></script>
 <script src="dnd_beta3.js"></script>
+<script src="intro-manga.js"></script>
+<script>
+/* Manga intro wiring: auto-play once on first launch (flag spinner-td-intro-seen-v1). Replay lives in Save Files (dnd_beta3.js). */
+(function () {
+  var KEY = 'spinner-td-intro-seen-v1';
+  function seen() { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
+  function markSeen() { try { localStorage.setItem(KEY, '1'); } catch (e) {} }
+  function boot() {
+    if (seen() || !window.SpinnerMangaIntro || document.querySelector('.std-intro')) return;
+    try {
+      window.SpinnerMangaIntro.mount(document.body, { imgBase: 'img/', muted: false, onIntroComplete: function () { markSeen(); } });
+    } catch (e) { console.warn('[intro] mount failed', e); markSeen(); }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+</script>
 </body>
 </html>

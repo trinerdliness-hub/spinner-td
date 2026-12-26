@@ -41,6 +41,54 @@
   const slotsExisted = !!(SL && Array.isArray(SL.slots));
   if (!slotsExisted) SL = { v: 1, activeSlot: -1, slots: [null, null, null], legacyOffer: hadLegacySave };
   while (SL.slots.length < 3) SL.slots.push(null);
+  // QA fix: validate every slot record; quarantine corrupt ones so no renderer ever sees bad classId/stats.
+  function statInt(v) {
+    if (typeof v === 'string' && /^\s*\d+\s*$/.test(v)) v = +v; // clearly recoverable numeric string
+    return (typeof v === 'number' && Number.isInteger(v) && v >= 3 && v <= 20) ? v : null;
+  }
+  function validStats(st) {
+    if (!st || typeof st !== 'object' || Array.isArray(st)) return null;
+    const out = {};
+    for (const k of STATS) { const v = statInt(st[k]); if (v == null) return null; out[k] = v; }
+    return out;
+  }
+  function sanitizeSlot(s) {
+    if (s == null) return null;
+    if (typeof s !== 'object' || Array.isArray(s)) return null;
+    if (typeof s.classId !== 'string' || !Object.prototype.hasOwnProperty.call(CLASSES, s.classId)) return null;
+    const st = validStats(s.stats); if (!st) return null;
+    for (const k of STATS) s.stats[k] = st[k];
+    if (typeof s.name !== 'string') s.name = 'Pi';
+    if (s.profile != null && (typeof s.profile !== 'object' || Array.isArray(s.profile))) delete s.profile;
+    return s;
+  }
+  function slotOk(s) { return !!(s && typeof s === 'object' && typeof s.classId === 'string' && Object.prototype.hasOwnProperty.call(CLASSES, s.classId) && validStats(s.stats)); }
+  function sanitizeDraft(d) {
+    if (!d || typeof d !== 'object' || Array.isArray(d)) return null;
+    const st = validStats(d.stats); if (!st) return null;
+    const m = d.rollMethod === '3d6' ? '3d6' : '4d6';
+    const ir = {};
+    if (d.initialRolls && typeof d.initialRolls === 'object') for (const mm of ['4d6', '3d6']) { const v = validStats(d.initialRolls[mm]); if (v) ir[mm] = v; }
+    if (!ir[m]) ir[m] = Object.assign({}, st);
+    let left = Math.floor(+d.rerollsLeft); if (!Number.isFinite(left)) left = 3; left = Math.max(0, Math.min(3, left));
+    return { slot: -1, name: typeof d.name === 'string' ? d.name.slice(0, 14) : 'Pi', classId: (typeof d.classId === 'string' && CLASSES[d.classId]) ? d.classId : null,
+      rollMethod: m, stats: st, rerollsLeft: left, legacy: !!d.legacy, initialRolls: ir };
+  }
+  function sanitizeAll() {
+    const before = JSON.stringify(SL.slots) + '|' + JSON.stringify(SL.activeSlot) + '|' + JSON.stringify(SL.drafts);
+    SL.slots = SL.slots.slice(0, 3).map(sanitizeSlot);
+    while (SL.slots.length < 3) SL.slots.push(null);
+    const ai = SL.activeSlot;
+    if (!(Number.isInteger(ai) && ai >= 0 && ai < 3 && SL.slots[ai])) {
+      const next = SL.slots.findIndex((x) => !!x);
+      SL.activeSlot = next >= 0 ? next : -1;
+    }
+    if (!Array.isArray(SL.drafts)) SL.drafts = [null, null, null];
+    SL.drafts = SL.drafts.slice(0, 3).map((d, i) => (SL.slots[i] ? null : sanitizeDraft(d)));
+    while (SL.drafts.length < 3) SL.drafts.push(null);
+    return before !== JSON.stringify(SL.slots) + '|' + JSON.stringify(SL.activeSlot) + '|' + JSON.stringify(SL.drafts);
+  }
+  sanitizeAll();
   let GS = readJSON(GLOBAL_KEY);
   let syncing = false;
 
@@ -57,11 +105,11 @@
     for (const k of STUDY_KEYS) if (GS[k] !== undefined) p[k] = clone(GS[k]);
     if (GS.metrics != null) { try { if (localStorage.getItem(METRICS_KEY) !== GS.metrics) localStorage.setItem(METRICS_KEY, GS.metrics); } catch (e) {} }
   }
-  const activeSlot = () => (SL.activeSlot >= 0 && SL.activeSlot < 3) ? SL.slots[SL.activeSlot] : null;
+  const activeSlot = () => (Number.isInteger(SL.activeSlot) && SL.activeSlot >= 0 && SL.activeSlot < 3 && slotOk(SL.slots[SL.activeSlot])) ? SL.slots[SL.activeSlot] : null;
   function slotProfileSnapshot() {
     const p = clone(P());
     for (const k of STUDY_KEYS) delete p[k];
-    delete p.dndBoostPending;
+    // QA fix: keep dndBoostPending so a Study Bonus earned on Home survives reload / slot switch.
     return p;
   }
   function storeActive() {
@@ -84,13 +132,14 @@
       window.__TD.replaceProfile(prof);
       applyStudy();
       SL.activeSlot = i;
+      pendingBoost = (P() && P().dndBoostPending) || null; // QA fix: pending boost belongs to the loaded slot
     } finally { syncing = false; }
     saveAll();
     return true;
   }
 
   // ---------------- character helpers ----------------
-  const char = () => { const s = activeSlot(); return s && s.classId ? s : null; };
+  const char = () => { const s = activeSlot(); return slotOk(s) ? s : null; };
   function boostState() {
     const g = G();
     if (g && !g.atk && document.getElementById('screen') && document.getElementById('screen').hidden) return g.dndBoost || null;
@@ -160,7 +209,7 @@
     const base = clampStat(c.stats[k]);
     const amount = Math.max(0, Math.round(2 * M.potency()));
     const b = { stat: k, amount, waves, over: base >= 18, src: src || 'study' };
-    if (inBattle()) G().dndBoost = b; else { pendingBoost = b; const p = P(); if (p) p.dndBoostPending = b; }
+    if (inBattle()) G().dndBoost = b; else { pendingBoost = b; const p = P(); if (p) p.dndBoostPending = b; saveAll(); } // QA fix: persist pending boost right away
     refreshBoostBadge();
     toast('⚡ Study Bonus: ' + (b.over ? k + ' 18/00 Overclock' : '+' + amount + ' ' + k) + ' · ' + waves + ' waves', '#fde047');
     return b;
@@ -255,24 +304,30 @@
     if (ui && ui.isConnected) return ui;
     ui = document.createElement('div'); ui.id = 'dndOverlay'; ui.hidden = true; document.body.appendChild(ui);
     ui.addEventListener('click', onUiClick);
-    ui.addEventListener('input', (ev) => { if (ev.target && ev.target.id === 'dndName') draft.name = ev.target.value.slice(0, 14); });
+    ui.addEventListener('input', (ev) => { if (ev.target && ev.target.id === 'dndName' && draft) { draft.name = ev.target.value.slice(0, 14); saveDraft(); } });
     return ui;
   }
   let draft = null; // {slot, name, classId, stats, rollMethod, rerollsLeft, legacy, initialRolls}  beta.4: initialRolls caches one roll per method
   let confirmDelete = -1;
+  let confirmDeleteAt = 0; // QA fix: time the Delete tap armed the confirm
+  const DEL_GUARD_MS = 500;
 
   function slotSummary(s) {
-    const prof = s.profile || {};
+    const prof = (s && s.profile && typeof s.profile === 'object') ? s.profile : {};
     const dc = (prof.defCampaignV51 && prof.defCampaignV51.cleared) || {};
-    const cleared = Object.keys(dc).filter((k) => dc[k] && +k >= 1 && +k <= 12).length;
+    const cleared = (dc && typeof dc === 'object') ? Object.keys(dc).filter((k) => dc[k] && +k >= 1 && +k <= 12).length : 0;
     return { level: prof.level || 1, cleared };
   }
   function renderSlots() {
-    const o = overlay(); o.hidden = false; confirmDelete = confirmDelete;
-    let h = '<div class="dndSheet" id="dndSlots"><div class="dndHead"><h2>Save Files</h2><p>3 character slots · study progress is shared across all slots</p></div><div class="dndSlotList">';
+    try { renderSlotsInner(); }
+    catch (e) { console.error('[dnd] renderSlots failed', e); const o = overlay(); o.innerHTML = ''; o.hidden = true; } // QA fix: never leave a blank overlay blocking taps
+  }
+  function renderSlotsInner() {
+    const o = overlay(); o.hidden = false;
+    let h = '<div class="dndSheet" id="dndSlots"><div class="dndHead"><div class="dndHeadRow"><h2>Save Files</h2><button type="button" class="dndIntroBtn" data-dnd="introreplay" aria-label="Replay intro">🎬 Intro</button></div><p>3 character slots · study progress is shared across all slots</p></div><div class="dndSlotList">';
     for (let i = 0; i < 3; i++) {
       const s = SL.slots[i];
-      if (s && s.classId) {
+      if (slotOk(s)) {
         const cls = CLASSES[s.classId]; const sm = slotSummary(s);
         h += '<div class="dndSlot filled' + (i === SL.activeSlot ? ' active' : '') + '" data-slot="' + i + '">' +
           '<img class="dndPortrait" src="' + cls.img + '" alt="' + esc(cls.name) + ' portrait">' +
@@ -281,7 +336,10 @@
           '<div class="dndSlotMeta">Lv.' + sm.level + ' · ' + sm.cleared + '/12 campaign</div>' +
           '<div class="dndSlotStats">' + STATS.map((k) => '<span>' + k + ' ' + clampStat(s.stats[k]) + '</span>').join('') + '</div></div>' +
           '<div class="dndSlotBtns"><button class="dndPlay" data-dnd="play" data-i="' + i + '">Play</button>' +
-          (confirmDelete === i ? '<button class="dndDel confirm" data-dnd="delconfirm" data-i="' + i + '">Confirm Delete</button>' : '<button class="dndDel" data-dnd="del" data-i="' + i + '">Delete</button>') + '</div></div>';
+          (confirmDelete === i
+            ? '<button class="dndDel confirm" data-dnd="delconfirm" data-i="' + i + '"' + (Date.now() - confirmDeleteAt < DEL_GUARD_MS ? ' disabled aria-disabled="true"' : '') + '>Confirm Delete</button>' +
+              '<button class="dndDel dndDelCancel" data-dnd="delcancel" data-i="' + i + '">Cancel</button>'
+            : '<button class="dndDel" data-dnd="del" data-i="' + i + '">Delete</button>') + '</div></div>';
       } else {
         const legacy = i === 0 && SL.legacyOffer && !SL.slots.some((x) => x);
         h += '<div class="dndSlot empty" data-slot="' + i + '"><div class="dndSlotNo">Slot ' + (i + 1) + '</div>' +
@@ -295,6 +353,10 @@
     o.innerHTML = h;
   }
   function renderCreate() {
+    try { if (!draft) { renderSlots(); return; } renderCreateInner(); }
+    catch (e) { console.error('[dnd] renderCreate failed', e); const o = overlay(); o.innerHTML = ''; o.hidden = true; }
+  }
+  function renderCreateInner() {
     const o = overlay(); o.hidden = false;
     const d = draft;
     let h = '<div class="dndSheet" id="dndCreate"><div class="dndHead"><h2>Create Character · Slot ' + (d.slot + 1) + '</h2></div>' +
@@ -326,10 +388,25 @@
       '<button class="dndClose" data-dnd="backslots">← Save Files</button></div>';
     o.innerHTML = h;
   }
+  // QA fix: persist in-progress creation drafts per slot so exit/re-entry/reload cannot farm free rolls.
+  function saveDraft() {
+    if (!draft || !(draft.slot >= 0 && draft.slot < 3)) return;
+    if (!Array.isArray(SL.drafts)) SL.drafts = [null, null, null];
+    const d = clone(draft); d.slot = draft.slot;
+    SL.drafts[draft.slot] = d;
+    persistSlots();
+  }
+  function clearDraft(i) { if (Array.isArray(SL.drafts) && i >= 0 && i < 3) SL.drafts[i] = null; }
   function startCreate(i) {
-    const init4 = rollStats('4d6');
-    draft = { slot: i, name: 'Pi', classId: null, rollMethod: '4d6', stats: clone(init4), rerollsLeft: 3, legacy: i === 0 && SL.legacyOffer && !SL.slots.some((x) => x),
-      initialRolls: { '4d6': init4, '3d6': rollStats('3d6') } };
+    if (!(i >= 0 && i < 3)) return;
+    const saved = (!SL.slots[i] && Array.isArray(SL.drafts)) ? sanitizeDraft(SL.drafts[i]) : null;
+    if (saved) { saved.slot = i; draft = saved; }
+    else {
+      const init4 = rollStats('4d6');
+      draft = { slot: i, name: 'Pi', classId: null, rollMethod: '4d6', stats: clone(init4), rerollsLeft: 3, legacy: i === 0 && SL.legacyOffer && !SL.slots.some((x) => x),
+        initialRolls: { '4d6': init4, '3d6': rollStats('3d6') } };
+    }
+    saveDraft();
     renderCreate();
   }
   function doReroll() {
@@ -341,6 +418,7 @@
         const nr = rollStats(draft.rollMethod);
         for (const k of STATS) draft.stats[k] = Math.max(draft.stats[k], nr[k]);
         draft.rerollsLeft--;
+        saveDraft();
         toast('🎲 Stats rerolled · kept the higher of each', '#fde047');
       } else toast('Reroll missed · stats unchanged', '#ff9f43');
       renderCreate();
@@ -354,6 +432,7 @@
     else { syncing = true; const fresh = window.__TD.freshProfile(); syncing = false; prof = clone(fresh); for (const k of STUDY_KEYS) delete prof[k]; }
     SL.slots[i] = { name: (draft.name || '').trim() || 'Pi', classId: draft.classId, stats: clone(draft.stats), rollMethod: draft.rollMethod, rerollsLeft: draft.rerollsLeft, profile: prof, createdAt: Date.now() };
     SL.legacyOffer = false;
+    clearDraft(i);
     loadSlotIntoP(i);
     draft = null;
     overlay().hidden = true;
@@ -363,9 +442,9 @@
   }
   function deleteSlot(i) {
     const wasActive = SL.activeSlot === i;
-    SL.slots[i] = null; confirmDelete = -1;
+    SL.slots[i] = null; confirmDelete = -1; clearDraft(i);
     if (wasActive) {
-      const next = SL.slots.findIndex((s) => s && s.classId);
+      const next = SL.slots.findIndex((s) => slotOk(s));
       if (next >= 0) loadSlotIntoP(next); else { SL.activeSlot = -1; persistSlots(); }
     }
     persistSlots();
@@ -375,12 +454,24 @@
     const b = ev.target.closest('[data-dnd]'); if (!b) return;
     const a = b.dataset.dnd;
     if (a === 'create') startCreate(+b.dataset.i);
-    else if (a === 'play') { loadSlotIntoP(+b.dataset.i); overlay().hidden = true; try { window.__TD.showScreenB3('home'); } catch (e) {} paintHomeChar(); }
-    else if (a === 'del') { confirmDelete = +b.dataset.i; renderSlots(); }
-    else if (a === 'delconfirm') deleteSlot(+b.dataset.i);
+    else if (a === 'play') { const pi = +b.dataset.i; if (!slotOk(SL.slots[pi])) { renderSlots(); return; } loadSlotIntoP(pi); overlay().hidden = true; try { window.__TD.showScreenB3('home'); } catch (e) {} paintHomeChar(); }
+    else if (a === 'del') {
+      confirmDelete = +b.dataset.i; confirmDeleteAt = Date.now(); renderSlots();
+      const armed = confirmDelete;
+      setTimeout(() => { if (confirmDelete === armed && !overlay().hidden && document.getElementById('dndSlots')) renderSlots(); }, DEL_GUARD_MS + 20);
+    }
+    else if (a === 'delconfirm') {
+      const di = +b.dataset.i;
+      if (confirmDelete !== di || Date.now() - confirmDeleteAt < DEL_GUARD_MS) return; // QA fix: swallow the 2nd tap of a double-tap
+      deleteSlot(di);
+    }
+    else if (a === 'delcancel') { confirmDelete = -1; renderSlots(); }
     else if (a === 'close') { overlay().hidden = true; }
+    else if (a === 'introreplay') { // manga intro replay (one tap from Save Files)
+      try { if (window.SpinnerMangaIntro && !document.querySelector('.std-intro')) window.SpinnerMangaIntro.mount(document.body, { imgBase: 'img/', muted: false, onIntroComplete: () => {} }); } catch (e) { console.warn('[intro] replay failed', e); }
+    }
     else if (a === 'backslots') { draft = null; renderSlots(); }
-    else if (a === 'class') { draft.classId = b.dataset.c; renderCreate(); }
+    else if (a === 'class') { if (!draft || !CLASSES[b.dataset.c]) return; draft.classId = b.dataset.c; saveDraft(); renderCreate(); }
     else if (a === 'method') {
       // beta.4: toggling methods swaps between the two cached initial rolls (no free reroll); locked once any reroll is used.
       if (!draft || draft.rerollsLeft < 3) return;
@@ -390,6 +481,7 @@
         if (!draft.initialRolls[m]) draft.initialRolls[m] = rollStats(m);
         draft.rollMethod = m; draft.stats = clone(draft.initialRolls[m]);
       }
+      saveDraft();
       renderCreate();
     }
     else if (a === 'reroll') doReroll();
@@ -398,6 +490,9 @@
 
   // ---------------- Home character badge ----------------
   function paintHomeChar() {
+    try { paintHomeCharInner(); } catch (e) { console.error('[dnd] paintHomeChar failed', e); }
+  }
+  function paintHomeCharInner() {
     const home = document.getElementById('homeA6'); if (!home) return;
     const card = document.getElementById('v51Defender');
     let el = document.getElementById('dndHomeChar');
@@ -405,7 +500,7 @@
     if (!card || !c) { if (el) el.remove(); return; }
     if (!el) { el = document.createElement('button'); el.id = 'dndHomeChar'; el.type = 'button'; el.addEventListener('click', () => { confirmDelete = -1; renderSlots(); }); }
     if (el.parentNode !== card) card.appendChild(el);
-    const cls = CLASSES[c.classId];
+    const cls = CLASSES[c.classId]; if (!cls || !c.stats) { if (el) el.remove(); return; }
     const html = '<img class="dndPortrait" src="' + cls.img + '" alt="">' +
       '<span class="hcTxt"><b>' + esc(c.name) + '</b><small>' + esc(cls.name) + ' · Lv.' + (P().level || 1) + '</small>' +
       '<small class="hcStats">' + STATS.map((k) => k + ' ' + clampStat(c.stats[k])).join(' · ') + '</small></span>' +
@@ -415,7 +510,7 @@
   }
   function paintCollectionChar() {
     const ov = document.getElementById('coreLoadoutOverlayA4'); const c = char();
-    if (!ov || ov.hidden || !c) return;
+    if (!ov || ov.hidden || !c || !CLASSES[c.classId] || !c.stats) return;
     let el = document.getElementById('dndCollChar');
     if (!el) { el = document.createElement('div'); el.id = 'dndCollChar'; }
     if (el.parentNode !== ov) ov.insertBefore(el, ov.firstChild);

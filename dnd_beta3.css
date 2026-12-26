@@ -20,6 +20,8 @@
 .dndPlay { background: linear-gradient(180deg, #f8c94a, #e08a12); color: #2a1600; }
 .dndDel { background: #2a1530; color: #ffb4c4; border-color: #8a3a55 !important; flex: 0 0 96px !important; }
 .dndDel.confirm { background: #9f1239; color: #fff; flex: 1 !important; }
+.dndDel.confirm[disabled] { opacity: .55; }
+.dndDelCancel { background: #1d2a55; color: #dbe4ff; border-color: #6b7fc0 !important; flex: 0 0 96px !important; }
 .dndSlot.empty { text-align: center; border-style: dashed; }
 .dndCreate { min-height: 46px; border-radius: 12px; border: 2px solid #7dd3fc; background: #0c2a4a; color: #e0f2fe; font-weight: 900; font-size: 16px; }
 .dndLegacy { font-size: 11px; color: #a9b8e6; }
@@ -87,3 +89,7 @@
 #modal { z-index: 150 !important; }
 #toast { z-index: 160 !important; }
 .dndMethod:disabled { opacity: .45; cursor: default; }
+/* Manga intro replay button in Save Files header */
+.dndHeadRow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.dndIntroBtn { flex: 0 0 auto; min-height: 36px; padding: 4px 12px; border-radius: 999px; border: 2px solid #64748b; background: #111a36; color: #dbe4ff; font-weight: 800; font-size: 13px; }
+.dndIntroBtn:active { transform: translate(1px, 1px); }
