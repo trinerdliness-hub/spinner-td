@@ -5,7 +5,7 @@
 (function () {
 // ============================================================ constants & data
 const SAVE_VER = 4, COLS = 9, ROWS = 12, STEP = 1 / 60, DAY_MS = 86400000;
-const APP_VERSION = '5.0.0-beta.2', BACKUP_SLOTS = 5, BACKUP_MIN_GAP = 10 * 60000;
+const APP_VERSION = '5.0.0-beta.3', BACKUP_SLOTS = 5, BACKUP_MIN_GAP = 10 * 60000;
 const SRS_DAYS = [1, 3, 7, 14], MASTER_DAYS = 30;
 const DPR = Math.min(2, window.devicePixelRatio || 1);
 const CHARGE_CAP = 20, CHARGE_MAX_T = 5, OD_BASE = 5;
@@ -777,10 +777,10 @@ function spawnEnemy(type, elite, dist) {
 }
 
 // ---------- modifiers
-const dmgMul = () => (d20On('d20Hit') && !G.atk ? D20.dmgComp : 1) * (G.atk ? 1 : 1 + 0.02 * pr('overclock')) * (1 + 0.1 * (G.cards.dmg || 0)) * (!G.atk && passiveV('dmg') ? 1 + passiveV('dmg') / 100 : 1) * cardBonusMulA2('dmg');
+var dmgMul = () => (d20On('d20Hit') && !G.atk ? D20.dmgComp : 1) * (G.atk ? 1 : 1 + 0.02 * pr('overclock')) * (1 + 0.1 * (G.cards.dmg || 0)) * (!G.atk && passiveV('dmg') ? 1 + passiveV('dmg') / 100 : 1) * cardBonusMulA2('dmg');
 const twistRateA7 = () => (G && G.twistA7 && (G.twistA7 === 'overclock' || G.twistA7 === 'entangle') ? 1.3 : 1);
-const rateMul = () => twistRateA7() * (1 + 0.15 * (G.cards.rate || 0)) * (!G.atk && G.od > 0 ? 1 + G.odMul * (G.odPower === 'surge' ? 1 + (G.surgeMul || 0.6) : 1) : 1) * (G.atk ? (hard() ? 1.2 : 1) : 1) * cardBonusMulA2('rate');
-const rangeMul = () => 1 + 0.1 * (G.cards.range || 0);
+var rateMul = () => twistRateA7() * (1 + 0.15 * (G.cards.rate || 0)) * (!G.atk && G.od > 0 ? 1 + G.odMul * (G.odPower === 'surge' ? 1 + (G.surgeMul || 0.6) : 1) : 1) * (G.atk ? (hard() ? 1.2 : 1) : 1) * cardBonusMulA2('rate');
+var rangeMul = () => 1 + 0.1 * (G.cards.range || 0);
 var costOf = (type, i) => Math.round(UNITS[type].cost[i] * (1 - 0.03 * pr('bulk')));
 const tankMaxHp = (tier) => UNITS.tank.hp[tier] * (1 + 0.4 * (G.cards.honey || 0)) * (1 + passiveV('honeypot') / 100) * (G.atk ? (hard() ? 1.25 : 1) : 1) * cardBonusMulA2('hp');
 
@@ -4449,7 +4449,7 @@ const BRANCHES = {
 const BRANCH_BY_ID = {};
 for (const k in BRANCHES) for (const b of BRANCHES[k]) { b.type = k; BRANCH_BY_ID[b.id] = b; }
 const branchOf = (t) => (t && t.branch && BRANCH_BY_ID[t.branch]) || null;
-const branchCost = (t) => Math.round(costOf(t.type, 2) * 1.2);   // v4.3: -20% (AI/players rarely banked 1.5x)
+var branchCost = (t) => Math.round(costOf(t.type, 2) * 1.2);   // v4.3: -20% (AI/players rarely banked 1.5x)
 function applyBranchStats(t, frac) {
   const b = branchOf(t); if (!b || t.type !== 'tank') return;
   const f = frac != null ? frac : (t.maxHp ? t.hp / t.maxHp : 1);
@@ -8051,5 +8051,127 @@ function finishTwistA7(won) {
   if (!tw) return;
   if (won && tw.complete) tw.complete(); else if (tw.clear) tw.clear();
 }
+
+
+// ============================================================ v5.0.0-beta.3: D&D classes, stats, save slots & Beta hooks
+// All behaviour lives in dnd_beta3.js (window.__DND). Every hook is a no-op until a save slot has a character.
+(function beta3Hooks() {
+  const D = () => window.__DND;
+  const call = (fn, dflt, a, b, c) => { const d = D(); if (!d || typeof d[fn] !== 'function') return dflt; try { const v = d[fn](a, b, c); return v === undefined ? dflt : v; } catch (e) { return dflt; } };
+
+  // Early-return guard for Beta Auto-Win Questions: never pulls a question, never opens the modal, never touches study data.
+  const _askB3 = askQuestion;
+  askQuestion = function (opts, cb) {
+    const d = D();
+    if (d && typeof d.betaAutoWinActive === 'function' && d.betaAutoWinActive()) { d.resolveAutoWin(opts || {}, cb); return; }
+    const r = _askB3(opts, cb);
+    try { if (d && d.onQuestionShown) d.onQuestionShown(opts || {}); } catch (e) {}
+    return r;
+  };
+  const _finishQB3 = finishQ;
+  finishQ = function () { const ok = QA ? QA.correct : null; const r = _finishQB3(); try { const d = D(); if (d && d.onQuestionDone && ok !== null) d.onQuestionDone(!!ok); } catch (e) {} return r; };
+
+  // Stat multipliers
+  const _dmgB3 = dmgMul; dmgMul = () => _dmgB3() * call('dmgMult', 1);
+  const _rateB3 = rateMul; rateMul = () => _rateB3() * call('rateMult', 1);
+  const _rangeB3 = rangeMul; rangeMul = () => _rangeB3() * call('rangeMult', 1);
+  const _costB3 = costOf; costOf = (type, i) => { const c = _costB3(type, i); return i > 0 ? Math.max(1, Math.round(c * call('upgradeCostMult', 1))) : c; };
+  const _branchB3 = branchCost; branchCost = (t) => Math.max(1, Math.round(_branchB3(t) * call('upgradeCostMult', 1)));
+
+  // Per-tower class bonuses (Firewall Brute chokepoint / direct damage, SysAdmin mesh fire rate)
+  const _updTB3 = updTower;
+  updTower = function (t, dt) { const m = call('towerRate', 1, t); if (m === 1) return _updTB3(t, dt); return _updTB3(t, dt * m); };
+  const _slowB3 = applySlow;
+  applySlow = function (e, t) { const before = e.slowT || 0; const r = _slowB3(e, t); try { const m = call('radiusMult', 1); if (m !== 1 && e.slowT > before) e.slowT = before + (e.slowT - before) * m; } catch (x) {} return r; };
+  const _updNB3 = updNewDef;
+  updNewDef = function (t, dt) {
+    const m = call('towerRate', 1, t); const rm = call('radiusMult', 1);
+    const u = V4_UNITS[t && t.type];
+    let oldR = null;
+    if (u && u.radius && rm !== 1 && t.type !== 'mine') { oldR = u.radius; u.radius = oldR.map((x) => x * rm); }
+    try { return m === 1 ? _updNB3(t, dt) : _updNB3(t, dt * m); } finally { if (oldR) u.radius = oldR; }
+  };
+  const _fireB3 = fire;
+  fire = function (t, e, dmg) {
+    const r = _fireB3(t, e, dmg * call('towerDmg', 1, t));
+    try { const m = call('radiusMult', 1); if (m !== 1) for (const sh of shots) if (sh.active && sh.src === t && sh.k === 1) sh.radius *= m; } catch (x) {}
+    return r;
+  };
+  const _hurtB3 = hurt;
+  hurt = function (e, dmg, pierce, dtype) {
+    const src = dmgCredit2d;
+    if (src && src !== 'tank') dmg *= call('creditDmg', 1, src);
+    dmg *= call('hurtMult', 1, e, pierce);
+    return _hurtB3(e, dmg, pierce, dtype);
+  };
+  // Firewall Brute: +10% shield/armor shred (armored targets take +10%)
+  // (handled inside hurtMult)
+
+  const _sellB3 = sellTower;
+  sellTower = function (t) {
+    const before = G ? G.coins : 0; const inv = t ? t.invested : 0;
+    const r = _sellB3(t);
+    try { const d = D(); if (d && G && t && G.coins > before && !G.towers.includes(t)) { const base = Math.floor(inv * 0.7); const want = Math.floor(inv * d.sellRefund()); const diff = want - base; if (diff) { G.coins += diff; } } } catch (e) {}
+    return r;
+  };
+  const _killB3 = kill;
+  kill = function (e) { const before = G ? G.coins : 0; const r = _killB3(e); try { const m = call('goldMult', 1); if (G && !G.atk && m !== 1 && G.coins > before) G.coins += Math.round((G.coins - before) * (m - 1)); } catch (x) {} return r; };
+
+  const _gainB3 = gainXp;
+  gainXp = function (n) { const m = call('xpMult', 1); return _gainB3(m !== 1 && n > 0 ? Math.round(n * m) : n); };
+
+  const _startB3 = startMission;
+  startMission = function (m, snap, side) {
+    const r = _startB3(m, snap, side);
+    try { const d = D(); if (d && d.onMissionStart && G) d.onMissionStart(!!snap); } catch (e) {}
+    return r;
+  };
+  const _waveB3 = waveCleared;
+  waveCleared = function () {
+    const w0 = G ? G.wave : 0; const lives0 = G ? G.lives : 0;
+    const r = _waveB3();
+    try { const d = D(); if (d && d.onWaveCleared && G) d.onWaveCleared(w0); } catch (e) {}
+    return r;
+  };
+  const _breachB3 = breach;
+  breach = function (e) {
+    const d = D();
+    const god = !!(d && d.godOn && d.godOn() && G && !G.atk);
+    const lives0 = G ? G.lives : 0;
+    const r = _breachB3(e);
+    try {
+      if (d && d.onBreach && G && !G.atk) d.onBreach(e);
+      if (god && G && G.lives < lives0) { G.lives = lives0; if (G.state === 'down') G.state = 'wave'; }
+    } catch (x) {}
+    return r;
+  };
+  // Active abilities: cooldown + power (INT) and class perks
+  const _fireSuperB3 = fireSuper;
+  fireSuper = function (k, x, y) {
+    const d = D();
+    const ch0 = G ? G.superCharges : 0;
+    let pm = 1, free = false;
+    try { if (d && d.abilityCast) { const a = d.abilityCast(k); if (a) { pm = a.power || 1; free = !!a.free; } } } catch (e) {}
+    const sv = { o: SUPER.orbital.dmg, a: SUPER.air.dmg, e: SUPER.emp.stun };
+    SUPER.orbital.dmg = sv.o * pm; SUPER.air.dmg = sv.a * pm; SUPER.emp.stun = sv.e * pm;
+    let r;
+    try { r = _fireSuperB3(k, x, y); } finally { SUPER.orbital.dmg = sv.o; SUPER.air.dmg = sv.a; SUPER.emp.stun = sv.e; }
+    try {
+      if (G && G.supers && d && d.cooldownMult) G.supers[k] = G.supers[k] * d.cooldownMult();
+      if (free && G && G.superCharges < ch0) G.superCharges = ch0;
+    } catch (e) {}
+    return r;
+  };
+
+  const _saveB3 = saveNow;
+  saveNow = function () { try { const d = D(); if (d && d.beforeSave) d.beforeSave(); } catch (e) {} const w = _saveB3(); try { const d = D(); if (d && d.afterSave) d.afterSave(); } catch (e) {} return w; };
+
+  Object.assign(window.__TD, {
+    replaceProfile: (o) => { const n = migrateProfile(JSON.parse(JSON.stringify(o || {}))); for (const k of Object.keys(P)) delete P[k]; Object.assign(P, n); return P; },
+    freshProfile: () => migrateProfile(newProfile()),
+    showScreenB3: (s) => showScreen(s),
+    upgradeCostMultB3: () => call('upgradeCostMult', 1),
+  });
+})();
 
 })();

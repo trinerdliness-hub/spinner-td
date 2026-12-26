@@ -53,7 +53,7 @@
     return c;
   }
   const isCleared = (n) => !!camp().cleared[n];
-  const isUnlocked = (n) => n === 1 || isCleared(n - 1);
+  const isUnlocked = (n) => n === 1 || isCleared(n - 1) || !!(P() && P().settings && P().settings.betaTestMode && P().settings.betaUnlockAll); // beta.3 test unlock
   function nextStage() { for (const s of STAGES) if (!isCleared(s.n) && isUnlocked(s.n)) return s; return STAGES[STAGES.length - 1]; }
   const clearedCount = () => STAGES.filter((s) => isCleared(s.n)).length;
   function stageName(s) {

@@ -1,0 +1,85 @@
+/* Spinner TD v5.0.0-beta.3: save slots, create character, Beta drawer */
+#dndOverlay { position: fixed; inset: 0; z-index: 120; background: radial-gradient(circle at 50% 0%, #1b2a5a, #070b1c 70%); overflow-y: auto; color: #e8eeff; font-family: inherit; }
+#dndOverlay[hidden] { display: none !important; }
+.dndSheet { max-width: 420px; margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + 12px) 12px 18px; box-sizing: border-box; }
+.dndHead h2 { margin: 0; font-size: 22px; letter-spacing: .5px; }
+.dndHead p { margin: 4px 0 10px; font-size: 12px; color: #a9b8e6; }
+.dndSlotList { display: flex; flex-direction: column; gap: 10px; }
+.dndSlot { border: 2px solid #3b4f8f; border-radius: 16px; background: linear-gradient(180deg, #162454, #0d1533); padding: 10px; display: grid; gap: 8px; }
+.dndSlot.filled { grid-template-columns: 72px 1fr; }
+.dndSlot.active { border-color: #f5c542; box-shadow: 0 0 0 2px rgba(245,197,66,.35); }
+.dndPortrait { width: 72px; height: 72px; border-radius: 12px; object-fit: cover; border: 2px solid #8aa0e8; background: #0b1026; }
+.dndSlotNo { font-size: 11px; font-weight: 800; color: #f5c542; letter-spacing: .6px; text-transform: uppercase; }
+.dndSlotName { font-size: 18px; font-weight: 900; }
+.dndSlotClass { font-size: 12px; color: #b9c7f5; }
+.dndSlotMeta { font-size: 12px; margin-top: 2px; }
+.dndSlotStats { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
+.dndSlotStats span { font-size: 10px; background: #0a1230; border: 1px solid #33457f; border-radius: 6px; padding: 1px 4px; }
+.dndSlotBtns { grid-column: 1 / -1; display: flex; gap: 8px; }
+.dndSlotBtns button { flex: 1; min-height: 40px; border-radius: 10px; font-weight: 900; border: 2px solid #f7d36b; }
+.dndPlay { background: linear-gradient(180deg, #f8c94a, #e08a12); color: #2a1600; }
+.dndDel { background: #2a1530; color: #ffb4c4; border-color: #8a3a55 !important; flex: 0 0 96px !important; }
+.dndDel.confirm { background: #9f1239; color: #fff; flex: 1 !important; }
+.dndSlot.empty { text-align: center; border-style: dashed; }
+.dndCreate { min-height: 46px; border-radius: 12px; border: 2px solid #7dd3fc; background: #0c2a4a; color: #e0f2fe; font-weight: 900; font-size: 16px; }
+.dndLegacy { font-size: 11px; color: #a9b8e6; }
+.dndClose { display: block; width: 100%; margin-top: 12px; min-height: 40px; border-radius: 10px; border: 1px solid #4b5f9e; background: transparent; color: #dbe4ff; font-weight: 800; }
+.dndNameRow { display: flex; align-items: center; gap: 8px; font-weight: 800; margin: 8px 0; }
+.dndNameRow input { flex: 1; min-height: 36px; border-radius: 8px; border: 1px solid #5b6fb0; background: #0b1230; color: #fff; padding: 0 8px; font-size: 16px; }
+.dndClasses { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.dndClass { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; border-radius: 12px; border: 2px solid #3b4f8f; background: #101a3d; color: #e8eeff; }
+.dndClass.sel { border-color: #f5c542; box-shadow: 0 0 0 2px rgba(245,197,66,.4); }
+.dndClass .dndPortrait { width: 64px; height: 64px; }
+.dndClass .cn { font-weight: 900; font-size: 12px; }
+.dndClass .ca, .dndClass .cp { font-size: 10px; color: #b9c7f5; }
+.dndClassDetail { margin-top: 6px; font-size: 11px; line-height: 1.35; background: #0c1433; border: 1px solid #33457f; border-radius: 10px; padding: 6px 8px; }
+.dndRollRow { display: flex; gap: 6px; align-items: center; margin: 8px 0 6px; }
+.dndRollLbl { font-size: 12px; font-weight: 800; }
+.dndMethod { flex: 1; min-height: 32px; border-radius: 8px; border: 1px solid #4b5f9e; background: #101a3d; color: #dbe4ff; font-weight: 800; font-size: 12px; }
+.dndMethod.sel { border-color: #f5c542; color: #fde68a; }
+.dndStats { display: flex; flex-direction: column; gap: 4px; }
+.dndStat { display: grid; grid-template-columns: 52px 28px 1fr 118px; align-items: center; gap: 6px; font-size: 12px; background: #0c1433; border-radius: 8px; padding: 3px 6px; }
+.dndStat.prime { outline: 1px solid #f5c542; }
+.dndStat .sn { font-weight: 900; }
+.dndStat .sv { font-weight: 900; text-align: right; }
+.sbar { height: 8px; background: #1b2550; border-radius: 6px; overflow: hidden; display: block; }
+.sbar i { display: block; height: 100%; background: linear-gradient(90deg, #38bdf8, #a78bfa); }
+.dndStat .sp { font-size: 10px; color: #c7d2fe; text-align: right; }
+.dndXpBadge { margin-top: 6px; text-align: center; font-weight: 900; font-size: 12px; color: #fde68a; }
+.dndWarn { margin-top: 6px; text-align: center; font-size: 11px; color: #fdba74; }
+.dndCreateBtns { display: grid; grid-template-columns: 1.2fr 1fr; gap: 8px; margin-top: 10px; }
+.dndCreateBtns button { min-height: 44px; border-radius: 12px; font-weight: 900; font-size: 13px; border: 2px solid #c4b5fd; background: #2e1065; color: #fff; }
+.dndCreateBtns .dndStart { border-color: #f7d36b; background: linear-gradient(180deg, #f8c94a, #e08a12); color: #2a1600; }
+.dndCreateBtns button:disabled { opacity: .45; }
+#dndHomeChar { margin-top: 8px; width: 100%; display: grid; grid-template-columns: 44px 1fr auto; gap: 8px; align-items: center; text-align: left; border-radius: 12px; border: 2px solid #f5c542; background: rgba(6, 30, 24, .55); color: #fff; padding: 4px 8px; }
+#dndHomeChar .dndPortrait { width: 44px; height: 44px; border-radius: 10px; }
+#dndHomeChar .hcTxt { display: flex; flex-direction: column; min-width: 0; }
+#dndHomeChar b { font-size: 14px; }
+#dndHomeChar small { font-size: 11px; color: #d1fae5; }
+#dndHomeChar .hcStats { font-size: 9.5px; white-space: normal; line-height: 1.25; }
+#dndHomeChar .hcSlot { font-size: 10px; font-weight: 900; text-align: center; background: #f5c542; color: #2a1600; border-radius: 8px; padding: 4px 6px; line-height: 1.2; }
+#dndCollChar { display: flex; gap: 8px; align-items: center; margin: 6px 8px; padding: 6px; border-radius: 12px; border: 1px solid #f5c542; background: #101a3d; color: #fff; font-size: 12px; }
+#dndCollChar .dndPortrait { width: 44px; height: 44px; }
+#dndCollChar .lock { margin-left: auto; font-size: 10px; color: #fde68a; }
+#dndBetaPill { position: fixed; right: 6px; top: calc(env(safe-area-inset-top, 0px) + 118px); z-index: 90; border-radius: 999px; border: 2px solid #f0abfc; background: #4a044e; color: #fae8ff; font-weight: 900; font-size: 12px; padding: 4px 8px; }
+#dndBetaDrawer { position: fixed; right: 6px; top: calc(env(safe-area-inset-top, 0px) + 150px); z-index: 95; width: 250px; max-height: 70vh; overflow-y: auto; background: rgba(15, 10, 35, .96); border: 2px solid #e879f9; border-radius: 14px; padding: 8px; color: #fae8ff; font-size: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+.bdHead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.bdHead button { background: transparent; border: 0; color: #fff; font-size: 16px; }
+.bdRow { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin: 4px 0; }
+.bdRow button, .bdOff { min-height: 30px; border-radius: 8px; border: 1px solid #c084fc; background: #2e1065; color: #fff; font-weight: 800; padding: 0 8px; }
+.bdRow button.on { background: #15803d; border-color: #86efac; }
+.bdClass { margin: 6px 0 4px; font-weight: 900; }
+.bdClass .lock, .lock { color: #fde68a; font-size: 11px; }
+.bdStat { display: grid; grid-template-columns: 28px 34px 1fr 24px 28px; gap: 4px; align-items: center; margin: 3px 0; }
+.bdStat button { min-height: 28px; border-radius: 6px; border: 1px solid #c084fc; background: #3b0764; color: #fff; font-weight: 900; }
+.bdStat small { grid-column: 2 / -1; font-size: 10px; color: #e9d5ff; }
+.bdLive { margin-top: 4px; font-size: 11px; }
+.bdOff { width: 100%; margin-top: 6px; }
+#dndBetaSettings { margin: 12px 0; padding: 8px; border: 1px dashed #6b7280; border-radius: 10px; }
+#dndBetaSettings summary { font-weight: 800; cursor: pointer; }
+.dndSetRow { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 13px; }
+.dndSetRow span:first-child { flex: 1; }
+.dndSetRow button { min-height: 30px; border-radius: 8px; padding: 0 10px; font-weight: 800; }
+.dndSetRow button.on { background: #15803d; color: #fff; }
+.dndSetRow input { width: 64px; }
+#dndBoostBadge { position: fixed; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top, 0px) + 46px); z-index: 45; background: #fde047; color: #1a1400; font-weight: 900; font-size: 11px; padding: 2px 8px; border-radius: 8px; pointer-events: none; }
