@@ -2,6 +2,8 @@
 (function () {
   'use strict';
   const COLS = 7, ROWS = 7, DAYS = 10;
+  // v5.1.0-alpha.1: Paper Grid campaign stages can shorten a run (6 / 8 / 10 days).
+  const daysMax = () => (GB && GB.maxDays) || DAYS;
   const CARDS = {
     warriors:  { id: 'warriors',  icon: '\u2694\uFE0F', name: 'Help Desk Squad', sub: 'Warriors', kind: 'unit',  color: '#38bdf8', desc: 'Spawns balanced melee units that march up and clash with the wave.' },
     archers:   { id: 'archers',   icon: '\u{1F3F9}', name: 'Packet Rangers',  sub: 'Archers',  kind: 'unit',  color: '#34d399', desc: 'Spawns ranged units that fire from behind the melee line.' },
@@ -78,7 +80,7 @@
 ".gbTopA5 .hp i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#ef4444,#fb7185)}",
 ".gbTopA5 .hp span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px}",
 ".gbTopA5 button{min-width:30px;min-height:34px;padding:0 4px;border-radius:9px;border:1px solid #33427a;background:#172042;color:#e5e7eb;font-weight:800;cursor:pointer;flex-shrink:0}",
-"#gbOverlayA5 .gbTopA5 button.gbHomeA10{min-width:58px;min-height:36px;padding:3px 5px;font-size:12px;border-radius:999px;border:2px solid #e5e7eb;background:#1f2a52;color:#fff;font-size:14px;font-weight:900;white-space:nowrap}","#gbCanvasA5{flex:1;width:100%;display:block;touch-action:manipulation}",
+"#gbOverlayA5 .gbTopA5 button.gbHomeA10{min-width:58px;min-height:36px;padding:3px 5px;font-size:12px;border-radius:999px;border:2px solid #e5e7eb;background:#1f2a52;color:#fff;font-size:14px;font-weight:900;white-space:nowrap}","#gbCanvasA5{flex:1;width:100%;display:block;touch-action:none}",".gbHandA5{touch-action:none}",".gbCardA5{touch-action:none}","#gbDragGhostA51{position:fixed;z-index:120;pointer-events:none;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:14px;border:3px solid #fde047;background:rgba(18,26,54,.92);display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 6px 18px rgba(0,0,0,.45);transform:translateY(-28px)}",".gbCampRewA51{text-align:center;font-weight:800;color:#86efac;margin:4px 0 8px}",
 ".gbBottomA5{padding:6px 10px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(8,12,26,.92);border-top:1px solid #26325c}",
 ".gbHandA5{display:flex;gap:7px;overflow-x:auto;padding:2px 0 6px;min-height:78px}",
 ".gbCardA5{flex:0 0 92px;min-height:74px;border-radius:11px;border:2px solid #33427a;background:#121a36;color:#e5e7eb;padding:5px 4px;text-align:center;cursor:pointer;font-size:11px;font-weight:800}",
@@ -151,7 +153,7 @@
         '</div>' +
         '<canvas id="gbCanvasA5"></canvas>' +
         '<div class="gbBottomA5">' +
-          '<div class="gbHintA5" id="gbHintA5">Tap a card, then tap a grid cell. Stack a duplicate to upgrade \u2605.</div>' +
+          '<div class="gbHintA5" id="gbHintA5">Drag a card onto the grid, or tap a card then a cell. Drag units to move or merge \u2605.</div>' +
           '<div class="gbHandA5" id="gbHandA5"></div>' +
           '<div class="gbActA5"><button class="sell" data-gb="sell" id="gbSellBtn">\u{1F4B0} Sell</button><button class="fight" data-gb="fight" id="gbFightBtn">\u2694 Fight</button></div>' +
         '</div>' +
@@ -161,7 +163,10 @@
     const canvas = ov.querySelector('#gbCanvasA5');
     GB = {
       ov, canvas, ctx: canvas.getContext('2d'), cells: newGrid(), day: 1, phase: 'place', hp: 100, maxHp: 100,
-      runShards: 3, banked: 0, speed: 1, skin: (opts && opts.skin) || 'notebook', hand: [], sel: -1, sellMode: false, selCell: null,
+      runShards: 3, banked: 0, speed: 1,
+      // v5.1.0-alpha.1: campaign stage config (days, difficulty, reflect/boss gates)
+      maxDays: (opts && opts.days) || DAYS, campStage: (opts && opts.campStage) || 0, hpMul: (opts && opts.hpMul) || 1,
+      allowReflect: !(opts && opts.reflect === false), allowBoss: !(opts && opts.boss === false), drag: null, dragHover: null, skin: (opts && opts.skin) || 'notebook', hand: [], sel: -1, sellMode: false, selCell: null,
       units: [], enemies: [], shots: [], pops: [], fx: [], queue: [], spawnT: 0, t: 0, fightT: 0,
       dmgMul: 1, spawnMul: 1, reflectSeen: false, reflectBanner: 0, modal: null, won: false, kills: 0,
       W: 390, H: 600, layout: null,
@@ -178,7 +183,10 @@
     }
     bankShards(); // credit the 3 starting Shards
     resizeGrid();
-    canvas.addEventListener('pointerdown', onGridTap);
+    canvas.addEventListener('pointerdown', onGridPointerDownA51);
+    canvas.addEventListener('pointermove', onGridPointerMoveA51);
+    canvas.addEventListener('pointerup', onGridPointerUpA51);
+    canvas.addEventListener('pointercancel', cancelDragA51);
     renderHand(); updateHud();
     try { history.pushState({ tdGridA5: 1 }, ''); } catch (e) {}
     let last = performance.now();
@@ -234,7 +242,7 @@
     const f = document.getElementById('gbHpFill'), t = document.getElementById('gbHpTxt');
     if (f) f.style.width = Math.max(0, GB.hp / GB.maxHp * 100) + '%';
     if (t) t.textContent = '\u2764 ' + Math.ceil(GB.hp);
-    const d = document.getElementById('gbDayTxt'); if (d) d.textContent = 'D' + Math.min(GB.day, DAYS) + '/' + DAYS; d.title = 'Day ' + Math.min(GB.day, DAYS) + ' of ' + DAYS;
+    const d = document.getElementById('gbDayTxt'); if (d) d.textContent = 'D' + Math.min(GB.day, daysMax()) + '/' + daysMax(); d.title = 'Day ' + Math.min(GB.day, daysMax()) + ' of ' + daysMax();
     const s = document.getElementById('gbShardTxt'); bankShards();
     if (s) { const nEl = document.getElementById('gbShardNumA11'); if (nEl) nEl.textContent = shards(); else s.textContent = '\u{1F48E} ' + shards(); s.title = 'Shards (saved)'; }
     const sp = document.getElementById('gbSpeedBtn'); if (sp) sp.textContent = GB.speed + 'x';
@@ -321,10 +329,10 @@
     for (let i = 0; i < cnt; i++) {
       let type = 'grunt';
       if (day >= 2 && i % 3 === 2) type = 'ranged';
-      if (day >= 4 && i % 4 === 3) type = 'reflect'; // v5.0.0-alpha.9: reflect enemies start Day 4
+      if (day >= 4 && i % 4 === 3 && GB.allowReflect) type = 'reflect'; // v5.0.0-alpha.9: reflect enemies start Day 4
       GB.queue.push(type);
     }
-    if (day === 5 || day === 10) GB.queue.push('boss');
+    if ((day === 5 || day === 10) && GB.allowBoss) GB.queue.push('boss');
     GB.reflectBanner = 0;
     hint('Day ' + day + ' \u00B7 watch the clash!');
     renderHand();
@@ -350,7 +358,7 @@
     const day = GB.day;
     // v5.0.0-alpha.9: enemy HP scale 0.60 / 0.70 / 0.80 / 0.88 / 0.94 on Days 1-5, old scale from Day 6
     const hpScaleA9 = [1, 0.60, 0.70, 0.80, 0.88, 0.94][day] || 1;
-    let base = { grunt: 70, ranged: 55, reflect: 90, boss: 900 }[type] * (1 + 0.22 * (day - 1)) * hpScaleA9;
+    let base = { grunt: 70, ranged: 55, reflect: 90, boss: 900 }[type] * (1 + 0.22 * (day - 1)) * hpScaleA9 * (GB.hpMul || 1);
     // v5.0.0-alpha.11: Day 5 boss 1591 -> ~748 HP (x0.47), Day 10 boss x0.75 so a normal board can finish it.
     if (type === 'boss') base *= day <= 5 ? 0.47 : 0.75;
     GB.enemies.push({ type, x, y: L.y0 - 26 - Math.random() * 20, hp: base, maxHp: base, r: type === 'boss' ? 24 : 11,
@@ -517,7 +525,7 @@
 
   function waveCleared() {
     GB.runShards += 2; bankShards();
-    if (GB.day >= DAYS) { endGridRun(true); return; }
+    if (GB.day >= daysMax()) { endGridRun(true); return; }
     GB.day += 1;
     GB.phase = 'draft';
     openCardDraft();
@@ -545,7 +553,7 @@
     if (mo.type === 'end') {
       m.classList.remove('peek');
       m.innerHTML = '<div class="gbSheetA5"><div class="gbTitleA5">' + (GB.won ? '\u{1F3C6} Grid Secured!' : '\u{1F480} Castle Fell') + '</div>' +
-        '<p style="text-align:center;margin:4px 0 10px">Reached Day ' + mo.reached + ' / ' + DAYS + ' \u00B7 \u2620 ' + GB.kills + ' \u00B7 Cells ' + unlockedCount() + '</p>' +
+        '<p style="text-align:center;margin:4px 0 10px">Reached Day ' + mo.reached + ' / ' + daysMax() + ' \u00B7 \u2620 ' + GB.kills + ' \u00B7 Cells ' + unlockedCount() + '</p>' +
         '<div class="ptRewA5"><div>Shards<b>\u{1F48E} +' + mo.shards + '</b></div><div>XP<b>+' + mo.xp + '</b></div><div>Best<b>Day ' + ((P() && P().gridBestStage) || 0) + '</b></div></div>' +
         '<div class="gbFootA5"><button class="study" data-gb="again">\u21BB Play Again</button><button data-gb="close">Home</button></div></div>';
       return;
@@ -598,16 +606,19 @@
 
   function endGridRun(won) {
     GB.phase = 'end'; GB.won = won;
-    const reached = won ? DAYS : GB.day;
+    const reached = won ? daysMax() : GB.day;
     bankShards();
     const bonusEnd = won ? 6 : 1;
     const rw = { shards: Math.max(0, Math.floor(GB.runShards)) + bonusEnd, xp: (won ? 80 : 20) + reached * 6 };
     addShards(bonusEnd); gainXp(rw.xp);
     const p = P();
-    if (p) p.gridBestStage = Math.max(p.gridBestStage || 0, won ? DAYS : Math.max(0, GB.day - 1));
+    if (p) p.gridBestStage = Math.max(p.gridBestStage || 0, won ? daysMax() : Math.max(0, GB.day - 1));
     save();
     GB.modal = { type: 'end', reached, shards: rw.shards, xp: rw.xp };
+    // v5.1.0-alpha.1: report campaign result
+    try { if (GB.campStage && window.__V51 && window.__V51.onPaperEnd) { const extra = window.__V51.onPaperEnd(GB.campStage, won, reached); if (extra) { GB.modal.camp = extra; } } } catch (e) {}
     renderGridModal(); updateHud();
+    if (GB.modal && GB.modal.camp) { const mm = document.getElementById('gbModalA5'); const pp = mm && mm.querySelector('p'); if (pp) pp.insertAdjacentHTML('afterend', '<div class="gbCampRewA51">' + GB.modal.camp + '</div>'); }
   }
 
   // ---------- drawing ----------
@@ -654,6 +665,17 @@
           ctx.fillStyle = 'rgba(250,204,21,.18)'; ctx.fillRect(L.x0 + nx * L.cell + 3, L.y0 + ny * L.cell + 3, L.cell - 6, L.cell - 6);
         }
       }
+    }
+    // v5.1.0-alpha.1: live drop-target highlight while dragging
+    if (GB.dragHover && GB.drag) {
+      const hv = GB.dragHover, hx = L.x0 + hv.c * L.cell, hy = L.y0 + hv.r * L.cell;
+      ctx.save();
+      const ok = hv.kind !== 'bad';
+      ctx.fillStyle = ok ? 'rgba(74,222,128,.38)' : 'rgba(248,113,113,.38)';
+      ctx.fillRect(hx + 2, hy + 2, L.cell - 4, L.cell - 4);
+      ctx.strokeStyle = ok ? '#16a34a' : '#dc2626'; ctx.lineWidth = 3; ctx.setLineDash(hv.kind === 'merge' ? [6, 4] : []);
+      ctx.strokeRect(hx + 3, hy + 3, L.cell - 6, L.cell - 6);
+      ctx.restore();
     }
     for (const k in GB.cells) {
       const c = GB.cells[k];
@@ -715,11 +737,111 @@
     if (hpFrac < 1) { ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(x - r, y - r - 6, r * 2, 3); ctx.fillStyle = enemy ? '#fb7185' : '#4ade80'; ctx.fillRect(x - r, y - r - 6, r * 2 * Math.max(0, hpFrac), 3); }
   }
 
+  // ======================= v5.1.0-alpha.1: touch drag-and-drop =======================
+  // Pointer Events drag: hand card -> grid cell (place / stack), placed unit -> other cell (move / merge).
+  // A quick tap without movement falls through to the original tap-to-select / tap-to-place logic.
+  const DRAG_THRESH_A51 = 9;
+  function cellAtClientA51(cx, cy) {
+    if (!GB) return null;
+    const rect = GB.canvas.getBoundingClientRect(), L = GB.layout;
+    const x = (cx - rect.left) * (GB.W / rect.width), y = (cy - rect.top) * (GB.H / rect.height);
+    const c = Math.floor((x - L.x0) / L.cell), r = Math.floor((y - L.y0) / L.cell);
+    if (c < 0 || r < 0 || c >= COLS || r >= ROWS) return null;
+    return { c, r, cell: GB.cells[key(c, r)] };
+  }
+  function ghostA51(icon, x, y) {
+    let g = document.getElementById('gbDragGhostA51');
+    if (!g) { g = document.createElement('div'); g.id = 'gbDragGhostA51'; document.body.appendChild(g); }
+    g.textContent = icon; g.style.left = x + 'px'; g.style.top = y + 'px'; g.hidden = false;
+  }
+  function removeGhostA51() { const g = document.getElementById('gbDragGhostA51'); if (g) g.remove(); }
+  function cancelDragA51() { if (GB) { GB.drag = null; GB.dragHover = null; } removeGhostA51(); }
+  function dropKindA51(d, t) {
+    if (!t || !t.cell.unlocked) return 'bad';
+    const tc = t.cell;
+    if (d.kind === 'hand') {
+      if (!tc.card) return 'place';
+      if (tc.card === d.card && tc.stars < 3) return 'stack';
+      return 'bad';
+    }
+    if (t.c === d.c && t.r === d.r) return 'same';
+    if (!tc.card) return 'move';
+    if (tc.card === d.card && tc.stars === d.stars && tc.stars < 3) return 'merge';
+    if (tc.card === d.card && tc.stars + d.stars <= 3) return 'merge';
+    return 'swap';
+  }
+  function beginDragA51(d, ev) {
+    d.x0 = ev.clientX; d.y0 = ev.clientY; d.active = false; d.pid = ev.pointerId;
+    GB.drag = d;
+  }
+  function moveDragA51(ev) {
+    const d = GB && GB.drag; if (!d || (d.pid != null && ev.pointerId !== d.pid)) return;
+    if (!d.active && Math.hypot(ev.clientX - d.x0, ev.clientY - d.y0) < DRAG_THRESH_A51) return;
+    if (!d.active) { d.active = true; try { (d.el || GB.canvas).setPointerCapture(ev.pointerId); } catch (e) {} }
+    if (ev.cancelable) ev.preventDefault();
+    ghostA51(CARDS[d.card].icon, ev.clientX, ev.clientY);
+    const t = cellAtClientA51(ev.clientX, ev.clientY);
+    GB.dragHover = t ? { c: t.c, r: t.r, kind: dropKindA51(d, t) } : null;
+  }
+  function endDragA51(ev) {
+    const d = GB && GB.drag; if (!d) return false;
+    GB.drag = null; GB.dragHover = null; removeGhostA51();
+    if (!d.active) return false; // tap: let the normal tap logic run
+    GB.suppressClickA51 = d.kind === 'hand' ? performance.now() : 0;
+    const t = cellAtClientA51(ev.clientX, ev.clientY);
+    const k = dropKindA51(d, t);
+    if (d.kind === 'hand') {
+      const idx = GB.hand.indexOf(d.card) >= 0 && GB.hand[d.handIdx] === d.card ? d.handIdx : GB.hand.indexOf(d.card);
+      if (idx < 0) return true;
+      if (k === 'place' || k === 'stack') {
+        const tc = t.cell;
+        if (k === 'place') { tc.card = d.card; tc.stars = 1; } else tc.stars++;
+        GB.hand.splice(idx, 1); GB.sel = -1;
+        hint((k === 'place' ? 'Placed ' : 'Upgraded ') + CARDS[d.card].name + (k === 'stack' ? ' to ' + stars(tc.stars) : '') + '.');
+      } else if (t && !t.cell.unlocked) hint('Locked cell. Pick an Expand Rune to unlock more cells!');
+      else if (t) hint('Cell occupied by ' + CARDS[t.cell.card].name + '. Drop the same card to stack \u2605.');
+    } else {
+      const src = GB.cells[key(d.c, d.r)];
+      if (src.card !== d.card) return true;
+      if (k === 'move') { t.cell.card = src.card; t.cell.stars = src.stars; t.cell.dbl = src.dbl; src.card = null; src.stars = 0; src.dbl = 1; hint('Moved ' + CARDS[d.card].name + '.'); }
+      else if (k === 'merge') { t.cell.stars = Math.min(3, t.cell.stars + src.stars); src.card = null; src.stars = 0; src.dbl = 1; hint('Merged ' + CARDS[d.card].name + ' to ' + stars(t.cell.stars) + '!'); }
+      else if (k === 'swap') { const tc = t.cell; const tmp = { card: tc.card, stars: tc.stars, dbl: tc.dbl }; tc.card = src.card; tc.stars = src.stars; tc.dbl = src.dbl; src.card = tmp.card; src.stars = tmp.stars; src.dbl = tmp.dbl; hint('Swapped ' + CARDS[tc.card].name + ' and ' + CARDS[src.card].name + '.'); }
+      GB.selCell = null;
+    }
+    renderHand();
+    return true;
+  }
+  function onGridPointerDownA51(ev) {
+    if (!GB || GB.phase !== 'place') return;
+    if (GB.sellMode) return;
+    const t = cellAtClientA51(ev.clientX, ev.clientY);
+    if (t && t.cell.unlocked && t.cell.card && GB.sel < 0) beginDragA51({ kind: 'cell', c: t.c, r: t.r, card: t.cell.card, stars: t.cell.stars, el: GB.canvas }, ev);
+    else GB.drag = null;
+  }
+  function onGridPointerMoveA51(ev) { moveDragA51(ev); }
+  function onGridPointerUpA51(ev) {
+    if (!GB) return;
+    if (endDragA51(ev)) return;
+    onGridTap(ev);
+  }
+  document.addEventListener('pointerdown', (ev) => {
+    const t = ev.target; if (!(t instanceof Element) || !GB || GB.phase !== 'place') return;
+    GB.suppressClickA51 = 0; // a new press ends the post-drag click suppression
+    const card = t.closest('[data-gb-card]');
+    if (!card || GB.sellMode) return;
+    const i = +card.dataset.gbCard; if (!GB.hand[i]) return;
+    beginDragA51({ kind: 'hand', handIdx: i, card: GB.hand[i], el: card }, ev);
+  }, true);
+  document.addEventListener('pointermove', (ev) => { if (GB && GB.drag && GB.drag.kind === 'hand') moveDragA51(ev); }, true);
+  document.addEventListener('pointerup', (ev) => { if (GB && GB.drag && GB.drag.kind === 'hand') endDragA51(ev); }, true);
+  document.addEventListener('pointercancel', () => { if (GB && GB.drag && GB.drag.kind === 'hand') cancelDragA51(); }, true);
+
   // ---------- grid events ----------
   document.addEventListener('click', (ev) => {
     const t = ev.target;
     if (!(t instanceof Element) || !GB) return;
     const card = t.closest('[data-gb-card]');
+    if (GB.suppressClickA51 && performance.now() - GB.suppressClickA51 < 700) { GB.suppressClickA51 = 0; if (card) return; }
     if (card && GB.phase === 'place') { const i = +card.dataset.gbCard; GB.sel = GB.sel === i ? -1 : i; GB.sellMode = false; hint(GB.sel >= 0 ? 'Now tap an unlocked grid cell.' : 'Tap a card, then tap a grid cell.'); renderHand(); return; }
     const pick = t.closest('[data-gb-pick]');
     if (pick && GB.modal && (GB.modal.type === 'card' || GB.modal.type === 'rune')) {
@@ -787,7 +909,7 @@
   function grantPatrol(rw) {
     const p = P(); if (!p) return;
     gainXp(rw.exp); addShards(rw.shards);
-    if (rw.bonus > 0) { if (!Array.isArray(p.coreChips)) p.coreChips = []; for (let i = 0; i < rw.bonus; i++) p.coreChips.push({ id: 'ch_pt_' + Date.now() + '_' + i, kind: 'dmg', tier: 1, name: 'Patrol Cache Chip' }); }
+    if (rw.bonus > 0 && !(window.SPINNER_FLAGS && window.SPINNER_FLAGS.enable3D4D === false)) { if (!Array.isArray(p.coreChips)) p.coreChips = []; for (let i = 0; i < rw.bonus; i++) p.coreChips.push({ id: 'ch_pt_' + Date.now() + '_' + i, kind: 'dmg', tier: 1, name: 'Patrol Cache Chip' }); }
     save();
   }
 
@@ -878,11 +1000,11 @@
   const expose = () => {
     if (!window.__TD) { setTimeout(expose, 80); return; }
     window.__TD.grid = {
-      start: (o) => startGrid(o), exit: () => exitGrid(),
+      start: (o) => startGrid(o), drag: () => GB ? { drag: GB.drag ? { kind: GB.drag.kind, active: GB.drag.active } : null, hover: GB.dragHover } : null, cellPoint: (c, r) => { if (!GB) return null; const p = cellCenter(c, r), rect = GB.canvas.getBoundingClientRect(); return { x: rect.left + p.x * rect.width / GB.W, y: rect.top + p.y * rect.height / GB.H }; }, exit: () => exitGrid(),
       state: () => GB ? { day: GB.day, phase: GB.phase, hp: GB.hp, shards: GB.runShards, unlocked: unlockedCount(), hand: GB.hand.slice(), speed: GB.speed, skin: GB.skin,
         units: GB.units.length, enemies: GB.enemies.length, queued: GB.queue.length, modal: GB.modal ? GB.modal.type : null, modalOpts: GB.modal && GB.modal.opts ? GB.modal.opts.map((o) => o.id || o) : null,
         cells: Object.values(GB.cells).filter((c) => c.card).map((c) => ({ c: c.c, r: c.r, card: c.card, stars: c.stars, atkBonus: +c.atkBonus.toFixed(2) })), dmgMul: GB.dmgMul, won: GB.won,
-        modalOpen: !document.getElementById('gbModalA5').hidden, hpLog: (GB.hpLogA10 || []).slice(), enemyTypes: GB.enemies.map((e) => e.type), queued: GB.queue.length } : null,
+        modalOpen: (() => { const mm = document.getElementById('gbModalA5'); return !!mm && !mm.hidden && getComputedStyle(mm).display !== 'none'; })(), hpLog: (GB.hpLogA10 || []).slice(), enemyTypes: GB.enemies.map((e) => e.type), queued: GB.queue.length } : null,
       place: (handIdx, c, r) => { if (!GB) return false; GB.sel = handIdx; const p = cellCenter(c, r), rect = GB.canvas.getBoundingClientRect(); onGridTap({ clientX: rect.left + p.x * rect.width / GB.W, clientY: rect.top + p.y * rect.height / GB.H }); return true; },
       setHand: (ids) => { if (GB) { GB.hand = ids.slice(); renderHand(); } },
       fight: () => startFight(),

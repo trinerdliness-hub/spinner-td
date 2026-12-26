@@ -5,7 +5,7 @@
 (function () {
 // ============================================================ constants & data
 const SAVE_VER = 4, COLS = 9, ROWS = 12, STEP = 1 / 60, DAY_MS = 86400000;
-const APP_VERSION = '5.0.0-alpha.11', BACKUP_SLOTS = 5, BACKUP_MIN_GAP = 10 * 60000;
+const APP_VERSION = '5.0.0-beta.1', BACKUP_SLOTS = 5, BACKUP_MIN_GAP = 10 * 60000;
 const SRS_DAYS = [1, 3, 7, 14], MASTER_DAYS = 30;
 const DPR = Math.min(2, window.devicePixelRatio || 1);
 const CHARGE_CAP = 20, CHARGE_MAX_T = 5, OD_BASE = 5;
@@ -1944,6 +1944,8 @@ function onDefeat() {
 }
 let R = null;
 function endMission(won) {
+  // v5.1.0-alpha.1: unified Defender campaign / puzzle hooks (merge_v510.js)
+  try { if (window.__V51 && window.__V51.onMissionEnd) window.__V51.onMissionEnd(!!won, G && G.m, !!(G && G.atk), G && G.puzzle); } catch (e) {}
   finishTwistA7(won);
   const m = G.m, atk = G.atk, side = atk ? 'atk' : 'def'; G.state = 'done'; P.snapshot = null; updateBanner();
   const store = atk ? P.atkMissions : P.missions;
@@ -3970,7 +3972,9 @@ function puzzleCardHtml() {
 }
 let PENDING_PUZZLE = null;
 function startPuzzle(snap) {
-  const pz = snap && snap.puzzle ? puzzleFor(snap.puzzle) : puzzleFor(dayKey());
+  // v5.1.0-alpha.1: Weekly Puzzle uses its own key ('W<week>') set by merge_v510.js
+  const pz = snap && snap.puzzle ? puzzleFor(snap.puzzle) : puzzleFor(window.__V51_PUZZLE_KEY || dayKey());
+  window.__V51_PUZZLE_KEY = null;
   PENDING_PUZZLE = pz;
   const S = puzzleState(); if (!snap) { if (S.triesDay !== pz.key) { S.triesDay = pz.key; S.tries = 0; } S.tries++; }
   startMission(pz.m, snap || null, 'def');
@@ -4046,8 +4050,8 @@ function endPuzzle(won) {
     (won && !firstToday && !tested ? '<div class="muted">Today\u2019s puzzle reward was already claimed.</div>' : '') +
     cards.map(cardResultHtml).join('') +
     '<div class="kv"><span>Puzzle streak</span><b>' + puzzleStreakNow() + ' day(s)</b></div>' +
-    '<div class="btns">' + (won ? '' : '<button class="pri" data-a="modalbtn" data-v="retry">Retry</button>') + '<button data-a="modalbtn" data-v="menu">Menu</button></div>',
-  (v) => { if (v === 'retry') again(); else { quitToMenu(); showScreen('quests'); } });
+    '<div class="btns">' + (won ? '' : '<button class="pri" data-a="modalbtn" data-v="retry">Retry</button>') + '<button data-a="modalbtn" data-v="menu">' + (window.__V51 ? '← Home' : 'Menu') + '</button></div>',
+  (v) => { if (v === 'retry') again(); else { quitToMenu(); if (!window.__V51) showScreen('quests'); } });
   paintHeroCanvases(modalCard);
 }
 const _endMission41 = endMission;
