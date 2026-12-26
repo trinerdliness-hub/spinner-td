@@ -1,4 +1,4 @@
-/* Spinner TD v5.0.0-beta.3: save slots, create character, Beta drawer */
+/* Spinner TD v5.0.0-beta.4: save slots, create character, Beta drawer */
 #dndOverlay { position: fixed; inset: 0; z-index: 120; background: radial-gradient(circle at 50% 0%, #1b2a5a, #070b1c 70%); overflow-y: auto; color: #e8eeff; font-family: inherit; }
 #dndOverlay[hidden] { display: none !important; }
 .dndSheet { max-width: 420px; margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + 12px) 12px 18px; box-sizing: border-box; }
@@ -83,3 +83,7 @@
 .dndSetRow button.on { background: #15803d; color: #fff; }
 .dndSetRow input { width: 64px; }
 #dndBoostBadge { position: fixed; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top, 0px) + 46px); z-index: 45; background: #fde047; color: #1a1400; font-weight: 900; font-size: 11px; padding: 2px 8px; border-radius: 8px; pointer-events: none; }
+/* beta.4: study-question modal and toasts must render above the Create Character overlay (z 120) */
+#modal { z-index: 150 !important; }
+#toast { z-index: 160 !important; }
+.dndMethod:disabled { opacity: .45; cursor: default; }

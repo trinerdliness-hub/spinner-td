@@ -1,4 +1,4 @@
-/* Spinner TD v5.0.0-beta.3: D&D-style classes, 6 ability stats, 3 Zelda-style save slots,
+/* Spinner TD v5.0.0-beta.4: D&D-style classes, 6 ability stats, 3 Zelda-style save slots,
    global study storage, Study Bonus Stat Boost, on-screen Beta Test drawer, quiet Auto-Win Questions. */
 (function () {
   'use strict';
@@ -232,7 +232,7 @@
   }
   function cooldownMult() { const c = char(); return M.abilCd() * (c && c.classId === 'netmage' ? 0.8 : 1); }
 
-  function toast(t, col) { const el = document.getElementById('toast'); if (!el) return; el.textContent = t; if (col) el.style.color = col; el.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show'), 1800); }
+  function toast(t, col) { const el = document.getElementById('toast'); if (!el) return; el.textContent = t; if (col) el.style.color = col; el.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('on'), 1800); } // beta.4: 'on' is the class the toast CSS shows
 
   window.__DND = {
     betaAutoWinActive, resolveAutoWin, onQuestionDone, dmgMult: () => { let m = char() ? M.dmg() : 1; const s = bs(); if (s.betaTestMode && s.betaGod && s.betaGod2x) m *= 2; return m; },
@@ -258,7 +258,7 @@
     ui.addEventListener('input', (ev) => { if (ev.target && ev.target.id === 'dndName') draft.name = ev.target.value.slice(0, 14); });
     return ui;
   }
-  let draft = null; // {slot, name, classId, stats, rollMethod, rerollsLeft, legacy}
+  let draft = null; // {slot, name, classId, stats, rollMethod, rerollsLeft, legacy, initialRolls}  beta.4: initialRolls caches one roll per method
   let confirmDelete = -1;
 
   function slotSummary(s) {
@@ -309,8 +309,9 @@
     h += '</div>';
     const cls = d.classId ? CLASSES[d.classId] : null;
     if (cls) h += '<div class="dndClassDetail" id="dndClassDetail"><b>' + esc(cls.perk) + ':</b> ' + esc(cls.perkDesc) + '<br><b>' + esc(cls.tac) + ':</b> ' + esc(cls.tacDesc) + '</div>';
-    h += '<div class="dndRollRow"><span class="dndRollLbl">Roll</span><button class="dndMethod' + (d.rollMethod === '4d6' ? ' sel' : '') + '" data-dnd="method" data-m="4d6">4d6 drop lowest</button>' +
-      '<button class="dndMethod' + (d.rollMethod === '3d6' ? ' sel' : '') + '" data-dnd="method" data-m="3d6">Old-School 3d6</button></div>';
+    const mLock = d.rerollsLeft < 3 ? ' disabled title="Roll method locked after a reroll"' : ''; // beta.4: lock method once a reroll is spent
+    h += '<div class="dndRollRow"><span class="dndRollLbl">Roll</span><button class="dndMethod' + (d.rollMethod === '4d6' ? ' sel' : '') + '" data-dnd="method" data-m="4d6"' + mLock + '>4d6 drop lowest</button>' +
+      '<button class="dndMethod' + (d.rollMethod === '3d6' ? ' sel' : '') + '" data-dnd="method" data-m="3d6"' + mLock + '>Old-School 3d6</button></div>';
     h += '<div class="dndStats" id="dndStats">';
     for (const k of STATS) {
       const v = d.stats[k];
@@ -326,7 +327,9 @@
     o.innerHTML = h;
   }
   function startCreate(i) {
-    draft = { slot: i, name: 'Pi', classId: null, rollMethod: '4d6', stats: rollStats('4d6'), rerollsLeft: 3, legacy: i === 0 && SL.legacyOffer && !SL.slots.some((x) => x) };
+    const init4 = rollStats('4d6');
+    draft = { slot: i, name: 'Pi', classId: null, rollMethod: '4d6', stats: clone(init4), rerollsLeft: 3, legacy: i === 0 && SL.legacyOffer && !SL.slots.some((x) => x),
+      initialRolls: { '4d6': init4, '3d6': rollStats('3d6') } };
     renderCreate();
   }
   function doReroll() {
@@ -378,7 +381,17 @@
     else if (a === 'close') { overlay().hidden = true; }
     else if (a === 'backslots') { draft = null; renderSlots(); }
     else if (a === 'class') { draft.classId = b.dataset.c; renderCreate(); }
-    else if (a === 'method') { if (draft.rollMethod !== b.dataset.m) { draft.rollMethod = b.dataset.m; draft.stats = rollStats(b.dataset.m); } renderCreate(); }
+    else if (a === 'method') {
+      // beta.4: toggling methods swaps between the two cached initial rolls (no free reroll); locked once any reroll is used.
+      if (!draft || draft.rerollsLeft < 3) return;
+      const m = b.dataset.m === '3d6' ? '3d6' : '4d6';
+      if (draft.rollMethod !== m) {
+        if (!draft.initialRolls) draft.initialRolls = { [draft.rollMethod]: clone(draft.stats) };
+        if (!draft.initialRolls[m]) draft.initialRolls[m] = rollStats(m);
+        draft.rollMethod = m; draft.stats = clone(draft.initialRolls[m]);
+      }
+      renderCreate();
+    }
     else if (a === 'reroll') doReroll();
     else if (a === 'start') finishCreate();
   }
