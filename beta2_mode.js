@@ -33,7 +33,7 @@
     ],
     sysadmin: [
       { id: 'crane', name: 'Hot-Swap Crane', short: 'HOT-SWAP CRANE', cat: 'Support / Relocator', range: 9, rl: 'BOARD', cost: 80, lv: 2, crane: true, role: 'Moves one locked module once per wave' },
-      { id: 'beacon', name: 'Patch Beacon', short: 'PATCH BEACON', cat: 'Mid / Aura', range: 1.5, rl: '8-ADJ', cost: 90, lv: 4, role: 'Boosts neighbors, clears debuffs, heals Core' },
+      { id: 'beacon', name: 'Patch Beacon', short: 'PATCH BEACON', cat: 'Mid / Aura', range: 2.25, rl: '2.25', cost: 90, lv: 4, role: 'Boosts neighbors, clears debuffs, heals Core' },
       { id: 'breaker', name: 'Tile Breaker', short: 'TILE BREAKER', cat: 'Utility / Economy', range: 1.5, rl: 'ADJ', cost: 100, lv: 6, role: 'Unbolts shielded bays at a discount' },
       { id: 'nexus', name: 'Root Access Nexus', short: 'ROOT NEXUS', cat: 'Unique Heroic', range: 3.5, rl: '3.5', cost: 200, lv: 9, cap: true, role: 'Links nearby modules into one shared grid' },
     ],
@@ -172,7 +172,7 @@
 
 
   // ---------------- Combat tables ----------------
-  const MAX_WAVES = 8;
+  const MAX_WAVES = 8, MAX_STAGES = 12;
   const PSU_BASE = 240, PSU_CAP0 = 950, PSU_UP = 250, PSU_UP_COST = 60;
   const TEMP_IDLE = 42, TEMP_LIMIT = 85;
   const RME_CD = 12, RME_FLUSH = 22, RME_OC = 4;
@@ -180,23 +180,169 @@
   const ENEMY_CAP = 160, SHOT_CAP = 220, FX_CAP = 180;
   const STEP = 1 / 30;
 
-  // dmg, cd (s), watts, heat per shot, unlock wave
+  // ---------------- Persistent Beta 2 progression & Hardware Lab ----------------
+  const PROG_KEY = 'spinner-td-b2-prog-v1';
+  const HW_TRACKS = {
+    psu:      { name: 'PSU Capacity',     max: 5, costs: [20, 35, 55, 80, 110], desc: '+150W starting PSU capacity per tier' },
+    heatsink: { name: 'Heatsink Fins',    max: 5, costs: [20, 35, 55, 80, 110], desc: '+6°C thermal throttle limit per tier' },
+    fans:     { name: 'Cooling Fans',     max: 5, costs: [20, 35, 55, 80, 110], desc: '+18% passive cooling speed per tier' },
+    oc:       { name: 'Manual Overclock', max: 3, costs: [25, 50, 85],          desc: 'Manual OC switch: +fire rate, +watts & +heat' },
+    cap:      { name: 'Capacitor Bank',   max: 3, costs: [25, 40, 60],          desc: 'Overcharge capacity 100 > 150 > 200 > 300; faster charge' },
+    sdprot:   { name: 'Shutdown Protection', max: 3, costs: [25, 40, 60],       desc: 'Shorter critical shutdown and reboot' },
+    botnet:   { name: 'Botnet',           max: 3, costs: [25, 40, 60], cls: 'netmage',        desc: 'Remote Overload: 2nd target, +0.5 radius, cost 80' },
+    liquid:   { name: 'Liquid Loop',      max: 3, costs: [25, 40, 60], cls: 'sysadmin',       desc: 'Cooling Protocol: 10s immunity, +3 Core HP, cost 65' },
+    firewall: { name: 'Hardened Firewall', max: 3, costs: [25, 40, 60], cls: 'firewall_brute', desc: 'Lockdown: 4.5s block, 2-tile knockback, cost 80' },
+  };
+  // ---- Class signature powers (beta.7b) driven by the Overcharge meter ----
+  const POWERS = {
+    firewall_brute: { name: 'Lockdown', short: 'LOCKDOWN', track: 'firewall', target: 'lane',
+      desc: 'Blocks one lane, knocks enemies back, traps on that lane +50% dmg.' },
+    sysadmin: { name: 'Cooling Protocol', short: 'COOLING', track: 'liquid', target: null,
+      desc: 'Cools the board 30C; +20% fire rate and free overclock heat/power for a while.' },
+    netmage: { name: 'Remote Overload', short: 'OVERLOAD', track: 'botnet', target: 'enemy',
+      desc: 'Hacks an enemy: stunned 2s, then explodes for 30% of its max HP.' },
+  };
+  const CAP_TIERS = [100, 150, 200, 300];
+  const SD_DUR = [2.0, 1.6, 1.3, 1.0], RB_DUR = [3.0, 2.4, 1.8, 1.2];
+  const OC_TIME_RATE = 1.0, OC_KILL_GAIN = 0.75, OC_PREP_RATE = 0.35, OC_START = 0;
+  const MANUAL_BONUS = 1.15;
+  const OC_TIERS = [
+    null,
+    { rate: 1.20, pct: 20, w: 180, heat: 0.9 },
+    { rate: 1.28, pct: 28, w: 210, heat: 1.1 },
+    { rate: 1.36, pct: 36, w: 240, heat: 1.3 },
+  ];
+  const defaultProg = () => ({ chips: 0, psuLv: 0, heatsinkLv: 0, fansLv: 0, ocLv: 0, clearedStages: [], tutSeen: false,
+    capLv: 0, sdprotLv: 0, botnetLv: 0, liquidLv: 0, firewallLv: 0, powerMode: 'auto' });
+  function normProg(o) {
+    const d = defaultProg();
+    if (!o || typeof o !== 'object') return d;
+    d.chips = Math.max(0, Math.floor(Number(o.chips) || 0));
+    d.psuLv = Math.max(0, Math.min(HW_TRACKS.psu.max, Math.floor(Number(o.psuLv) || 0)));
+    d.heatsinkLv = Math.max(0, Math.min(HW_TRACKS.heatsink.max, Math.floor(Number(o.heatsinkLv) || 0)));
+    d.fansLv = Math.max(0, Math.min(HW_TRACKS.fans.max, Math.floor(Number(o.fansLv) || 0)));
+    d.ocLv = Math.max(0, Math.min(HW_TRACKS.oc.max, Math.floor(Number(o.ocLv) || 0)));
+    d.clearedStages = Array.isArray(o.clearedStages) ? [...new Set(o.clearedStages.map((n) => Math.floor(Number(n))).filter((n) => n >= 1 && n <= MAX_STAGES))].sort((a, b) => a - b) : [];
+    d.tutSeen = !!o.tutSeen;
+    // beta.7b additions: absent in older beta.7 saves, so they default cleanly (migration).
+    for (const k of ['capLv', 'sdprotLv', 'botnetLv', 'liquidLv', 'firewallLv']) {
+      const tr = HW_TRACKS[k.replace(/Lv$/, '')];
+      d[k] = Math.max(0, Math.min(tr.max, Math.floor(Number(o[k]) || 0)));
+    }
+    d.powerMode = o.powerMode === 'manual' ? 'manual' : 'auto';
+    return d;
+  }
+  function loadProg() {
+    let p = defaultProg();
+    try { const raw = localStorage.getItem(PROG_KEY); if (raw) p = normProg(JSON.parse(raw)); } catch (e) {}
+    try {
+      const v = window.__V51;
+      if (v && v.isCleared) {
+        for (let n = 1; n <= MAX_STAGES; n++) if (v.isCleared(n) && p.clearedStages.indexOf(n) < 0) p.clearedStages.push(n);
+        p.clearedStages.sort((a, b) => a - b);
+      }
+    } catch (e) {}
+    return p;
+  }
+  function saveProg(p) {
+    const clean = normProg(p);
+    try { localStorage.setItem(PROG_KEY, JSON.stringify(clean)); } catch (e) {}
+    try { if (window.__TD && window.__TD.P) { window.__TD.P.b2Prog = clean; window.__TD.save && window.__TD.save(); } } catch (e) {}
+    return clean;
+  }
+  function hwOf(p) {
+    p = p || {};
+    const lv = (k) => Math.max(0, Math.min(HW_TRACKS[k].max, Math.floor(Number(p[k + 'Lv']) || 0)));
+    return { psuLv: lv('psu'), heatsinkLv: lv('heatsink'), fansLv: lv('fans'), ocLv: lv('oc'),
+      capLv: lv('cap'), sdprotLv: lv('sdprot'), botnetLv: lv('botnet'), liquidLv: lv('liquid'), firewallLv: lv('firewall') };
+  }
+  const ocCap = (hw) => CAP_TIERS[(hw && hw.capLv) || 0];
+  const ocChargeMul = (hw) => 1 + 0.08 * ((hw && hw.capLv) || 0);
+  const sdDur = (hw) => SD_DUR[(hw && hw.sdprotLv) || 0];
+  const rbDur = (hw) => RB_DUR[(hw && hw.sdprotLv) || 0];
+  function classLv(hw, cls) { const pw = POWERS[cls]; return pw ? ((hw && hw[pw.track + 'Lv']) || 0) : 0; }
+  function powerCost(hw, cls) { if (cls === 'sysadmin') return classLv(hw, cls) >= 3 ? 65 : 80; return classLv(hw, cls) >= 3 ? 80 : 100; }
+  const psuStartCap = (hw) => PSU_CAP0 + ((hw && hw.psuLv) || 0) * 150;
+  const psuMaxCap = (hw) => 3200 + ((hw && hw.psuLv) || 0) * 150;
+  const tempLimit = (hw) => TEMP_LIMIT + ((hw && hw.heatsinkLv) || 0) * 6;
+  const fanCoolMul = (hw) => 1 + ((hw && hw.fansLv) || 0) * 0.18;
+  const ocSpec = (hw) => OC_TIERS[(hw && hw.ocLv) || 0] || null;
+  const stageHpMul = (st) => {
+    st = Math.max(1, Math.min(MAX_STAGES, Math.floor(Number(st) || 1)));
+    if (st === 1) return 0.73;
+    if (st === 2) return 1.0;
+    return 1.0 + 0.22 * (st - 2) + 0.04 * (st - 2) * (st - 2);
+  };
+  const stageStartCoins = (st) => 260 + Math.min(120, Math.max(0, (st || 1) - 1) * 20);
+  const stageChipReward = (st, first) => {
+    const base = 25 + Math.max(1, st || 1) * 5;
+    return first ? base : Math.max(10, Math.round(base * 0.4));
+  };
+  function buyHw(track) {
+    const tr = HW_TRACKS[track]; if (!tr) return false;
+    const p = loadProg();
+    const keyLv = track + 'Lv';
+    const lv = p[keyLv] || 0;
+    if (lv >= tr.max) return false;
+    const cost = tr.costs[lv];
+    if (p.chips < cost) return false;
+    p.chips -= cost; p[keyLv] = lv + 1;
+    saveProg(p);
+    if (S && !S.sim) {
+      S.hw = hwOf(p);
+      if (track === 'psu') S.psuCap = Math.max(S.psuCap, psuStartCap(S.hw));
+      recompute();
+    }
+    return true;
+  }
+  function isStageCleared(n) {
+    const p = loadProg();
+    if (p.clearedStages.indexOf(n) >= 0) return true;
+    try { return !!(window.__V51 && window.__V51.isCleared && window.__V51.isCleared(n)); } catch (e) { return false; }
+  }
+  function nextUnlockedStage() {
+    for (let n = 1; n <= MAX_STAGES; n++) if (!isStageCleared(n)) return n;
+    return MAX_STAGES;
+  }
+  function highestUnlockedStage() {
+    if (S && S.sim) return Math.max(1, S.simUnlockedStage || S.stage || 1);
+    const p = loadProg();
+    let maxCl = 0;
+    for (const n of p.clearedStages) if (n > maxCl) maxCl = n;
+    try { if (window.__V51 && window.__V51.clearedCount) maxCl = Math.max(maxCl, window.__V51.clearedCount()); } catch (e) {}
+    return Math.min(MAX_STAGES, maxCl + 1);
+  }
+  function recordStageVictory(stage) {
+    stage = Math.max(1, Math.min(MAX_STAGES, Math.floor(Number(stage) || 1)));
+    const p = loadProg();
+    const first = !isStageCleared(stage);
+    const earned = stageChipReward(stage, first);
+    if (p.clearedStages.indexOf(stage) < 0) { p.clearedStages.push(stage); p.clearedStages.sort((a, b) => a - b); }
+    p.chips += earned;
+    saveProg(p);
+    try { if (window.__V51 && window.__V51.markCleared) window.__V51.markCleared(stage); } catch (e) {}
+    const unlockedUnit = first ? (KITS[S ? S.cls : activeClass()] || []).find((u) => unlockStage(u) === stage + 1) || null : null;
+    try { syncChrome(); } catch (e) {}
+    return { first, earned, totalChips: p.chips, unlockedUnit };
+  }
+
+  // dmg, cd (s), watts, heat per shot, unlock stage (persistent across runs)
   const STATS = {
-    spike:     { dmg: 7,  cd: 0.8,  w: 35, heat: 0.10, wave: 1, kind: 'spike' },
-    pulse:     { dmg: 12, cd: 0.55, w: 45, heat: 0.13, wave: 1, kind: 'pulse' },
-    longbow:   { dmg: 40, cd: 1.5,  w: 55, heat: 0.36, wave: 1, kind: 'snipe' },
-    barricade: { dmg: 16, cd: 1.5,  w: 50, heat: 0.30, wave: 2, kind: 'shock' },
-    coredump:  { dmg: 32, cd: 1.3,  w: 65, heat: 0.34, wave: 4, kind: 'dump' },
-    flak:      { dmg: 30, cd: 1.7,  w: 70, heat: 0.42, wave: 6, kind: 'flak' },
-    bastion:   { dmg: 34, cd: 1.2,  w: 85, heat: 0.45, wave: 7, kind: 'siege' },
-    crane:     { dmg: 20, cd: 0.7,  w: 40, heat: 0.16, wave: 2, kind: 'pulse', fire: 3.0 },
-    beacon:    { dmg: 24, cd: 0.7,  w: 50, heat: 0.16, wave: 4, kind: 'pulse', fire: 3.0 },
-    breaker:   { dmg: 34, cd: 0.8,  w: 50, heat: 0.2, wave: 6, kind: 'pulse', fire: 3.2 },
-    nexus:     { dmg: 60, cd: 0.8,  w: 80, heat: 0.3, wave: 7, kind: 'pulse' },
-    daemon:    { dmg: 11, cd: 0.9,  w: 45, heat: 0.18, wave: 2, kind: 'daemon' },
-    mirror:    { dmg: 20, cd: 0.7,  w: 50, heat: 0.16, wave: 4, kind: 'mirror', fire: 3.0 },
-    arc:       { dmg: 34, cd: 1.0,  w: 65, heat: 0.30, wave: 6, kind: 'arc' },
-    forkbomb:  { dmg: 50, cd: 1.2,  w: 85, heat: 0.45, wave: 7, kind: 'fork' },
+    spike:     { dmg: 7,  cd: 0.8,  w: 35, heat: 0.10, stage: 1, wave: 1, kind: 'spike' },
+    pulse:     { dmg: 12, cd: 0.55, w: 45, heat: 0.13, stage: 1, wave: 1, kind: 'pulse' },
+    longbow:   { dmg: 40, cd: 1.5,  w: 55, heat: 0.36, stage: 1, wave: 1, kind: 'snipe' },
+    barricade: { dmg: 16, cd: 1.5,  w: 50, heat: 0.30, stage: 2, wave: 2, kind: 'shock' },
+    coredump:  { dmg: 32, cd: 1.3,  w: 65, heat: 0.34, stage: 3, wave: 4, kind: 'dump' },
+    flak:      { dmg: 30, cd: 1.7,  w: 70, heat: 0.42, stage: 4, wave: 6, kind: 'flak' },
+    bastion:   { dmg: 34, cd: 1.2,  w: 85, heat: 0.45, stage: 5, wave: 7, kind: 'siege' },
+    crane:     { dmg: 24, cd: 0.7,  w: 40, heat: 0.16, stage: 2, wave: 2, kind: 'crane', fire: 3.0 },
+    beacon:    { dmg: 27, cd: 0.7,  w: 50, heat: 0.16, stage: 3, wave: 4, kind: 'beacon', fire: 3.0 },
+    breaker:   { dmg: 36, cd: 0.8,  w: 50, heat: 0.2,  stage: 4, wave: 6, kind: 'breaker', fire: 3.2 },
+    nexus:     { dmg: 60, cd: 0.8,  w: 80, heat: 0.3,  stage: 5, wave: 7, kind: 'nexus' },
+    daemon:    { dmg: 13, cd: 0.9,  w: 45, heat: 0.18, stage: 2, wave: 2, kind: 'daemon' },
+    mirror:    { dmg: 20, cd: 0.7,  w: 50, heat: 0.16, stage: 3, wave: 4, kind: 'mirror', fire: 3.0 },
+    arc:       { dmg: 34, cd: 1.0,  w: 65, heat: 0.30, stage: 4, wave: 6, kind: 'arc' },
+    forkbomb:  { dmg: 50, cd: 1.2,  w: 85, heat: 0.45, stage: 5, wave: 7, kind: 'fork' },
   };
   const ROLES = {
     spike: 'Slows 30% for 1.2s and chips damage',
@@ -206,10 +352,10 @@
     coredump: 'Fires a piercing bolt when nearby traps trigger',
     flak: 'Long-range splash shells on clusters',
     bastion: 'Twin siege guns; +10% dmg per module ahead',
-    crane: '1 free move per wave; +8% rate to neighbors',
-    beacon: 'Neighbors +18% rate, -15% heat; +2 Core HP/wave',
+    crane: '1 free move per wave; +12% rate within 2.25 tiles',
+    beacon: '2.25-tile aura +24% rate, -25% heat; +2 Core HP/wave',
     breaker: 'Bays cost 20; +15 credits per cleared wave',
-    nexus: '3.5-tile aura: +25% rate and shared cooling',
+    nexus: '3.5-tile aura: +32% rate and shared cooling',
     daemon: 'Sends decoys upstream; overflow stacks overload',
     mirror: 'Clones linked decoys; mirrors 70% bonus shots',
     arc: 'Chain lightning, 3 jumps (+1 next to a Mirror)',
@@ -301,20 +447,26 @@
   }
   const roster = () => BASICS.concat(KITS[S.cls]);
   const unitById = (id) => roster().find((u) => u.id === id) || null;
-  const unlockWave = (u) => STATS[u.id].wave;
-  const progWave = () => S.phase === 'prep' ? Math.min(MAX_WAVES, S.wave + 1) : S.wave;
-  const isLockedUnit = (u) => !unlockAll() && progWave() < unlockWave(u);
+  const unlockStage = (u) => STATS[u.id].stage;
+  const isLockedUnit = (u) => !unlockAll() && highestUnlockedStage() < unlockStage(u);
 
-  function freshState(cls, seed, sim) {
+  function freshState(cls, seed, sim, stage, hwOverride) {
+    const st = Math.max(1, Math.min(MAX_STAGES, Math.floor(Number(stage) || (sim ? 1 : nextUnlockedStage()))));
+    const hw = hwOverride ? hwOf(hwOverride) : (sim ? hwOf({}) : hwOf(loadProg()));
     return {
-      cls: CLASSES[cls] ? cls : activeClass(), coins: 260, core: 20, coreMax: 20,
-      locked: new Set(LOCKED0.map((p) => key(p[0], p[1]))), placed: {}, mods: {}, sel: null, inspect: null, psuOpen: false,
+      cls: CLASSES[cls] ? cls : activeClass(), stage: st, hw, coins: stageStartCoins(st), core: 20, coreMax: 20,
+      locked: new Set(LOCKED0.map((p) => key(p[0], p[1]))), placed: {}, mods: {}, sel: null, inspect: null, psuOpen: false, thermOpen: false, ocOpen: false,
       craneFrom: null, movesUsed: 0, msg: '', tag: null, msgT: 0, port: null, cleared: new Set(), lastPlaced: null,
-      temp: TEMP_IDLE, psu: PSU_BASE, psuCap: PSU_CAP0, rmeCd: 0, oc: 0, rmeUsed: 0,
+      temp: TEMP_IDLE, psu: PSU_BASE, psuCap: psuStartCap(hw), rmeCd: 0, oc: 0, manualOc: false, rmeUsed: 0,
       wave: 0, phase: 'prep', speed: 1, t: 0, wt: 0, queue: [], enemies: [], shots: [], decoys: [], fx: [],
-      overload: 0, nid: 1, rand: rng(seed == null ? (Date.now() & 0x7fffffff) : seed), sim: !!sim, simAll: false,
+      overload: 0, nid: 1, rand: rng(seed == null ? (Date.now() & 0x7fffffff) : seed), sim: !!sim, simAll: false, simUnlockedStage: st,
       crew: crew(), shield: 0, kills: 0, shotsFired: 0, spawned: {}, maxTemp: TEMP_IDLE, maxPsu: PSU_BASE,
       throttleTicks: 0, maxDecoys: 0, placedTotal: 0, errors: [], dirty: true, everPlaced: false, leakFlash: 0, maxWaves: MAX_WAVES,
+      victoryRecorded: false, chipsEarned: 0, firstClear: false, unlockedUnit: null,
+      // beta.7b: thermal state machine, overcharge meter, class power
+      throttled: false, sdT: 0, rbT: 0, sdKind: null, sdCount: 0, sdLog: [], psuShown: PSU_BASE,
+      ocMeter: OC_START, powerMode: sim ? 'auto' : loadProg().powerMode, powerArm: false, powerUses: 0, powerLog: [],
+      lockdown: null, immunity: 0, coolBoost: 0, blasts: [],
     };
   }
   function say(msg, tag, tone, dur) { S.msg = msg; S.tag = tag ? { t: tag, tone: tone || 'warn' } : null; S.msgT = dur || 2.6; }
@@ -352,16 +504,19 @@
       for (const b of ms) {
         if (a === b) continue;
         const dr = Math.abs(a.r - b.r), dc = Math.abs(a.c - b.c), adj = dr <= 1 && dc <= 1;
-        if (a.id === 'crane' && adj) b.rate += 0.08 * tb * syn;
-        if (a.id === 'beacon' && adj) { b.rate += 0.18 * tb * syn; b.heatMul *= 0.85; }
-        if (a.id === 'nexus' && Math.hypot(dr, dc) <= 3.5) { b.rate += 0.25 * tb * syn; b.heatMul *= 0.8; a.links.push(b); }
+        if (a.id === 'crane' && Math.hypot(dr, dc) <= 2.25) b.rate += 0.12 * tb * syn;
+        if (a.id === 'beacon' && Math.hypot(dr, dc) <= 2.25) { b.rate += 0.24 * tb * syn; b.heatMul *= 0.75; }
+        if (a.id === 'nexus' && Math.hypot(dr, dc) <= 3.5) { b.rate += 0.32 * tb * syn; b.heatMul *= 0.8; a.links.push(b); }
         if (a.id === 'bastion' && b.r < a.r) a.dmgMul += 0.10 * syn;
         if (a.id === 'arc' && b.id === 'mirror' && adj) a.jumps = 4;
         if (a.id === 'mirror' && dr + dc === 1) a.links.push(b);
       }
     }
     if (S.cls === 'sysadmin') for (const m of ms) m.dmgMul += 0.2;
+    if (S.cls === 'netmage') for (const m of ms) m.dmgMul += 0.2; // beta.7b balance: NetMage early/mid damage parity
     for (const m of ms) { m.rate = Math.min(m.rate, 2.5); m.heatMul = Math.max(0.4, m.heatMul); m.dmgMul = Math.min(m.dmgMul, 4); }
+    const ocs = S.manualOc ? ocSpec(S.hw) : null;
+    if (ocs && !(S.cls === 'sysadmin' && S.immunity > 0)) w += ocs.w;
     S.psu = w; S.maxPsu = Math.max(S.maxPsu, w);
     S.dirty = false;
   }
@@ -405,8 +560,13 @@
     S.coins -= c; S.locked.delete(k); S.cleared.add(k); return true;
   }
   function upgradePsu() {
-    if (S.coins < PSU_UP_COST || S.psuCap >= 3200) return false;
+    if (S.coins < PSU_UP_COST || S.psuCap >= psuMaxCap(S.hw)) return false;
     S.coins -= PSU_UP_COST; S.psuCap += PSU_UP; return true;
+  }
+  function toggleManualOc() {
+    if (!ocSpec(S.hw)) return false;
+    if (!S.manualOc && ocLocked()) return false;
+    S.manualOc = !S.manualOc; recompute(); return true;
   }
   function useRme() {
     if (S.rmeCd > 0 || S.phase === 'won' || S.phase === 'lost') return false;
@@ -446,7 +606,8 @@
   function spawnEnemy(type) {
     if (S.enemies.length >= ENEMY_CAP) return;
     const T = THREATS[type]; const port = type === 'boss' ? '443' : type; const lane = LANES[port];
-    const hp = type === 'boss' ? (S.wave >= 8 ? 2000 : 850) : T.hp * waveHp(S.wave);
+    const sm = stageHpMul(S.stage);
+    const hp = (type === 'boss' ? (S.wave >= 8 ? 1900 : 820) : T.hp * waveHp(S.wave)) * sm;
     const e = { id: S.nid++, type, port, lane, d: 0, x: 0, y: 0, hp, max: hp, spd: T.spd * (0.95 + S.rand() * 0.1), slow: 0, slowT: 0, stun: 0, hit: 0, dead: false, jamT: 4 };
     lanePos(lane, 0, e);
     S.enemies.push(e); S.spawned[port] = (S.spawned[port] || 0) + 1;
@@ -466,9 +627,12 @@
     const T = THREATS[e.type];
     if (S.crew.critBonus > 0 && S.rand() < S.crew.critBonus) amt *= 2;
     if (T.armor && src !== 'flak' && src !== 'snipe') amt = Math.max(amt * 0.5, amt - T.armor);
+    const lk = S.lockdown;
+    if (lk && lk.t > 0 && e.port === lk.lane && (src === 'spike' || src === 'shock')) amt *= 1 + lk.trapBonus;
     e.hp -= amt; e.hit = 0.08;
     if (e.hp <= 0) {
       e.dead = true; S.kills++;
+      S.ocMeter = Math.min(ocCap(S.hw), S.ocMeter + OC_KILL_GAIN * ocChargeMul(S.hw));
       earn(e.port === '443' ? T.cr * 1.25 : T.cr);
       addFx({ t: 'burst', x: e.x, y: e.y, col: T.col, life: 0.28, r: T.r * 1.8 });
       trigger(e.x, e.y);
@@ -520,11 +684,48 @@
   }
 
   function clockMult() {
+    if (S.sdT > 0) return 0.10;
     let c = 1;
     if (S.psu > S.psuCap) c *= 0.85;
-    if (S.temp >= TEMP_LIMIT) c *= 0.8;
+    if (S.throttled) c *= 0.75;
     if (S.oc > 0) c *= 1.15;
+    const ocs = S.manualOc ? ocSpec(S.hw) : null;
+    // Manual overclock adds nothing while thermally throttled, shut down, or rebooting.
+    if (ocs && !S.throttled && S.rbT <= 0) c *= ocs.rate;
+    if (S.immunity > 0) c *= 1 + (S.coolBoost || 0);
     return c;
+  }
+  const ocLocked = () => S.sdT > 0 || S.rbT > 0;
+
+  // ---------------- beta.7b thermal state machine ----------------
+  function tripBreaker(kind) {
+    S.sdKind = kind; S.sdT = sdDur(S.hw); S.rbT = 0; S.sdCount++;
+    S.manualOc = false; S.oc = 0; recompute();
+    S.sdLog.push({ kind, t: Math.round(S.t * 10) / 10, wave: S.wave, temp: Math.round(S.temp * 10) / 10, psu: S.psu, cap: S.psuCap });
+    say(kind === 'power' ? 'POWER TRIP · breaker open, fire rate 10%. Reduce PSU load.' : 'THERMAL SHUTDOWN · fire rate 10%. Cool the board.', kind === 'power' ? 'POWER TRIP' : 'THERMAL SHUTDOWN', 'bad', 2.5);
+    addFx({ t: 'ring', x: CORE[1] + 0.5, y: CORE[0] + 0.5, r: 7, col: '#FB7185', life: 0.8 });
+  }
+  function updateThermal(dt) {
+    const lim = tempLimit(S.hw);
+    if (S.sdT > 0) {
+      S.sdT -= dt;
+      // power draw drops fast while the breaker is open
+      S.psuShown = PSU_BASE + (S.psuShown - PSU_BASE) * Math.exp(-dt * 3.5);
+      S.temp = Math.max(TEMP_IDLE - 4, S.temp - 6 * dt);
+      if (S.sdT <= 0) { S.sdT = 0; S.rbT = rbDur(S.hw); }
+      return;
+    }
+    S.psuShown = S.psu;
+    if (S.rbT > 0) {
+      S.rbT -= dt;
+      if (S.rbT <= 0) { S.rbT = 0; S.sdKind = null; }
+    }
+    if (S.throttled) { if (S.temp <= lim - 5) S.throttled = false; }
+    else if (S.temp >= lim) S.throttled = true;
+    if (S.rbT <= 0 && S.phase === 'wave') {
+      const critT = S.temp >= lim + 10, critP = S.psu > 1.25 * S.psuCap;
+      if (critT || critP) tripBreaker(critT ? 'thermal' : 'power');
+    }
   }
 
   function fireModule(m, dt, clk) {
@@ -569,6 +770,22 @@
         shoot(m, e, dmg, '#7DD3FC', 'spike', 12); slowE(e, 0.3, 1.2); e.stun = Math.max(e.stun, e.type === 'boss' ? 0 : 0.12); trigger(e.x, e.y); break;
       case 'pulse':
         shoot(m, e, dmg, m.id === 'pulse' ? '#22D3EE' : col, 'pulse', 13); break;
+      case 'crane':
+        shoot(m, e, dmg, '#34D399', 'crane', 11); break;
+      case 'beacon':
+        S.shotsFired++;
+        addFx({ t: 'beam', x: m.x, y: m.y, x2: e.x, y2: e.y, col: '#6EE7B7', life: 0.24, w: 2.2 });
+        addFx({ t: 'cross', x: e.x, y: e.y, col: '#A7F3D0', life: 0.3 });
+        damage(e, dmg, 'beacon'); break;
+      case 'breaker':
+        shoot(m, e, dmg, '#FCD34D', 'breaker', 16); break;
+      case 'nexus':
+        S.shotsFired++;
+        addFx({ t: 'beam', x: m.x, y: m.y, x2: e.x, y2: e.y, col: '#22E58B', life: 0.26, w: 3.4 });
+        addFx({ t: 'beam', x: m.x, y: m.y, x2: e.x, y2: e.y, col: '#ECFDF5', life: 0.26, w: 1.2 });
+        damage(e, dmg, 'nexus');
+        for (const o of m.links) if (!o.dead) addFx({ t: 'spark', x: o.x, y: o.y, col: '#6EE7B7', life: 0.2 });
+        break;
       case 'snipe':
         beam(m, e, dmg, '#E0F2FE', 'snipe', 1.3); break;
       case 'shock':
@@ -624,6 +841,132 @@
     }
   }
 
+  // ---------------- beta.7b class signature powers ----------------
+  const chargesOf = () => Math.floor((S.ocMeter + 1e-9) / powerCost(S.hw, S.cls));
+  const powerReady = () => S.ocMeter + 1e-9 >= powerCost(S.hw, S.cls) && S.phase !== 'won' && S.phase !== 'lost';
+  function setPowerMode(mode) {
+    mode = mode === 'manual' ? 'manual' : 'auto';
+    S.powerMode = mode; S.powerArm = false;
+    if (!S.sim) { const p = loadProg(); p.powerMode = mode; saveProg(p); }
+    return mode;
+  }
+  function laneThreat() {
+    // lane whose enemy is nearest the core, plus that enemy's distance to the core
+    let best = null, bd = 1e9;
+    for (const e of S.enemies) { if (e.dead) continue; const left = e.lane.len - e.d; if (left < bd) { bd = left; best = e; } }
+    return best ? { lane: best.port, left: bd, e: best } : null;
+  }
+  function overloadTargets(primary) {
+    const list = [];
+    if (primary && !primary.dead) list.push(primary);
+    if (classLv(S.hw, 'netmage') >= 1) {
+      let second = null;
+      for (const e of S.enemies) {
+        if (e.dead || list.indexOf(e) >= 0) continue;
+        if (!second || e.hp > second.hp || (e.hp === second.hp && (e.lane.len - e.d) < (second.lane.len - second.d))) second = e;
+      }
+      if (second) list.push(second);
+    }
+    return list;
+  }
+  function autoOverloadTarget() {
+    let best = null;
+    for (const e of S.enemies) {
+      if (e.dead) continue;
+      if (!best || e.hp > best.hp || (e.hp === best.hp && (e.lane.len - e.d) < (best.lane.len - best.d))) best = e;
+    }
+    return best;
+  }
+  // Fire the class power. manual=true applies the +15% effect bonus. target: lane id (Brute) or enemy (NetMage).
+  function usePower(target, manual) {
+    if (!S || !powerReady()) return false;
+    const cls = S.cls, pw = POWERS[cls]; if (!pw) return false;
+    const lv = classLv(S.hw, cls), b = manual ? MANUAL_BONUS : 1;
+    const cost = powerCost(S.hw, cls);
+    let info = {};
+    if (cls === 'firewall_brute') {
+      let lane = typeof target === 'string' ? target : (target && target.port) || null;
+      if (!lane || !LANES[lane]) { const lt = laneThreat(); lane = lt ? lt.lane : null; }
+      if (!lane) return false;
+      const dur = (lv >= 1 ? 4.5 : 3) * b, kb = (lv >= 2 ? 2 : 1) * b;
+      S.lockdown = { lane, t: dur, dur, trapBonus: 0.5 * b, kb };
+      let pushed = 0;
+      for (const e of S.enemies) {
+        if (e.dead || e.port !== lane) continue;
+        e.d = Math.max(0, e.d - (e.type === 'boss' ? kb * 0.5 : kb)); lanePos(e.lane, e.d, e); pushed++;
+      }
+      const L = LANES[lane], mid = { x: 0, y: 0 }; lanePos(L, L.len * 0.5, mid);
+      addFx({ t: 'ring', x: mid.x, y: mid.y, r: 2.2, col: '#F59E0B', life: 0.6 });
+      info = { lane, dur: Math.round(dur * 100) / 100, kb: Math.round(kb * 100) / 100, pushed };
+      say('LOCKDOWN · PORT ' + lane + ' blocked ' + info.dur + 's · pushed back ' + info.kb + ' tiles · lane traps +' + Math.round(50 * b) + '% dmg', 'LOCKDOWN', 'warn', 2.6);
+    } else if (cls === 'sysadmin') {
+      const cool = 30 * b, imm = (lv >= 1 ? 10 : 8) * b;
+      const before = S.temp;
+      S.temp = Math.max(TEMP_IDLE - 12, S.temp - cool);
+      S.immunity = Math.max(S.immunity, imm);
+      S.coolBoost = 0.2 * b;
+      if (S.sdT <= 0 && S.temp <= tempLimit(S.hw) - 5) S.throttled = false;
+      recompute();
+      let heal = 0;
+      if (lv >= 2) { heal = Math.round(3 * b); S.core = Math.min(S.coreMax, S.core + heal); }
+      addFx({ t: 'ring', x: CORE[1] + 0.5, y: CORE[0] + 0.5, r: 6, col: '#67E8F9', life: 0.7 });
+      info = { cooled: Math.round((before - S.temp) * 10) / 10, immunity: Math.round(imm * 100) / 100, heal };
+      say('COOLING PROTOCOL · -' + info.cooled + '°C · +' + Math.round(S.coolBoost * 100) + '% fire, free overclock ' + info.immunity + 's' + (heal ? ' · Core +' + heal + ' HP' : ''), 'COOLING', 'info', 2.6);
+    } else if (cls === 'netmage') {
+      let primary = target && typeof target === 'object' ? target : null;
+      if (typeof target === 'number') primary = S.enemies.find((e) => e.id === target) || null;
+      if (!primary || primary.dead) primary = autoOverloadTarget();
+      if (!primary) return false;
+      const radius = (1.5 + (lv >= 2 ? 0.5 : 0)) * b;
+      const tg = overloadTargets(primary);
+      for (const e of tg) {
+        const boss = e.type === 'boss';
+        if (!boss) e.stun = Math.max(e.stun, 2 * b);
+        e.hacked = 2;
+        S.blasts.push({ e, x: e.x, y: e.y, t: 2, dmg: e.max * 0.3 * (boss ? 0.5 : 1) * b, r: radius });
+        addFx({ t: 'arc', x: CORE[1] + 0.5, y: CORE[0] + 0.5, x2: e.x, y2: e.y, col: '#C4B5FD', life: 0.35 });
+      }
+      info = { targets: tg.map((e) => e.id), radius: Math.round(radius * 100) / 100, stun: Math.round(2 * b * 100) / 100 };
+      say('REMOTE OVERLOAD · ' + tg.length + ' target' + (tg.length > 1 ? 's' : '') + ' hacked · detonates in 2s', 'OVERLOAD', 'info', 2.4);
+    }
+    S.ocMeter = Math.max(0, S.ocMeter - cost);
+    S.powerUses++; S.powerArm = false;
+    S.powerLog.push(Object.assign({ cls, manual: !!manual, cost, t: Math.round(S.t * 10) / 10, wave: S.wave }, info));
+    return true;
+  }
+  function updatePowers(dt) {
+    const cap = ocCap(S.hw), mul = ocChargeMul(S.hw);
+    if (S.phase === 'wave') S.ocMeter = Math.min(cap, S.ocMeter + OC_TIME_RATE * mul * dt);
+    else if (S.phase === 'prep') S.ocMeter = Math.min(cap, S.ocMeter + OC_PREP_RATE * mul * dt);
+    if (S.ocMeter > cap) S.ocMeter = cap;
+    if (S.immunity > 0) { S.immunity = Math.max(0, S.immunity - dt); if (S.immunity <= 0) recompute(); }
+    if (S.lockdown) { S.lockdown.t -= dt; if (S.lockdown.t <= 0) S.lockdown = null; }
+    for (const e of S.enemies) if (e.hacked > 0) e.hacked -= dt;
+    if (S.blasts.length) {
+      for (const bl of S.blasts) {
+        if (bl.e && !bl.e.dead) { bl.x = bl.e.x; bl.y = bl.e.y; }
+        bl.t -= dt;
+        if (bl.t > 0) continue;
+        bl.done = true;
+        addFx({ t: 'ring', x: bl.x, y: bl.y, r: bl.r, col: '#E879F9', life: 0.45 });
+        addFx({ t: 'burst', x: bl.x, y: bl.y, r: bl.r * 0.6, col: '#F0ABFC', life: 0.35 });
+        for (const o of S.enemies) if (!o.dead && Math.hypot(o.x - bl.x, o.y - bl.y) <= bl.r) damage(o, bl.dmg, 'overload');
+      }
+      S.blasts = S.blasts.filter((bl) => !bl.done);
+    }
+    // AUTO activation
+    if (S.powerMode !== 'auto' || S.phase !== 'wave' || !powerReady()) return;
+    if (S.cls === 'firewall_brute') {
+      const lt = laneThreat();
+      if (lt && lt.left <= (S.stage === 1 ? 2 : 2)) usePower(lt.lane, false);
+    } else if (S.cls === 'sysadmin') {
+      if (S.temp >= 0.9 * tempLimit(S.hw) || S.enemies.filter((e) => !e.dead).length >= 5 || S.enemies.some((e) => !e.dead && e.type === 'boss')) usePower(null, false);
+    } else if (S.cls === 'netmage') {
+      const t = autoOverloadTarget();
+      if (t && (t.type === 'boss' || S.enemies.filter((e) => !e.dead).length >= 3 || (t.lane.len - t.d) <= 4)) usePower(t, false);
+    }
+  }
+
   function endWave() {
     S.shots.length = 0; S.decoys.length = 0; S.overload = 0;
     for (const m of modList()) { m.jam = 0; m.armed = false; }
@@ -645,10 +988,14 @@
     if (S.msgT > 0) { S.msgT -= dt; if (S.msgT <= 0) clearMsg(); }
     S.rmeCd = Math.max(0, S.rmeCd - dt); S.oc = Math.max(0, S.oc - dt);
     S.leakFlash = Math.max(0, S.leakFlash - dt);
-    // passive cooling
+    // passive cooling (scaled by permanent Fans upgrade) + manual overclock heat
     const excess = S.temp - TEMP_IDLE;
-    const cool = excess > 0 ? (0.08 + excess * 0.062) * (1 + 0.15 * countOf('nexus')) * (S.oc > 0 ? 1.6 : 1) : excess * 0.5;
-    S.temp = clamp(S.temp - cool * dt, 25, 120);
+    const cool = excess > 0 ? (0.08 + excess * 0.062) * fanCoolMul(S.hw) * (1 + 0.15 * countOf('nexus')) * (S.oc > 0 ? 1.6 : 1) : excess * 0.5;
+    const ocs = (S.manualOc && S.phase === 'wave' && S.sdT <= 0) ? ocSpec(S.hw) : null;
+    const ocHeat = (ocs && S.immunity <= 0) ? ocs.heat : 0;
+    S.temp = clamp(S.temp + (ocHeat - cool) * dt, 25, 130);
+    updateThermal(dt);
+    updatePowers(dt);
     for (const f of S.fx) f.age += dt;
     if (S.fx.length) S.fx = S.fx.filter((f) => f.age < f.life);
     if (S.phase !== 'wave') return;
@@ -659,8 +1006,9 @@
       if (e.dead) continue;
       e.hit = Math.max(0, e.hit - dt);
       if (e.slowT > 0) { e.slowT -= dt; if (e.slowT <= 0) { e.slow = 0; e.slowT = 0; } }
+      const blocked = S.lockdown && S.lockdown.t > 0 && S.lockdown.lane === e.port;
       if (e.stun > 0) e.stun -= dt;
-      else e.d += e.spd * (1 - e.slow) * dt;
+      else if (!blocked) e.d += e.spd * (1 - e.slow) * dt;
       lanePos(e.lane, e.d, e);
       if (e.type === 'boss') {
         e.jamT -= dt;
@@ -681,7 +1029,7 @@
     if (S.core <= 0) { S.core = 0; S.phase = 'lost'; S.enemies = []; S.queue = []; S.shots = []; S.decoys = []; return; }
 
     const clk = clockMult();
-    if (S.temp >= TEMP_LIMIT) S.throttleTicks++;
+    if (S.throttled) S.throttleTicks++;
     for (const k in S.mods) fireModule(S.mods[k], dt, clk);
 
     for (const p of S.shots) {
@@ -751,17 +1099,29 @@
 
   // ---------------- Overlay ----------------
   let ov = null, cv = null, cx2 = null, raf = 0, lastT = 0, acc = 0, hudT = 0, cvSize = 0;
-  function openBeta2(cls) {
+  function openBeta2(cls, stage, forceTut) {
     if (!ov) { ov = document.createElement('div'); ov.id = 'b2Overlay'; document.body.appendChild(ov); bindOverlay(ov); }
-    S = freshState(cls);
+    closeHwModal();
+    S = freshState(cls, null, false, stage);
     ov.hidden = false;
     document.documentElement.classList.add('b2Open');
     render();
     startLoop();
+    const p = loadProg();
+    if (forceTut || !p.tutSeen) setTimeout(() => startTutorial(0), 120);
   }
-  function closeBeta2() {
+  function closeBeta2(goHome) {
     if (raf) cancelAnimationFrame(raf); raf = 0;
-    if (ov) ov.hidden = true; document.documentElement.classList.remove('b2Open'); S = null;
+    closeTutorial(false);
+    closeHwModal();
+    if (ov) ov.hidden = true;
+    document.documentElement.classList.remove('b2Open');
+    S = null;
+    if (goHome !== false) {
+      try { if (window.__V51 && window.__V51.closeViews) window.__V51.closeViews(); } catch (e) {}
+      try { if (window.__TD && window.__TD.screen) window.__TD.screen('home'); } catch (e) {}
+    }
+    syncChrome();
   }
   function startLoop() {
     if (raf) cancelAnimationFrame(raf);
@@ -786,9 +1146,15 @@
   function onPhase() {
     S.craneFrom = null;
     if (S.phase === 'prep') {
-      const nu = KITS[S.cls].find((u) => unlockWave(u) === S.wave + 1 && !unlockAll());
-      say('Wave ' + S.wave + ' cleared · +' + S.lastBonus + ' cr' + (nu ? ' · ' + nu.name.toUpperCase() + ' unlocked' : ''), 'CLEARED', 'ok', 3.5);
-    } else { S.inspect = null; S.psuOpen = false; S.sel = null; clearMsg(); }
+      say('Wave ' + S.wave + ' cleared · +' + S.lastBonus + ' cr', 'CLEARED', 'ok', 2.8);
+    } else {
+      S.inspect = null; S.psuOpen = false; S.thermOpen = false; S.ocOpen = false; S.sel = null; clearMsg();
+      if (S.phase === 'won' && !S.sim && !S.victoryRecorded) {
+        S.victoryRecorded = true;
+        const r = recordStageVictory(S.stage);
+        S.chipsEarned = r.earned; S.firstClear = r.first; S.unlockedUnit = r.unlockedUnit;
+      }
+    }
     render();
   }
 
@@ -832,12 +1198,12 @@
     const cls = CLASSES[S.cls];
     const stat = (id, lbl, val, tone) => '<span class="b2Stat ' + tone + '" id="' + id + '"><small>' + lbl + '</small><b>' + val + '</b></span>';
     return '<div class="b2Hud">' +
-      '<button type="button" class="b2Home" data-b2="home" aria-label="Home">' + I.home + '<span>HOME</span></button>' +
-      '<button type="button" class="b2Class cls-' + S.cls + '" data-b2="cycle" style="--cc:' + cls.col + '" title="Tap to switch class"><small>NODE-' + cls.node + ' · ' + cls.prime + '</small><b>' + esc(cls.name) + '</b><i>' + I.cycle + '</i></button>' +
+      '<button type="button" class="b2Home" data-b2="home" id="b2HomeBtn" aria-label="Home">' + I.home + '<span>HOME</span></button>' +
+      '<button type="button" class="b2Class cls-' + S.cls + '" data-b2="cycle" style="--cc:' + cls.col + '" title="Tap to switch class"><small>STAGE ' + S.stage + '/' + MAX_STAGES + ' · ' + cls.prime + '</small><b>' + esc(cls.name) + '</b><i>' + I.cycle + '</i></button>' +
       stat('b2Coins', 'CREDITS', S.coins, 'coin') +
-      stat('b2Core', 'CORE HP', S.core + '/' + S.coreMax, 'core') +
-      stat('b2Temp', 'THERMAL', Math.round(S.temp) + '°C', 'therm') +
-      stat('b2Psu', 'PSU', S.psu + 'W', 'psu') +
+      stat('b2Core', 'CORE', S.core + '/' + S.coreMax, 'core') +
+      stat('b2Temp', 'TEMP', Math.round(S.temp) + '°C', 'therm') +
+      '<button type="button" class="b2HelpBtn" data-b2="tut" id="b2TutBtn" aria-label="Replay tutorial"><b>?</b><small>HELP</small></button>' +
       '</div>';
   }
 
@@ -861,18 +1227,21 @@
   function leftRail() {
     let segs = '';
     for (let i = 9; i >= 0; i--) segs += '<i></i>';
+    const ocs = ocSpec(S.hw);
+    const ocLbl = !ocs ? 'OC LOCK' : (S.manualOc ? 'OC ON' : 'OC OFF');
     return '<aside class="b2Rail left">' +
-      '<div class="b2Mod"><span class="b2ML">CLOCK</span>' + scopeSvg + '<b class="b2MV g" id="b2Clock">2.40</b><small class="b2MU" id="b2ClockU">GHz</small></div>' +
-      '<button type="button" class="b2Mod grow b2PsuMod' + (S.psuOpen ? ' on' : '') + '" data-b2="psu" aria-label="PSU upgrade"><span class="b2ML">PSU LOAD</span><div class="b2PsuBar" id="b2PsuBar">' + segs + '</div><div class="b2Grp"><b class="b2MV g" id="b2PsuV">' + S.psu + '</b><small class="b2MU" id="b2PsuC">/ ' + S.psuCap + 'W</small>' +
-      '<div class="b2Breaker"><i></i><span>BRKR</span></div><div class="b2Rail2"><small>TAP +250W</small><b>' + PSU_UP_COST + ' cr</b></div></div></button>' +
-      '<button type="button" class="b2Mod b2Rme" data-b2="rme" id="b2Rme"><span class="b2ML">RME</span><span class="b2ML">COOL</span><span class="b2RmeRing" id="b2RmeRing">' + I.wrench + '</span><b class="b2RmeSt" id="b2RmeSt">READY</b></button>' +
+      '<button type="button" class="b2Mod b2OcMod' + (S.manualOc ? ' active' : '') + (!ocs ? ' locked' : '') + (S.ocOpen ? ' on' : '') + '" data-b2="overclock" id="b2OcBtn" aria-label="Overclock switch"><span class="b2ML">CLOCK</span><b class="b2MV g" id="b2Clock">2.40</b><small class="b2OcTag" id="b2OcTag">' + ocLbl + '</small></button>' +
+      '<button type="button" class="b2Mod grow b2PsuMod' + (S.psuOpen ? ' on' : '') + '" data-b2="psu" aria-label="PSU load and upgrade"><span class="b2ML">PSU</span><div class="b2PsuBar" id="b2PsuBar">' + segs + '</div><div class="b2Grp"><b class="b2MV g" id="b2PsuV">' + S.psu + '</b><small class="b2MU" id="b2PsuC">/' + S.psuCap + 'W</small></div></button>' +
+      '<button type="button" class="b2Mod b2Rme" data-b2="rme" id="b2Rme"><span class="b2ML">RME</span><span class="b2RmeRing" id="b2RmeRing">' + I.wrench + '</span><b class="b2RmeSt" id="b2RmeSt">READY</b></button>' +
       '</aside>';
   }
   function rightRail() {
+    const tLim = tempLimit(S.hw);
+    const limPct = clamp(Math.round((tLim / 120) * 100), 60, 96);
     return '<aside class="b2Rail right">' +
-      '<div class="b2Mod"><span class="b2ML">HEATSINK</span>' + heatsinkSvg() + '<small class="b2MU">AL-FIN</small></div>' +
-      '<div class="b2Mod grow"><span class="b2ML">COOLING</span><div class="b2Fans">' + fanSvg(0) + fanSvg(1) + fanSvg(2) + '</div><small class="b2MU c" id="b2Rpm">2.0K RPM</small></div>' +
-      '<div class="b2Mod" id="b2TempMod"><span class="b2ML">TEMP</span><b class="b2MV a" id="b2TempV">' + Math.round(S.temp) + '°C</b><div class="b2Gauge"><i id="b2Gauge" style="width:' + S.temp + '%"></i><em style="left:85%"></em></div><small class="b2MU">/ 85°C</small></div>' +
+      '<button type="button" class="b2Mod b2TapMod' + (S.thermOpen ? ' on' : '') + '" data-b2="thermal" aria-label="Heatsink details"><span class="b2ML">SINK</span>' + heatsinkSvg() + '<small class="b2MU">LV ' + (S.hw.heatsinkLv || 0) + '</small></button>' +
+      '<button type="button" class="b2Mod grow b2TapMod' + (S.thermOpen ? ' on' : '') + '" data-b2="thermal" aria-label="Cooling fans"><span class="b2ML">FANS</span><div class="b2Fans">' + fanSvg(0) + fanSvg(1) + fanSvg(2) + '</div><small class="b2MU c" id="b2Rpm">2.0K</small></button>' +
+      '<button type="button" class="b2Mod b2TapMod" id="b2TempMod" data-b2="thermal" aria-label="Temperature details"><span class="b2ML">TEMP</span><b class="b2MV a" id="b2TempV">' + Math.round(S.temp) + '°C</b><div class="b2Gauge"><i id="b2Gauge" style="width:' + clamp(Math.round((S.temp / 120) * 100), 0, 100) + '%"></i><em style="left:' + limPct + '%"></em></div><small class="b2MU">/' + tLim + '°</small></button>' +
       '</aside>';
   }
 
@@ -901,12 +1270,32 @@
         '</div></div>';
     }
     if (S.psuOpen) {
+      const maxedPsu = S.psuCap >= psuMaxCap(S.hw);
       return '<div class="b2Rack b2Ins" id="b2Ins" style="--uc:#22E58B">' +
-        '<div class="b2RackHead"><span class="b2InsName">POWER SUPPLY</span><span>' + S.psu + ' / ' + S.psuCap + 'W</span></div>' +
-        '<div class="b2InsNote">Over capacity cuts fire rate 15%. Each upgrade adds +250W.</div>' +
-        '<div class="b2InsGrid"><div class="b2InsRow"><small>CAPACITY</small><span>' + S.psuCap + 'W <em>→ ' + (S.psuCap + PSU_UP) + 'W</em></span></div></div>' +
-        '<div class="b2InsBtns"><button type="button" class="b2Act up" data-b2="psuup" id="b2PsuUp"><b>UPGRADE PSU</b><small>' + PSU_UP_COST + ' cr</small></button>' +
+        '<div class="b2RackHead"><span class="b2InsName">POWER SUPPLY (LV ' + (S.hw.psuLv || 0) + ')</span><span>' + S.psu + ' / ' + S.psuCap + 'W</span></div>' +
+        '<div class="b2InsNote">Over capacity cuts fire rate -15%. Above 125% of capacity trips a POWER TRIP shutdown. In-run adds +250W.</div>' +
+        '<div class="b2InsGrid"><div class="b2InsRow"><small>CAPACITY</small><span>' + S.psuCap + 'W' + (maxedPsu ? ' (MAX)' : ' <em>→ ' + (S.psuCap + PSU_UP) + 'W</em>') + '</span></div></div>' +
+        '<div class="b2InsBtns"><button type="button" class="b2Act up" data-b2="psuup" id="b2PsuUp"' + (maxedPsu ? ' disabled' : '') + '><b>+250W PSU</b><small>' + (maxedPsu ? 'MAX' : PSU_UP_COST + ' cr') + '</small></button>' +
         '<button type="button" class="b2Act" data-b2="psu"><b>CLOSE</b><small>BACK</small></button></div></div>';
+    }
+    if (S.thermOpen) {
+      const tLim = tempLimit(S.hw);
+      return '<div class="b2Rack b2Ins" id="b2Ins" style="--uc:#38BDF8">' +
+        '<div class="b2RackHead"><span class="b2InsName">THERMAL &amp; COOLING</span><span>' + Math.round(S.temp) + '°C / ' + tLim + '°C</span></div>' +
+        '<div class="b2InsNote">At ' + tLim + '°C: throttle -25% fire and overclock ignored until ' + (tLim - 5) + '°C. At ' + (tLim + 10) + '°C: THERMAL SHUTDOWN.</div>' +
+        '<div class="b2InsGrid"><div class="b2InsRow"><small>HEATSINK LV ' + (S.hw.heatsinkLv || 0) + '</small><span>Limit ' + tLim + '°C</span></div>' +
+        '<div class="b2InsRow"><small>FANS LV ' + (S.hw.fansLv || 0) + '</small><span>Cool ' + fanCoolMul(S.hw).toFixed(2) + 'x</span></div></div>' +
+        '<div class="b2InsBtns"><button type="button" class="b2Act up" data-b2="rme"><b>RME FLUSH</b><small>-22°C</small></button>' +
+        '<button type="button" class="b2Act" data-b2="thermal"><b>CLOSE</b><small>BACK</small></button></div></div>';
+    }
+    if (S.ocOpen) {
+      const ocs = ocSpec(S.hw);
+      return '<div class="b2Rack b2Ins" id="b2Ins" style="--uc:#F59E0B">' +
+        '<div class="b2RackHead"><span class="b2InsName">MANUAL OVERCLOCK</span><span>' + (ocs ? 'LV ' + S.hw.ocLv : 'LOCKED') + '</span></div>' +
+        '<div class="b2InsNote">' + (ocs ? 'Boosts fire rate +' + ocs.pct + '%, but draws +' + ocs.w + 'W PSU and adds +' + ocs.heat.toFixed(1) + '°C/s heat. Ignored while throttled; forced off by a shutdown.' : 'Unlock Manual Overclock in the Hardware Lab between stages.') + '</div>' +
+        '<div class="b2InsBtns">' +
+        (ocs ? '<button type="button" class="b2Act up" data-b2="octoggle" id="b2OcToggle"><b>' + (S.manualOc ? 'TURN OFF' : 'TURN ON') + '</b><small>+' + ocs.pct + '% FIRE</small></button>' : '<button type="button" class="b2Act up" data-b2="hardware"><b>HARDWARE LAB</b><small>UNLOCK</small></button>') +
+        '<button type="button" class="b2Act" data-b2="occlose"><b>CLOSE</b><small>BACK</small></button></div></div>';
     }
     const w = S.phase === 'wave' ? S.wave : Math.min(MAX_WAVES, S.wave + 1);
     const counts = {};
@@ -940,17 +1329,29 @@
       const p = S.placed[k];
       if (p) {
         const u = unitById(p); const m = S.mods[k];
+        const canUp = m.tier < MAX_TIER && S.coins >= upCost(m);
         inner = '<span class="b2UnitIco" style="color:' + unitCol(u) + '">' + chipSvg(u) + '</span><span class="b2LockPip" title="Locked in position">' + I.bolt + '</span><i class="b2ULed"></i>' +
-          (m.tier > 1 ? '<span class="b2TierPip">' + m.tier + '</span>' : '');
+          '<span class="b2TierPip">T' + m.tier + '</span>' +
+          '<span class="b2UpPip' + (canUp ? ' ready' : '') + '" data-upk="' + k + '" title="Upgrade available">▲</span>';
         kind += ' filled' + (S.inspect === k ? ' focus' : '');
       }
       if (S.cleared.has(k)) kind += ' cleared';
       h += '<div class="b2Tile ' + kind + (S.craneFrom === k ? ' craneSrc' : '') + '" data-r="' + r + '" data-c="' + c + '" data-k="' + k + '">' + inner + '</div>';
     }
-    h += '<svg class="b2Range" id="b2Range" aria-hidden="true"></svg></div>' +
-      '<div class="b2CoreBar" id="b2CoreBar"><span class="b2CoreTag">CPU CORE SOCKET</span><span class="b2CoreHp"><i id="b2CoreFill" style="width:' + (S.core / S.coreMax * 100) + '%"></i></span><span class="b2CoreN" id="b2CoreN">' + S.core + '/' + S.coreMax + '</span></div>' +
+    h += '<svg class="b2Range" id="b2Range" aria-hidden="true"></svg><div class="b2WarnBar" id="b2WarnBar"></div>' + '<div class="b2SdFlash" id="b2SdFlash" hidden></div></div>' +
+      '<div class="b2CoreRow">' + powerDock() + '<div class="b2CoreBar" id="b2CoreBar"><span class="b2CoreTag">CPU CORE</span><span class="b2CoreHp"><i id="b2CoreFill" style="width:' + (S.core / S.coreMax * 100) + '%"></i></span><span class="b2CoreN" id="b2CoreN">' + S.core + '/' + S.coreMax + '</span></div></div>' +
       '</div>';
     return h + waveBar() + console_() + '</div>';
+  }
+
+  function powerDock() {
+    const pw = POWERS[S.cls], cls = CLASSES[S.cls];
+    return '<div class="b2PwrDock" id="b2PwrDock" style="--pc:' + cls.col + '">' +
+      '<button type="button" class="b2PwrBtn" data-b2="power" id="b2PwrBtn" aria-label="' + esc(pw.name) + ' class power">' +
+        '<span class="b2PwrRing" id="b2PwrRing"></span><b class="b2PwrN" id="b2PwrN">0</b><small id="b2PwrLbl">' + esc(pw.short) + '</small>' +
+      '</button>' +
+      '<button type="button" class="b2PwrMode" data-b2="powermode" id="b2PwrMode" aria-label="Switch power activation AUTO or MANUAL"><small>MODE</small><b id="b2PwrModeT">' + (S.powerMode === 'manual' ? 'MANUAL' : 'AUTO') + '</b></button>' +
+      '</div>';
   }
 
   function unitLine(u) {
@@ -961,7 +1362,7 @@
       if (!Object.keys(S.mods).length) return 'STEP 1/3 · Tap or drag a module below onto any open PCB socket.';
       return 'STEP 2/3 · Tap START WAVE to defend the CPU Core from incoming port traffic.';
     }
-    if (S.wave === 1 && S.phase === 'wave') return 'STEP 3/3 · Watch TEMP & PSU rails. Tap RME to flush heat and boost cooling.';
+    if (S.wave === 1 && S.phase === 'wave') return 'STEP 3/3 · Watch TEMP & PSU. At the limit fire drops 25%; +10°C over trips a shutdown. RME flushes heat.';
     return '';
   }
   function statusData() {
@@ -971,8 +1372,11 @@
     const h = hint();
     if (S.msg) { tip = esc(S.msg); if (S.tag) tag = S.tag; }
     else if (S.craneFrom) { tag = { t: 'HOT-SWAP', tone: 'info' }; tip = '<b>HOT-SWAP CRANE</b> · Tap an open socket to relocate'; }
-    else if (S.temp >= TEMP_LIMIT) { tag = { t: 'THERMAL THROTTLE', tone: 'bad' }; tip = 'Fire rate -20%. Tap <b>RME</b> to flush coolant.'; }
-    else if (S.psu > S.psuCap) { tag = { t: 'PSU LOAD', tone: 'warn flash' }; tip = 'Over capacity: fire rate -15%. Tap the <b>PSU</b> rail to upgrade.'; }
+    else if (S.sdT > 0) { tag = { t: S.sdKind === 'power' ? 'POWER TRIP' : 'SHUTDOWN', tone: 'bad' }; tip = (S.sdKind === 'power' ? 'POWER TRIP' : 'THERMAL SHUTDOWN') + ' · fire rate 10% for ' + S.sdT.toFixed(1) + 's, then reboot.'; }
+    else if (S.rbT > 0) { tag = { t: 'REBOOT', tone: 'warn' }; tip = 'Rebooting · overclock locked for ' + S.rbT.toFixed(1) + 's.'; }
+    else if (S.powerArm) { tag = { t: 'TARGET', tone: 'info' }; tip = S.cls === 'firewall_brute' ? '<b>LOCKDOWN</b> · Tap a lane or its port to block it.' : '<b>REMOTE OVERLOAD</b> · Tap an enemy on a lane.'; }
+    else if (S.throttled) { tag = { t: 'THERMAL -25%', tone: 'bad' }; tip = 'Thermal throttle (-25% fire, overclock ignored) until ' + (tempLimit(S.hw) - 5) + '°C. Tap <b>RME</b>.'; }
+    else if (S.psu > S.psuCap) { tag = { t: 'PSU LOAD', tone: 'warn flash' }; tip = 'Over capacity: fire rate -15%. Above 125% trips the breaker. Tap the <b>PSU</b> rail.'; }
     else if (ins) { tag = { t: 'SEATED', tone: 'info' }; tip = unitLine(unitById(ins.id)); }
     else if (selU) { tag = { t: 'MODULE', tone: 'info' }; tip = unitLine(selU); }
     else if (h) { tag = { t: 'GUIDE', tone: 'info' }; tip = esc(h); }
@@ -994,7 +1398,7 @@
       return '<button type="button" class="b2Unit' + (S.sel === u.id ? ' sel' : '') + (lk ? ' lk' : '') + (u.cap ? ' cap' : '') + (capped ? ' used' : '') + '" data-u="' + u.id + '" aria-label="' + esc(u.name) + '" style="--uc:' + unitCol(u) + '">' +
         '<span class="b2UIco">' + glyph(u) + '</span>' +
         '<span class="b2UBody"><span class="b2UName">' + esc(u.short) + '</span>' +
-        (lk ? '<span class="b2LvLock">' + I.lock + 'WAVE ' + unlockWave(u) + '</span>' : '<span class="b2UMeta"><span class="b2Cost">' + I.coin + u.cost + '</span><span class="b2R">R' + esc(u.rl) + '</span></span>') + '</span>' +
+        (lk ? '<span class="b2LvLock">' + I.lock + 'STG ' + unlockStage(u) + '</span>' : '<span class="b2UMeta"><span class="b2Cost">' + I.coin + u.cost + '</span><span class="b2R">R' + esc(u.rl) + '</span></span>') + '</span>' +
         (u.cap && !lk ? '<span class="b2CapTag">CAP</span>' : '') +
         '</button>';
     };
@@ -1008,11 +1412,23 @@
   function endCard() {
     if (S.phase !== 'won' && S.phase !== 'lost') return '';
     const won = S.phase === 'won';
+    const hasNext = won && S.stage < MAX_STAGES;
+    const p = loadProg();
     return '<div class="b2End ' + (won ? 'won' : 'lost') + '" id="b2End"><div class="b2EndCard">' +
-      '<small>' + (won ? 'DAILY PORT 443 BOSS SURGE CLEARED' : 'CPU CORE HP 0 · WAVE ' + S.wave + '/' + MAX_WAVES) + '</small>' +
+      '<small>' + (won ? 'STAGE ' + S.stage + ' CLEARED · ' + (S.firstClear ? 'NEXT STAGE UNLOCKED' : 'REPLAY CLEAR') : 'STAGE ' + S.stage + ' · WAVE ' + S.wave + '/' + MAX_WAVES) + '</small>' +
       '<h2>' + (won ? 'VICTORY' : 'CORE OFFLINE') + '</h2>' +
-      '<div class="b2EndStats"><div><small>WAVE</small><b>' + S.wave + '/' + MAX_WAVES + '</b></div><div><small>KILLS</small><b>' + S.kills + '</b></div><div><small>CORE</small><b>' + S.core + '/' + S.coreMax + '</b></div><div><small>PEAK</small><b>' + Math.round(S.maxTemp) + '°C</b></div></div>' +
-      '<div class="b2EndBtns"><button type="button" class="b2Go" data-b2="again"><b>PLAY AGAIN</b></button><button type="button" class="b2Spd" data-b2="home"><b>HOME</b></button></div>' +
+      (won ? '<div class="b2EndReward"><span>⚙ +' + S.chipsEarned + ' CHIPS</span><small>TOTAL: ' + p.chips + '</small></div>' : '') +
+      (won && S.unlockedUnit ? '<div class="b2EndUnlock">UNLOCKED: <b>' + esc(S.unlockedUnit.name.toUpperCase()) + '</b></div>' : '') +
+      '<div class="b2EndStats"><div><small>STAGE</small><b>' + S.stage + '/' + MAX_STAGES + '</b></div><div><small>KILLS</small><b>' + S.kills + '</b></div><div><small>CORE</small><b>' + S.core + '/' + S.coreMax + '</b></div><div><small>PEAK</small><b>' + Math.round(S.maxTemp) + '°C</b></div></div>' +
+      '<div class="b2EndPrimary">' +
+      (hasNext ? '<button type="button" class="b2Go" data-b2="next" id="b2NextStageBtn"><b>NEXT STAGE (' + (S.stage + 1) + ')</b></button>' : '<button type="button" class="b2Go" data-b2="again" id="b2ReplayPriBtn"><b>REPLAY STAGE ' + S.stage + '</b></button>') +
+      '<button type="button" class="b2HwBtn" data-b2="hardware" id="b2EndHwBtn"><b>⚙ HARDWARE LAB</b><small>' + p.chips + ' CHIPS</small></button>' +
+      '</div>' +
+      '<div class="b2EndSub">' +
+      (hasNext ? '<button type="button" class="b2Spd" data-b2="again" id="b2ReplayBtn"><b>REPLAY</b></button>' : '') +
+      '<button type="button" class="b2Spd" data-b2="campaign" id="b2CampBtn"><b>MAP</b></button>' +
+      '<button type="button" class="b2Spd" data-b2="home" id="b2EndHomeBtn"><b>HOME</b></button>' +
+      '</div>' +
       '</div></div>';
   }
 
@@ -1045,25 +1461,60 @@
   function setB(id, v) { if (live[id] === v) return; live[id] = v; const e = document.getElementById(id); if (e) e.lastElementChild.textContent = v; }
   function syncLive() {
     if (!S || !ov || !document.getElementById('b2Go')) return;
-    const tC = Math.round(S.temp);
-    setB('b2Coins', String(S.coins)); setB('b2Core', S.core + '/' + S.coreMax); setB('b2Temp', tC + '°C'); setB('b2Psu', S.psu + 'W');
+    const tLim = tempLimit(S.hw);
+    const over = S.psu > S.psuCap, hot = S.throttled, tC = Math.round(S.temp), down = S.sdT > 0, rebooting = S.rbT > 0;
+    setB('b2Coins', String(S.coins)); setB('b2Core', S.core + '/' + S.coreMax); setB('b2Temp', tC + '°C');
+    const tEl = document.getElementById('b2Temp'); if (tEl) tEl.classList.toggle('b2TempHot', hot);
     setT('b2CoreN', S.core + '/' + S.coreMax);
-    const cf = document.getElementById('b2CoreFill'); cf.style.width = (S.core / S.coreMax * 100) + '%';
-    document.getElementById('b2CoreBar').classList.toggle('hit', S.leakFlash > 0);
+    const cf = document.getElementById('b2CoreFill'); if (cf) cf.style.width = (S.core / S.coreMax * 100) + '%';
+    const cb = document.getElementById('b2CoreBar'); if (cb) cb.classList.toggle('hit', S.leakFlash > 0);
     const clk = clockMult();
     setT('b2Clock', (2.4 * clk).toFixed(2));
-    setT('b2ClockU', S.oc > 0 ? 'OVERCLK' : clk < 1 ? 'THROTTLE' : 'GHz');
-    setT('b2PsuV', String(S.psu)); setT('b2PsuC', '/ ' + S.psuCap + 'W');
-    const over = S.psu > S.psuCap;
-    const segs = document.getElementById('b2PsuBar').children; const on = Math.ceil(S.psu / S.psuCap * 10);
+    const ocs = ocSpec(S.hw);
+    const ocBtn = document.getElementById('b2OcBtn');
+    if (ocBtn) { ocBtn.classList.toggle('active', !!S.manualOc); ocBtn.classList.toggle('locked', !ocs); }
+    setT('b2OcTag', !ocs ? 'OC LOCK' : ocLocked() ? 'OC HOLD' : S.throttled && S.manualOc ? 'OC IDLE' : (S.manualOc ? 'OC ON' : 'OC OFF'));
+    syncPower();
+    const bdEl = document.getElementById('b2Board');
+    if (bdEl) { bdEl.classList.toggle('sd', down); bdEl.classList.toggle('armed', !!S.powerArm); }
+    const fl = document.getElementById('b2SdFlash');
+    if (fl) {
+      const show = down || rebooting;
+      fl.hidden = !show;
+      if (show) {
+        const txt = down ? (S.sdKind === 'power' ? 'POWER TRIP' : 'THERMAL SHUTDOWN') : 'REBOOTING';
+        const sub = down ? 'FIRE 10% · ' + S.sdT.toFixed(1) + 's' : 'OC LOCKED · ' + S.rbT.toFixed(1) + 's';
+        const fk = txt + sub;
+        if (live.fl !== fk) { live.fl = fk; fl.innerHTML = '<b>' + txt + '</b><small>' + sub + '</small>'; fl.classList.toggle('rb', !down); }
+      }
+    }
+    const psuV = down ? Math.round(S.psuShown) : S.psu;
+    setT('b2PsuV', String(psuV)); setT('b2PsuC', '/' + S.psuCap + 'W');
+    const segs = document.getElementById('b2PsuBar').children; const on = clamp(Math.ceil(psuV / S.psuCap * 10), 1, 10);
     for (let i = 0; i < 10; i++) { const idx = 9 - i; segs[i].className = idx < on ? (over || idx > 7 ? 'hot' : 'on') : ''; }
     document.getElementById('b2PsuV').className = 'b2MV ' + (over ? 'a' : 'g');
     ov.querySelector('.b2PsuMod').classList.toggle('over', over);
     setT('b2TempV', tC + '°C');
-    document.getElementById('b2Gauge').style.width = clamp(S.temp, 0, 100) + '%';
-    document.getElementById('b2TempMod').classList.toggle('hot', S.temp >= TEMP_LIMIT);
+    document.getElementById('b2Gauge').style.width = clamp(Math.round((S.temp / 120) * 100), 0, 100) + '%';
+    document.getElementById('b2TempMod').classList.toggle('hot', hot);
+    const wk = (down ? 'D' + S.sdKind : rebooting ? 'R' : '') + (over ? 'P' : '') + (hot ? 'T' : '') + (S.manualOc && ocs ? 'O' + ocs.pct : '') + (S.immunity > 0 ? 'I' : '') + (S.lockdown ? 'L' : '');
+    if (live.warn !== wk) {
+      live.warn = wk;
+      const wb = document.getElementById('b2WarnBar');
+      if (wb) {
+        let wh = '';
+        if (down) wh += '<button type="button" class="b2Warn down" data-b2="rme">' + (S.sdKind === 'power' ? 'POWER TRIP' : 'THERMAL SHUTDOWN') + ' · 10% FIRE</button>';
+        else if (rebooting) wh += '<button type="button" class="b2Warn rb" data-b2="overclock">REBOOT · OC LOCKED</button>';
+        if (over && !down) wh += '<button type="button" class="b2Warn psu" data-b2="psu">⚡ PSU OVER · -15% FIRE</button>';
+        if (hot && !down) wh += '<button type="button" class="b2Warn hot" data-b2="rme">🔥 THERMAL · -25% FIRE · OC OFF</button>';
+        if (S.manualOc && ocs && !hot && !down && !rebooting) wh += '<button type="button" class="b2Warn oc" data-b2="overclock">⚡ OC +' + ocs.pct + '%</button>';
+        if (S.immunity > 0) wh += '<button type="button" class="b2Warn cool" data-b2="power">COOLANT SHIELD +' + Math.round((S.coolBoost || 0) * 100) + '% FIRE ' + Math.ceil(S.immunity) + 's</button>';
+        if (S.lockdown) wh += '<button type="button" class="b2Warn lock" data-b2="power">LOCKDOWN · PORT ' + S.lockdown.lane + '</button>';
+        wb.innerHTML = wh;
+      }
+    }
     const heatF = clamp((S.temp - TEMP_IDLE) / 50, 0, 1);
-    setT('b2Rpm', (2 + heatF * 5 + (S.oc > 0 ? 1 : 0)).toFixed(1) + 'K RPM');
+    setT('b2Rpm', ((2 + heatF * 5 + (S.oc > 0 ? 1 : 0)) * fanCoolMul(S.hw)).toFixed(1) + 'K');
     const rate = Math.round((0.6 + heatF * 2.4 + (S.oc > 0 ? 0.8 : 0)) * 5) / 5;
     if (live.fan !== rate) {
       live.fan = rate;
@@ -1113,6 +1564,33 @@
       const up = document.getElementById('b2Up'); const m = S.inspect && S.mods[S.inspect];
       if (up && m && m.tier < MAX_TIER) up.classList.toggle('poor', S.coins < upCost(m));
       const pu = document.getElementById('b2PsuUp'); if (pu) pu.classList.toggle('poor', S.coins < PSU_UP_COST);
+      ov.querySelectorAll('.b2UpPip[data-upk]').forEach((el) => {
+        const mm = S.mods[el.dataset.upk];
+        el.classList.toggle('ready', !!(mm && mm.tier < MAX_TIER && S.coins >= upCost(mm)));
+      });
+    }
+  }
+
+  function syncPower() {
+    const btn = document.getElementById('b2PwrBtn'); if (!btn) return;
+    const cost = powerCost(S.hw, S.cls), cap = ocCap(S.hw);
+    const charges = chargesOf(), ready = powerReady();
+    const frac = charges > 0 ? 1 : clamp(S.ocMeter / cost, 0, 1);
+    const ring = document.getElementById('b2PwrRing');
+    if (ring) ring.style.setProperty('--p', (frac * 360).toFixed(0) + 'deg');
+    setT('b2PwrN', String(charges));
+    btn.style.setProperty('--fill', (frac * 100).toFixed(0) + '%');
+    btn.classList.toggle('ready', ready);
+    btn.classList.toggle('armed', !!S.powerArm);
+    btn.classList.toggle('bank', cap > 100);
+    setT('b2PwrModeT', S.powerMode === 'manual' ? 'MANUAL' : 'AUTO');
+    const md = document.getElementById('b2PwrMode'); if (md) md.classList.toggle('manual', S.powerMode === 'manual');
+    // lockdown lane highlight
+    const lk = S.lockdown ? S.lockdown.lane : '';
+    if (live.lk !== lk) {
+      live.lk = lk;
+      ov.querySelectorAll('.b2Lane').forEach((g) => g.classList.toggle('locked', !!lk && g.dataset.lane === lk));
+      ov.querySelectorAll('.b2Port').forEach((g) => g.classList.toggle('locked', !!lk && g.dataset.port === lk));
     }
   }
 
@@ -1137,7 +1615,43 @@
         c.beginPath(); for (const o of m.links) { c.moveTo(X(m.x), X(m.y)); c.lineTo(X(o.x), X(o.y)); } c.stroke();
       }
       if (m.flash > 0) { c.fillStyle = 'rgba(186,230,253,.35)'; c.beginPath(); c.arc(X(m.x), X(m.y), s * 0.22, 0, 7); c.fill(); }
+      // beta.7b: SysAdmin specials get distinct auras
+      if (m.id === 'beacon') {
+        const rr = s * (2.25 + 0.12 * (m.tier - 1));
+        c.strokeStyle = 'rgba(110,231,183,.55)'; c.lineWidth = 1.2 * u; c.setLineDash([3 * u, 3 * u]);
+        c.beginPath(); c.arc(X(m.x), X(m.y), rr, 0, 7); c.stroke(); c.setLineDash([]);
+        const pr = s * (0.42 + 0.08 * Math.sin(S.t * 4));
+        c.strokeStyle = 'rgba(167,243,208,.8)'; c.beginPath(); c.arc(X(m.x), X(m.y), pr, 0, 7); c.stroke();
+      } else if (m.id === 'crane') {
+        c.strokeStyle = 'rgba(52,211,153,.75)'; c.lineWidth = 1.3 * u;
+        const a0 = S.t * 1.6;
+        for (let q = 0; q < 2; q++) { c.beginPath(); c.arc(X(m.x), X(m.y), s * 0.4, a0 + q * Math.PI, a0 + q * Math.PI + 1.6); c.stroke(); }
+      } else if (m.id === 'breaker') {
+        c.strokeStyle = 'rgba(252,211,77,.8)'; c.lineWidth = 1.4 * u;
+        const x0 = X(m.c), y0 = X(m.r), L0 = s * 0.22, e0 = s;
+        c.beginPath();
+        c.moveTo(x0 + 2 * u, y0 + L0); c.lineTo(x0 + 2 * u, y0 + 2 * u); c.lineTo(x0 + L0, y0 + 2 * u);
+        c.moveTo(x0 + e0 - L0, y0 + e0 - 2 * u); c.lineTo(x0 + e0 - 2 * u, y0 + e0 - 2 * u); c.lineTo(x0 + e0 - 2 * u, y0 + e0 - L0);
+        c.stroke();
+      } else if (m.id === 'nexus') {
+        c.strokeStyle = 'rgba(34,229,139,.35)'; c.lineWidth = 1 * u; c.setLineDash([2 * u, 4 * u]);
+        c.beginPath(); c.arc(X(m.x), X(m.y), s * 3.5, 0, 7); c.stroke(); c.setLineDash([]);
+        poly(c, X(m.x), X(m.y), s * 0.46, 6, S.t * 0.5); c.strokeStyle = 'rgba(167,243,208,.7)'; c.stroke();
+      }
       if (m.jam > 0) { c.strokeStyle = '#FB7185'; c.lineWidth = 1.6 * u; c.strokeRect(X(m.c) + 2 * u, X(m.r) + 2 * u, s - 4 * u, s - 4 * u); }
+    }
+    if (S.lockdown && S.lockdown.t > 0) {
+      const L = LANES[S.lockdown.lane], o = { x: 0, y: 0 };
+      c.strokeStyle = 'rgba(245,158,11,' + (0.35 + 0.25 * Math.sin(S.t * 10)).toFixed(2) + ')'; c.lineWidth = s * 0.55;
+      c.beginPath();
+      for (let d = 0; d <= L.len; d += 0.25) { lanePos(L, d, o); if (d === 0) c.moveTo(X(o.x), X(o.y)); else c.lineTo(X(o.x), X(o.y)); }
+      c.stroke();
+      lanePos(L, L.len - 0.6, o);
+      c.strokeStyle = '#FDE68A'; c.lineWidth = 2.5 * u;
+      c.beginPath(); c.moveTo(X(o.x) - s * 0.45, X(o.y)); c.lineTo(X(o.x) + s * 0.45, X(o.y)); c.stroke();
+    }
+    if (S.immunity > 0) {
+      c.strokeStyle = 'rgba(103,232,249,.55)'; c.lineWidth = 2 * u; c.strokeRect(2 * u, 2 * u, cv.width - 4 * u, cv.height - 4 * u);
     }
     for (const d of S.decoys) {
       const x = X(d.x), y = X(d.y), r = s * 0.11;
@@ -1156,6 +1670,9 @@
       c.fillStyle = T.col; c.beginPath(); c.arc(x, y, r * 0.32, 0, 7); c.fill();
       if (e.type === 'boss') { poly(c, x, y, r * 0.65, 6, -S.t); c.stroke(); }
       if (e.slow > 0) { c.strokeStyle = 'rgba(125,211,252,.8)'; c.lineWidth = 0.8 * u; c.beginPath(); c.arc(x, y, r * 1.45, 0, 7); c.stroke(); }
+      if (e.stun > 0) { c.strokeStyle = 'rgba(253,224,71,.9)'; c.lineWidth = 1 * u; c.setLineDash([2 * u, 2 * u]); c.beginPath(); c.arc(x, y, r * 1.7, 0, 7); c.stroke(); c.setLineDash([]); }
+      if (e.hacked > 0) { c.strokeStyle = '#F0ABFC'; c.lineWidth = 1.4 * u; poly(c, x, y, r * 2.0, 4, S.t * 3); c.stroke(); }
+      if (S.powerArm && S.cls === 'netmage') { c.strokeStyle = 'rgba(240,171,252,.7)'; c.lineWidth = 1 * u; c.beginPath(); c.arc(x, y, r * 2.3, 0, 7); c.stroke(); }
       if (e.hp < e.max || e.type === 'boss') {
         const bw = Math.max(s * 0.5, r * 2.2), by = y - r - 4 * u;
         c.fillStyle = 'rgba(5,9,16,.9)'; c.fillRect(x - bw / 2, by, bw, 2 * u);
@@ -1166,6 +1683,19 @@
       const x = X(p.x), y = X(p.y);
       if (p.kind === 'flak') { c.fillStyle = p.col; c.beginPath(); c.arc(x, y, 2.6 * u, 0, 7); c.fill(); continue; }
       const dx = p.tx - p.x, dy = p.ty - p.y, L = Math.hypot(dx, dy) || 1;
+      if (p.kind === 'crane') {
+        // Hot-Swap Crane: spinning green hook bolt
+        c.save(); c.translate(x, y); c.rotate(S.t * 14);
+        c.strokeStyle = '#34D399'; c.lineWidth = 1.8 * u; c.beginPath(); c.arc(0, 0, 3.2 * u, 0.6, 5.4); c.stroke();
+        c.restore(); continue;
+      }
+      if (p.kind === 'breaker') {
+        // Tile Breaker: gold square slug
+        c.save(); c.translate(x, y); c.rotate(Math.PI / 4);
+        c.fillStyle = '#FCD34D'; c.fillRect(-2.6 * u, -2.6 * u, 5.2 * u, 5.2 * u);
+        c.strokeStyle = '#FFF7D6'; c.lineWidth = 0.8 * u; c.strokeRect(-2.6 * u, -2.6 * u, 5.2 * u, 5.2 * u);
+        c.restore(); continue;
+      }
       c.globalAlpha = 0.22; c.strokeStyle = p.col; c.lineWidth = 1 * u; c.beginPath(); c.moveTo(X(p.ox), X(p.oy)); c.lineTo(x, y); c.stroke(); c.globalAlpha = 1;
       c.globalAlpha = 0.35; c.strokeStyle = p.col; c.lineWidth = 4 * u; c.beginPath(); c.moveTo(x, y); c.lineTo(x - dx / L * s * 0.45, y - dy / L * s * 0.45); c.stroke();
       c.globalAlpha = 1; c.lineWidth = 2 * u; c.stroke();
@@ -1188,6 +1718,10 @@
         for (let i = 0; i < 6; i++) { const a = i * 1.047, r0 = X(f.r) * t, r1 = r0 + 2.5 * u; c.moveTo(X(f.x) + Math.cos(a) * r0, X(f.y) + Math.sin(a) * r0); c.lineTo(X(f.x) + Math.cos(a) * r1, X(f.y) + Math.sin(a) * r1); }
         c.stroke();
       } else if (f.t === 'spark') { c.beginPath(); c.arc(X(f.x), X(f.y), 2 * u, 0, 7); c.fill(); }
+      else if (f.t === 'cross') {
+        const rr = (3 + 5 * t) * u; c.lineWidth = 1.6 * u; c.beginPath();
+        c.moveTo(X(f.x) - rr, X(f.y)); c.lineTo(X(f.x) + rr, X(f.y)); c.moveTo(X(f.x), X(f.y) - rr); c.lineTo(X(f.x), X(f.y) + rr); c.stroke();
+      }
       c.globalAlpha = 1;
     }
   }
@@ -1237,7 +1771,7 @@
   function place(id, k) {
     if (!S || ended()) return false;
     const u = unitById(id); if (!u) return false;
-    if (isLockedUnit(u)) { say(u.name.toUpperCase() + ' unlocks at WAVE ' + unlockWave(u), 'LOCKED'); render(); return false; }
+    if (isLockedUnit(u)) { say(u.name.toUpperCase() + ' unlocks after clearing Stage ' + (unlockStage(u) - 1), 'LOCKED'); render(); return false; }
     if (u.cap && countOf(id)) { say('Only one ' + u.name.toUpperCase() + ' per run', 'LIMIT'); render(); return false; }
     if (!canBuild(k)) { say(pathSet.has(k) ? 'Data bus lane · modules need a free socket' : S.locked.has(k) ? 'Sealed bay · tap it to unbolt first' : 'Socket occupied', 'BLOCKED'); render(); return false; }
     if (S.coins < u.cost) { say('Need ' + u.cost + ' credits for ' + u.name.toUpperCase(), 'LOW CREDIT'); render(); return false; }
@@ -1245,8 +1779,53 @@
     if (S.psu > S.psuCap) say('PSU over capacity. Tap the PSU rail to add +250W.', 'PSU LOAD', 'warn flash');
     render(); return true;
   }
+  function enemyNearTile(k, px) {
+    const [r, c] = k.split(',').map(Number);
+    let best = null, bd = 0.75;
+    const bd0 = document.getElementById('b2Board');
+    if (px && bd0) {
+      const br = bd0.getBoundingClientRect(), ts = br.width / N;
+      const x = (px.x - br.left) / ts, y = (px.y - br.top) / ts;
+      for (const e of S.enemies) { if (e.dead) continue; const d = Math.hypot(e.x - x, e.y - y); if (d < bd) { bd = d; best = e; } }
+      if (best) return best;
+    }
+    bd = 0.9;
+    for (const e of S.enemies) { if (e.dead) continue; const d = Math.hypot(e.x - (c + 0.5), e.y - (r + 0.5)); if (d < bd) { bd = d; best = e; } }
+    return best;
+  }
+  function handleArmedTile(k, px) {
+    if (S.cls === 'firewall_brute') {
+      if (pathSet.has(k) && laneOf[k]) { usePower(laneOf[k].id, true); render(); return; }
+      say('Tap a lane (data bus) or its port to Lockdown it', 'TARGET', 'info'); render(); return;
+    }
+    if (S.cls === 'netmage') {
+      const e = enemyNearTile(k, px);
+      if (e) { usePower(e, true); render(); return; }
+      say('Tap an enemy packet to overload it', 'TARGET', 'info'); render(); return;
+    }
+  }
+  function pressPower() {
+    const pw = POWERS[S.cls], cost = powerCost(S.hw, S.cls);
+    if (S.powerArm) { S.powerArm = false; say('Targeting cancelled', 'CANCEL', 'info'); render(); return; }
+    if (!powerReady()) {
+      say(pw.name.toUpperCase() + ' charging · ' + Math.floor(S.ocMeter) + '/' + cost + ' overcharge (fills over time and per kill)', 'CHARGING', 'info');
+      render(); return;
+    }
+    const manual = S.powerMode === 'manual';
+    if (manual && pw.target) {
+      S.powerArm = true; S.sel = null; S.inspect = null; S.psuOpen = false; S.thermOpen = false; S.ocOpen = false;
+      say(pw.target === 'lane' ? 'LOCKDOWN armed · tap a lane or its port (+15% manual bonus)' : 'OVERLOAD armed · tap an enemy (+15% manual bonus)', 'TARGET', 'info', 4);
+      render(); return;
+    }
+    if (S.cls === 'firewall_brute' && !laneThreat()) { say('No enemies on the lanes yet', 'NO TARGET'); render(); return; }
+    if (S.cls === 'netmage' && !autoOverloadTarget()) { say('No enemies on the lanes yet', 'NO TARGET'); render(); return; }
+    usePower(null, manual);
+    render();
+  }
+
   function onTile(k) {
     if (ended()) return;
+    if (S.powerArm) { handleArmedTile(k, S.tapPx); return; }
     S.port = null; S.psuOpen = false;
     if (S.craneFrom) {
       if (k === S.craneFrom) { S.craneFrom = null; render(); return; }
@@ -1275,16 +1854,28 @@
     let drag = null;
     o.addEventListener('click', (ev) => {
       if (!S) return;
+      S.tapPx = { x: ev.clientX, y: ev.clientY };
       const b = ev.target.closest('[data-b2]');
       if (b) {
         const a = b.dataset.b2;
-        if (a === 'home') { closeBeta2(); return; }
-        if (a === 'again') { openBeta2(S.cls); return; }
+        if (a === 'home') { closeBeta2(true); return; }
+        if (a === 'campaign') { closeBeta2(false); try { window.__V51 && window.__V51.showCampaign && window.__V51.showCampaign(); } catch (e) {} syncChrome(); return; }
+        if (a === 'again') { openBeta2(S.cls, S.stage); return; }
+        if (a === 'next') { openBeta2(S.cls, Math.min(MAX_STAGES, S.stage + 1)); return; }
+        if (a === 'hardware') { openHwModal(); return; }
+        if (a === 'tut') { startTutorial(0); return; }
         if (ended()) return;
+        if (a === 'power') { pressPower(); return; }
+        if (a === 'powermode') {
+          const m = setPowerMode(S.powerMode === 'manual' ? 'auto' : 'manual');
+          const pw = POWERS[S.cls];
+          say(m === 'manual' ? pw.name.toUpperCase() + ' set to MANUAL · +15% effect when you trigger it' : pw.name.toUpperCase() + ' set to AUTO · fires itself when needed', m === 'manual' ? 'MANUAL' : 'AUTO', 'info');
+          render(); return;
+        }
         if (a === 'cycle') {
           if (S.wave > 0) { say('Class is locked for this run. Finish or go HOME to switch.', 'LOCKED'); render(); return; }
           const order = ['firewall_brute', 'sysadmin', 'netmage']; const sp = S.speed;
-          S = freshState(order[(order.indexOf(S.cls) + 1) % 3]); S.speed = sp; render();
+          S = freshState(order[(order.indexOf(S.cls) + 1) % 3], null, false, S.stage); S.speed = sp; render();
         } else if (a === 'wave') {
           if (startWave()) {
             S.port = null; clearMsg();
@@ -1299,10 +1890,27 @@
           else say('RME recharging · ' + Math.ceil(S.rmeCd) + 's left', 'COOLDOWN');
           syncLive();
         } else if (a === 'psu') {
-          S.psuOpen = !S.psuOpen; S.inspect = null; S.sel = null; S.craneFrom = null; clearMsg(); render();
+          S.psuOpen = !S.psuOpen; S.thermOpen = false; S.ocOpen = false; S.inspect = null; S.sel = null; S.craneFrom = null; clearMsg(); render();
+        } else if (a === 'thermal') {
+          S.thermOpen = !S.thermOpen; S.psuOpen = false; S.ocOpen = false; S.inspect = null; S.sel = null; S.craneFrom = null; clearMsg(); render();
+        } else if (a === 'overclock') {
+          const ocs = ocSpec(S.hw);
+          if (ocs && !S.manualOc && ocLocked()) { say('Overclock locked during shutdown/reboot · ' + (S.sdT + S.rbT).toFixed(1) + 's', 'OC HOLD', 'warn'); render(); return; }
+          if (ocs) {
+            toggleManualOc();
+            say(S.manualOc ? 'Manual Overclock ON: +' + ocs.pct + '% fire, +' + ocs.w + 'W, +' + ocs.heat.toFixed(1) + '°C/s' : 'Manual Overclock OFF', S.manualOc ? 'OC ON' : 'OC OFF', S.manualOc ? 'warn' : 'info');
+            render();
+          } else {
+            S.ocOpen = !S.ocOpen; S.psuOpen = false; S.thermOpen = false; S.inspect = null; S.sel = null; clearMsg(); render();
+          }
+        } else if (a === 'octoggle') {
+          if (toggleManualOc()) { const ocs = ocSpec(S.hw); say(S.manualOc ? 'Manual Overclock ON (+' + ocs.pct + '% fire)' : 'Manual Overclock OFF', 'OVERCLOCK', 'warn'); }
+          render();
+        } else if (a === 'occlose') {
+          S.ocOpen = false; render();
         } else if (a === 'psuup') {
           if (upgradePsu()) say('PSU capacity raised to ' + S.psuCap + 'W', 'PSU UP', 'ok');
-          else say(S.psuCap >= 3200 ? 'PSU at maximum capacity' : 'Need ' + PSU_UP_COST + ' credits to upgrade the PSU', 'LOW CREDIT');
+          else say(S.psuCap >= psuMaxCap(S.hw) ? 'PSU at maximum capacity' : 'Need ' + PSU_UP_COST + ' credits to upgrade the PSU', 'LOW CREDIT');
           render();
         } else if (a === 'upgrade') {
           const m = S.mods[S.inspect];
@@ -1317,7 +1925,7 @@
           render();
         } else if (a === 'all') {
           localAll = !localAll; S.sel = null;
-          say(unlockAll() ? 'Beta test unlock: all 7 modules available' : 'Modules unlock as waves progress', 'TEST', 'info');
+          say(unlockAll() ? 'Break Mode: all 7 modules unlocked' : 'Stage progression: modules unlock as you clear stages', 'TEST', 'info');
           render();
         }
         return;
@@ -1326,6 +1934,7 @@
       const pt = ev.target.closest('[data-port]');
       if (pt) {
         const p = PORTS.find((x) => x.id === pt.dataset.port);
+        if (S.powerArm && S.cls === 'firewall_brute') { usePower(p.id, true); render(); return; }
         S.port = p.id; S.sel = null; S.craneFrom = null; S.inspect = null; S.psuOpen = false;
         say(p.note, p.daily ? 'PORT 443 DAILY' : 'PORT ' + p.id, p.daily ? 'warn' : 'info', 3.5);
         render(); return;
@@ -1335,7 +1944,7 @@
       if (ub) {
         const u = unitById(ub.dataset.u);
         S.port = null; S.inspect = null; S.psuOpen = false; S.craneFrom = null;
-        if (isLockedUnit(u)) { say(u.name.toUpperCase() + ' unlocks at WAVE ' + unlockWave(u) + ' · ' + ROLES[u.id], 'WAVE ' + unlockWave(u), 'warn', 3); S.sel = null; render(); return; }
+        if (isLockedUnit(u)) { say(u.name.toUpperCase() + ' unlocks at STAGE ' + unlockStage(u) + ' · ' + ROLES[u.id], 'STAGE ' + unlockStage(u), 'warn', 3); S.sel = null; render(); return; }
         S.sel = S.sel === u.id ? null : u.id; clearMsg(); render(); return;
       }
       const t = ev.target.closest('.b2Tile');
@@ -1459,13 +2068,21 @@
     const strat = STRATEGIES.indexOf(opts.strategy) >= 0 ? opts.strategy : 'balanced';
     const seed = fin(Number(opts.seed), 1);
     const mw = clamp(Math.floor(fin(Number(opts.maxWaves), MAX_WAVES)), 1, MAX_WAVES);
+    const stage = clamp(Math.floor(fin(Number(opts.stage), 1)), 1, MAX_STAGES);
+    const hw = opts.hw ? hwOf(opts.hw) : hwOf({});
     let out;
     try {
-      S = freshState(cls, seed, true);
+      S = freshState(cls, seed, true, stage, hw);
       S.maxWaves = mw; S.simAll = !!opts.unlockAll;
+      S.simUnlockedStage = opts.unlockedStage ? clamp(Math.floor(Number(opts.unlockedStage)), 1, MAX_STAGES) : stage;
+      S.powerMode = opts.powerMode === 'manual' ? 'manual' : 'auto';
+      if (opts.startCharge != null) S.ocMeter = clamp(Number(opts.startCharge) || 0, 0, ocCap(S.hw));
+      const usePowers = opts.usePowers !== false;
       if (opts.classId != null && !CLASSES[opts.classId]) S.errors.push('unknown classId ' + opts.classId);
       if (opts.strategy != null && STRATEGIES.indexOf(opts.strategy) < 0) S.errors.push('unknown strategy ' + opts.strategy);
       const R = rng(seed * 7919 + 13);
+      const ocs = ocSpec(S.hw);
+      const tLim = tempLimit(S.hw);
       while (S.phase === 'prep') {
         autoBuild(strat, R);
         if (!startWave()) break;
@@ -1473,56 +2090,334 @@
         while (S.phase === 'wave' && ticks < 30 * 240) {
           stepCombat(STEP); ticks++;
           if (ticks % 15 === 0 && S.phase === 'wave') {
-            if (strat !== 'no_rme' && strat !== 'idle' && S.rmeCd <= 0 && (S.temp >= 78 || modList().some((m) => m.jam > 0))) useRme();
+            if (strat !== 'no_rme' && strat !== 'idle' && S.rmeCd <= 0 && (S.temp >= tLim - 7 || modList().some((m) => m.jam > 0))) useRme();
+            if (opts.useOverclock !== false && ocs && strat !== 'idle' && strat !== 'no_rme') {
+              const wantOc = (S.temp < tLim - 10 || (cls === 'sysadmin' && S.immunity > 0 && !S.throttled)) && (S.psu + (S.manualOc || (cls === 'sysadmin' && S.immunity > 0) ? 0 : ocs.w) <= S.psuCap);
+              if (wantOc !== S.manualOc) toggleManualOc();
+            }
+            // manual power use: spend a charge when it matters (auto mode fires itself)
+            if (usePowers && S.powerMode === 'manual' && strat !== 'idle' && powerReady()) {
+              if (S.cls === 'sysadmin') { if (S.temp >= 0.85 * tLim || S.enemies.filter((e) => !e.dead).length >= 6 || S.enemies.some((e) => !e.dead && e.type === 'boss')) usePower(null, true); }
+              else if (S.cls === 'firewall_brute') { const lt = laneThreat(); if (lt && lt.left <= 2.5) usePower(lt.lane, true); }
+              else { const t = autoOverloadTarget(); if (t && (t.type === 'boss' || (t.lane.len - t.d) <= 4.5)) usePower(t, true); }
+            }
             if (ticks % 90 === 0 && (strat === 'aggressive' || strat === 'balanced')) autoBuild(strat, R);
           }
         }
         if (S.phase === 'wave') { S.errors.push('wave timeout at ' + S.wave); S.phase = 'lost'; }
+        // between waves, a manual SysAdmin can dump heat if sitting near the limit
+        if (usePowers && S.phase === 'prep' && S.powerMode === 'manual' && S.cls === 'sysadmin' && powerReady() && S.temp >= 0.85 * tLim) usePower(null, true);
       }
       out = {
-        won: S.phase === 'won', waveReached: S.wave, coreHp: S.core, creditsLeft: S.coins,
+        won: S.phase === 'won', stage, waveReached: S.wave, coreHp: S.core, creditsLeft: S.coins,
         maxTemp: Math.round(S.maxTemp * 10) / 10, maxPsu: S.maxPsu, throttleTicks: S.throttleTicks,
         rmeUsed: S.rmeUsed, modulesPlaced: S.placedTotal, maxDecoys: S.maxDecoys, errors: S.errors.slice(),
-        classId: cls, strategy: strat, seed, kills: S.kills, simSeconds: Math.round(S.t),
+        classId: cls, strategy: strat, seed, kills: S.kills, simSeconds: Math.round(S.t), hw: hwOf(S.hw),
+        powerMode: S.powerMode, powerUses: S.powerUses, powerLog: S.powerLog.slice(0, 40), shutdowns: S.sdCount, shutdownLog: S.sdLog.slice(0, 20),
+        overcharge: Math.round(S.ocMeter),
       };
     } catch (err) {
-      out = { won: false, waveReached: S ? S.wave : 0, coreHp: 0, creditsLeft: 0, maxTemp: 0, maxPsu: 0, throttleTicks: 0, rmeUsed: 0, modulesPlaced: 0, maxDecoys: 0, errors: [String(err && err.message || err)] };
+      out = { won: false, stage, waveReached: S ? S.wave : 0, coreHp: 0, creditsLeft: 0, maxTemp: 0, maxPsu: 0, throttleTicks: 0, rmeUsed: 0, modulesPlaced: 0, maxDecoys: 0, errors: [String(err && err.message || err)] };
     } finally { S = prev; }
     return out;
   }
+  function runCampaign(opts) {
+    opts = opts || {};
+    const cls = CLASSES[opts.classId] ? opts.classId : 'firewall_brute';
+    const strat = STRATEGIES.indexOf(opts.strategy) >= 0 ? opts.strategy : 'balanced';
+    const seed = fin(Number(opts.seed), 1);
+    const stages = clamp(Math.floor(fin(Number(opts.stages), 5)), 1, MAX_STAGES);
+    const hw = hwOf(opts.hw || {});
+    let chips = 0, unlockedStage = 1;
+    const clsTrack = POWERS[cls].track;
+    const buyOrder = opts.buyOrder || ['psu', clsTrack, 'cap', 'oc', 'heatsink', 'sdprot', 'fans', 'psu', 'heatsink', 'fans', 'oc', 'cap'];
+    const results = [];
+    for (let st = 1; st <= stages; st++) {
+      const r = runAutoGame({ classId: cls, strategy: strat, seed: seed + st * 97, stage: st, unlockedStage, hw, useOverclock: true });
+      results.push(r);
+      if (r.won) {
+        chips += stageChipReward(st, true);
+        unlockedStage = Math.max(unlockedStage, st + 1);
+        for (const trk of buyOrder) {
+          const tr = HW_TRACKS[trk]; const lv = hw[trk + 'Lv'] || 0;
+          if (lv < tr.max && chips >= tr.costs[lv]) { chips -= tr.costs[lv]; hw[trk + 'Lv'] = lv + 1; }
+        }
+      } else break;
+    }
+    return { classId: cls, strategy: strat, seed, stagesCleared: results.filter((r) => r.won).length, finalHw: hw, chipsLeft: chips, results };
+  }
   window.__B2_SIM = {
-    runAutoGame, stepCombat, strategies: STRATEGIES.slice(), classes: Object.keys(CLASSES),
-    waves: WAVES, stats: STATS, threats: THREATS, step: STEP,
+    runAutoGame, runCampaign, stepCombat, strategies: STRATEGIES.slice(), classes: Object.keys(CLASSES),
+    waves: WAVES, stats: STATS, threats: THREATS, step: STEP, hwTracks: HW_TRACKS, stageHpMul, powers: POWERS,
+    // Direct state access for QA scenarios (shutdown, powers, meter). Not used by the game UI.
+    debug: {
+      fresh: (cls, seed, stage, hw, opts) => { S = freshState(cls, seed, true, stage, hw || {}); if (opts && opts.powerMode) S.powerMode = opts.powerMode; if (opts && opts.unlockedStage) S.simUnlockedStage = opts.unlockedStage; if (opts && opts.unlockAll) S.simAll = true; return S; },
+      state: () => S,
+      addModule, startWave, usePower, setPowerMode, toggleManualOc, useRme, clockMult, powerCost, ocCap, chargesOf, powerReady,
+      tripBreaker, updateThermal, spawnEnemy, tempLimit, laneThreat,
+    },
     runBatch: (list) => (list || []).map(runAutoGame),
   };
 
   if (typeof document === 'undefined') return;
 
-  // ---------------- Beta 1 / Beta 2 picker + Home pill ----------------
-  function segHtml() {
-    const m = getMode();
-    return '<div class="b2Seg" id="b2ModePick" role="group" aria-label="Beta mode"><span class="b2SegLbl">Game mode</span><div class="b2SegBtns">' +
-      '<button type="button" data-b2mode="beta1" class="' + (m === 'beta1' ? 'on' : '') + '" aria-pressed="' + (m === 'beta1') + '">Beta 1 · Classic</button>' +
-      '<button type="button" data-b2mode="beta2" class="' + (m === 'beta2' ? 'on' : '') + '" aria-pressed="' + (m === 'beta2') + '">Beta 2 · Full-Board 3-Class</button></div></div>';
+  // ---------------- Spotlight Tutorial (first-run + replayable) ----------------
+  const TUT_STEPS = [
+    { sel: '.b2Tray',   title: '1. Place a Module',       body: 'Tap or drag a module from the rack onto any open PCIe socket on the Server Board.' },
+    { sel: '#b2Board',  title: '2. Upgrade Modules',      body: 'Tap any seated module to upgrade it from T1 to T4. A green ▲ means you can afford the upgrade.' },
+    { sel: '.b2PsuMod', title: '3. Watch PSU Power',      body: 'Going over PSU capacity cuts fire rate by -15%. Tap the PSU rail to add +250W (60 cr) or upgrade base capacity in Hardware.' },
+    { sel: '#b2Rme',    title: '4. Heat, PSU & Shutdown', body: 'At the thermal limit, fire rate drops 25% and overclock is ignored until 5°C below it. At 10°C over the limit, or PSU above 125%, the board shuts down: 10% fire for 2s, then a 3s reboot. Tap RME to flush -22°C.' },
+    { sel: '#b2PwrDock', title: '5. Class Power & Overcharge', body: 'The Overcharge meter fills over time and per kill. At 100 (Brute, NetMage) or 80 (SysAdmin), tap the power button to fire your class power. MODE switches AUTO (fires itself) and MANUAL (+15% effect; tap a target). Capacitor Bank in Hardware stores extra charges.' },
+    { sel: '.b2Patch',  title: '6. Ports & Daily 443',    body: 'Threats enter from Ports 22, 53, 80, and gold Port 443 (Daily Quest: +25% credits & Boss Surges on Waves 4 and 8).' },
+  ];
+  let tutEl = null, tutIdx = -1;
+  function closeTutorial(markDone) {
+    tutIdx = -1;
+    if (tutEl) { tutEl.remove(); tutEl = null; }
+    if (markDone !== false) { const p = loadProg(); if (!p.tutSeen) { p.tutSeen = true; saveProg(p); } }
   }
+  function renderTutorial() {
+    if (tutIdx < 0 || tutIdx >= TUT_STEPS.length || !ov || ov.hidden) { closeTutorial(true); return; }
+    const st = TUT_STEPS[tutIdx];
+    const tgt = ov.querySelector(st.sel);
+    if (!tgt) { closeTutorial(true); return; }
+    if (!tutEl) {
+      tutEl = document.createElement('div');
+      tutEl.id = 'b2Tut';
+      tutEl.className = 'b2Tut';
+      document.body.appendChild(tutEl);
+      tutEl.addEventListener('click', (ev) => {
+        const b = ev.target.closest('[data-tut]');
+        if (!b) return;
+        const act = b.dataset.tut;
+        if (act === 'skip') closeTutorial(true);
+        else if (act === 'next') {
+          if (tutIdx + 1 >= TUT_STEPS.length) closeTutorial(true);
+          else { tutIdx++; renderTutorial(); }
+        }
+      });
+    }
+    const r = tgt.getBoundingClientRect();
+    const pad = 4;
+    const x = Math.max(2, r.left - pad), y = Math.max(2, r.top - pad);
+    const w = Math.min(window.innerWidth - x - 2, r.width + pad * 2);
+    const h = Math.min(window.innerHeight - y - 2, r.height + pad * 2);
+    const placeAbove = (y + h + 190 > window.innerHeight) && (y > 190);
+    tutEl.innerHTML =
+      '<div class="b2TutSpot" style="left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px"></div>' +
+      '<div class="b2TutCard" id="b2TutCard" style="top:12px">' +
+        '<div class="b2TutHead"><span>STEP ' + (tutIdx + 1) + '/' + TUT_STEPS.length + '</span><button type="button" data-tut="skip" id="b2TutSkip">SKIP</button></div>' +
+        '<h3>' + esc(st.title) + '</h3>' +
+        '<p>' + esc(st.body) + '</p>' +
+        '<div class="b2TutFoot"><button type="button" class="b2TutNext" data-tut="next" id="b2TutNext">' + (tutIdx + 1 >= TUT_STEPS.length ? 'GOT IT' : 'NEXT →') + '</button></div>' +
+      '</div>';
+    const card = document.getElementById('b2TutCard');
+    if (card) {
+      const ch = card.offsetHeight || 160;
+      const top = placeAbove ? Math.max(8, y - ch - 12) : Math.min(window.innerHeight - ch - 8, y + h + 12);
+      card.style.top = top + 'px';
+    }
+  }
+  function startTutorial(step) {
+    if (!ov || ov.hidden || !S) return;
+    tutIdx = step || 0;
+    renderTutorial();
+  }
+
+  // ---------------- Hardware Lab Overlay (between-stage persistent upgrades) ----------------
+  let hwEl = null;
+  function closeHwModal() { if (hwEl) hwEl.hidden = true; }
+  function renderHwModal() {
+    if (!hwEl) return;
+    const p = loadProg();
+    const card = (id, curTxt, nextTxt) => {
+      const tr = HW_TRACKS[id]; const lv = p[id + 'Lv'] || 0; const maxed = lv >= tr.max;
+      const cost = maxed ? 0 : tr.costs[lv]; const afford = !maxed && p.chips >= cost;
+      return '<div class="b2HwCard' + (maxed ? ' maxed' : '') + '">' +
+        '<div class="b2HwTop"><b>' + esc(tr.name) + '</b><span class="b2HwLv">LV ' + lv + '/' + tr.max + '</span></div>' +
+        '<div class="b2HwDesc">' + esc(tr.desc) + '</div>' +
+        '<div class="b2HwStat"><span>' + curTxt + '</span>' + (maxed ? '<em>MAXED</em>' : '<em>→ ' + nextTxt + '</em>') + '</div>' +
+        '<button type="button" class="b2HwBuy' + (afford ? ' ok' : '') + '" data-b2hw="' + id + '"' + (afford ? '' : ' disabled') + '>' +
+        (maxed ? 'MAX LEVEL' : (lv === 0 && id === 'oc' ? 'UNLOCK · ⚙ ' + cost : 'UPGRADE · ⚙ ' + cost)) + '</button>' +
+      '</div>';
+    };
+    const psuCur = psuStartCap(p) + 'W', psuNext = (psuStartCap(p) + 150) + 'W';
+    const hsCur = tempLimit(p) + '°C', hsNext = (tempLimit(p) + 6) + '°C';
+    const fanCur = fanCoolMul(p).toFixed(2) + 'x', fanNext = (fanCoolMul(p) + 0.18).toFixed(2) + 'x';
+    const ocCur = p.ocLv ? ('+' + OC_TIERS[p.ocLv].pct + '% fire, +' + OC_TIERS[p.ocLv].w + 'W') : 'Locked';
+    const ocNext = p.ocLv < HW_TRACKS.oc.max ? ('+' + OC_TIERS[p.ocLv + 1].pct + '% fire, +' + OC_TIERS[p.ocLv + 1].w + 'W') : '';
+    const capCur = 'Stores ' + CAP_TIERS[p.capLv] + ' · charge x' + ocChargeMul(p).toFixed(2);
+    const capNext = p.capLv < 3 ? ('Stores ' + CAP_TIERS[p.capLv + 1] + ' · charge x' + (1 + 0.08 * (p.capLv + 1)).toFixed(2)) : '';
+    const sdCur = sdDur(p).toFixed(1) + 's down · ' + rbDur(p).toFixed(1) + 's reboot';
+    const sdNext = p.sdprotLv < 3 ? (SD_DUR[p.sdprotLv + 1].toFixed(1) + 's down · ' + RB_DUR[p.sdprotLv + 1].toFixed(1) + 's reboot') : '';
+    const acls = (S && !S.sim && CLASSES[S.cls]) ? S.cls : activeClass();
+    const cpw = POWERS[acls], clv = p[cpw.track + 'Lv'] || 0;
+    const clsTxt = {
+      netmage: ['1 target · radius 1.5 · cost 100', '2 targets · radius 1.5 · cost 100', '2 targets · radius 2.0 · cost 100', '2 targets · radius 2.0 · cost 80'],
+      sysadmin: ['Immunity 8s · cost 80', 'Immunity 10s · cost 80', 'Immunity 10s · Core +3 HP · cost 80', 'Immunity 10s · Core +3 HP · cost 65'],
+      firewall_brute: ['Block 3s · push 1 tile · cost 100', 'Block 4.5s · push 1 tile · cost 100', 'Block 4.5s · push 2 tiles · cost 100', 'Block 4.5s · push 2 tiles · cost 80'],
+    }[acls];
+    hwEl.innerHTML = '<div class="b2HwSheet">' +
+      '<div class="b2HwHead"><button type="button" class="b2HwBack" data-b2hw="close" id="b2HwClose">← BACK</button><h2>HARDWARE LAB</h2><span class="b2HwChips" id="b2HwChips">⚙ ' + p.chips + '</span></div>' +
+      '<p class="b2HwSub">Permanent Server Board upgrades. Earn ⚙ Chips by clearing stages (replays give a smaller bonus).</p>' +
+      '<div class="b2HwGrid">' +
+        card('psu', psuCur, psuNext) +
+        card('heatsink', hsCur, hsNext) +
+        card('fans', fanCur, fanNext) +
+        card('oc', ocCur, ocNext) +
+        card('cap', capCur, capNext) +
+        card('sdprot', sdCur, sdNext) +
+      '</div>' +
+      '<div class="b2HwClassHead" style="--cc:' + CLASSES[acls].col + '">' + esc(CLASSES[acls].name.toUpperCase()) + ' · ' + esc(cpw.name.toUpperCase()) + ' UPGRADE</div>' +
+      '<div class="b2HwGrid b2HwClass" id="b2HwClassTrack">' + card(cpw.track, clsTxt[clv], clv < 3 ? clsTxt[clv + 1] : '') + '</div>' +
+      '<div class="b2HwTip">Tip: Manual Overclock adds extra watts and heat, but is ignored while throttled and forced off by a shutdown. Shutdown Protection shortens the trip; Capacitor Bank banks extra power charges.</div>' +
+      '</div>';
+  }
+  function openHwModal() {
+    if (!hwEl) {
+      hwEl = document.createElement('div');
+      hwEl.id = 'b2HwOverlay';
+      document.body.appendChild(hwEl);
+      hwEl.addEventListener('click', (ev) => {
+        const b = ev.target.closest('[data-b2hw]');
+        if (!b) return;
+        const a = b.dataset.b2hw;
+        if (a === 'close') { closeHwModal(); if (S && !S.sim) render(); syncChrome(); return; }
+        if (buyHw(a)) { renderHwModal(); if (S && !S.sim) render(); syncChrome(); }
+      });
+    }
+    hwEl.hidden = false;
+    renderHwModal();
+  }
+
+  // ---------------- Simplified Start Screen + Single Menu Button ----------------
+  let menuEl = null;
+  function closeMenu() { if (menuEl) menuEl.hidden = true; }
+  function openMenu() {
+    if (!menuEl) {
+      menuEl = document.createElement('div');
+      menuEl.id = 'b2MenuSheet';
+      document.body.appendChild(menuEl);
+      menuEl.addEventListener('click', (ev) => {
+        if (ev.target === menuEl) { closeMenu(); return; }
+        const b = ev.target.closest('[data-b2menu]');
+        if (!b) return;
+        const a = b.dataset.b2menu;
+        closeMenu();
+        if (a === 'slots') { try { window.__DND && window.__DND.open && window.__DND.open(); } catch (e) {} }
+        else if (a === 'daily') { try { window.__TD && window.__TD.screen && window.__TD.screen('quests'); } catch (e) {} setTimeout(paintCalendar, 60); }
+        else if (a === 'hardware') { openHwModal(); }
+        else if (a === 'campaign') { try { window.__V51 && window.__V51.showCampaign && window.__V51.showCampaign(); } catch (e) {} syncChrome(); }
+        else if (a === 'paper') { try { window.__TD && window.__TD.grid && window.__TD.grid.start({ skin: 'notebook', days: 5, campStage: 0 }); } catch (e) {} }
+        else if (a === 'puzzles') { try { window.__V51 && window.__V51.showPuzzles && window.__V51.showPuzzles(); } catch (e) {} }
+        else if (a === 'settings') { try { window.__TD && window.__TD.screen && window.__TD.screen('settings'); } catch (e) {} }
+        else if (a === 'intro') { try { if (window.SpinnerMangaIntro && !document.querySelector('.std-intro')) window.SpinnerMangaIntro.mount(document.body, { imgBase: 'img/', muted: false, onIntroComplete: function () {} }); } catch (e) {} }
+        else if (a === 'tutorial') { setMode('beta2'); openBeta2(null, nextUnlockedStage(), true); }
+      });
+    }
+    const p = loadProg();
+    menuEl.innerHTML = '<div class="b2MenuCard">' +
+      '<div class="b2MenuHead"><b>MENU</b><button type="button" data-b2menu="close" aria-label="Close menu">✕</button></div>' +
+      '<div class="b2MenuList">' +
+        '<button type="button" data-b2menu="slots" id="b2MenuSlots"><span>💾</span><b>Save Files (Slots)</b></button>' +
+        '<button type="button" data-b2menu="daily" id="b2MenuDaily"><span>📅</span><b>Daily Calendar</b></button>' +
+        '<button type="button" data-b2menu="hardware" id="b2MenuHw"><span>⚙</span><b>Hardware Lab</b><small>' + p.chips + ' ⚙</small></button>' +
+        '<button type="button" data-b2menu="campaign" id="b2MenuCamp"><span>🗺</span><b>Campaign Map</b></button>' +
+        '<button type="button" data-b2menu="paper" id="b2MenuPaper"><span>📓</span><b>Paper Grid (5-Day)</b></button>' +
+        '<button type="button" data-b2menu="puzzles" id="b2MenuPuzzles"><span>🧩</span><b>Study &amp; Puzzles</b></button>' +
+        '<button type="button" data-b2menu="settings" id="b2MenuSettings"><span>🔧</span><b>Settings</b></button>' +
+        '<button type="button" data-b2menu="intro" id="b2MenuIntro"><span>🎬</span><b>Replay Intro</b></button>' +
+        '<button type="button" data-b2menu="tutorial" id="b2MenuTut"><span>❓</span><b>Replay Server Board Tutorial</b></button>' +
+      '</div></div>';
+    menuEl.hidden = false;
+  }
+
+  function activeHeroSummary() {
+    let name = 'Commander', cls = CLASSES[activeClass()];
+    try {
+      const sl = window.__DND && window.__DND.slots && window.__DND.slots();
+      const s = sl && sl.slots && sl.slots[sl.activeSlot];
+      if (s && s.name) name = s.name;
+    } catch (e) {}
+    return { name, cls, lv: profLevel() };
+  }
+
+  function paintStartScreen() {
+    const home = document.getElementById('homeA6');
+    const scr = document.getElementById('screen');
+    const nav = document.getElementById('bottomNavA4');
+    if (!home || !scr || scr.hidden) return;
+    const p = loadProg();
+    let clCount = p.clearedStages.length;
+    try { if (window.__V51 && window.__V51.clearedCount) clCount = Math.max(clCount, window.__V51.clearedCount()); } catch (e) {}
+    const nx = nextUnlockedStage();
+    const hero = activeHeroSummary();
+    const m = getMode();
+    const ver = (window.__TD && window.__TD.APP_VERSION) || '5.0.0-beta.7';
+    const sig = [m, clCount, nx, p.chips, hero.name, hero.cls.name, hero.lv].join('|');
+    if (home.dataset.b2StartSig !== sig || !home.querySelector('#b2StartScreen')) {
+      home.dataset.b2StartSig = sig;
+      home.innerHTML =
+        '<div class="b2Start" id="b2StartScreen">' +
+          '<header class="b2StartTop">' +
+            '<div class="b2Brand"><h1>SPINNER TD</h1><span class="b2Ver">v' + esc(ver) + '</span></div>' +
+            '<button type="button" class="b2MenuBtn" id="b2MenuBtn" data-b2start="menu" aria-label="Open menu">☰ MENU</button>' +
+          '</header>' +
+          '<button type="button" class="b2HeroBar" data-b2start="slots" style="--cc:' + hero.cls.col + '">' +
+            '<span class="b2HeroDot"></span>' +
+            '<span class="b2HeroTxt"><b>' + esc(hero.name) + '</b> · ' + esc(hero.cls.name) + ' · LV ' + hero.lv + '</span>' +
+            '<span class="b2HeroEdit">SLOTS ›</span>' +
+          '</button>' +
+          '<div class="b2StartPrompt">Choose your game mode</div>' +
+          '<div class="b2ChoiceList">' +
+            '<button type="button" class="b2Choice classic' + (m === 'beta1' ? ' active' : '') + '" id="b2PickClassic" data-b2start="beta1">' +
+              '<div class="b2ChoiceTop"><span class="b2ChoiceTag">CLASSIC</span><span class="b2ChoiceProg">' + clCount + '/12 CLEARED</span></div>' +
+              '<div class="b2ChoiceTitle">Classic 2D</div>' +
+              '<div class="b2ChoiceSub">Original 2D Defender path campaign, puzzles &amp; study packs</div>' +
+            '</button>' +
+            '<button type="button" class="b2Choice server' + (m === 'beta2' ? ' active' : '') + '" id="b2PickServer" data-b2start="beta2">' +
+              '<div class="b2ChoiceTop"><span class="b2ChoiceTag">NEW · BETA 2</span><span class="b2ChoiceProg">STAGE ' + nx + '/12 · ⚙ ' + p.chips + '</span></div>' +
+              '<div class="b2ChoiceTitle">Server Board (Test)</div>' +
+              '<div class="b2ChoiceSub">8×8 Data Server PCB · PSU, cooling, overclock &amp; Hardware Lab</div>' +
+            '</button>' +
+          '</div>' +
+        '</div>';
+    }
+    if (nav) nav.hidden = true;
+  }
+
+  function paintCampaignBar() {
+    const campEl = document.getElementById('v51Campaign');
+    if (!campEl || campEl.hidden) return;
+    let bar = document.getElementById('b2CampBar');
+    if (getMode() !== 'beta2') { if (bar) bar.remove(); return; }
+    const p = loadProg();
+    const nx = nextUnlockedStage();
+    const html = '<button type="button" class="b2CampPlay" data-b2camp="play" data-n="' + nx + '" id="b2CampPlayBtn">▶ PLAY STAGE ' + nx + '</button>' +
+      '<button type="button" class="b2CampHw" data-b2camp="hw" id="b2CampHwBtn">⚙ HARDWARE (' + p.chips + ')</button>';
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'b2CampBar';
+      bar.className = 'b2CampBar';
+      const head = campEl.querySelector('.v51Head');
+      if (head) head.after(bar); else campEl.prepend(bar);
+    }
+    if (bar.innerHTML !== html) bar.innerHTML = html;
+  }
+
   function syncChrome() {
     const m = getMode();
     const slots = document.getElementById('dndSlots');
     if (slots) {
       let seg = document.getElementById('b2ModePick');
-      if (!seg) { seg = document.createElement('div'); seg.innerHTML = segHtml(); seg = seg.firstChild; const head = slots.querySelector('.dndHead'); if (head) head.after(seg); else slots.prepend(seg); }
-      else { const tmp = document.createElement('div'); tmp.innerHTML = segHtml(); const fresh = tmp.firstChild; if (seg.innerHTML !== fresh.innerHTML) seg.innerHTML = fresh.innerHTML; }
+      const segH = '<div class="b2Seg" id="b2ModePick" role="group" aria-label="Game mode"><span class="b2SegLbl">Game mode</span><div class="b2SegBtns">' +
+        '<button type="button" data-b2mode="beta1" class="' + (m === 'beta1' ? 'on' : '') + '" aria-pressed="' + (m === 'beta1') + '">Classic 2D</button>' +
+        '<button type="button" data-b2mode="beta2" class="' + (m === 'beta2' ? 'on' : '') + '" aria-pressed="' + (m === 'beta2') + '">Server Board (Test)</button></div></div>';
+      if (!seg) { seg = document.createElement('div'); seg.innerHTML = segH; seg = seg.firstChild; const head = slots.querySelector('.dndHead'); if (head) head.after(seg); else slots.prepend(seg); }
+      else { const tmp = document.createElement('div'); tmp.innerHTML = segH; const fresh = tmp.firstChild; if (seg.innerHTML !== fresh.innerHTML) seg.innerHTML = fresh.innerHTML; }
     }
-    const card = document.getElementById('v51Defender');
-    let pill = document.getElementById('b2HomePill');
-    if (card) {
-      if (!pill) { pill = document.createElement('button'); pill.type = 'button'; pill.id = 'b2HomePill'; }
-      if (pill.parentNode !== card) card.appendChild(pill);
-      const txt = m === 'beta2' ? 'Beta 2 · Server Board' : 'Beta 1 · Classic';
-      if (pill.textContent !== txt) pill.textContent = txt;
-      pill.classList.toggle('b2on', m === 'beta2');
-      pill.setAttribute('aria-label', 'Active mode ' + txt + '. Tap to switch.');
-    } else if (pill) pill.remove();
+    paintStartScreen();
+    paintCampaignBar();
     paintCalendar();
   }
 
@@ -1530,19 +2425,35 @@
     const t = ev.target; if (!(t instanceof Element)) return;
     const mb = t.closest('[data-b2mode]');
     if (mb) { ev.preventDefault(); ev.stopPropagation(); setMode(mb.dataset.b2mode); return; }
-    if (t.closest('#b2HomePill')) { ev.preventDefault(); ev.stopPropagation(); setMode(getMode() === 'beta2' ? 'beta1' : 'beta2'); return; }
+    const sb = t.closest('[data-b2start]');
+    if (sb) {
+      ev.preventDefault(); ev.stopPropagation();
+      const a = sb.dataset.b2start;
+      if (a === 'menu') { openMenu(); return; }
+      if (a === 'slots') { try { window.__DND && window.__DND.open && window.__DND.open(); } catch (e) {} return; }
+      if (a === 'beta1') { setMode('beta1'); try { window.__V51 && window.__V51.showCampaign && window.__V51.showCampaign(); } catch (e) {} syncChrome(); return; }
+      if (a === 'beta2') { setMode('beta2'); try { window.__V51 && window.__V51.showCampaign && window.__V51.showCampaign(); } catch (e) {} syncChrome(); return; }
+    }
+    const cb = t.closest('[data-b2camp]');
+    if (cb) {
+      ev.preventDefault(); ev.stopPropagation();
+      const a = cb.dataset.b2camp;
+      if (a === 'hw') { openHwModal(); return; }
+      if (a === 'play') { openBeta2(null, +cb.dataset.n || nextUnlockedStage()); return; }
+    }
   }, true);
 
   // Launch interception: window capture runs before merge_v510's document capture handler.
   window.addEventListener('click', (ev) => {
     if (getMode() !== 'beta2') return;
     const t = ev.target; if (!(t instanceof Element)) return;
-    if (t.closest('#b2Overlay')) return;
+    if (t.closest('#b2Overlay') || t.closest('#b2HwOverlay') || t.closest('#b2MenuSheet') || t.closest('#b2Tut')) return;
     const b = t.closest('#v51BattleBtn, [data-v51="stage"], [data-v51="defnext"]');
     if (!b) return;
-    if (b.matches('[data-v51="stage"]') && (b.classList.contains('lk') || b.disabled)) return;
+    if (b.matches('[data-v51="stage"]') && (b.classList.contains('lk') || b.classList.contains('locked') || b.disabled)) return;
     ev.preventDefault(); ev.stopImmediatePropagation();
-    openBeta2();
+    const st = b.matches('[data-v51="stage"]') && b.dataset.n ? +b.dataset.n : nextUnlockedStage();
+    openBeta2(null, st);
   }, true);
 
   // ---------------- Real monthly Daily Login calendar (display only) ----------------
@@ -1594,5 +2505,5 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 
-  window.__BETA2 = { getMode, setMode, open: openBeta2, close: closeBeta2, state: () => S, settleXp, render, place, startWave: () => { const ok = S && startWave(); if (ok) render(); return ok; }, step: (n) => { for (let i = 0; i < (n || 1); i++) { const b = S.phase; stepCombat(STEP); if (S.phase !== b) onPhase(); } syncLive(); drawCombat(); } };
+  window.__BETA2 = { getMode, setMode, open: openBeta2, close: closeBeta2, openHw: openHwModal, closeHw: closeHwModal, buyHw, loadProg, saveProg, startTutorial, closeTutorial, recordStageVictory, state: () => S, settleXp, render, place, usePower, setPowerMode, startWave: () => { const ok = S && startWave(); if (ok) render(); return ok; }, step: (n) => { for (let i = 0; i < (n || 1); i++) { const b = S.phase; stepCombat(STEP); if (S.phase !== b) onPhase(); } syncLive(); drawCombat(); } };
 })();

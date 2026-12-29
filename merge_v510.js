@@ -316,6 +316,7 @@
     if (!OFF34 || painting) return;
     const home = document.getElementById('homeA6'); const screen = document.getElementById('screen');
     if (!home || !screen || screen.hidden) return;
+    if (home.querySelector('#b2StartScreen')) return;
     if (home.dataset.v51 === '1' && home.querySelector('#v51BattleBtn')) { refreshHomeCounts(); return; }
     painting = true;
     try {
@@ -446,7 +447,7 @@
   }, true);
 
   window.__V51 = {
-    stages: STAGES, atkLevels: ATK, camp, nextStage, launchStage, showCampaign, showAttacker, showPuzzles, clearedCount,
+    stages: STAGES, atkLevels: ATK, camp, nextStage, launchStage, showCampaign, showAttacker, showPuzzles, clearedCount, markCleared, isCleared, isUnlocked, closeViews,
     onMissionEnd: (won, m, atk, puzzle) => { if (puzzle) { onPuzzleEnd(won, puzzle); return; } if (atk) { onAtkEnd(won, m); return; } onMissionEnd(won, m, atk, puzzle); },
     onPaperEnd,
     active: () => activeStage,

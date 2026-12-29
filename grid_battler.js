@@ -523,7 +523,13 @@
     if (!GB.queue.length && !GB.enemies.length) waveCleared();
   }
 
+  function clearFightEntities() {
+    if (!GB) return;
+    GB.units = []; GB.enemies = []; GB.shots = []; GB.fx = []; GB.pops = []; GB.reflectBanner = 0;
+    for (const k in GB.cells) { GB.cells[k].beam = null; GB.cells[k].beamMirror = false; }
+  }
   function waveCleared() {
+    clearFightEntities();
     GB.runShards += 2; bankShards();
     if (GB.day >= daysMax()) { endGridRun(true); return; }
     GB.day += 1;
@@ -605,6 +611,7 @@
   function unlockedCount() { return Object.values(GB.cells).filter((c) => c.unlocked).length; }
 
   function endGridRun(won) {
+    clearFightEntities(); cancelDragA51();
     GB.phase = 'end'; GB.won = won;
     const reached = won ? daysMax() : GB.day;
     bankShards();
@@ -628,6 +635,7 @@
     if (cv.clientWidth && Math.round(cv.clientWidth) !== GB.W) resizeGrid();
     const { ctx, W, H, dpr, layout: L } = GB;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
     const cyber = GB.skin === 'cyber';
     if (cyber) {
       ctx.fillStyle = '#04080f'; ctx.fillRect(0, 0, W, H);
@@ -704,6 +712,7 @@
     ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = ink;
     ctx.fillText(cyber ? 'MAINFRAME' : 'CASTLE', W / 2, cy + 26);
 
+    if (GB.phase === 'fight') {
     for (const u of GB.units) drawUnit(ctx, u.x, u.y, u.r, u.type === 'archer' ? '#10b981' : '#0ea5e9', u.type === 'archer' ? '\u{1F3F9}' : '\u{1F6E1}', u.hp / u.maxHp, cyber, false);
     for (const e of GB.enemies) {
       const col = e.type === 'boss' ? '#7c3aed' : e.type === 'reflect' ? '#06b6d4' : e.type === 'ranged' ? '#f59e0b' : '#ef4444';
@@ -720,6 +729,7 @@
     }
     ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
     for (const q of GB.pops) { ctx.globalAlpha = Math.max(0, q.t / 0.9); ctx.lineWidth = 3; ctx.strokeStyle = cyber ? '#000' : 'rgba(255,253,245,.95)'; ctx.strokeText(q.txt, q.x, q.y); ctx.fillStyle = cyber ? q.col : (q.heavy ? '#991b1b' : '#1e293b'); ctx.fillText(q.txt, q.x, q.y); ctx.globalAlpha = 1; }
+    }
     if (GB.reflectBanner > 0) {
       const bw = Math.min(W - 30, 330), bx = (W - bw) / 2, by = L.y0 + 8;
       ctx.fillStyle = 'rgba(8,47,73,.94)'; ctx.strokeStyle = '#67e8f9'; ctx.lineWidth = 2;

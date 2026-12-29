@@ -410,13 +410,6 @@
 
     function skip() {
       audio.stopAll();
-      if (!state.done) { // first skip jumps to the finale so the squad + title are seen
-        cancelAnimationFrame(state.raf);
-        state.frozen = true;
-        root.classList.add('is-frozen');
-        render(FINALE + 1.8, true); // settled group shot, punchline and title
-        return;
-      }
       finish('skip');
     }
 

@@ -726,16 +726,13 @@ canvas[data-hero] { border-radius: 8px; border: 2.5px solid #090E1A; box-sizing:
 <script src="intro-manga.js"></script>
 <script src="beta2_mode.js"></script>
 <script>
-/* Manga intro wiring: auto-play once on first launch (flag spinner-td-intro-seen-v1). Replay lives in Save Files (dnd_beta3.js). */
+/* Manga intro wiring (v5.0.0-beta.7): auto-play on every launch with SKIP button. */
 (function () {
-  var KEY = 'spinner-td-intro-seen-v1';
-  function seen() { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
-  function markSeen() { try { localStorage.setItem(KEY, '1'); } catch (e) {} }
   function boot() {
-    if (seen() || !window.SpinnerMangaIntro || document.querySelector('.std-intro')) return;
+    if (!window.SpinnerMangaIntro || document.querySelector('.std-intro')) return;
     try {
-      window.SpinnerMangaIntro.mount(document.body, { imgBase: 'img/', muted: false, onIntroComplete: function () { markSeen(); } });
-    } catch (e) { console.warn('[intro] mount failed', e); markSeen(); }
+      window.SpinnerMangaIntro.mount(document.body, { imgBase: 'img/', muted: false, onIntroComplete: function () {} });
+    } catch (e) { console.warn('[intro] mount failed', e); }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
