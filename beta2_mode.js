@@ -1252,23 +1252,107 @@
       '</div>';
   }
   function fmt(n) { return n >= 10 ? Math.round(n) : (Math.round(n * 10) / 10); }
-  function console_() {
+  function moduleSheet() {
+    if (ended()) return '';
     const m = S.inspect && S.mods[S.inspect];
     if (m) {
       const u = unitById(m.id), a = tierStats(m.id, m.tier), maxed = m.tier >= MAX_TIER, b = maxed ? a : tierStats(m.id, m.tier + 1);
       const cost = maxed ? 0 : upCost(m);
-      const row = (l, x, y) => '<div class="b2InsRow"><small>' + l + '</small><span>' + x + (maxed ? '' : ' <em>→ ' + y + '</em>') + '</span></div>';
       const canMove = movesAvail() > 0;
-      return '<div class="b2Rack b2Ins" id="b2Ins" style="--uc:' + unitCol(u) + '">' +
-        '<div class="b2RackHead"><span class="b2InsName">' + esc(u.short) + '</span><span id="b2Tier">' + (maxed ? 'T' + m.tier + ' MAX' : 'T' + m.tier + ' → T' + (m.tier + 1)) + '</span></div>' +
-        '<div class="b2InsGrid">' + row('DMG', fmt(a.dmg), fmt(b.dmg)) + row('RATE', fmt(1 / a.cd) + '/s', fmt(1 / b.cd) + '/s') +
-        row('RANGE', fmt(a.range), fmt(b.range)) + row('POWER', a.w + 'W', b.w + 'W') + '</div>' +
-        '<div class="b2InsBtns">' +
-        '<button type="button" class="b2Act up" data-b2="upgrade" id="b2Up"' + (maxed ? ' disabled' : '') + '><b>UPGRADE</b><small>' + (maxed ? 'MAX TIER' : cost + ' cr') + '</small></button>' +
-        (countOf('crane') || S.crew.freeMovesPerWave ? '<button type="button" class="b2Act mv" data-b2="move" id="b2Move"' + (canMove ? '' : ' disabled') + '><b>MOVE</b><small>' + (canMove ? 'FREE' : 'USED') + '</small></button>' : '') +
-        '<button type="button" class="b2Act sell" data-b2="sell" id="b2Sell"><b>SELL</b><small>+' + sellVal(m) + ' cr</small></button>' +
-        '</div></div>';
+      const poor = !maxed && S.coins < cost;
+      const label = maxed ? 'Maximum tier reached' : 'Upgrade to T' + (m.tier + 1) + ', ' + cost + ' credits. ' + fullUpgradeGains(a, b) + (poor ? '. Need ' + (cost - S.coins) + ' more credits' : '');
+      return '<div class="b2ModSheet b2ModPop' + (canMove ? ' canMove' : '') + '" id="b2Ins" role="dialog" data-anchor="' + esc(S.inspect) + '" aria-label="' + esc(u.name) + ' upgrades" style="--uc:' + unitCol(u) + '">' +
+        '<div class="b2PopHead"><span class="b2InsName">' + esc(u.name.toUpperCase()) + '</span><span id="b2Tier">T' + m.tier + (maxed ? ' · MAX' : '') + '</span></div>' +
+        '<div class="b2PopBtns">' +
+        '<button type="button" class="b2Act up' + (poor ? ' poor' : '') + '" data-b2="upgrade" id="b2Up" aria-label="' + esc(label) + '" aria-disabled="' + (maxed || poor ? 'true' : 'false') + '" title="' + esc(label) + '"' + (maxed ? ' disabled' : '') + '>' +
+          '<b>' + (maxed ? 'MAX' : '▲ UPGRADE') + '</b>' +
+          '<small id="b2UpGain">' + (maxed ? 'T' + m.tier + ' · fully upgraded' : 'T' + (m.tier + 1) + ' · ' + cost + ' cr') + '</small>' +
+          (maxed ? '' : '<span class="b2PopGain" id="b2PopGain">' + upgradeGains(a, b) + '</span>') + '</button>' +
+        '<button type="button" class="b2Act sell" data-b2="sell" id="b2Sell" aria-label="Sell for ' + sellVal(m) + ' credits"><b>SELL</b><small>+' + sellVal(m) + ' cr</small></button>' +
+        (canMove ? '<button type="button" class="b2Act mv" data-b2="move" id="b2Move" aria-label="Move module with Hot-Swap Crane"><b>MOVE</b><small>FREE</small></button>' : '') +
+        '</div><i class="b2PopArrow" aria-hidden="true"></i></div>';
     }
+    return '';
+  }
+  function fullUpgradeGains(a, b) {
+    return 'DMG +' + fmt(b.dmg - a.dmg) + ' · RATE +' + fmt(1 / b.cd - 1 / a.cd) + '/s · RANGE +' + (Math.round((b.range - a.range) * 100) / 100);
+  }
+  function upgradeGains(a, b) {
+    if (b.dmg > a.dmg) return '+' + fmt(b.dmg - a.dmg) + ' DMG';
+    return '+' + fmt(1 / b.cd - 1 / a.cd) + '/s RATE';
+  }
+  function positionModulePop() {
+    if (!S || !ov || ov.hidden) return;
+    const p = ov.querySelector('.b2ModPop');
+    if (!p) return;
+    const tile = S.inspect && tileEl(S.inspect);
+    if (!tile) { p.hidden = true; return; }
+    const t = tile.getBoundingClientRect(), pr = p.getBoundingClientRect();
+    const w = pr.width, h = pr.height;
+    const vw = document.documentElement.clientWidth || window.innerWidth, vh = window.innerHeight;
+    const edge = 4, gap = 5;
+    const cx = t.left + t.width / 2, cy = t.top + t.height / 2;
+    const lim = (v, lo, hi) => Math.max(lo, Math.min(v, Math.max(lo, hi)));
+    const area = (x, y, q) => Math.max(0, Math.min(x + w, q.right) - Math.max(x, q.left)) * Math.max(0, Math.min(y + h, q.bottom) - Math.max(y, q.top));
+    const candidates = [];
+    const base = {
+      above: [cx - w / 2, t.top - gap - h],
+      below: [cx - w / 2, t.bottom + gap],
+      left: [t.left - gap - w, cy - h / 2],
+      right: [t.right + gap, cy - h / 2]
+    };
+    const lanes = [];
+    const [r0, c0] = S.inspect.split(',').map(Number);
+    for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+      if (!dr && !dc) continue;
+      const k = key(r0 + dr, c0 + dc);
+      if (r0 + dr < 0 || r0 + dr >= N || c0 + dc < 0 || c0 + dc >= N || !pathSet.has(k)) continue;
+      const el = tileEl(k);
+      if (el) {
+        const q = el.getBoundingClientRect();
+        lanes.push({q, weight: Math.abs(dr) + Math.abs(dc) === 1 ? 2 : 1});
+      }
+    }
+    Object.keys(base).forEach((side) => {
+      const vertical = side === 'above' || side === 'below';
+      const shifts = vertical ? [0, -18, 18] : [0];
+      shifts.forEach((shift) => {
+        const x = lim(base[side][0] + shift, edge, vw - edge - w);
+        const y = lim(base[side][1], edge, vh - edge - h);
+        if (area(x, y, t) > 0) return;
+        // Clamping must not push the popover across the selected tile or its ring.
+        if (side === 'above' && y + h > t.top - gap + .5) return;
+        if (side === 'below' && y < t.bottom + gap - .5) return;
+        if (side === 'left' && x + w > t.left - gap + .5) return;
+        if (side === 'right' && x < t.right + gap - .5) return;
+        if (x < 0 || y < 0 || x + w > vw || y + h > vh) return;
+        const dist = Math.hypot(x + w / 2 - cx, y + h / 2 - cy);
+        let lane = 0;
+        lanes.forEach((l) => {
+          const total = Math.max(1, (l.q.right - l.q.left) * (l.q.bottom - l.q.top));
+          lane += l.weight * area(x, y, l.q) / total;
+        });
+        let score = {above: 0, below: 14, left: 40, right: 40}[side];
+        // Open inward on the top row, leaving the ingress ports visible.
+        if (r0 === 0 && side === 'above') score += 30;
+        score += Math.min(lane, 4) * 5;
+        score += Math.abs(shift) * .22;
+        if (dist > 60) score += (dist - 60) * 3;
+        candidates.push({side, x, y, score});
+      });
+    });
+    candidates.sort((a, b) => a.score - b.score);
+    const best = candidates[0] || {side: 'above', x: lim(cx - w / 2, edge, vw - edge - w), y: lim(t.top - gap - h, edge, vh - edge - h)};
+    // The overlay is the fixed containing block; compensate for any offset.
+    p.style.left = best.x + 'px'; p.style.top = best.y + 'px';
+    p.dataset.side = best.side;
+    const arrow = p.querySelector('.b2PopArrow');
+    if (arrow) {
+      if (best.side === 'above' || best.side === 'below') arrow.style.left = lim(cx - best.x, 12, w - 12) + 'px';
+      else arrow.style.top = lim(cy - best.y, 12, h - 12) + 'px';
+    }
+  }
+  function console_() {
     if (S.psuOpen) {
       const maxedPsu = S.psuCap >= psuMaxCap(S.hw);
       return '<div class="b2Rack b2Ins" id="b2Ins" style="--uc:#22E58B">' +
@@ -1332,7 +1416,7 @@
         const canUp = m.tier < MAX_TIER && S.coins >= upCost(m);
         inner = '<span class="b2UnitIco" style="color:' + unitCol(u) + '">' + chipSvg(u) + '</span><span class="b2LockPip" title="Locked in position">' + I.bolt + '</span><i class="b2ULed"></i>' +
           '<span class="b2TierPip">T' + m.tier + '</span>' +
-          '<span class="b2UpPip' + (canUp ? ' ready' : '') + '" data-upk="' + k + '" title="Upgrade available">▲</span>';
+          '<span class="b2UpPip' + (canUp ? ' ready' : '') + '" data-upk="' + k + '" title="Tap to see upgrade options">▲</span>';
         kind += ' filled' + (S.inspect === k ? ' focus' : '');
       }
       if (S.cleared.has(k)) kind += ' cleared';
@@ -1439,7 +1523,7 @@
     ov.innerHTML = hud() +
       '<div class="b2Chassis">' + patch() + '<svg class="b2Manifold" id="b2Manifold" aria-hidden="true"></svg>' +
       '<div class="b2Bay">' + leftRail() + board() + rightRail() + '</div></div>' +
-      status() + tray() + endCard();
+      status() + tray() + moduleSheet() + endCard();
     if (!cv) { cv = document.createElement('canvas'); cv.id = 'b2Fx'; cv.className = 'b2Fx'; cv.setAttribute('aria-hidden', 'true'); cx2 = cv.getContext('2d'); }
     document.getElementById('b2Board').appendChild(cv);
     live = {};
@@ -1447,6 +1531,7 @@
     drawManifold();
     drawRange();
     syncLive();
+    positionModulePop();
     drawCombat();
   }
   function sizeCanvas() {
@@ -1562,7 +1647,15 @@
       live.coins = S.coins;
       ov.querySelectorAll('.b2Unit:not(.lk)').forEach((b) => { const u = unitById(b.dataset.u); b.classList.toggle('poor', S.coins < u.cost); });
       const up = document.getElementById('b2Up'); const m = S.inspect && S.mods[S.inspect];
-      if (up && m && m.tier < MAX_TIER) up.classList.toggle('poor', S.coins < upCost(m));
+      if (up && m && m.tier < MAX_TIER) {
+        const c = upCost(m), poor = S.coins < c;
+        up.classList.toggle('poor', poor);
+        up.setAttribute('aria-disabled', poor ? 'true' : 'false');
+        const label = 'Upgrade to T' + (m.tier + 1) + ', ' + c + ' credits. ' + fullUpgradeGains(tierStats(m.id, m.tier), tierStats(m.id, m.tier + 1)) + (poor ? '. Need ' + (c - S.coins) + ' more credits' : '');
+        up.setAttribute('aria-label', label); up.title = label;
+        const gain = document.getElementById('b2UpGain');
+        if (gain) gain.textContent = 'T' + (m.tier + 1) + ' · ' + c + ' cr';
+      }
       const pu = document.getElementById('b2PsuUp'); if (pu) pu.classList.toggle('poor', S.coins < PSU_UP_COST);
       ov.querySelectorAll('.b2UpPip[data-upk]').forEach((el) => {
         const mm = S.mods[el.dataset.upk];
@@ -1832,6 +1925,7 @@
       if (!moveModule(S.craneFrom, k)) { say('Pick an open, empty socket', 'BLOCKED'); render(); return; }
       S.craneFrom = null; S.inspect = null; say('Module relocated and bolted into its new socket', 'HOT-SWAP', 'ok'); render(); return;
     }
+    if (S.inspect && !S.placed[k]) { S.inspect = null; clearMsg(); render(); return; }
     if (S.locked.has(k)) {
       const c = bayCost();
       if (!unbolt(k)) { say('Need ' + c + ' credits to unbolt this bay', 'LOW CREDIT'); render(); return; }
@@ -1840,7 +1934,9 @@
     }
     if (S.placed[k]) {
       if (S.sel === 'crane' && countOf('crane') && movesAvail() > 0) { S.craneFrom = k; S.sel = null; S.inspect = null; clearMsg(); render(); return; }
-      S.inspect = S.inspect === k ? null : k; S.sel = null; clearMsg(); render(); return;
+      S.inspect = S.inspect === k ? null : k; S.sel = null;
+      S.thermOpen = false; S.ocOpen = false;
+      clearMsg(); render(); return;
     }
     if (S.sel) { place(S.sel, k); return; }
     if (S.inspect) { S.inspect = null; clearMsg(); render(); return; }
@@ -1850,12 +1946,40 @@
     render();
   }
 
+  let maxClosed = null;
   function bindOverlay(o) {
     let drag = null;
     o.addEventListener('click', (ev) => {
+      // A repeated tap after reaching MAX must not act on the tile underneath.
+      if (maxClosed && performance.now() - maxClosed.t < 350 && ev.detail > 0 &&
+          ev.clientX >= maxClosed.r.left && ev.clientX <= maxClosed.r.right &&
+          ev.clientY >= maxClosed.r.top && ev.clientY <= maxClosed.r.bottom) {
+        ev.preventDefault(); ev.stopPropagation(); return;
+      }
+      const oldSheet = o.querySelector('.b2ModSheet'), oldState = S;
+      handleClick(ev);
+      if (oldSheet && oldSheet.isConnected && S === oldState && !S.inspect && !o.hidden) render();
+    });
+    const handleClick = (ev) => {
       if (!S) return;
       S.tapPx = { x: ev.clientX, y: ev.clientY };
+      if (!ended() && !S.powerArm && !S.craneFrom) {
+        const pip = ev.target.closest('.b2UpPip.ready[data-upk]');
+        if (pip && !(S.sel === 'crane' && countOf('crane') && movesAvail() > 0)) {
+          const m = S.mods[pip.dataset.upk];
+          if (m) {
+            // Preview first: the marker sits close to the small tile's center.
+            S.inspect = S.inspect === m.k ? null : m.k; S.sel = null; S.port = null;
+            S.psuOpen = false; S.thermOpen = false; S.ocOpen = false;
+            clearMsg(); render(); return;
+          }
+        }
+      }
       const b = ev.target.closest('[data-b2]');
+      if (!ended() && S.inspect && !ev.target.closest('.b2ModSheet') && !ev.target.closest('.b2Tile')) {
+        S.inspect = null; clearMsg();
+        if ((b && b.dataset.b2 === 'all') || (!b && !ev.target.closest('[data-port]') && !ev.target.closest('.b2Unit'))) { render(); return; }
+      }
       if (b) {
         const a = b.dataset.b2;
         if (a === 'home') { closeBeta2(true); return; }
@@ -1912,9 +2036,17 @@
           if (upgradePsu()) say('PSU capacity raised to ' + S.psuCap + 'W', 'PSU UP', 'ok');
           else say(S.psuCap >= psuMaxCap(S.hw) ? 'PSU at maximum capacity' : 'Need ' + PSU_UP_COST + ' credits to upgrade the PSU', 'LOW CREDIT');
           render();
+        } else if (a === 'insclose') {
+          S.inspect = null; clearMsg(); render();
         } else if (a === 'upgrade') {
           const m = S.mods[S.inspect];
-          if (m) { if (upgradeModule(m.k)) say(unitById(m.id).name.toUpperCase() + ' upgraded to T' + m.tier, 'UPGRADED', 'ok'); else say('Need ' + upCost(m) + ' credits to upgrade', 'LOW CREDIT'); }
+          if (m && m.tier >= MAX_TIER) { render(); return; }
+          if (m) {
+            if (upgradeModule(m.k)) {
+              say(unitById(m.id).name.toUpperCase() + ' upgraded to T' + m.tier, 'UPGRADED', 'ok');
+              if (m.tier >= MAX_TIER) { S.inspect = null; maxClosed = { t: performance.now(), r: b.getBoundingClientRect() }; }
+            } else say('Need ' + upCost(m) + ' credits to upgrade', 'LOW CREDIT');
+          }
           render();
         } else if (a === 'sell') {
           const m = S.mods[S.inspect];
@@ -1949,10 +2081,27 @@
       }
       const t = ev.target.closest('.b2Tile');
       if (t) onTile(t.dataset.k);
-    });
+     };
     const ghost = () => { let g = document.getElementById('b2Ghost'); if (!g) { g = document.createElement('div'); g.id = 'b2Ghost'; document.body.appendChild(g); } return g; };
     const clearSnap = () => o.querySelectorAll('.b2Tile.snapOk,.b2Tile.snapBad').forEach((e) => e.classList.remove('snapOk', 'snapBad'));
-    const tileAt = (x, y) => { const el = document.elementFromPoint(x, y - 45); const t = el && el.closest && el.closest('#b2Overlay .b2Tile'); return t || null; };
+    const DRAG_LIFT = 28;
+    const tileAt = (x, y) => {
+      const ty = y - DRAG_LIFT;
+      const el = document.elementFromPoint(x, ty);
+      if (!el) return null;
+      const t = el.closest('#b2Overlay .b2Tile');
+      if (t) return t;
+      const bd = document.getElementById('b2Board');
+      if (!bd || !bd.contains(el)) return null;
+      // Resolve the small gaps between sockets to the nearest socket.
+      let best = null, dist = Infinity;
+      bd.querySelectorAll('.b2Tile').forEach((tile) => {
+        const r = tile.getBoundingClientRect();
+        const d = Math.hypot(x - (r.left + r.width / 2), ty - (r.top + r.height / 2));
+        if (d < dist) { dist = d; best = tile; }
+      });
+      return best;
+    };
     o.addEventListener('pointerdown', (ev) => {
       const ub = ev.target.closest('.b2Unit'); if (!ub || !S || ended()) return;
       const u = unitById(ub.dataset.u); if (isLockedUnit(u)) return;
@@ -1962,9 +2111,11 @@
       if (!drag || !S || ev.pointerId !== drag.pid) return;
       if (!drag.moved && Math.hypot(ev.clientX - drag.x0, ev.clientY - drag.y0) < 8) return;
       drag.moved = true; ev.preventDefault();
-      const u = unitById(drag.id); if (!u) return; const g = ghost(); g.hidden = false;
+      const u = unitById(drag.id); if (!u) return;
+      const pop = o.querySelector('.b2ModPop'); if (pop) pop.style.visibility = 'hidden';
+      const g = ghost(); g.hidden = false;
       if (g.dataset.u !== u.id) { g.innerHTML = chipSvg(u); g.dataset.u = u.id; g.style.color = unitCol(u); }
-      g.style.left = ev.clientX + 'px'; g.style.top = (ev.clientY - 45) + 'px';
+      g.style.left = ev.clientX + 'px'; g.style.top = (ev.clientY - DRAG_LIFT) + 'px';
       clearSnap();
       const t = tileAt(ev.clientX, ev.clientY);
       if (t) {
@@ -1981,13 +2132,14 @@
         clearSnap();
         const t = tileAt(ev.clientX, ev.clientY);
         S.port = null;
+        const pop = o.querySelector('.b2ModPop'); if (pop) pop.style.visibility = '';
         if (t) place(d.id, t.dataset.k); else { clearMsg(); render(); }
         setTimeout(() => { drag = null; }, 0);
       } else drag = null;
     };
     o.addEventListener('pointerup', endDrag);
-    o.addEventListener('pointercancel', () => { const g = document.getElementById('b2Ghost'); if (g) g.hidden = true; clearSnap(); drag = null; });
-    window.addEventListener('resize', () => { if (S && ov && !ov.hidden) { sizeCanvas(); drawManifold(); drawRange(); } });
+    o.addEventListener('pointercancel', () => { const pop = o.querySelector('.b2ModPop'); if (pop) pop.style.visibility = ''; const g = document.getElementById('b2Ghost'); if (g) g.hidden = true; clearSnap(); drag = null; });
+    window.addEventListener('resize', () => { if (S && ov && !ov.hidden) { sizeCanvas(); drawManifold(); drawRange(); positionModulePop(); } });
   }
 
   // ---------------- Headless simulation hook (QA) ----------------
@@ -2164,7 +2316,7 @@
   // ---------------- Spotlight Tutorial (first-run + replayable) ----------------
   const TUT_STEPS = [
     { sel: '.b2Tray',   title: '1. Place a Module',       body: 'Tap or drag a module from the rack onto any open PCIe socket on the Server Board.' },
-    { sel: '#b2Board',  title: '2. Upgrade Modules',      body: 'Tap any seated module to upgrade it from T1 to T4. A green ▲ means you can afford the upgrade.' },
+    { sel: '#b2Board',  title: '2. Upgrade Modules',      body: 'Tap any seated module or its green ▲ to open a menu right on the module. Upgrade it up to T4, sell it, or move it when a Hot-Swap Crane is available.' },
     { sel: '.b2PsuMod', title: '3. Watch PSU Power',      body: 'Going over PSU capacity cuts fire rate by -15%. Tap the PSU rail to add +250W (60 cr) or upgrade base capacity in Hardware.' },
     { sel: '#b2Rme',    title: '4. Heat, PSU & Shutdown', body: 'At the thermal limit, fire rate drops 25% and overclock is ignored until 5°C below it. At 10°C over the limit, or PSU above 125%, the board shuts down: 10% fire for 2s, then a 3s reboot. Tap RME to flush -22°C.' },
     { sel: '#b2PwrDock', title: '5. Class Power & Overcharge', body: 'The Overcharge meter fills over time and per kill. At 100 (Brute, NetMage) or 80 (SysAdmin), tap the power button to fire your class power. MODE switches AUTO (fires itself) and MANUAL (+15% effect; tap a target). Capacitor Bank in Hardware stores extra charges.' },

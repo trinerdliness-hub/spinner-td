@@ -537,9 +537,9 @@ html.b2Open, html.b2Open body { overflow: hidden; }
   animation: b2HotPulse .5s ease-in-out infinite alternate;
 }
 
-/* On-board penalty badge bar */
+/* Penalty badge bar: just above the board, clear of all sockets. */
 .b2WarnBar {
-  position: absolute; top: 4px; left: 4px; right: 4px; z-index: 6;
+  position: absolute; top: auto; bottom: calc(100% + 9px); left: 0; right: 0; z-index: 6;
   display: flex; flex-wrap: wrap; justify-content: center; gap: 4px;
   pointer-events: none;
 }
@@ -748,3 +748,65 @@ html.b2Open, html.b2Open body { overflow: hidden; }
 .b2CoreRow .b2PwrN { font-size: 12px; }
 .b2CoreRow .b2PwrBtn small { font-size: 7px; margin-top: 0; }
 #b2Overlay .b2CoreRow .b2PwrMode { height: 24px; min-width: 46px; }
+
+/* Compact module menu anchored to the selected tile. */
+#b2Overlay .b2ModPop {
+  position: fixed; z-index: 15; left: 0; top: 0;
+  width: max-content; min-width: 158px; max-width: calc(100vw - 8px); height: auto; min-height: 0;
+  display: flex; flex-direction: column; gap: 3px; padding: 4px;
+  margin: 0; border: 1px solid #FDE047; border-radius: 9px;
+  background: #081523; box-shadow: 0 5px 18px rgba(0,0,0,.8);
+  overflow: visible; line-height: 1; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  touch-action: manipulation;
+}
+#b2Overlay .b2ModPop.canMove { min-width: 200px; }
+#b2Overlay .b2ModPop[hidden] { display: none; }
+#b2Overlay .b2ModPop .b2PopHead {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  height: 12px; font-size: 10px; line-height: 12px; letter-spacing: 0; white-space: nowrap;
+}
+#b2Overlay .b2ModPop .b2InsName {
+
+  min-width: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 10px; font-weight: 800; color: #E5EEF8; letter-spacing: -.1px;
+}
+#b2Overlay .b2ModPop #b2Tier { flex: none; font-size: 10px; font-weight: 800; color: #FDE047; }
+#b2Overlay .b2ModPop .b2PopBtns { display: flex; gap: 3px; }
+#b2Overlay .b2ModPop .b2Act {
+  flex: 0 0 44px; width: 44px; min-width: 44px; height: 44px; min-height: 44px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2px; padding: 1px; border-radius: 6px;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  cursor: pointer; touch-action: manipulation;
+}
+#b2Overlay .b2ModPop.canMove .b2Act:not(.up) { flex: 0 0 42px; width: 42px; min-width: 42px; }
+#b2Overlay .b2ModPop .b2Act b, #b2Overlay .b2ModPop .b2Act small, #b2Overlay .b2ModPop .b2Act span {
+  font-family: inherit; font-size: 10px; line-height: 11px; letter-spacing: 0; white-space: nowrap;
+}
+#b2Overlay .b2ModPop .b2Act b { font-size: 11px; line-height: 13px; font-weight: 900; }
+
+#b2Overlay .b2ModPop .b2Act.up {
+  flex: 1 1 0; width: auto; min-width: 40px;
+  background: linear-gradient(#34E89A, #20C979); border-color: #6EF7B5; color: #032316;
+}
+#b2Overlay .b2ModPop .b2Act.up small, #b2Overlay .b2ModPop .b2Act.up span { font-weight: 700; }
+#b2Overlay .b2ModPop .b2Act.up.poor, #b2Overlay .b2ModPop .b2Act.up:disabled {
+  opacity: 1; background: #263344; border-color: #53647A; color: #B8C4D3; cursor: not-allowed;
+}
+#b2Overlay .b2ModPop .b2PopArrow {
+  position: absolute; width: 8px; height: 8px; background: #081523;
+  pointer-events: none; transform: rotate(45deg);
+}
+#b2Overlay .b2ModPop[data-side="above"] .b2PopArrow { bottom: -5px; margin-left: -4px; border-right: 1px solid #FDE047; border-bottom: 1px solid #FDE047; }
+#b2Overlay .b2ModPop[data-side="below"] .b2PopArrow { top: -5px; margin-left: -4px; border-left: 1px solid #FDE047; border-top: 1px solid #FDE047; }
+#b2Overlay .b2ModPop[data-side="left"] .b2PopArrow { right: -5px; margin-top: -4px; border-right: 1px solid #FDE047; border-top: 1px solid #FDE047; }
+#b2Overlay .b2ModPop[data-side="right"] .b2PopArrow { left: -5px; margin-top: -4px; border-left: 1px solid #FDE047; border-bottom: 1px solid #FDE047; }
+
+#b2Overlay .b2Tile.filled.focus {
+  z-index: 4; outline: 2px solid #FDE047; outline-offset: 1px;
+  box-shadow: 0 0 0 3px rgba(253,224,71,.25), 0 0 12px rgba(253,224,71,.8);
+}
+#b2Overlay .b2UpPip.ready {
+  width: 12px; height: 12px; line-height: 12px; font-size: 8px; cursor: pointer;
+}
+
