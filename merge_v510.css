@@ -145,3 +145,39 @@ body:has(#screen.homeA6) .rpop { top: calc(58px + env(safe-area-inset-top, 0px))
 /* beta.1 polish: single PLAY button; Campaign Map takes the Defender card button row */
 .v51SoloBtns.soloMapOnly { grid-template-columns: 1fr; }
 .v51SoloBtns.soloMapOnly .v51MapBtn { width: 100%; min-height: 46px; font-size: 15px; }
+
+/* beta.8b: Classic 2D tower popover anchored at the tapped tower */
+.c2Pop {
+  position: absolute; z-index: 12; left: 0; top: 0;
+  width: max-content; max-width: calc(100% - 8px);
+  display: flex; flex-direction: column; gap: 4px; padding: 6px;
+  border: 1.5px solid #FDE047; border-radius: 10px;
+  background: #081523; box-shadow: 0 6px 20px rgba(0,0,0,.8);
+  color: #E5EEF8; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  touch-action: manipulation;
+}
+.c2Pop[hidden] { display: none !important; }
+.c2Head { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; font-weight: 800; line-height: 14px; white-space: nowrap; }
+.c2Head span { color: #FDE047; }
+.c2Stats { font-size: 10.5px; line-height: 13px; color: #BFE9FF; white-space: nowrap; }
+.c2Btns, .c2Branches { display: flex; gap: 4px; }
+.c2Btn {
+  min-width: 44px; min-height: 44px; height: 44px; padding: 2px 6px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  border-radius: 7px; border: 1px solid #3b4a60; background: #142033; color: #E5EEF8;
+  font-family: inherit; cursor: pointer;
+}
+.c2Btn b { font-size: 11px; line-height: 13px; font-weight: 900; white-space: nowrap; }
+.c2Btn small { font-size: 10px; line-height: 12px; font-weight: 700; white-space: nowrap; }
+.c2Btn.up { background: linear-gradient(#34E89A, #20C979); border-color: #6EF7B5; color: #032316; min-width: 78px; }
+.c2Btn.up.poor, .c2Btn:disabled { background: #263344; border-color: #53647A; color: #B8C4D3; }
+.c2Btn.sell { background: #4a1722; border-color: #b4455a; color: #FECDD3; }
+.c2Btn.close { min-width: 40px; width: 40px; }
+.c2Arrow { position: absolute; width: 8px; height: 8px; background: #081523; transform: rotate(45deg); pointer-events: none; }
+.c2Pop[data-side="above"] .c2Arrow { bottom: -5px; margin-left: -4px; border-right: 1px solid #FDE047; border-bottom: 1px solid #FDE047; }
+.c2Pop[data-side="below"] .c2Arrow { top: -5px; margin-left: -4px; border-left: 1px solid #FDE047; border-top: 1px solid #FDE047; }
+.c2Pop[data-side="left"] .c2Arrow { right: -5px; margin-top: -4px; border-right: 1px solid #FDE047; border-top: 1px solid #FDE047; }
+.c2Pop[data-side="right"] .c2Arrow { left: -5px; margin-top: -4px; border-left: 1px solid #FDE047; border-bottom: 1px solid #FDE047; }
+.c2Btns { display: grid; grid-template-columns: repeat(2, minmax(72px, 1fr)); }
+.c2Btn.up { min-width: 72px; }
+.c2Branches { display: grid; grid-template-columns: repeat(2, minmax(72px, 1fr)); }

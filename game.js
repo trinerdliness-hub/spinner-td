@@ -5,7 +5,7 @@
 (function () {
 // ============================================================ constants & data
 const SAVE_VER = 4, COLS = 9, ROWS = 12, STEP = 1 / 60, DAY_MS = 86400000;
-const APP_VERSION = '5.0.0-beta.7', BACKUP_SLOTS = 5, BACKUP_MIN_GAP = 10 * 60000;
+const APP_VERSION = '5.0.0-beta.8', BACKUP_SLOTS = 5, BACKUP_MIN_GAP = 10 * 60000;
 const SRS_DAYS = [1, 3, 7, 14], MASTER_DAYS = 30;
 const DPR = Math.min(2, window.devicePixelRatio || 1);
 const CHARGE_CAP = 20, CHARGE_MAX_T = 5, OD_BASE = 5;
@@ -8590,6 +8590,188 @@ function finishTwistA7(won) {
     lastCoinsUi = -1; refreshActionStates();
     if (wrap.clientHeight !== lastWrapH) { lastWrapH = wrap.clientHeight; layout(); if (G) bakeBg(); }
   };
+
+
+  // ==================== beta.8b: Classic 2D tower popover anchored at the tapped tower ====================
+  let c2Pop = null, c2BranchOpen = false, c2PopTower = null;
+  function c2Ensure() {
+    if (c2Pop) return c2Pop;
+    c2Pop = document.createElement('div');
+    c2Pop.id = 'c2Pop';
+    c2Pop.className = 'c2Pop';
+    c2Pop.hidden = true;
+    c2Pop.setAttribute('role', 'dialog');
+    wrap.appendChild(c2Pop);
+    c2Pop.addEventListener('click', (ev) => {
+      const b = ev.target.closest('[data-c2]');
+      if (!b || !G || !G.selTower) return;
+      ev.preventDefault(); ev.stopPropagation();
+      const a = b.dataset.c2;
+      if (a === 'branch') { c2BranchOpen = !c2BranchOpen; rebuildActions(); }
+    });
+    return c2Pop;
+  }
+  function c2StatPair(t) {
+    const i = t.tier, n = Math.min(2, i + 1), u = UNITS[t.type];
+    const f = (x) => Math.round(x * 10) / 10;
+    if (typeof isSyn === 'function' && isSyn(t.type)) {
+      const s = SYN_UNITS[t.type];
+      if (t.type === 'daemon') return i >= 2 ? 'Decoys ' + s.count[i] : 'Decoys ' + s.count[i] + ' → ' + s.count[n];
+      if (t.type === 'mirror') return i >= 2 ? 'Mirror ' + Math.round(s.shotMul[i] * 100) + '%' : 'Mirror ' + Math.round(s.shotMul[i] * 100) + '% → ' + Math.round(s.shotMul[n] * 100) + '%';
+      return i >= 2 ? 'DPS ' + Math.round(s.dmg[i] * s.rate[i]) : 'DPS ' + Math.round(s.dmg[i] * s.rate[i]) + ' → ' + Math.round(s.dmg[n] * s.rate[n]);
+    }
+    const br = branchOf(t);
+    if (br) return 'T4 · ' + br.short;
+    if (t.type === 'rapid') {
+      const d0 = Math.round(u.dmg[i] * u.rate[i] * dmgMul()), d1 = Math.round(u.dmg[n] * u.rate[n] * dmgMul());
+      return i >= 2 ? 'DPS ' + d0 + ' · R ' + u.range[i] : 'DPS ' + d0 + ' → ' + d1 + ' · R ' + u.range[i] + ' → ' + u.range[n];
+    }
+    if (t.type === 'splash') return i >= 2 ? 'DMG ' + Math.round(u.dmg[i] * dmgMul()) : 'DMG ' + Math.round(u.dmg[i] * dmgMul()) + ' → ' + Math.round(u.dmg[n] * dmgMul());
+    if (t.type === 'slow') return i >= 2 ? 'SLOW ' + Math.round(u.slow[i] * 100) + '%' : 'SLOW ' + Math.round(u.slow[i] * 100) + '% → ' + Math.round(u.slow[n] * 100) + '%';
+    if (t.type === 'tank') return i >= 2 ? 'HP ' + Math.round(t.maxHp) : 'HP ' + Math.round(tankMaxHp(i)) + ' → ' + Math.round(tankMaxHp(n));
+    if (NEW_DEF.includes(t.type)) return i >= 2 ? 'T3' : 'T' + (i + 1) + ' → T' + (n + 1);
+    return '';
+  }
+  function c2Render() {
+    const pop = c2Ensure();
+    const t = G && !G.atk && G.selTower && G.state !== 'done' ? G.selTower : null;
+    if (!t || !screenEl.hidden) { pop.hidden = true; c2PopTower = null; c2BranchOpen = false; return; }
+    if (c2PopTower !== t) { c2PopTower = t; c2BranchOpen = false; }
+    const maxed = t.tier >= 2, cst = maxed ? 0 : costOf(t.type, t.tier + 1);
+    const branch = canBranch(t);
+    const syn = typeof isSyn === 'function' && isSyn(t.type);
+    const noTarget = t.type === 'tank' || t.type === 'slow' || NEW_DEF.includes(t.type) || syn;
+    const upLabel = branch ? 'SPECIALIZE' : maxed ? 'MAX' : '▲ UPGRADE';
+    const upSub = branch ? crCost(branchCost(t)) : maxed ? 'T' + (t.tier + 1) : 'T' + (t.tier + 2) + ' · ' + crCost(cst);
+    const poor = branch ? G.coins < branchCost(t) : (!maxed && G.coins < cst);
+    const tgt = noTarget
+      ? '<button type="button" class="c2Btn tgt" disabled><b>TARGET</b><small>' + (t.type === 'tank' ? 'blocks ' + UNITS.tank.block[t.tier] : 'auto') + '</small></button>'
+      : '<button type="button" class="c2Btn tgt" data-a="mode" id="c2Mode"><b>TARGET</b><small>' + TARGET_MODES[t.mode] + '</small></button>';
+    let html = '<div class="c2Head"><b>' + esc(branchOf(t) ? branchOf(t).name : uName(t.type)) + '</b><span>T' + (branchOf(t) ? 4 : t.tier + 1) + '</span></div>' +
+      '<div class="c2Stats">' + esc(c2StatPair(t)) + '</div>' +
+      '<div class="c2Btns">' +
+      '<button type="button" class="c2Btn up' + (poor ? ' poor' : '') + '" ' + (branch ? 'data-c2="branch"' : 'data-a="upg"') + ' id="c2Up"' + (maxed && !branch ? ' disabled' : '') + '><b>' + upLabel + '</b><small>' + upSub + '</small></button>' +
+      '<button type="button" class="c2Btn sell" data-a="sell" id="c2Sell"><b>SELL</b><small>+' + Math.floor(t.invested * 0.7) + '</small></button>' +
+      tgt +
+      '<button type="button" class="c2Btn close" data-a="desel" aria-label="Close tower menu"><b>✕</b></button>' +
+      '</div>';
+    if (branch && c2BranchOpen) {
+      html += '<div class="c2Branches">' + BRANCHES[t.type].map((x) => '<button type="button" class="c2Btn br' + (G.coins < branchCost(t) ? ' poor' : '') + '" data-a="branch" data-k="' + x.id + '" style="border-color:' + x.color + '"><b>' + esc(x.short) + '</b><small>' + branchCost(t) + '</small></button>').join('') + '</div>';
+    }
+    pop.innerHTML = html + '<i class="c2Arrow" aria-hidden="true"></i>';
+    pop.hidden = false;
+    c2Place(t);
+  }
+  function crCost(n) { return n + ''; }
+  function c2Place(t) {
+    const pop = c2Pop;
+    const cr = cv.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
+    const tx = cr.left - wr.left + (t.c + 0.5) * tile, ty = cr.top - wr.top + (t.r + 0.5) * tile;
+    const half = tile / 2;
+    const w = pop.offsetWidth, h = pop.offsetHeight;
+    const W = wrap.clientWidth, H = wrap.clientHeight;
+    const edge = 4, gap = 6;
+    const lim = (v, lo, hi) => Math.max(lo, Math.min(v, Math.max(lo, hi)));
+    const paths = [];
+    for (let r = t.r - 8; r <= t.r + 8; r++) for (let c = t.c - 8; c <= t.c + 8; c++) {
+      if (r < 0 || c < 0 || r >= ROWS || c >= COLS) continue;
+      if (!G.path.pathTiles.has(c + ',' + r)) continue;
+      paths.push({ x: cr.left - wr.left + c * tile, y: cr.top - wr.top + r * tile, d: Math.abs(r - t.r) + Math.abs(c - t.c) });
+    }
+    const overlap = (x, y, q) => Math.max(0, Math.min(x + w, q.x + tile) - Math.max(x, q.x)) * Math.max(0, Math.min(y + h, q.y + tile) - Math.max(y, q.y));
+    const tower = { x: tx - half, y: ty - half };
+    let px = 0, py = 0;
+    paths.forEach((q) => { const cx = q.x + tile / 2 - tx, cy = q.y + tile / 2 - ty; const d = Math.hypot(cx, cy) || 1; px += cx / d / (q.d || 1); py += cy / d / (q.d || 1); });
+    const opts = [];
+    const consider = (side, x, y) => {
+      if (x < edge || y < edge || x + w > W - edge || y + h > H - edge) { return; }
+      if (overlap(x, y, tower) > 1) { return; }
+      let lane = 0;
+      paths.forEach((q) => { lane += overlap(x, y, q); });
+      if (lane > 1) { return; }
+      const mx = x + w / 2 - tx, my = y + h / 2 - ty;
+      const dist = Math.hypot(mx, my);
+      const towardPath = (mx * px + my * py) / (Math.hypot(px, py) || 1);
+      opts.push({ side, x, y, score: dist + Math.max(0, towardPath) * 0.6 });
+    };
+    const sides = {
+      above: [tx - w / 2, ty - half - gap - h],
+      below: [tx - w / 2, ty + half + gap],
+      left: [tx - half - gap - w, ty - h / 2],
+      right: [tx + half + gap, ty - h / 2],
+    };
+    Object.keys(sides).forEach((side) => {
+      const bx = sides[side][0], by = sides[side][1];
+      consider(side, bx, by);
+      for (let sh = -160; sh <= 160; sh += 8) {
+        if (side === 'above' || side === 'below') consider(side, bx + sh, by);
+        else consider(side, bx, by + sh);
+      }
+    });
+    // Wider search if the nearby sides all cross the lane: stay close to the tower.
+    if (!opts.length) {
+      for (let y = edge; y <= H - edge - h; y += 6) for (let x = edge; x <= W - edge - w; x += 6) {
+        const side = (y + h / 2 < ty) ? 'above' : (y > ty ? 'below' : (x + w / 2 < tx ? 'left' : 'right'));
+        consider(side, x, y);
+      }
+    }
+    let pick;
+    if (opts.length) { opts.sort((a, b) => a.score - b.score); pick = opts[0]; }
+    else pick = { side: 'above', x: lim(tx - w / 2, edge, W - edge - w), y: lim(ty - half - gap - h, edge, H - edge - h) };
+    pop.style.left = pick.x + 'px';
+    pop.style.top = pick.y + 'px';
+    pop.dataset.side = pick.side;
+    const arrow = pop.querySelector('.c2Arrow');
+    if (arrow) {
+      if (pick.side === 'above' || pick.side === 'below') arrow.style.left = lim(tx - pick.x, 12, w - 12) + 'px';
+      else arrow.style.top = lim(ty - pick.y, 12, h - 12) + 'px';
+    }
+  }
+  const _rebuildC2 = rebuildActions;
+  rebuildActions = function () {
+    _rebuildC2();
+    if (!G || G.atk) { if (c2Pop) c2Pop.hidden = true; return; }
+    if (G.selTower) {
+      // Keep the build tray; the tower menu now opens on the tower itself.
+      if (!actionsEl.classList.contains('tray')) {
+        actionsEl.classList.remove('bpick');
+        actionsEl.classList.add('tray');
+        actionsEl.innerHTML = BUILD_ORDER.map((k) => {
+          const locked = NEW_DEF.includes(k) && !unlockInfo(k).ok;
+          return '<button class="ub' + (locked ? ' locked' : '') + '" data-a="unit" data-k="' + k + '"><canvas width="' + 34 * DPR + '" height="' + 34 * DPR + '" data-icon="' + k + '"></canvas>' + (uSkin(k).short || uSkin(k).name) + '<span class="cost">' + (locked ? '🔒 Lv ' + UNLOCK_LVL[k] : costOf(k, 0)) + '</span></button>';
+        }).join('');
+        actionsEl.querySelectorAll('canvas[data-icon]').forEach((c) => { const x = c.getContext('2d'); x.scale(DPR, DPR); drawTower(x, 34, c.dataset.icon, 0); });
+        trayGroups();
+      }
+      const t = G.selTower;
+      infoEl.innerHTML = '<b>' + esc(branchOf(t) ? branchOf(t).name : uName(t.type)) + ' [T' + (branchOf(t) ? 4 : t.tier + 1) + ']</b> · R ' + (UNITS[t.type] && UNITS[t.type].range ? UNITS[t.type].range[t.tier] : '—');
+      if (typeof isSyn === 'function' && isSyn(t.type)) infoEl.innerHTML = '<b>' + esc(uName(t.type)) + ' [T' + (t.tier + 1) + ']</b>';
+    }
+    c2Render();
+    if (wrap.clientHeight !== lastWrapH) { lastWrapH = wrap.clientHeight; layout(); if (G) bakeBg(); }
+  };
+
+  // Outside tap closes the tower popover and does not act on what is underneath.
+  function c2Outside(ev) {
+    if (!c2Pop || c2Pop.hidden || !G || !G.selTower) return false;
+    if (ev.target instanceof Element && ev.target.closest('#c2Pop')) return false;
+    return true;
+  }
+  document.addEventListener('pointerdown', (ev) => {
+    if (!c2Outside(ev)) return;
+    // Let the popover's own buttons through; everything else is swallowed on click.
+    ev.stopPropagation();
+  }, true);
+  document.addEventListener('click', (ev) => {
+    if (!c2Outside(ev)) return;
+    ev.preventDefault(); ev.stopPropagation();
+    G.selTower = null; G.sel = null; G.dirtyUi = true;
+    rebuildActions();
+  }, true);
+  document.addEventListener('pointerup', (ev) => {
+    if (!c2Pop || c2Pop.hidden) return;
+    if (ev.target === cv) { ev.stopPropagation(); }
+  }, true);
 
   // debug/QA hooks (read-only friendly)
   Object.assign(window.__TD, {
