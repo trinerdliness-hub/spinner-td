@@ -218,6 +218,61 @@
 
   // ---------------- Persistent Beta 2 progression & Hardware Lab ----------------
   const PROG_KEY = 'spinner-td-b2-prog-v1';
+  // ---------------- beta.8h: tutorial pre-stages (first kit unit only) ----------------
+  // Progress lives in its own key so the existing Server Board save is never rewritten for it.
+  const PRE_KEY = 'spinner-td-b2-pre-v1';
+  const PRE_COUNT = 6, PRE_WAVES_N = 3, PRE_HP = 0.45;
+  const PRE_UNIT = { firewall_brute: 'barricade', sysadmin: 'crane', netmage: 'daemon' };
+  const PRE_INFO = [
+    null,
+    { name: 'PLACE', line: 'Place your first unit. Only this one tower is available.' },
+    { name: 'UPGRADE', line: 'Tap your tower to open its menu and upgrade it up to T4.' },
+    { name: 'MOVE & SELL', line: 'Tap your tower, then MOVE it to a new socket or SELL it back.' },
+    { name: 'HEAT', line: 'Firing builds heat. At the limit the board throttles (-25% fire). Tap RME to cool.' },
+    { name: 'PSU & BOOSTS', line: 'PSU watts power your towers. Tap PSU, FANS or SINK for temporary Stage boosts.' },
+    { name: 'POWER', line: 'Overcharge fills your class power. Watch for a safe demo of thermal shutdown.' },
+  ];
+  const PRE_WAVES = [
+    [['80', 3, 1.6, 0.4]],
+    [['80', 3, 1.4, 0.3], ['53', 3, 0.6, 2.5]],
+    [['80', 4, 1.3, 0.3], ['22', 2, 1.6, 2.5]],
+  ];
+  const preOf = () => (typeof S !== 'undefined' && S && S.pre) || 0;
+  const waveTotal = () => (typeof S !== 'undefined' && S && S.maxWaves) || MAX_WAVES;
+  const waveTable = () => (preOf() ? PRE_WAVES : WAVES);
+  const PRE_CLASSES = ['firewall_brute', 'sysadmin', 'netmage'];
+  function loadPre() {
+    let o = null;
+    try { o = JSON.parse(localStorage.getItem(PRE_KEY) || 'null'); } catch (e) {}
+    const out = {};
+    for (const id of PRE_CLASSES) {
+      const c = o && typeof o === 'object' && o[id] && typeof o[id] === 'object' ? o[id] : {};
+      out[id] = {
+        cleared: Array.isArray(c.cleared) ? [...new Set(c.cleared.map((n) => Math.floor(Number(n))).filter((n) => n >= 1 && n <= PRE_COUNT))].sort((a, b) => a - b) : [],
+        skipped: !!c.skipped,
+      };
+    }
+    return out;
+  }
+  function savePre(store) { try { localStorage.setItem(PRE_KEY, JSON.stringify(store)); } catch (e) {} }
+  function markPreClear(cls, n) {
+    const st = loadPre(); const c = st[PRE_CLASSES.indexOf(cls) >= 0 ? cls : 'firewall_brute'];
+    if (c.cleared.indexOf(n) < 0) { c.cleared.push(n); c.cleared.sort((a, b) => a - b); }
+    savePre(st);
+  }
+  function markPreSkip(cls) {
+    const st = loadPre(); st[PRE_CLASSES.indexOf(cls) >= 0 ? cls : 'firewall_brute'].skipped = true; savePre(st);
+  }
+  // Feature gates: a pre-stage shows features introduced in it or earlier ones.
+  const preAllows = (feature) => {
+    const p = preOf(); if (!p) return true;
+    if (feature === 'upgrade') return p >= 2;
+    if (feature === 'movesell') return p >= 3;
+    if (feature === 'heat') return p >= 4;
+    if (feature === 'psu') return p >= 5;
+    if (feature === 'power') return p >= 6;
+    return true;
+  };
   const HW_TRACKS = {
     psu:      { name: 'PSU Capacity',     max: 5, costs: [25, 45, 80, 140, 250], desc: '+150W starting PSU and higher Stage boost cap' },
     heatsink: { name: 'Heatsink Fins',    max: 5, costs: [25, 45, 80, 140, 250], desc: '+6°C base heat limit and more Stage boosts' },
@@ -555,7 +610,7 @@
   const roster = () => BASICS.concat(KITS[S.cls]);
   const unitById = (id) => roster().find((u) => u.id === id) || null;
   const unlockStage = (u) => STATS[u.id].stage;
-  const isLockedUnit = (u) => !unlockAll() && highestUnlockedStage() < unlockStage(u);
+  const isLockedUnit = (u) => preOf() ? u.id !== PRE_UNIT[S.cls] : (!unlockAll() && highestUnlockedStage() < unlockStage(u));
 
   function freshState(cls, seed, sim, stage, hwOverride) {
     const st = Math.max(1, Math.min(MAX_STAGES, Math.floor(Number(stage) || (sim ? 1 : nextUnlockedStage()))));
@@ -570,7 +625,7 @@
       overload: 0, nid: 1, rand: rng(seed == null ? (Date.now() & 0x7fffffff) : seed), sim: !!sim, simAll: false, simUnlockedStage: st,
       crew: crew(), shield: 0, kills: 0, shotsFired: 0, spawned: {}, maxTemp: TEMP_IDLE, maxPsu: PSU_BASE,
       throttleTicks: 0, maxDecoys: 0, placedTotal: 0, errors: [], dirty: true, everPlaced: false, leakFlash: 0, maxWaves: MAX_WAVES,
-      victoryRecorded: false, chipsEarned: 0, firstClear: false, unlockedUnit: null,
+      victoryRecorded: false, chipsEarned: 0, firstClear: false, unlockedUnit: null, pre: 0, preSdDone: false, preSawThrottle: false, preSawSd: false,
       // beta.7b: thermal state machine, overcharge meter, class power
       throttled: false, sdT: 0, rbT: 0, sdKind: null, sdCount: 0, sdLog: [], psuShown: PSU_BASE,
       ocMeter: OC_START, powerMode: sim ? 'auto' : loadProg().powerMode, powerArm: false, powerUses: 0, powerLog: [],
@@ -583,7 +638,7 @@
   const modList = () => Object.keys(S.mods).map((k) => S.mods[k]);
   const countOf = (id) => { let n = 0; for (const k in S.mods) if (S.mods[k].id === id) n++; return n; };
   const bayCost = () => countOf('breaker') ? 20 : 40;
-  const movesAvail = () => (countOf('crane') ? 1 : 0) + S.crew.freeMovesPerWave - S.movesUsed;
+  const movesAvail = () => (countOf('crane') ? 1 : 0) + S.crew.freeMovesPerWave + (preOf() >= 3 && !countOf('crane') ? 1 : 0) - S.movesUsed;
   function canBuild(k) {
     if (typeof k !== 'string') return false;
     const p = k.split(','); const r = +p[0], c = +p[1];
@@ -641,11 +696,13 @@
     recompute(); return true;
   }
   function upgradeModule(k) {
+    if (!preAllows('upgrade')) return false;
     const m = S.mods[k]; if (!m || m.tier >= MAX_TIER) return false;
     const c = upCost(m); if (S.coins < c) return false;
     S.coins -= c; m.spent += c; m.tier++; recompute(); return true;
   }
   function sellModule(k) {
+    if (!preAllows('movesell')) return false;
     const m = S.mods[k]; if (!m) return false;
     S.coins += sellVal(m); delete S.mods[k]; delete S.placed[k];
     if (S.inspect === k) S.inspect = null;
@@ -653,6 +710,7 @@
     recompute(); return true;
   }
   function moveModule(from, to) {
+    if (!preAllows('movesell')) return false;
     const m = S.mods[from];
     if (!m || movesAvail() <= 0 || !canBuild(to)) return false;
     const [r, c] = to.split(',').map(Number);
@@ -668,6 +726,7 @@
     S.coins -= c; S.locked.delete(k); S.cleared.add(k); return true;
   }
   function upgradePsu() {
+    if (!preAllows('psu')) return false;
     const cap = psuRunMax(S.hw);
     if (S.runPsu >= cap) return false;
     const cost = psuRunCost(S.runPsu, S.hw);
@@ -675,6 +734,7 @@
     S.coins -= cost; S.runPsu++; S.psuCap = psuStartCap(S.hw) + S.runPsu * PSU_UP; recompute(); return true;
   }
   function upgradeFans() {
+    if (!preAllows('heat')) return false;
     const cap = fansRunMax(S.hw);
     if (S.runFans >= cap) return false;
     const cost = fansRunCost(S.runFans, S.hw);
@@ -682,6 +742,7 @@
     S.coins -= cost; S.runFans++; return true;
   }
   function upgradeSink() {
+    if (!preAllows('heat')) return false;
     const cap = sinkRunMax(S.hw);
     if (S.runSink >= cap) return false;
     const cost = sinkRunCost(S.runSink, S.hw);
@@ -700,6 +761,7 @@
     S.manualOc = !S.manualOc; recompute(); return true;
   }
   function useRme() {
+    if (!preAllows('heat')) return false;
     if (S.rmeCd > 0 || S.phase === 'won' || S.phase === 'lost') return false;
     S.temp = Math.max(TEMP_IDLE - 12, S.temp - RME_FLUSH);
     S.oc = RME_OC; S.rmeCd = RME_CD; S.rmeUsed++;
@@ -710,14 +772,14 @@
 
   function buildQueue(w) {
     const q = [];
-    (WAVES[w - 1] || []).forEach((g) => {
+    (waveTable()[w - 1] || []).forEach((g) => {
       for (let i = 0; i < g[1]; i++) q.push({ type: g[0], at: g[3] + i * g[2] + S.rand() * 0.4 });
     });
     q.sort((a, b) => a.at - b.at);
     return q;
   }
   function wavePorts(w) {
-    const s = new Set(); (WAVES[w - 1] || []).forEach((g) => s.add(g[0] === 'boss' ? '443' : g[0])); return s;
+    const s = new Set(); (waveTable()[w - 1] || []).forEach((g) => s.add(g[0] === 'boss' ? '443' : g[0])); return s;
   }
   function startWave() {
     if (S.phase !== 'prep' || S.wave >= S.maxWaves) return false;
@@ -737,7 +799,7 @@
   function spawnEnemy(type) {
     if (S.enemies.length >= ENEMY_CAP) return;
     const T = THREATS[type]; const port = type === 'boss' ? '443' : type; const lane = LANES[port];
-    const sm = stageHpMul(S.stage);
+    const sm = stageHpMul(S.stage) * (preOf() ? PRE_HP : 1);
     const hp = (type === 'boss' ? (S.wave >= 8 ? 1900 : 820) : T.hp * waveHp(S.wave)) * sm;
     const e = { id: S.nid++, type, port, lane, d: 0, x: 0, y: 0, hp, max: hp, spd: T.spd * (0.95 + S.rand() * 0.1), slow: 0, slowT: 0, stun: 0, hit: 0, dead: false, jamT: 4 };
     lanePos(lane, 0, e);
@@ -763,7 +825,7 @@
     e.hp -= amt; e.hit = 0.08;
     if (e.hp <= 0) {
       e.dead = true; S.kills++;
-      S.ocMeter = Math.min(ocCap(S.hw), S.ocMeter + OC_KILL_GAIN * ocChargeMul(S.hw));
+      if (!preOf() || preAllows('power')) S.ocMeter = Math.min(ocCap(S.hw), S.ocMeter + OC_KILL_GAIN * ocChargeMul(S.hw));
       earn(e.port === '443' ? T.cr * 1.25 : T.cr);
       addFx({ t: 'burst', x: e.x, y: e.y, col: T.col, life: 0.28, r: T.r * 1.8 });
       trigger(e.x, e.y);
@@ -853,6 +915,15 @@
     }
     if (S.throttled) { if (S.temp <= lim - 5) S.throttled = false; }
     else if (S.temp >= lim) S.throttled = true;
+    if (preOf() && !preAllows('heat')) { S.throttled = false; return; }
+    if (S.throttled && preOf()) S.preSawThrottle = true;
+    if (preOf() === 6 && S.phase === 'wave' && !S.preSdDone && S.wave >= 2 && S.wt >= 4 && S.rbT <= 0) {
+      // Scripted, safe taste of thermal shutdown: fire rate drops briefly, leaks cannot end the pre-stage.
+      S.preSdDone = true; S.preSawSd = true;
+      S.temp = Math.max(S.temp, lim + 10);
+      tripBreaker('thermal');
+      return;
+    }
     if (S.rbT <= 0 && S.phase === 'wave') {
       const critT = S.temp >= lim + 10, critP = S.psu > 1.25 * S.psuCap;
       if (critT || critP) tripBreaker(critT ? 'thermal' : 'power');
@@ -978,7 +1049,7 @@
   function setPowerMode(mode) {
     mode = mode === 'manual' ? 'manual' : 'auto';
     S.powerMode = mode; S.powerArm = false;
-    if (!S.sim) { const p = loadProg(); p.powerMode = mode; saveProg(p); }
+    if (!S.sim && !S.pre) { const p = loadProg(); p.powerMode = mode; saveProg(p); }
     return mode;
   }
   function laneThreat() {
@@ -1010,6 +1081,7 @@
   }
   // Fire the class power. manual=true applies the +15% effect bonus. target: lane id (Brute) or enemy (NetMage).
   function usePower(target, manual) {
+    if (!preAllows('power')) return false;
     if (!S || !powerReady()) return false;
     const cls = S.cls, pw = POWERS[cls]; if (!pw) return false;
     const lv = classLv(S.hw, cls), b = manual ? MANUAL_BONUS : 1;
@@ -1066,6 +1138,7 @@
     return true;
   }
   function updatePowers(dt) {
+    if (preOf() && !preAllows('power')) { S.ocMeter = 0; return; }
     const cap = ocCap(S.hw), mul = ocChargeMul(S.hw);
     if (S.phase === 'wave') S.ocMeter = Math.min(cap, S.ocMeter + OC_TIME_RATE * mul * dt);
     else if (S.phase === 'prep') S.ocMeter = Math.min(cap, S.ocMeter + OC_PREP_RATE * mul * dt);
@@ -1125,6 +1198,7 @@
     const ocs = (S.manualOc && S.phase === 'wave' && S.sdT <= 0) ? effOcSpec(S) : null;
     const ocHeat = (ocs && S.immunity <= 0) ? ocs.heat : 0;
     S.temp = clamp(S.temp + (ocHeat - cool) * dt, 25, 130);
+    if ((preOf() === 4 || preOf() === 6) && S.phase === 'wave' && S.sdT <= 0 && !S.preSawThrottle) S.temp = clamp(S.temp + 5.0 * dt, 25, 120);
     updateThermal(dt);
     updatePowers(dt);
     for (const f of S.fx) f.age += dt;
@@ -1153,7 +1227,7 @@
       if (e.d >= e.lane.len) {
         e.dead = true;
         if (S.shield > 0) { S.shield--; continue; }
-        S.core = Math.max(0, S.core - THREATS[e.type].leak); S.leakFlash = 0.3;
+        S.core = Math.max(preOf() ? 1 : 0, S.core - THREATS[e.type].leak); S.leakFlash = 0.3;
         addFx({ t: 'ring', x: CORE[1] + 0.5, y: CORE[0] + 0.5, r: 0.9, col: '#FB7185', life: 0.3 });
       }
     }
@@ -1245,7 +1319,74 @@
     } catch (e) {}
   }
 
+  // ---------------- beta.8h pre-stage UI ----------------
+  let preIntroEl = null;
+  function closePreIntro() { if (preIntroEl) { preIntroEl.remove(); preIntroEl = null; } }
+  function openPre(n, cls) {
+    n = Math.max(1, Math.min(PRE_COUNT, Math.floor(Number(n) || 1)));
+    if (!ov) { ov = document.createElement('div'); ov.id = 'b2Overlay'; document.body.appendChild(ov); bindOverlay(ov); }
+    closeHwModal(); closePreIntro(); closeTutorial(false);
+    if (raf) cancelAnimationFrame(raf); raf = 0;
+    const c = cls && CLASSES[cls] ? cls : activeClass();
+    S = freshState(c, null, false, 1);
+    S.pre = n; S.maxWaves = PRE_WAVES_N; S.coins = 300;
+    ov.hidden = false;
+    document.documentElement.classList.add('b2Open');
+    render();
+    startLoop();
+    showPreIntro();
+  }
+  function showPreIntro() {
+    if (!S || !S.pre) return;
+    closePreIntro();
+    const info = PRE_INFO[S.pre], u = unitById(PRE_UNIT[S.cls]);
+    const col = PICK_INFO[S.cls] ? PICK_INFO[S.cls].col : CLASSES[S.cls].col;
+    preIntroEl = document.createElement('div');
+    preIntroEl.id = 'b2PreIntro';
+    preIntroEl.className = 'b2PreIntro';
+    preIntroEl.style.setProperty('--pc', col);
+    preIntroEl.innerHTML = '<div class="b2PreCard" role="dialog" aria-label="Pre-stage P' + S.pre + '">' +
+      '<div class="b2PreKicker">TUTORIAL · PRE-STAGE P' + S.pre + ' / ' + PRE_COUNT + ' · ' + esc(CLASSES[S.cls].name.toUpperCase()) + '</div>' +
+      '<h3>' + esc(info.name) + '</h3>' +
+      '<p class="b2PreUnit">Unit: <b>' + esc(u.name) + '</b></p>' +
+      '<p>' + esc(info.line) + '</p>' +
+      '<p class="b2PreNote">No Hardware chips here · ' + PRE_WAVES_N + ' easy waves · leaks can\'t end this pre-stage</p>' +
+      '<div class="b2PreBtns"><button type="button" class="b2PreGo" data-b2="prestart" id="b2PreStartBtn">START P' + S.pre + '</button>' +
+      '<button type="button" class="b2PreSkip" data-b2="preskip" id="b2PreIntroSkip">Skip tutorial → Stage 1</button></div></div>';
+    preIntroEl.addEventListener('click', (ev) => {
+      const b = ev.target.closest('[data-b2]'); if (!b) return;
+      ev.stopPropagation();
+      if (b.dataset.b2 === 'preskip') { closePreIntro(); markPreSkip(S.cls); openBeta2(S.cls, 1); }
+      else if (b.dataset.b2 === 'prestart') closePreIntro();
+    });
+    document.body.appendChild(preIntroEl);
+  }
+  function preStrip() {
+    if (!S.pre) return '';
+    return '<div class="b2PreStrip" id="b2PreStrip"><b>P' + S.pre + ' · ' + esc(PRE_INFO[S.pre].name) + '</b><span>' + esc(PRE_INFO[S.pre].line) + '</span></div>';
+  }
+  function preEndCard(won, p) {
+    const n = S.pre, last = n >= PRE_COUNT;
+    const seen = n === 6 ? (S.preSawSd ? ' · shutdown demo seen' : '') : n === 4 ? (S.preSawThrottle ? ' · throttle seen' : '') : '';
+    return '<div class="b2End ' + (won ? 'won' : 'lost') + ' b2PreEnd" id="b2End"><div class="b2EndCard">' +
+      '<h2>' + (won ? 'PRE-STAGE P' + n + ' CLEAR' : 'PRE-STAGE P' + n) + '</h2>' +
+      '<small>TUTORIAL · ' + esc(PRE_INFO[n].name) + ' · WAVE ' + S.wave + '/' + PRE_WAVES_N + esc(seen) + '</small>' +
+      '<div class="b2EndReward"><span>⚙ +0 CHIPS</span><small>Tutorial pre-stages pay no Hardware chips · TOTAL: ' + p.chips + '</small></div>' +
+      '<div class="b2EndStats"><div><small>PRE-STAGE</small><b>P' + n + '/' + PRE_COUNT + '</b></div><div><small>KILLS</small><b>' + S.kills + '</b></div><div><small>CORE</small><b>' + S.core + '/' + S.coreMax + '</b></div><div><small>PEAK</small><b>' + Math.round(S.maxTemp) + '°C</b></div></div>' +
+      '<div class="b2EndPrimary">' +
+      (won ? '<button type="button" class="b2Go" data-b2="prenext" id="b2PreNextBtn"><b>' + (last ? 'START STAGE 1' : 'NEXT PRE-STAGE (P' + (n + 1) + ')') + '</b></button>'
+           : '<button type="button" class="b2Go" data-b2="again" id="b2ReplayPriBtn"><b>RETRY P' + n + '</b></button>') +
+      '<button type="button" class="b2PreSkip" data-b2="preskip" id="b2PreEndSkip"><b>Skip tutorial → Stage 1</b></button>' +
+      '</div>' +
+      '<div class="b2EndSub">' +
+      (won ? '<button type="button" class="b2Spd" data-b2="again" id="b2ReplayBtn"><b>REPLAY</b></button>' : '') +
+      '<button type="button" class="b2Spd" data-b2="campaign" id="b2CampBtn"><b>MAP</b></button>' +
+      '<button type="button" class="b2Spd" data-b2="home" id="b2EndHomeBtn"><b>HOME</b></button>' +
+      '</div></div></div>';
+  }
+
   function openBeta2(cls, stage, forceTut) {
+    closePreIntro();
     if (!ov) { ov = document.createElement('div'); ov.id = 'b2Overlay'; document.body.appendChild(ov); bindOverlay(ov); }
     closeHwModal();
     if (leftRun) setLeftRun(null);
@@ -1255,10 +1396,10 @@
     render();
     startLoop();
     const p = loadProg();
-    if (forceTut || !p.tutSeen) setTimeout(() => startTutorial(0), 120);
+    if (!S.pre && (forceTut || !p.tutSeen)) setTimeout(() => startTutorial(0), 120);
   }
   function closeBeta2(goHome) {
-    if (S && !S.sim && S.wave > 0 && !ended() && !S.defeatRecorded) {
+    if (S && !S.sim && !S.pre && S.wave > 0 && !ended() && !S.defeatRecorded) {
       setLeftRun({ cls: S.cls, stage: S.stage, wave: S.wave, chips: defeatChipReward(S.stage, wavesClearedOnLoss()) });
     }
     if (raf) cancelAnimationFrame(raf); raf = 0;
@@ -1299,12 +1440,16 @@
       say('Wave ' + S.wave + ' cleared · +' + S.lastBonus + ' cr', 'CLEARED', 'ok', 2.8);
     } else {
       S.inspect = null; S.railPop = null; S.psuOpen = false; S.thermOpen = false; S.ocOpen = false; S.sel = null; clearMsg();
-      if (S.phase === 'won' && !S.sim && !S.victoryRecorded) {
+      if (S.phase === 'won' && !S.sim && !S.victoryRecorded && S.pre) {
+        S.victoryRecorded = true; markPreClear(S.cls, S.pre);
+        S.chipsEarned = 0; S.firstClear = false; S.unlockedUnit = null;
+      } else if (S.phase === 'won' && !S.sim && !S.victoryRecorded) {
         S.victoryRecorded = true;
         const r = recordStageVictory(S.stage);
         S.chipsEarned = r.earned; S.firstClear = r.first; S.unlockedUnit = r.unlockedUnit;
       }
-      if (S.phase === 'lost') recordDefeat();
+      if (S.phase === 'lost' && S.pre) { S.defeatRecorded = true; S.chipsEarned = 0; }
+      else if (S.phase === 'lost') recordDefeat();
     }
     render();
   }
@@ -1366,7 +1511,7 @@
     const stat = (id, lbl, val, tone) => '<span class="b2Stat ' + tone + '" id="' + id + '"><small>' + lbl + '</small><b>' + val + '</b></span>';
     return '<div class="b2Hud">' +
       '<button type="button" class="b2Home" data-b2="home" id="b2HomeBtn" aria-label="Home">' + I.home + '<span>HOME</span></button>' +
-      '<div class="b2Class cls-' + S.cls + '" id="b2ClassLabel" style="--cc:' + (PICK_INFO[S.cls] ? PICK_INFO[S.cls].col : cls.col) + '"><small>STAGE ' + S.stage + '/' + MAX_STAGES + '</small><b>' + esc(cls.name) + '</b></div>' +
+      '<div class="b2Class cls-' + S.cls + '" id="b2ClassLabel" style="--cc:' + (PICK_INFO[S.cls] ? PICK_INFO[S.cls].col : cls.col) + '"><small>' + (S.pre ? 'PRE-STAGE P' + S.pre + '/' + PRE_COUNT : 'STAGE ' + S.stage + '/' + MAX_STAGES) + '</small><b>' + esc(cls.name) + '</b></div>' +
       stat('b2Coins', 'CREDITS', S.coins, 'coin') +
       stat('b2Core', 'CORE', S.core + '/' + S.coreMax, 'core') +
       stat('b2Temp', 'TEMP', Math.round(S.temp) + '°C', 'therm') +
@@ -1430,16 +1575,18 @@
       const cost = maxed ? 0 : upCost(m);
       const canMove = movesAvail() > 0;
       const poor = !maxed && S.coins < cost;
+      const showUp = preAllows('upgrade'), showMS = preAllows('movesell');
       const label = maxed ? 'Maximum tier reached' : 'Upgrade to T' + (m.tier + 1) + ', ' + cost + ' credits. ' + fullUpgradeGains(a, b) + (poor ? '. Need ' + (cost - S.coins) + ' more credits' : '');
       return '<div class="b2ModSheet b2ModPop canMove" id="b2Ins" role="dialog" data-anchor="' + esc(S.inspect) + '" aria-label="' + esc(u.name) + ' upgrades" style="--uc:' + unitCol(u) + '">' +
         '<div class="b2PopHead"><span class="b2InsName">' + esc(u.name.toUpperCase()) + '</span><span id="b2Tier">T' + m.tier + (maxed ? ' · MAX' : '') + '</span></div>' +
-        '<div class="b2PopBtns">' +
-        '<button type="button" class="b2Act up' + (poor ? ' poor' : '') + '" data-b2="upgrade" id="b2Up" aria-label="' + esc(label) + '" aria-disabled="' + (maxed || poor ? 'true' : 'false') + '" title="' + esc(label) + '"' + (maxed ? ' disabled' : '') + '>' +
+        '<div class="b2PopBtns' + (showUp && showMS ? '' : ' b2PreFew') + '">' +
+        (!showUp ? '<span class="b2PreLockNote">▲ Upgrades unlock in P2</span>' : '') +
+        (!showUp ? '' : '<button type="button" class="b2Act up' + (poor ? ' poor' : '') + '" data-b2="upgrade" id="b2Up" aria-label="' + esc(label) + '" aria-disabled="' + (maxed || poor ? 'true' : 'false') + '" title="' + esc(label) + '"' + (maxed ? ' disabled' : '') + '>' +
           '<b>' + (maxed ? 'MAX' : '▲ UPGRADE') + '</b>' +
           '<small id="b2UpGain">' + (maxed ? 'T' + m.tier + ' · fully upgraded' : 'T' + (m.tier + 1) + ' · ' + crIco(cost)) + '</small>' +
-          (maxed ? '' : '<span class="b2PopGain" id="b2PopGain">' + upgradeGains(a, b) + '</span>') + '</button>' +
-        '<button type="button" class="b2Act sell" data-b2="sell" id="b2Sell" aria-label="Sell for ' + sellVal(m) + ' credits"><b>SELL</b><small>' + crIco(sellVal(m), true) + '</small></button>' +
-        (canMove ? '<button type="button" class="b2Act mv" data-b2="move" id="b2Move" aria-label="Move module with Hot-Swap Crane"><b>MOVE</b><small>FREE</small></button>'
+          (maxed ? '' : '<span class="b2PopGain" id="b2PopGain">' + upgradeGains(a, b) + '</span>') + '</button>') +
+        (!showMS ? '' : '<button type="button" class="b2Act sell" data-b2="sell" id="b2Sell" aria-label="Sell for ' + sellVal(m) + ' credits"><b>SELL</b><small>' + crIco(sellVal(m), true) + '</small></button>') +
+        (!showMS ? '' : canMove ? '<button type="button" class="b2Act mv" data-b2="move" id="b2Move" aria-label="Move module with Hot-Swap Crane"><b>MOVE</b><small>FREE</small></button>'
                  : '<button type="button" class="b2Act mv off" data-b2="move" id="b2Move" disabled aria-disabled="true" aria-label="Move unavailable: needs Hot-Swap Crane"><b>MOVE</b><small>needs Crane</small></button>') +
         '</div><i class="b2PopArrow" aria-hidden="true"></i></div>';
     }
@@ -1668,16 +1815,16 @@
     }
   }
   function console_() {
-    const w = S.phase === 'wave' ? S.wave : Math.min(MAX_WAVES, S.wave + 1);
+    const w = S.phase === 'wave' ? S.wave : Math.min(waveTotal(), S.wave + 1);
     const counts = {};
-    (WAVES[w - 1] || []).forEach((g) => { counts[g[0]] = (counts[g[0]] || 0) + g[1]; });
+    (waveTable()[w - 1] || []).forEach((g) => { counts[g[0]] = (counts[g[0]] || 0) + g[1]; });
     const list = ['22', '53', '80', '443'].map((id) => '<div class="b2Thr' + (counts[id] ? '' : ' off') + '" data-thr="' + id + '">' + shapeIco(id) +
       '<span>' + THREATS[id].name.toUpperCase() + '</span><b id="b2Thr' + id + '">' + (counts[id] || 0) + '</b></div>').join('');
     const boss = counts.boss ? '<span class="b2BossTag">BOSS SURGE · 443</span>' : '<span>' + (S.cls === 'netmage' ? '<i id="b2DecoyN">DECOYS 0</i>' : 'KILLS <i id="b2Kills">' + S.kills + '</i>') + '</span>';
     return '<div class="b2Rack b2Intel">' +
       '<div class="b2RackHead"><span>' + (S.phase === 'wave' ? 'INCOMING' : 'NEXT') + ' · WAVE ' + w + '</span>' + boss + '</div>' +
       '<div class="b2ThrList">' + list + '</div>' +
-      '<div class="b2Prog">' + Array.from({ length: MAX_WAVES }, (_, i) => '<i class="' + (i < S.wave - (S.phase === 'wave' ? 1 : 0) ? 'done' : i === S.wave - 1 && S.phase === 'wave' ? 'now' : '') + (i === 3 || i === 7 ? ' boss' : '') + '"></i>').join('') + '</div>' +
+      '<div class="b2Prog">' + Array.from({ length: waveTotal() }, (_, i) => '<i class="' + (i < S.wave - (S.phase === 'wave' ? 1 : 0) ? 'done' : i === S.wave - 1 && S.phase === 'wave' ? 'now' : '') + (!S.pre && (i === 3 || i === 7) ? ' boss' : '') + '"></i>').join('') + '</div>' +
       '</div>';
   }
 
@@ -1729,6 +1876,7 @@
     return '<b>' + esc(u.name.toUpperCase()) + '</b> · R ' + esc(u.rl);
   }
   function hint() {
+    if (S.pre) return 'P' + S.pre + ' · ' + PRE_INFO[S.pre].name + ': ' + PRE_INFO[S.pre].line;
     if (S.wave === 0 && S.phase === 'prep') {
       if (!Object.keys(S.mods).length) return 'Step 1/3 · Place a module on a socket.';
       return 'Step 2/3 · Tap START WAVE to defend the Core.';
@@ -1773,6 +1921,12 @@
         (u.cap && !lk ? '<span class="b2CapTag">CAP</span>' : '') +
         '</button>';
     };
+    if (S.pre) {
+      const fu = unitById(PRE_UNIT[S.cls]);
+      return '<div class="b2Tray b2PreTray" id="b2Tray">' +
+        '<div class="b2RowLbl"><span style="color:' + cls.col + '">TUTORIAL · FIRST UNIT ONLY</span><span>' + esc(PRE_INFO[S.pre].name) + '</span></div>' +
+        '<div class="b2Row b2PreRowUnits">' + btn(fu) + '<button type="button" class="b2PreSkip" data-b2="preskip" id="b2PreSkipBtn">Skip → Stage 1</button></div></div>';
+    }
     return '<div class="b2Tray" id="b2Tray">' +
       '<div class="b2RowLbl"><span>UNIVERSAL BASICS</span><span id="b2Lv">LV ' + lv + ' · ' + xp.xp + '/' + xp.need + ' XP</span></div>' +
       '<div class="b2Row">' + BASICS.map(btn).join('') + '</div>' +
@@ -1787,16 +1941,21 @@
   }
   function endCard() {
     if (S.phase !== 'won' && S.phase !== 'lost') return '';
-    if (S.phase === 'won' && !S.sim && !S.victoryRecorded) {
+    if (S.phase === 'won' && !S.sim && !S.victoryRecorded && S.pre) {
+      S.victoryRecorded = true; markPreClear(S.cls, S.pre);
+      S.chipsEarned = 0; S.firstClear = false; S.unlockedUnit = null;
+    } else if (S.phase === 'won' && !S.sim && !S.victoryRecorded) {
       S.victoryRecorded = true;
       const r = recordStageVictory(S.stage);
-      S.chipsEarned = r.earned; S.firstClear = r.first; S.unlockedUnit = r.unlockedUnit;
+      S.chipsEarned = r.earned; S.firstClear = r.first; S.unlockedUnit = null;
     }
-    if (S.phase === 'lost') recordDefeat();
+    if (S.phase === 'lost' && S.pre) { S.defeatRecorded = true; S.chipsEarned = 0; }
+    else if (S.phase === 'lost') recordDefeat();
     const won = S.phase === 'won';
     const lostCleared = won ? 0 : (S.wavesCleared != null ? S.wavesCleared : wavesClearedOnLoss());
     const hasNext = won && S.stage < MAX_STAGES;
     const p = loadProg();
+    if (S.pre) return preEndCard(won, p);
     return '<div class="b2End ' + (won ? 'won' : 'lost') + '" id="b2End"><div class="b2EndCard">' +
       '<small>' + (won ? 'STAGE ' + S.stage + ' CLEARED · ' + (S.firstClear ? 'NEXT STAGE UNLOCKED' : 'REPLAY CLEAR') : 'STAGE ' + S.stage + ' · WAVE ' + S.wave + '/' + MAX_WAVES) + '</small>' +
       '<h2>' + (won ? 'VICTORY' : 'CORE OFFLINE') + '</h2>' +
@@ -1820,8 +1979,13 @@
   let live = {};
   function render() {
     if (!S || !ov || S.sim) return;
+    ov.classList.toggle('b2Pre', !!S.pre);
+    for (let i = 1; i <= PRE_COUNT; i++) ov.classList.toggle('b2Pre' + i, S.pre === i);
+    ov.classList.toggle('b2PreNoHeat', !!S.pre && !preAllows('heat'));
+    ov.classList.toggle('b2PreNoPsu', !!S.pre && !preAllows('psu'));
+    ov.classList.toggle('b2PreNoPwr', !!S.pre && !preAllows('power'));
     ov.style.setProperty('--t', (-(performance.now() / 1000)).toFixed(2) + 's');
-    ov.innerHTML = hud() +
+    ov.innerHTML = hud() + preStrip() +
       '<div class="b2Chassis">' + patch() + '<svg class="b2Manifold" id="b2Manifold" aria-hidden="true"></svg>' +
       '<div class="b2Bay">' + leftRail() + board() + rightRail() + '</div></div>' +
       status() + tray() + moduleSheet() + railSheet() + endCard();
@@ -1917,8 +2081,8 @@
     document.getElementById('b2RmeRing').style.setProperty('--p', (S.rmeCd > 0 ? (1 - S.rmeCd / RME_CD) * 360 : 360).toFixed(0) + 'deg');
 
     const go = document.getElementById('b2Go');
-    if (S.phase === 'wave') { setT('b2GoT', 'WAVE ' + S.wave + '/' + MAX_WAVES); setT('b2GoS', remaining() + ' LEFT'); go.disabled = true; go.classList.add('live'); }
-    else if (S.phase === 'prep') { setT('b2GoT', S.wave === 0 ? 'START WAVE' : 'NEXT WAVE'); setT('b2GoS', 'WAVE ' + (S.wave + 1) + '/' + MAX_WAVES); go.disabled = false; go.classList.remove('live'); go.classList.toggle('urge', S.wave === 0 && Object.keys(S.mods).length > 0); }
+    if (S.phase === 'wave') { setT('b2GoT', 'WAVE ' + S.wave + '/' + waveTotal()); setT('b2GoS', remaining() + ' LEFT'); go.disabled = true; go.classList.add('live'); }
+    else if (S.phase === 'prep') { setT('b2GoT', S.wave === 0 ? 'START WAVE' : 'NEXT WAVE'); setT('b2GoS', 'WAVE ' + (S.wave + 1) + '/' + waveTotal()); go.disabled = false; go.classList.remove('live'); go.classList.toggle('urge', S.wave === 0 && Object.keys(S.mods).length > 0); }
     else { setT('b2GoT', S.phase === 'won' ? 'VICTORY' : 'OFFLINE'); setT('b2GoS', ''); go.disabled = true; }
 
     const act = activePorts(), next = S.phase === 'prep' ? wavePorts(S.wave + 1) : new Set();
@@ -2372,7 +2536,10 @@
         const a = b.dataset.b2;
         if (a === 'home') { closeBeta2(true); return; }
         if (a === 'campaign') { campView = 'beta2'; closeBeta2(false); try { window.__V51 && window.__V51.showCampaign && window.__V51.showCampaign(); } catch (e) {} syncChrome(); return; }
-        if (a === 'again') { openBeta2(S.cls, S.stage); return; }
+        if (a === 'preskip') { closePreIntro(); markPreSkip(S.cls); openBeta2(S.cls, 1); return; }
+        if (a === 'prestart') { closePreIntro(); return; }
+        if (a === 'prenext') { if (S.pre < PRE_COUNT) openPre(S.pre + 1, S.cls); else openBeta2(S.cls, 1); return; }
+        if (a === 'again') { if (S.pre) { openPre(S.pre, S.cls); return; } openBeta2(S.cls, S.stage); return; }
         if (a === 'next') {
           const cls = activeClass();
           const p = readProgressStore();
@@ -2401,17 +2568,23 @@
           S.speed = S.speed === 1 ? 2 : 1;
           b.classList.toggle('on', S.speed === 2); b.querySelector('b').textContent = S.speed + 'X';
         } else if (a === 'rme') {
+          if (!preAllows('heat')) return;
           if (useRme()) { S.railPop = null; say('Coolant flush -22°C · +15% overclock for 4s · jams cleared', 'RME FLUSH', 'info'); render(); }
           else { S.railPop = S.railPop === 'rme' ? null : 'rme'; S.inspect = null; S.sel = null; S.craneFrom = null; clearMsg(); render(); }
         } else if (a === 'psu') {
+          if (!preAllows('psu')) return;
           S.railPop = S.railPop === 'psu' ? null : 'psu'; S.psuOpen = S.railPop === 'psu'; S.thermOpen = false; S.ocOpen = false; S.inspect = null; S.sel = null; S.craneFrom = null; clearMsg(); render();
         } else if (a === 'fans') {
+          if (!preAllows('heat')) return;
           S.railPop = S.railPop === 'fans' ? null : 'fans'; S.psuOpen = false; S.thermOpen = false; S.ocOpen = false; S.inspect = null; S.sel = null; S.craneFrom = null; clearMsg(); render();
         } else if (a === 'sink') {
+          if (!preAllows('heat')) return;
           S.railPop = S.railPop === 'sink' ? null : 'sink'; S.psuOpen = false; S.thermOpen = false; S.ocOpen = false; S.inspect = null; S.sel = null; S.craneFrom = null; clearMsg(); render();
         } else if (a === 'thermal') {
+          if (!preAllows('heat')) return;
           S.railPop = S.railPop === 'temp' ? null : 'temp'; S.thermOpen = S.railPop === 'temp'; S.psuOpen = false; S.ocOpen = false; S.inspect = null; S.sel = null; S.craneFrom = null; clearMsg(); render();
         } else if (a === 'overclock') {
+          if (!preAllows('psu')) return;
           S.railPop = S.railPop === 'clock' ? null : 'clock'; S.ocOpen = S.railPop === 'clock'; S.psuOpen = false; S.thermOpen = false; S.inspect = null; S.sel = null; S.craneFrom = null; clearMsg(); render();
         } else if (a === 'octoggle') {
           if (toggleManualOc()) { const ocs = effOcSpec(S); say(S.manualOc ? 'Manual Overclock ON (+' + ocs.pct + '% fire)' : 'Manual Overclock OFF', 'OVERCLOCK', 'warn'); }
@@ -3023,6 +3196,34 @@
     if (bar.innerHTML !== html) bar.innerHTML = html;
   }
 
+  function paintPreRow() {
+    const campEl = document.getElementById('v51Campaign');
+    let row = document.getElementById('b2PreStages');
+    const on = !!(campEl && !campEl.hidden && getMode() === 'beta2' && campView === 'beta2');
+    if (!on) { if (row) row.remove(); return; }
+    const stages = campEl.querySelector('.v51Stages');
+    if (!stages) return;
+    const cls = activeClass();
+    const st = loadPre()[cls] || { cleared: [], skipped: false };
+    const prog = readProgressStore();
+    const veteran = !!st.skipped || ((prog.classProgress[cls] || {}).clearedStages || []).length > 0;
+    const col = PICK_INFO[cls] ? PICK_INFO[cls].col : CLASSES[cls].col;
+    const u = (KITS[cls] || [])[0];
+    let nextPre = 0;
+    for (let n = 1; n <= PRE_COUNT; n++) if (st.cleared.indexOf(n) < 0) { nextPre = n; break; }
+    let h = '<div class="b2PreHead"><b>TUTORIAL · ' + esc(u ? u.name.toUpperCase() : '') + '</b><span>' + (veteran ? 'Optional · replay any pre-stage' : 'One feature per pre-stage · no chips') + '</span></div><div class="b2PreNodes">';
+    for (let n = 1; n <= PRE_COUNT; n++) {
+      const cl = st.cleared.indexOf(n) >= 0;
+      const un = veteran || n === 1 || st.cleared.indexOf(n - 1) >= 0 || cl;
+      h += '<button type="button" class="b2PreNode' + (cl ? ' cleared' : '') + (un ? '' : ' locked') + (!veteran && un && n === nextPre ? ' next' : '') + '" data-b2pre="' + n + '"' + (un ? '' : ' disabled') + ' aria-label="Pre-stage P' + n + ' ' + esc(PRE_INFO[n].name) + '">' +
+        '<b>P' + n + '</b><small>' + esc(PRE_INFO[n].name) + '</small>' + (cl ? '<i>✓</i>' : '') + '</button>';
+    }
+    h += '</div>' + (veteran ? '' : '<button type="button" class="b2PreSkip b2PreMapSkip" data-b2pre="skip" id="b2PreMapSkip">Skip tutorial → Stage 1</button>');
+    if (!row) { row = document.createElement('div'); row.id = 'b2PreStages'; row.className = 'b2PreStages'; }
+    row.style.setProperty('--pc', col);
+    if (row.innerHTML !== h) row.innerHTML = h;
+    if (row.nextSibling !== stages || row.parentNode !== stages.parentNode) stages.parentNode.insertBefore(row, stages);
+  }
   function syncChrome() {
     const m = getMode();
     const slots = document.getElementById('dndSlots');
@@ -3036,6 +3237,7 @@
     }
     paintStartScreen();
     paintCampaignBar();
+    try { paintPreRow(); } catch (e) {}
     paintCalendar();
   }
 
@@ -3130,6 +3332,17 @@
       if (a === 'hw') { openHwModal(); return; }
       if (a === 'play') { openBeta2(null, +cb.dataset.n || nextUnlockedStage()); return; }
     }
+    const pb = t.closest('[data-b2pre]');
+    if (pb) {
+      ev.preventDefault(); ev.stopPropagation();
+      if (pb.disabled) return;
+      campView = 'beta2';
+      const v = pb.dataset.b2pre;
+      try { if (window.__V51 && window.__V51.closeViews) window.__V51.closeViews(); } catch (e) {}
+      if (v === 'skip') { markPreSkip(activeClass()); openBeta2(null, 1); }
+      else openPre(+v, activeClass());
+      return;
+    }
   }, true);
 
   // Launch interception: window capture runs before merge_v510's document capture handler.
@@ -3218,6 +3431,6 @@
       }
       return action();
     },
-    getMode, setMode, open: openBeta2, close: closeBeta2, openHw: openHwModal, closeHw: closeHwModal, buyHw, loadProg, saveProg, startTutorial, closeTutorial, recordStageVictory, state: () => S, settleXp, render, place, usePower, setPowerMode, startWave: () => { const ok = S && startWave(); if (ok) render(); return ok; }, step: (n) => { for (let i = 0; i < (n || 1); i++) { const b = S.phase; stepCombat(STEP); if (S.phase !== b) onPhase(); } syncLive(); drawCombat(); } };
+    getMode, setMode, open: openBeta2, close: closeBeta2, openHw: openHwModal, openPre, loadPre, closeHw: closeHwModal, buyHw, loadProg, saveProg, startTutorial, closeTutorial, recordStageVictory, state: () => S, settleXp, render, place, usePower, setPowerMode, startWave: () => { const ok = S && startWave(); if (ok) render(); return ok; }, step: (n) => { for (let i = 0; i < (n || 1); i++) { const b = S.phase; stepCombat(STEP); if (S.phase !== b) onPhase(); } syncLive(); drawCombat(); } };
 })();
 
