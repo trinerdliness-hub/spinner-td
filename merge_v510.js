@@ -217,11 +217,12 @@
   function showCampaign() {
     closeViews(); camp();
     const el = view('v51Campaign');
-    const nx = nextStage();
-    el.innerHTML = head('\u{1F6E1} Defender Campaign', clearedCount() + '/' + NLEV + ' levels cleared') +
+    const server = window.__BETA2 && window.__BETA2.serverCampaign ? window.__BETA2.serverCampaign() : null;
+    const nx = server ? STAGES[server.nextStage - 1] : nextStage();
+    el.innerHTML = head(server ? 'Server Board Campaign' : '\u{1F6E1} Defender Campaign', server ? esc(server.name) + ' · ' + server.clearedStages.length + '/' + NLEV + ' cleared · Stage ' + server.nextStage + '/' + NLEV : clearedCount() + '/' + NLEV + ' levels cleared') +
       '<div class="v51Legend"><span class="tag path">\u{1F6E4}\uFE0F 2D Path</span><span class="muted">12 Levels</span><span class="muted">Clear a level to unlock the next.</span></div>' +
       '<div class="v51Stages">' + STAGES.map((s) => {
-        const cl = isCleared(s.n), un = isUnlocked(s.n);
+        const cl = server ? server.isCleared(s.n) : isCleared(s.n), un = server ? server.isUnlocked(s.n) : isUnlocked(s.n);
         const st = cl ? '\u2705 Cleared' : un ? (s.n === nx.n ? '\u25B6 Next' : '\u25B6 Play') : '\u{1F512} Locked';
         return '<button class="v51Stage ' + s.kind + (cl ? ' cleared' : '') + (un ? '' : ' locked') + (un && s.n === nx.n ? ' next' : '') + '" data-v51="stage" data-n="' + s.n + '"' + (un ? '' : ' disabled') + '>' +
           '<span class="sn">Level ' + s.n + '</span><span class="tag ' + s.kind + '">' + kindTag(s) + '</span>' +

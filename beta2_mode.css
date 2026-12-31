@@ -1065,3 +1065,323 @@ html.b2Open, html.b2Open body { overflow: hidden; }
   #b2Overlay *::after, #b2Overlay .b2T4Ring, #b2Overlay .b2Orbit.ride { animation: none !important; }
   #b2Overlay .b2StageOv, #b2Overlay .b2SinkCap { opacity: .55; }
 }
+
+/* ===== beta.8d: home class picker + calm home (Anime Producer spec) ===== */
+.b2Start { background: linear-gradient(180deg, #06112E, #0B1224); position: relative; }
+.b2Start::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .04;
+  background-image: linear-gradient(#9fc2ff 1px, transparent 1px), linear-gradient(90deg, #9fc2ff 1px, transparent 1px); background-size: 24px 24px; }
+.b2Start > * { position: relative; }
+.b2Start .b2MenuBtn { background: transparent !important; border-color: transparent !important; color: #94A3B8 !important; box-shadow: none !important; min-height: 40px; }
+.b2PickHead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 14px 0 8px; }
+.b2PickHead span { font-size: 12px; font-weight: 800; letter-spacing: .1em; color: #8fa6d4; }
+.b2PickHead small { font-size: 10.5px; color: #94A3B8; white-space: nowrap; }
+.b2ClsPick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
+.b2ClsCard { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 3px; min-height: 40px; padding: 8px 6px 8px;
+  border-radius: 12px; border: 1px solid #1E293B; background: #0B1224; color: #94A3B8; text-align: center; cursor: pointer;
+  transition: transform 150ms ease-out, box-shadow 150ms ease-out, border-color 150ms ease-out; }
+.b2ClsCard .b2ClsPic { display: block; position: relative; width: 100%; aspect-ratio: 1 / 1; border-radius: 8px; overflow: hidden; border: 1px solid #06112E; background: #06112E; }
+.b2ClsCard .b2ClsPic img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; opacity: .85; display: block; }
+.b2ClsCard .b2ClsPic::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 70%; background: linear-gradient(180deg, transparent 30%, #0B1224); pointer-events: none; }
+.b2ClsName { font-size: 13px; font-weight: 800; line-height: 1.15; color: #94A3B8; margin-top: 2px; }
+.b2ClsTag { font-size: 11px; font-style: italic; color: var(--cc); line-height: 1.2; opacity: .8; }
+.b2ClsRole { font-size: 10px; line-height: 1.25; color: #CBD5E1; min-height: 25px; }
+.b2ClsPow { align-self: center; margin-top: 2px; font-size: 10px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #E2E8F0;
+  background: #111827; border: 1px solid var(--cc); border-radius: 999px; padding: 2px 6px; line-height: 1.2; }
+.b2ClsCard.sel { border: 2px solid var(--cc); box-shadow: 0 0 10px color-mix(in srgb, var(--cc) 60%, transparent); transform: scale(1.04); z-index: 1; }
+.b2ClsCard.sel .b2ClsPic img { opacity: 1; }
+.b2ClsCard.sel .b2ClsName { color: #F8FAFC; padding-bottom: 3px; border-bottom: 3px solid var(--cc); }
+.b2ClsCard.sel .b2ClsTag { opacity: 1; }
+.b2ClsSel { position: absolute; top: 4px; right: 4px; z-index: 2; font-size: 10px; font-weight: 800; letter-spacing: .04em; padding: 1px 5px; border-radius: 999px; background: var(--cc); color: #06112E; }
+.b2Start .b2Choice { background: #111827 !important; border: 1px solid #1E293B !important; box-shadow: none !important; }
+.b2Start .b2Choice.classic { border-left: 3px solid #3b82f6 !important; }
+.b2Start .b2Choice.server { border-left: 3px solid #22d3ee !important; }
+.b2Start .b2Choice:active { transform: scale(.985); border-color: #475569 !important; }
+.b2Start .b2StartPrompt { margin-top: 0; }
+
+/* beta.8d: header class picker popover */
+.b2ClsPop { position: absolute; z-index: 40; width: 236px; max-width: calc(100% - 12px); padding: 8px; border-radius: 12px;
+  background: #0B1224; border: 1px solid #334155; box-shadow: 0 10px 28px rgba(0,0,0,.55); color: #E2E8F0; }
+.b2ClsPopHead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.b2ClsPopHead b { font-size: 12px; letter-spacing: .08em; }
+.b2ClsPopHead button { min-width: 40px; min-height: 40px; border-radius: 8px; background: #111827; border: 1px solid #334155; color: #E2E8F0; font-size: 14px; }
+.b2ClsHint, .b2ClsLock { font-size: 11px; line-height: 1.3; margin-bottom: 6px; color: #CBD5E1; }
+.b2ClsLock { color: #FCD34D; font-weight: 700; }
+#b2Overlay .b2ClsOpt { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; margin-top: 6px; padding: 4px 8px; border-radius: 10px;
+  background: #111827; border: 1px solid #1E293B; color: #E2E8F0; text-align: left; }
+.b2ClsOpt img { width: 38px; height: 38px; object-fit: cover; object-position: center 20%; border-radius: 8px; border: 1px solid var(--cc); }
+.b2ClsOpt span { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.b2ClsOpt b { font-size: 13px; }
+.b2ClsOpt small { font-size: 10.5px; color: var(--cc); text-transform: uppercase; letter-spacing: .04em; }
+.b2ClsOpt i { font-style: normal; font-size: 10px; font-weight: 800; color: #06112E; background: var(--cc); border-radius: 999px; padding: 1px 5px; }
+.b2ClsOpt.sel { border-color: var(--cc); }
+.b2ClsOpt:disabled { opacity: .7; }
+.b2EndReward.lost span { color: #FCD34D; }
+
+/* ===== beta.8e: Anime Producer class picker and calm home ===== */
+#homeA6:has(> #b2StartScreen) {
+  padding: 0 !important; gap: 0 !important; display: block !important;
+  background: linear-gradient(180deg, #06112E 0%, #0B1224 100%) !important;
+  box-shadow: none !important; overflow: hidden !important;
+}
+#screen.homeA6:has(#b2StartScreen) {
+  background: linear-gradient(180deg, #06112E 0%, #0B1224 100%) !important;
+}
+#homeA6:has(> #b2StartScreen)::before,
+#homeA6:has(> #b2StartScreen)::after { display: none !important; content: none !important; }
+
+#homeA6 #b2StartScreen {
+  position: relative; isolation: isolate; height: 100%; min-height: 100%;
+  display: flex; flex-direction: column; gap: 16px;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) 12px calc(16px + env(safe-area-inset-bottom, 0px));
+  background: transparent !important; box-shadow: none !important;
+  font-weight: 400; overflow-x: hidden; overflow-y: auto;
+}
+#homeA6 #b2StartScreen::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .04;
+  background-image: linear-gradient(#CBD5E1 1px, transparent 1px), linear-gradient(90deg, #CBD5E1 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+#homeA6 #b2StartScreen::after { content: none !important; display: none !important; }
+
+#homeA6 #b2StartScreen,
+#homeA6 #b2StartScreen * {
+  font-weight: 400 !important; text-shadow: none !important; box-sizing: border-box;
+}
+
+#homeA6 #b2StartScreen h1,
+#homeA6 #b2StartScreen b,
+#homeA6 #b2StartScreen .b2PickHead > span,
+#homeA6 #b2StartScreen .b2StartPrompt,
+#homeA6 #b2StartScreen .b2ChoiceTitle,
+#homeA6 #b2StartScreen .b2MenuBtn { font-weight: 700 !important; }
+
+#homeA6 #b2StartScreen .b2StartTop { margin: 0; flex: none; align-items: center; }
+#homeA6 #b2StartScreen .b2Brand { display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 8px; }
+#homeA6 #b2StartScreen .b2Brand h1 { margin: 0; font-size: 21px; line-height: 1.1; color: #F8FAFC; }
+#homeA6 #b2StartScreen .b2Ver { font-size: 10px; padding: 0; background: none; border: 0; color: #94A3B8; }
+#homeA6 #b2StartScreen .b2MenuBtn {
+  min-width: 40px; min-height: 40px; padding: 8px 4px 8px 10px;
+  background: transparent !important; border: 1px solid transparent !important;
+  color: #94A3B8 !important; box-shadow: none !important; font-size: 12px;
+}
+#homeA6 #b2StartScreen .b2MenuBtn:active { color: #F8FAFC !important; }
+
+#homeA6 #b2StartScreen .b2PickSection { display: flex; flex-direction: column; gap: 8px; flex: none; }
+#homeA6 #b2StartScreen .b2ModeSection { display: flex; flex-direction: column; gap: 8px; flex: 1 1 auto; min-height: 0; }
+#homeA6 #b2StartScreen .b2PickHead { margin: 0; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+#homeA6 #b2StartScreen .b2PickHead > span,
+#homeA6 #b2StartScreen .b2StartPrompt {
+  margin: 0; font-size: 11px; line-height: 1.3; letter-spacing: .08em; color: #94A3B8;
+}
+#homeA6 #b2StartScreen .b2PickHead small { font-size: 10px; color: #94A3B8; white-space: normal; text-align: right; }
+#homeA6 #b2StartScreen .b2ClsPick {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 3px 0;
+}
+
+#homeA6 #b2StartScreen .b2ClsCard {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  min-width: 40px; min-height: 40px; margin: 0; padding: 8px;
+  border: 1px solid #1E293B; border-radius: 12px; background: #0B1224;
+  box-shadow: none; color: #94A3B8; text-align: center; font-family: inherit; line-height: 1.2;
+  transition: transform 150ms ease-out, box-shadow 150ms ease-out, border-color 150ms ease-out;
+}
+
+#homeA6 #b2StartScreen .b2ClsCard.sel {
+  border: 2px solid var(--cc) !important; padding: 7px !important;
+  box-shadow: 0 0 10px color-mix(in srgb, var(--cc) 60%, transparent) !important;
+  transform: scale(1.04); z-index: 1;
+}
+
+#homeA6 #b2StartScreen .b2ClsPic {
+  display: block; flex: 0 0 84px; position: relative;
+  width: 84px; max-width: 100%; height: auto; aspect-ratio: 1 / 1;
+  border: 0; border-radius: 8px; overflow: hidden; background: #111827;
+}
+
+#homeA6 #b2StartScreen .b2ClsPic img {
+  display: block; width: 100%; height: 100%; max-width: none;
+  border: 0; border-radius: 8px; object-fit: cover; object-position: center 20%;
+  opacity: .85; box-shadow: none;
+}
+
+#homeA6 #b2StartScreen .b2ClsPic::after {
+  content: ""; position: absolute; inset: 0; height: auto; border-radius: 8px; pointer-events: none;
+  background: linear-gradient(180deg, transparent 0%, transparent 30%, #0B1224 100%);
+  box-shadow: inset 0 0 0 1px #06112E;
+}
+
+#homeA6 #b2StartScreen .sel .b2ClsPic img { opacity: 1; }
+
+#homeA6 #b2StartScreen .b2ClsNameBox {
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  gap: 4px; width: 100%; min-height: 39px; margin-top: -4px;
+}
+
+#homeA6 #b2StartScreen .b2ClsName {
+  display: block; margin: 0; padding: 0; border: 0; font-size: 13px; line-height: 1.15;
+  letter-spacing: 0; color: #94A3B8; text-transform: none;
+}
+#homeA6 #b2StartScreen .b2ClsBar { display: block; width: 36px; height: 3px; border-radius: 3px; background: transparent; }
+#homeA6 #b2StartScreen .sel .b2ClsBar { background: var(--cc) !important; }
+
+#homeA6 #b2StartScreen .sel .b2ClsName { color: #F8FAFC; }
+
+#homeA6 #b2StartScreen .b2ClsTag {
+  display: block; font-size: 11px; font-style: italic; font-weight: 400; line-height: 1.2;
+  letter-spacing: 0; color: var(--cc); opacity: 1;
+}
+
+#homeA6 #b2StartScreen .b2ClsPow {
+  display: flex; flex: none; align-items: center; justify-content: center;
+  margin-top: auto; align-self: center; max-width: 100%;
+  font-size: 10px; line-height: 1.2; letter-spacing: 0; text-transform: uppercase;
+  color: #CBD5E1; background: #111827; border: 1px solid var(--cc);
+  border-radius: 6px; padding: 3px 2px; text-align: center; overflow-wrap: normal;
+}
+
+#homeA6 #b2StartScreen .sel .b2ClsPow { color: #F8FAFC; }
+#homeA6 #b2StartScreen .b2PickRole {
+  margin-top: 2px; text-align: center; font-size: 11px; line-height: 1.35; color: #CBD5E1;
+}
+#homeA6 #b2StartScreen .b2PickRole b { color: var(--cc); }
+#homeA6 #b2StartScreen .b2PickRole span { font-size: 11px; color: #CBD5E1; }
+
+#homeA6 #b2StartScreen .b2ChoiceList { display: flex; flex-direction: column; gap: 12px; flex: 1 1 auto; min-height: 0; }
+#homeA6 #b2StartScreen .b2Choice,
+#homeA6 #b2StartScreen .b2Choice.classic,
+#homeA6 #b2StartScreen .b2Choice.server {
+  background: #111827 !important; border: 1px solid #1E293B !important;
+  box-shadow: none !important; border-radius: 12px; padding: 14px 16px;
+  min-height: 80px; flex: 0 1 auto; gap: 6px; transform: none;
+  transition: background-color 120ms ease-out, border-color 120ms ease-out;
+}
+#homeA6 #b2StartScreen .b2Choice .b2ChoiceTag,
+#homeA6 #b2StartScreen .b2Choice .b2ChoiceProg {
+  background: none !important; color: #94A3B8 !important; padding: 0;
+  font-size: 10px; line-height: 1.3;
+}
+#homeA6 #b2StartScreen .b2Choice .b2ChoiceProg { font-size: 11px; }
+#homeA6 #b2StartScreen .b2Choice .b2ChoiceTitle { font-size: 20px; color: #F8FAFC; }
+#homeA6 #b2StartScreen .b2Choice .b2ChoiceSub { font-size: 12px; color: #CBD5E1; }
+#homeA6 #b2StartScreen .b2Choice:active {
+  background: #1E293B !important; border-color: #22C55E !important; transform: none;
+}
+
+#homeA6 #b2StartScreen button:focus-visible { outline: 2px solid #CBD5E1; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+
+#homeA6 #b2StartScreen .b2ClsCard { transition: none; }
+}
+/* beta.8e layout corrections */
+
+
+#homeA6 #b2StartScreen, #homeA6 #b2StartScreen button {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+#homeA6 #b2StartScreen .b2ClsTag {
+  align-self: stretch; margin-left: -5px; margin-right: -5px;
+  letter-spacing: -.025em; text-align: center; text-wrap: balance;
+}
+
+#homeA6 #b2StartScreen .b2ClsPic::after {
+  background: linear-gradient(180deg, transparent 0%, transparent 30%, rgba(11,18,36,.20) 60%, #0B1224 100%);
+}
+#homeA6 #b2StartScreen .b2ChoiceList { gap: 12px; }
+#homeA6 #b2StartScreen .b2Choice,
+#homeA6 #b2StartScreen .b2Choice.classic,
+#homeA6 #b2StartScreen .b2Choice.server {
+  flex: 1 1 0; max-height: 144px; justify-content: center;
+}
+
+/* ===== beta.8f: Editor & Critic class picker clarity fixes ===== */
+#homeA6 #b2StartScreen .b2PickIntro { display: flex; flex-direction: column; align-items: stretch; gap: 3px; }
+#homeA6 #b2StartScreen .b2PickSwitchHint {
+  margin: 0; text-align: left; font-size: 12px; line-height: 1.35; color: #F8FAFC;
+}
+#homeA6 #b2StartScreen .b2PickRole { font-size: 12px; min-height: 34px; }
+#homeA6 #b2StartScreen .b2PickRole span,
+#homeA6 #b2StartScreen .b2PickRole .b2PickPower { font-size: 12px; }
+#homeA6 #b2StartScreen .b2PickPower {
+  display: block; margin-top: 2px; color: #CBD5E1; background: none; border: 0; padding: 0; box-shadow: none;
+}
+
+#homeA6 #b2StartScreen .b2ClassDot {
+  display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%;
+  background: var(--cc); vertical-align: 1px; flex: none;
+}
+#homeA6 #b2StartScreen .b2ClsPick { grid-auto-rows: 1fr; align-items: stretch; }
+#homeA6 #b2StartScreen .b2ClsTag { min-height: 2.4em; }
+#homeA6 #b2StartScreen .b2ClassSelectedSlot {
+  display: flex; justify-content: center; align-items: center; margin-top: auto; padding-top: 2px; width: 100%;
+}
+#homeA6 #b2StartScreen .b2ClsSel {
+  position: static; display: inline-block; max-width: 100%; padding: 2px 6px;
+  border: 0; border-radius: 999px; background: var(--cc); color: #06112E;
+  font-size: 10px; line-height: 1.2; letter-spacing: 0; white-space: nowrap;
+  font-weight: 700 !important;
+}
+#homeA6 #b2StartScreen .b2ClsSel.b2ClsSelGhost { visibility: hidden; background: transparent; }
+
+#homeA6 #b2StartScreen .b2ClsPow {
+  display: block; background: none !important; border: 0 !important; border-radius: 0;
+  box-shadow: none !important; padding: 0; color: #CBD5E1;
+  font-size: 11px; text-transform: none; letter-spacing: 0; text-align: left; cursor: inherit;
+}
+#homeA6 #b2StartScreen .b2Choice,
+#homeA6 #b2StartScreen .b2Choice.classic,
+#homeA6 #b2StartScreen .b2Choice.server {
+  position: relative; padding: 12px 52px 12px 16px; gap: 4px; max-height: 144px;
+}
+#homeA6 #b2StartScreen .b2Choice .b2ChoiceProg,
+#homeA6 #b2StartScreen .b2Choice.server .b2ChoiceProg {
+  white-space: normal; text-transform: none; color: #CBD5E1 !important; font-size: 11px;
+}
+#homeA6 #b2StartScreen .b2Choice .b2ChoicePlay {
+  position: absolute; right: 18px; top: 50%; transform: translateY(-50%);
+  display: block; color: #86EFAC; font-size: 18px; line-height: 1; padding: 0; pointer-events: none;
+}
+#b2ClassToast {
+  position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%); z-index: 300; box-sizing: border-box;
+  width: max-content; max-width: calc(100vw - 24px); padding: 10px 14px;
+  background: #111827; border: 1px solid var(--cc); border-radius: 10px;
+  box-shadow: 0 6px 20px rgba(0,0,0,.45); color: #F8FAFC;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 13px; font-weight: 400; line-height: 1.3; text-align: center; pointer-events: none;
+}
+#b2ClassToast[hidden] { display: none !important; }
+html.b2Open #b2ClassToast { top: calc(56px + env(safe-area-inset-top, 0px)); bottom: auto; }
+#homeA6 #b2StartScreen .b2Choice,
+#homeA6 #b2StartScreen .b2Choice.classic,
+#homeA6 #b2StartScreen .b2Choice.server { padding-right: 38px; }
+#homeA6 #b2StartScreen .b2Choice .b2ChoicePlay { right: 16px; font-size: 15px; }
+
+/* ===== beta.8f: class is chosen only on Home ===== */
+#b2Overlay .b2Class {
+  padding: 0 6px !important; border-color: var(--ln) !important;
+  background: #0A111D !important; cursor: default; pointer-events: none; user-select: none;
+}
+#b2Overlay .b2Class small { font-size: 10px; color: #94A3B8; }
+#b2Overlay .b2Class b { font-size: 10px; font-weight: 700; }
+#b2SwitchConfirm {
+  position: fixed; inset: 0; z-index: 320; display: flex; align-items: center; justify-content: center;
+  padding: 20px; box-sizing: border-box; background: rgba(0,0,0,.65);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+#b2SwitchConfirm * { box-sizing: border-box; }
+#b2SwitchConfirm .b2SwitchCard {
+  width: 100%; max-width: 340px; padding: 20px; border: 1px solid #475569;
+  border-radius: 12px; background: #0B1224; color: #CBD5E1;
+  box-shadow: 0 10px 28px rgba(0,0,0,.55);
+}
+#b2SwitchConfirm h2 { margin: 0 0 10px; font-size: 17px; line-height: 1.3; font-weight: 700; color: #F8FAFC; }
+#b2SwitchConfirm p { margin: 0 0 18px; font-size: 13px; line-height: 1.4; font-weight: 400; }
+#b2SwitchConfirm .b2SwitchActions { display: flex; gap: 10px; }
+#b2SwitchConfirm button {
+  flex: 1; min-width: 40px; min-height: 44px; padding: 8px 10px; border-radius: 8px;
+  border: 1px solid #475569; background: transparent; color: #F8FAFC;
+  font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+}
+#b2SwitchConfirm #b2SwitchYes { background: #F59E0B; border-color: #F59E0B; color: #06112E; }
+
+#b2Overlay #b2EndClassProgress { margin: 4px 0 8px; font-size: 11px; line-height: 1.3; color: #CBD5E1; text-align: center; }

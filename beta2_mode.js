@@ -270,22 +270,82 @@
     d.powerMode = o.powerMode === 'manual' ? 'manual' : 'auto';
     return d;
   }
-  function loadProg() {
-    let p = defaultProg();
-    try { const raw = localStorage.getItem(PROG_KEY); if (raw) p = normProg(JSON.parse(raw)); } catch (e) {}
-    try {
-      const v = window.__V51;
-      if (v && v.isCleared) {
-        for (let n = 1; n <= MAX_STAGES; n++) if (v.isCleared(n) && p.clearedStages.indexOf(n) < 0) p.clearedStages.push(n);
-        p.clearedStages.sort((a, b) => a - b);
+  const PROGRESS_CLASSES = ['firewall_brute', 'sysadmin', 'netmage'];
+  function stageProgress(list) {
+    const clearedStages = normProg({ clearedStages: list }).clearedStages;
+    let nextStage = MAX_STAGES;
+    for (let n = 1; n <= MAX_STAGES; n++) if (clearedStages.indexOf(n) < 0) { nextStage = n; break; }
+    const firstClears = {};
+    for (const n of clearedStages) firstClears[n] = true;
+    return { clearedStages, nextStage, firstClears };
+  }
+  function progressClass() {
+    if (typeof S !== 'undefined' && S && !S.sim && PROGRESS_CLASSES.indexOf(S.cls) >= 0) return S.cls;
+    return activeClass();
+  }
+  function readProgressStore() {
+    let raw = null, o = null;
+    try { raw = localStorage.getItem(PROG_KEY); if (raw) o = JSON.parse(raw); } catch (e) {}
+    const p = normProg(o);
+    p.classProgress = {};
+    if (o && o.progressVersion === 2 && o.classProgress && typeof o.classProgress === 'object') {
+      for (const id of PROGRESS_CLASSES) {
+        const c = o.classProgress[id];
+        p.classProgress[id] = stageProgress(c && c.clearedStages);
       }
-    } catch (e) {}
+    } else {
+      // Migrate once: legacy shared progress belongs to the class active in the saved slots.
+      let slot = null;
+      try {
+        const sl = JSON.parse(localStorage.getItem('spinner-td-slots-v1') || 'null');
+        const candidate = sl && Array.isArray(sl.slots) && Number.isInteger(sl.activeSlot) ? sl.slots[sl.activeSlot] : null;
+        if (candidate && PROGRESS_CLASSES.indexOf(candidate.classId) >= 0) slot = candidate;
+      } catch (e) {}
+      const owner = slot ? slot.classId : 'firewall_brute';
+      const legacy = p.clearedStages.slice();
+      // Preserve the progress the old version displayed, including its Classic-clear fallback.
+      try {
+        let classic = slot && slot.profile && slot.profile.defCampaignV51 && slot.profile.defCampaignV51.cleared;
+        if (!classic && window.__TD && window.__TD.P) {
+          const activeSlots = window.__DND && window.__DND.slots && window.__DND.slots();
+          if (!activeSlots || activeClass() === owner) {
+            const c = window.__TD.P.defCampaignV51;
+            classic = c && c.cleared;
+          }
+        }
+        if (classic) for (let n = 1; n <= MAX_STAGES; n++) if (classic[n]) legacy.push(n);
+      } catch (e) {}
+      for (const id of PROGRESS_CLASSES) p.classProgress[id] = stageProgress(id === owner ? legacy : []);
+      p.clearedStages = p.classProgress[owner].clearedStages.slice();
+    }
+    p.progressVersion = 2;
+    if (!o || o.progressVersion !== 2) {
+      try {
+        localStorage.setItem(PROG_KEY, JSON.stringify(p));
+      } catch (e) {}
+    }
+    return p;
+  }
+  function loadProg() {
+    const p = readProgressStore();
+    const id = progressClass();
+    p.progressClass = id;
+    p.clearedStages = p.classProgress[id].clearedStages.slice();
     return p;
   }
   function saveProg(p) {
     const clean = normProg(p);
+    const stored = readProgressStore();
+    const id = p && PROGRESS_CLASSES.indexOf(p.progressClass) >= 0 ? p.progressClass : progressClass();
+    clean.progressVersion = 2;
+    clean.classProgress = p && p.classProgress
+      ? Object.fromEntries(PROGRESS_CLASSES.map((c) => [c, stageProgress(p.classProgress[c] && p.classProgress[c].clearedStages)]))
+      : stored.classProgress;
+    // Preserve other classes from the latest saved data.
+    for (const c of PROGRESS_CLASSES) if (c !== id) clean.classProgress[c] = stored.classProgress[c];
+    clean.classProgress[id] = stageProgress(clean.clearedStages);
+    clean.progressClass = id;
     try { localStorage.setItem(PROG_KEY, JSON.stringify(clean)); } catch (e) {}
-    try { if (window.__TD && window.__TD.P) { window.__TD.P.b2Prog = clean; window.__TD.save && window.__TD.save(); } } catch (e) {}
     return clean;
   }
   function hwOf(p) {
@@ -347,30 +407,27 @@
   }
   function isStageCleared(n) {
     const p = loadProg();
-    if (p.clearedStages.indexOf(n) >= 0) return true;
-    try { return !!(window.__V51 && window.__V51.isCleared && window.__V51.isCleared(n)); } catch (e) { return false; }
+    return p.clearedStages.indexOf(n) >= 0;
   }
   function nextUnlockedStage() {
-    for (let n = 1; n <= MAX_STAGES; n++) if (!isStageCleared(n)) return n;
-    return MAX_STAGES;
+    const p = loadProg();
+    return p.classProgress[p.progressClass].nextStage;
   }
   function highestUnlockedStage() {
     if (S && S.sim) return Math.max(1, S.simUnlockedStage || S.stage || 1);
     const p = loadProg();
     let maxCl = 0;
     for (const n of p.clearedStages) if (n > maxCl) maxCl = n;
-    try { if (window.__V51 && window.__V51.clearedCount) maxCl = Math.max(maxCl, window.__V51.clearedCount()); } catch (e) {}
     return Math.min(MAX_STAGES, maxCl + 1);
   }
   function recordStageVictory(stage) {
     stage = Math.max(1, Math.min(MAX_STAGES, Math.floor(Number(stage) || 1)));
     const p = loadProg();
-    const first = !isStageCleared(stage);
+    const first = !p.classProgress[p.progressClass].firstClears[stage];
     const earned = stageChipReward(stage, first);
     if (p.clearedStages.indexOf(stage) < 0) { p.clearedStages.push(stage); p.clearedStages.sort((a, b) => a - b); }
     p.chips += earned;
     saveProg(p);
-    try { if (window.__V51 && window.__V51.markCleared) window.__V51.markCleared(stage); } catch (e) {}
     const unlockedUnit = first ? (KITS[S ? S.cls : activeClass()] || []).find((u) => unlockStage(u) === stage + 1) || null : null;
     try { syncChrome(); } catch (e) {}
     return { first, earned, totalChips: p.chips, unlockedUnit };
@@ -1173,10 +1230,26 @@
 
   // ---------------- Overlay ----------------
   let ov = null, cv = null, cx2 = null, raf = 0, lastT = 0, acc = 0, hudT = 0, cvSize = 0;
+  // beta.8f: remember an unfinished run left for Home, so switching classes can abandon it once.
+  const LEFT_RUN_KEY = 'spinner-td-b2-left-run-v1';
+  let leftRun = null;
+  try {
+    const v = JSON.parse(localStorage.getItem(LEFT_RUN_KEY) || 'null');
+    if (v && typeof v === 'object' && Number.isFinite(v.chips)) leftRun = v;
+  } catch (e) {}
+  function setLeftRun(v) {
+    leftRun = v;
+    try {
+      if (v) localStorage.setItem(LEFT_RUN_KEY, JSON.stringify(v));
+      else localStorage.removeItem(LEFT_RUN_KEY);
+    } catch (e) {}
+  }
+
   function openBeta2(cls, stage, forceTut) {
     if (!ov) { ov = document.createElement('div'); ov.id = 'b2Overlay'; document.body.appendChild(ov); bindOverlay(ov); }
     closeHwModal();
-    S = freshState(cls, null, false, stage);
+    if (leftRun) setLeftRun(null);
+    S = freshState(activeClass(), null, false, stage);
     ov.hidden = false;
     document.documentElement.classList.add('b2Open');
     render();
@@ -1185,6 +1258,9 @@
     if (forceTut || !p.tutSeen) setTimeout(() => startTutorial(0), 120);
   }
   function closeBeta2(goHome) {
+    if (S && !S.sim && S.wave > 0 && !ended() && !S.defeatRecorded) {
+      setLeftRun({ cls: S.cls, stage: S.stage, wave: S.wave, chips: defeatChipReward(S.stage, wavesClearedOnLoss()) });
+    }
     if (raf) cancelAnimationFrame(raf); raf = 0;
     closeTutorial(false);
     closeHwModal();
@@ -1228,8 +1304,25 @@
         const r = recordStageVictory(S.stage);
         S.chipsEarned = r.earned; S.firstClear = r.first; S.unlockedUnit = r.unlockedUnit;
       }
+      if (S.phase === 'lost') recordDefeat();
     }
     render();
+  }
+  // beta.8d: defeats pay 1 chip per wave cleared, capped below the stage's first-clear reward.
+  const wavesClearedOnLoss = () => Math.max(0, Math.min(MAX_WAVES, (S.wave || 0) - 1));
+  function defeatChipReward(stage, cleared) {
+    return Math.max(0, Math.min(cleared, stageChipReward(stage, true) - 1));
+  }
+  function recordDefeat() {
+    if (!S || S.sim || S.defeatRecorded) return;
+    S.defeatRecorded = true;
+    S.wavesCleared = wavesClearedOnLoss();
+    const earned = defeatChipReward(S.stage, S.wavesCleared);
+    const p = loadProg();
+    p.chips += earned;
+    saveProg(p);
+    S.chipsEarned = earned;
+    try { syncChrome(); } catch (e) {}
   }
 
   function pcbSvg() {
@@ -1273,7 +1366,7 @@
     const stat = (id, lbl, val, tone) => '<span class="b2Stat ' + tone + '" id="' + id + '"><small>' + lbl + '</small><b>' + val + '</b></span>';
     return '<div class="b2Hud">' +
       '<button type="button" class="b2Home" data-b2="home" id="b2HomeBtn" aria-label="Home">' + I.home + '<span>HOME</span></button>' +
-      '<button type="button" class="b2Class cls-' + S.cls + '" data-b2="cycle" style="--cc:' + cls.col + '" title="Tap to switch class"><small>STAGE ' + S.stage + '/' + MAX_STAGES + ' · ' + cls.prime + '</small><b>' + esc(cls.name) + '</b><i>' + I.cycle + '</i></button>' +
+      '<div class="b2Class cls-' + S.cls + '" id="b2ClassLabel" style="--cc:' + (PICK_INFO[S.cls] ? PICK_INFO[S.cls].col : cls.col) + '"><small>STAGE ' + S.stage + '/' + MAX_STAGES + '</small><b>' + esc(cls.name) + '</b></div>' +
       stat('b2Coins', 'CREDITS', S.coins, 'coin') +
       stat('b2Core', 'CORE', S.core + '/' + S.coreMax, 'core') +
       stat('b2Temp', 'TEMP', Math.round(S.temp) + '°C', 'therm') +
@@ -1699,13 +1792,17 @@
       const r = recordStageVictory(S.stage);
       S.chipsEarned = r.earned; S.firstClear = r.first; S.unlockedUnit = r.unlockedUnit;
     }
+    if (S.phase === 'lost') recordDefeat();
     const won = S.phase === 'won';
+    const lostCleared = won ? 0 : (S.wavesCleared != null ? S.wavesCleared : wavesClearedOnLoss());
     const hasNext = won && S.stage < MAX_STAGES;
     const p = loadProg();
     return '<div class="b2End ' + (won ? 'won' : 'lost') + '" id="b2End"><div class="b2EndCard">' +
       '<small>' + (won ? 'STAGE ' + S.stage + ' CLEARED · ' + (S.firstClear ? 'NEXT STAGE UNLOCKED' : 'REPLAY CLEAR') : 'STAGE ' + S.stage + ' · WAVE ' + S.wave + '/' + MAX_WAVES) + '</small>' +
       '<h2>' + (won ? 'VICTORY' : 'CORE OFFLINE') + '</h2>' +
-      (won ? '<div class="b2EndReward"><span>⚙ +' + S.chipsEarned + ' CHIPS</span><small>' + chipReason() + ' · TOTAL: ' + p.chips + '</small></div>' : '') +
+      '<div class="b2EndClassProgress" id="b2EndClassProgress">' + esc(CLASSES[p.progressClass].name) + ' · ' + p.clearedStages.length + '/' + MAX_STAGES + ' cleared · Next stage ' + p.classProgress[p.progressClass].nextStage + '</div>' +
+      (won ? '<div class="b2EndReward"><span>⚙ +' + S.chipsEarned + ' CHIPS</span><small>' + chipReason() + ' · TOTAL: ' + p.chips + '</small></div>'
+        : '<div class="b2EndReward lost" id="b2DefeatReward"><span>⚙ +' + (S.sim ? defeatChipReward(S.stage, lostCleared) : (S.chipsEarned || 0)) + ' CHIPS</span><small>' + lostCleared + (lostCleared === 1 ? ' wave' : ' waves') + ' cleared · 1 chip per wave · TOTAL: ' + p.chips + '</small></div>') +
       (won && S.unlockedUnit ? '<div class="b2EndUnlock">UNLOCKED: <b>' + esc(S.unlockedUnit.name.toUpperCase()) + '</b></div>' : '') +
       '<div class="b2EndStats"><div><small>STAGE</small><b>' + S.stage + '/' + MAX_STAGES + '</b></div><div><small>KILLS</small><b>' + S.kills + '</b></div><div><small>CORE</small><b>' + S.core + '/' + S.coreMax + '</b></div><div><small>PEAK</small><b>' + Math.round(S.maxTemp) + '°C</b></div></div>' +
       '<div class="b2EndPrimary">' +
@@ -2274,9 +2371,16 @@
       if (b) {
         const a = b.dataset.b2;
         if (a === 'home') { closeBeta2(true); return; }
-        if (a === 'campaign') { closeBeta2(false); try { window.__V51 && window.__V51.showCampaign && window.__V51.showCampaign(); } catch (e) {} syncChrome(); return; }
+        if (a === 'campaign') { campView = 'beta2'; closeBeta2(false); try { window.__V51 && window.__V51.showCampaign && window.__V51.showCampaign(); } catch (e) {} syncChrome(); return; }
         if (a === 'again') { openBeta2(S.cls, S.stage); return; }
-        if (a === 'next') { openBeta2(S.cls, Math.min(MAX_STAGES, S.stage + 1)); return; }
+        if (a === 'next') {
+          const cls = activeClass();
+          const p = readProgressStore();
+          const progress = p.classProgress[cls];
+          const wanted = Math.min(MAX_STAGES, S.stage + 1);
+          const target = wanted === 1 || progress.clearedStages.indexOf(wanted - 1) >= 0 ? wanted : progress.nextStage;
+          openBeta2(null, target); return;
+        }
         if (a === 'hardware') { S.railPop = null; S.inspect = null; openHwModal(); return; }
         if (a === 'tut') { startTutorial(0); return; }
         if (ended()) return;
@@ -2287,11 +2391,7 @@
           say(m === 'manual' ? pw.name.toUpperCase() + ' set to MANUAL · +15% effect when you trigger it' : pw.name.toUpperCase() + ' set to AUTO · fires itself when needed', m === 'manual' ? 'MANUAL' : 'AUTO', 'info');
           render(); return;
         }
-        if (a === 'cycle') {
-          if (S.wave > 0) { say('Class is locked for this run. Finish or go HOME to switch.', 'LOCKED'); render(); return; }
-          const order = ['firewall_brute', 'sysadmin', 'netmage']; const sp = S.speed;
-          S = freshState(order[(order.indexOf(S.cls) + 1) % 3], null, false, S.stage); S.speed = sp; render();
-        } else if (a === 'wave') {
+        if (a === 'wave') {
           if (startWave()) {
             S.port = null; clearMsg();
             if (S.wave === 4 || S.wave === 8) say('Boss Surge inbound on PORT 443. Focus fire on the gold lane.', 'BOSS SURGE', 'warn', 3.5);
@@ -2779,7 +2879,7 @@
         if (a === 'slots') { try { window.__DND && window.__DND.open && window.__DND.open(); } catch (e) {} }
         else if (a === 'daily') { try { window.__TD && window.__TD.screen && window.__TD.screen('quests'); } catch (e) {} setTimeout(paintCalendar, 60); }
         else if (a === 'hardware') { openHwModal(); }
-        else if (a === 'campaign') { try { window.__V51 && window.__V51.showCampaign && window.__V51.showCampaign(); } catch (e) {} syncChrome(); }
+        else if (a === 'campaign') { campView = getMode(); try { window.__V51 && window.__V51.showCampaign && window.__V51.showCampaign(); } catch (e) {} syncChrome(); }
         else if (a === 'paper') { try { window.__TD && window.__TD.grid && window.__TD.grid.start({ skin: 'notebook', days: 5, campStage: 0 }); } catch (e) {} }
         else if (a === 'puzzles') { try { window.__V51 && window.__V51.showPuzzles && window.__V51.showPuzzles(); } catch (e) {} }
         else if (a === 'settings') { try { window.__TD && window.__TD.screen && window.__TD.screen('settings'); } catch (e) {} }
@@ -2814,19 +2914,60 @@
     return { name, cls, lv: profLevel() };
   }
 
+  // beta.8d: home class picker (Anime Producer card spec, Dec 30 2026)
+  const PICK_ORDER = ['firewall_brute', 'sysadmin', 'netmage'];
+  const PICK_INFO = {
+    firewall_brute: { tag: 'Hold. The. Line.', role: 'Heavy armor, lane-locking artillery', power: 'Lockdown', col: '#F97316', glow: '#FDBA74', img: 'img/portrait-firewall-brute-cut.png' },
+    sysadmin: { tag: 'Keep it cool.', role: 'Support healer and cooling expert', power: 'Cooling Protocol', col: '#22C55E', glow: '#86EFAC', img: 'img/portrait-sysadmin-cut.png' },
+    netmage: { tag: 'Hack. Summon. Boom.', role: 'Glitchy summoner with explosive stuns', power: 'Remote Overload', col: '#A855F7', glow: '#D8B4FE', img: 'img/portrait-netmage-cut.png' },
+  };
+  function classCardsHtml(active, attr) {
+    return PICK_ORDER.map((id) => {
+      const c = PICK_INFO[id], on = id === active;
+      return '<button type="button" class="b2ClsCard cls-' + id + (on ? ' sel' : '') + '" ' + attr + '="' + id + '" aria-pressed="' + on + '" style="--cc:' + c.col + ';--cg:' + c.glow + '">' +
+        '<span class="b2ClsPic"><img src="' + c.img + '" alt="" draggable="false"></span>' +
+        '<span class="b2ClsNameBox"><b class="b2ClsName">' + esc(CLASSES[id].name) + '</b><span class="b2ClsBar" aria-hidden="true"></span></span>' +
+        '<i class="b2ClsTag">' + esc(c.tag) + '</i>' +
+        '<span class="b2ClassSelectedSlot">' + (on ? '<span class="b2ClsSel">SELECTED</span>' : '<span class="b2ClsSel b2ClsSelGhost" aria-hidden="true">SELECTED</span>') + '</span>' +
+        '</button>';
+    }).join('');
+  }
+  function switchActiveClass(id) {
+    try { if (window.__DND && window.__DND.switchClass) return window.__DND.switchClass(id); } catch (e) { console.error(e); }
+    return false;
+  }
+
+  let classToastTimer = null;
+  function showClassToast(id) {
+    let t = document.getElementById('b2ClassToast');
+    if (!t) {
+      t = document.createElement('div');
+      t.id = 'b2ClassToast';
+      t.setAttribute('role', 'status');
+      t.setAttribute('aria-live', 'polite');
+      document.body.appendChild(t);
+    }
+    t.style.setProperty('--cc', PICK_INFO[id] ? PICK_INFO[id].col : '#CBD5E1');
+    t.textContent = 'Now playing ' + CLASSES[id].name + ' · save loaded';
+    t.hidden = false;
+    clearTimeout(classToastTimer);
+    classToastTimer = setTimeout(() => { t.hidden = true; t.textContent = ''; }, 2400);
+  }
+
   function paintStartScreen() {
     const home = document.getElementById('homeA6');
     const scr = document.getElementById('screen');
     const nav = document.getElementById('bottomNavA4');
     if (!home || !scr || scr.hidden) return;
     const p = loadProg();
-    let clCount = p.clearedStages.length;
-    try { if (window.__V51 && window.__V51.clearedCount) clCount = Math.max(clCount, window.__V51.clearedCount()); } catch (e) {}
+    let clCount = 0;
+    try { if (window.__V51 && window.__V51.clearedCount) clCount = window.__V51.clearedCount(); } catch (e) {}
     const nx = nextUnlockedStage();
     const hero = activeHeroSummary();
+    const act = activeClass();
     const m = getMode();
     const ver = (window.__TD && window.__TD.APP_VERSION) || '5.0.0-beta.8';
-    const sig = [m, clCount, nx, p.chips, hero.name, hero.cls.name, hero.lv].join('|');
+    const sig = [m, clCount, nx, p.chips, hero.name, act, hero.lv].join('|');
     if (home.dataset.b2StartSig !== sig || !home.querySelector('#b2StartScreen')) {
       home.dataset.b2StartSig = sig;
       home.innerHTML =
@@ -2835,34 +2976,39 @@
             '<div class="b2Brand"><h1>SPINNER TD</h1><span class="b2Ver">v' + esc(ver) + '</span></div>' +
             '<button type="button" class="b2MenuBtn" id="b2MenuBtn" data-b2start="menu" aria-label="Open menu">☰ MENU</button>' +
           '</header>' +
-          '<button type="button" class="b2HeroBar" data-b2start="slots" style="--cc:' + hero.cls.col + '">' +
-            '<span class="b2HeroDot"></span>' +
-            '<span class="b2HeroTxt"><b>' + esc(hero.name) + '</b> · ' + esc(hero.cls.name) + ' · LV ' + hero.lv + '</span>' +
-            '<span class="b2HeroEdit">SLOTS ›</span>' +
-          '</button>' +
-          '<div class="b2StartPrompt">Choose your game mode</div>' +
+          '<section class="b2PickSection"><div class="b2PickIntro"><div class="b2PickHead"><span>YOUR CLASS</span><small id="b2HomeLevel">' + esc(hero.name) + ' · LV ' + hero.lv + ' (all classes)</small></div>' +
+          '<div class="b2PickSwitchHint" id="b2PickSwitchHint">Tap a card to switch class</div></div>' +
+          '<div class="b2ClsPick" id="b2ClsPick" role="group" aria-label="Choose your class">' + classCardsHtml(act, 'data-b2class') + '</div>' +
+          (PICK_INFO[act] ? '<div class="b2PickRole" id="b2PickRole" style="--cc:' + PICK_INFO[act].col + '"><div><i class="b2ClassDot" aria-hidden="true"></i><b>' + esc(CLASSES[act].name) + '</b> · <span>' + esc(PICK_INFO[act].role) + '</span></div><div class="b2PickPower">Ult: ' + esc(PICK_INFO[act].power) + '</div></div>' : '') + '</section>' +
+          '<section class="b2ModeSection"><div class="b2StartPrompt">Choose your game mode</div>' +
           '<div class="b2ChoiceList">' +
             '<button type="button" class="b2Choice classic' + (m === 'beta1' ? ' active' : '') + '" id="b2PickClassic" data-b2start="beta1">' +
-              '<div class="b2ChoiceTop"><span class="b2ChoiceTag">CLASSIC</span><span class="b2ChoiceProg">' + clCount + '/12 CLEARED</span></div>' +
+              '<div class="b2ChoiceTop"><span class="b2ChoiceTag">CLASSIC</span></div>' +
               '<div class="b2ChoiceTitle">Classic 2D</div>' +
-              '<div class="b2ChoiceSub">Original 2D Defender path campaign, puzzles &amp; study packs</div>' +
+              '<div class="b2ChoiceSub">2D path campaign, puzzles &amp; study packs</div>' +
+              '<div class="b2ChoiceProg">' + esc(CLASSES[act].name) + ' · ' + clCount + '/12 cleared</div>' +
+              '<span class="b2ChoicePlay" aria-hidden="true">▶</span>' +
             '</button>' +
             '<button type="button" class="b2Choice server' + (m === 'beta2' ? ' active' : '') + '" id="b2PickServer" data-b2start="beta2">' +
-              '<div class="b2ChoiceTop"><span class="b2ChoiceTag">NEW · BETA 2</span><span class="b2ChoiceProg">STAGE ' + nx + '/12 · ⚙ ' + p.chips + '</span></div>' +
-              '<div class="b2ChoiceTitle">Server Board (Test)</div>' +
-              '<div class="b2ChoiceSub">8×8 Data Server PCB · PSU, cooling, overclock &amp; Hardware Lab</div>' +
+              '<div class="b2ChoiceTop"><span class="b2ChoiceTag">NEW · BETA</span></div>' +
+              '<div class="b2ChoiceTitle">Server Board</div>' +
+              '<div class="b2ChoiceSub">8×8 server board · PSU, cooling &amp; Hardware Lab</div>' +
+              '<div class="b2ChoiceProg">' + esc(CLASSES[act].name) + ' · Stage ' + nx + '/12 · ⚙ ' + p.chips + ' chips (shared)</div>' +
+              '<span class="b2ChoicePlay" aria-hidden="true">▶</span>' +
             '</button>' +
-          '</div>' +
+          '</div></section>' +
         '</div>';
     }
     if (nav) nav.hidden = true;
   }
 
+  // beta.8d: which mode card opened the shared campaign map ('beta1' = Classic, 'beta2' = Server Board).
+  let campView = null;
   function paintCampaignBar() {
     const campEl = document.getElementById('v51Campaign');
     if (!campEl || campEl.hidden) return;
     let bar = document.getElementById('b2CampBar');
-    if (getMode() !== 'beta2') { if (bar) bar.remove(); return; }
+    if (getMode() !== 'beta2' || campView !== 'beta2') { if (bar) bar.remove(); return; }
     const p = loadProg();
     const nx = nextUnlockedStage();
     const html = '<button type="button" class="b2CampPlay" data-b2camp="play" data-n="' + nx + '" id="b2CampPlayBtn">▶ PLAY STAGE ' + nx + '</button>' +
@@ -2884,7 +3030,7 @@
       let seg = document.getElementById('b2ModePick');
       const segH = '<div class="b2Seg" id="b2ModePick" role="group" aria-label="Game mode"><span class="b2SegLbl">Game mode</span><div class="b2SegBtns">' +
         '<button type="button" data-b2mode="beta1" class="' + (m === 'beta1' ? 'on' : '') + '" aria-pressed="' + (m === 'beta1') + '">Classic 2D</button>' +
-        '<button type="button" data-b2mode="beta2" class="' + (m === 'beta2' ? 'on' : '') + '" aria-pressed="' + (m === 'beta2') + '">Server Board (Test)</button></div></div>';
+        '<button type="button" data-b2mode="beta2" class="' + (m === 'beta2' ? 'on' : '') + '" aria-pressed="' + (m === 'beta2') + '">Server Board</button></div></div>';
       if (!seg) { seg = document.createElement('div'); seg.innerHTML = segH; seg = seg.firstChild; const head = slots.querySelector('.dndHead'); if (head) head.after(seg); else slots.prepend(seg); }
       else { const tmp = document.createElement('div'); tmp.innerHTML = segH; const fresh = tmp.firstChild; if (seg.innerHTML !== fresh.innerHTML) seg.innerHTML = fresh.innerHTML; }
     }
@@ -2893,18 +3039,89 @@
     paintCalendar();
   }
 
+  function homeClassPickerVisible() {
+    const home = document.getElementById('homeA6'), scr = document.getElementById('screen');
+    return !!(home && scr && !scr.hidden && home.querySelector('#b2StartScreen') && (!ov || ov.hidden) && !(window.__TD && window.__TD.G));
+  }
+  function performHomeClassSwitch(wanted, slotAction) {
+    readProgressStore();
+    const previous = activeClass();
+    if (!CLASSES[wanted] || (previous === wanted && !slotAction)) return;
+    const profile = window.__TD && window.__TD.P;
+    const classic = profile && profile.snapshot ? profile.snapshot : null;
+    const run = leftRun;
+    const apply = () => {
+      const before = window.__TD && window.__TD.P;
+      if (before && classic && before.snapshot === classic) before.snapshot = null;
+      const changed = slotAction ? slotAction() : switchActiveClass(wanted);
+      if (!changed || activeClass() !== wanted) {
+        if (before && classic) before.snapshot = classic;
+        return;
+      }
+      let earned = 0;
+      if (run && leftRun === run) {
+        setLeftRun(null);
+        earned = Math.max(0, Number(run.chips) || 0);
+        if (earned) { const p = loadProg(); p.chips += earned; saveProg(p); }
+      }
+      const home = document.getElementById('homeA6'); if (home) delete home.dataset.b2StartSig;
+      syncChrome();
+      showClassToast(wanted);
+    };
+    if (!run && !classic) { apply(); return; }
+    closeSwitchConfirm();
+    const wrap = document.createElement('div');
+    wrap.id = 'b2SwitchConfirm';
+    const reward = run ? Math.max(0, Number(run.chips) || 0) : 0;
+    wrap.innerHTML = '<div class="b2SwitchCard" role="alertdialog" aria-modal="true" aria-labelledby="b2SwitchTitle" aria-describedby="b2SwitchDetail">' +
+      '<h2 id="b2SwitchTitle">Switching class ends your current run.</h2>' +
+      '<p id="b2SwitchDetail">Switch to ' + esc(CLASSES[wanted].name) + ' and start fresh next time.' +
+      (run ? ' Leaving this run pays ' + reward + (reward === 1 ? ' chip' : ' chips') + ', as a defeat would.' : '') + '</p>' +
+      '<div class="b2SwitchActions"><button type="button" id="b2SwitchCancel">Cancel</button>' +
+      '<button type="button" id="b2SwitchYes">End run &amp; switch</button></div></div>';
+    document.body.appendChild(wrap);
+    const cancel = () => {
+      closeSwitchConfirm();
+      const card = document.querySelector('#homeA6 [data-b2class="' + previous + '"]');
+      if (card) card.focus({ preventScroll: true });
+    };
+    wrap.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      if (ev.target === wrap || ev.target.closest('#b2SwitchCancel')) { cancel(); return; }
+      if (ev.target.closest('#b2SwitchYes')) { closeSwitchConfirm(); apply(); }
+    });
+    wrap.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape') { ev.preventDefault(); cancel(); }
+      if (ev.key === 'Tab') {
+        const a = wrap.querySelector('#b2SwitchCancel'), b = wrap.querySelector('#b2SwitchYes');
+        ev.preventDefault(); (document.activeElement === a ? b : a).focus();
+      }
+    });
+    wrap.querySelector('#b2SwitchCancel').focus({ preventScroll: true });
+  }
+  function closeSwitchConfirm() {
+    const el = document.getElementById('b2SwitchConfirm');
+    if (el) el.remove();
+  }
+
   document.addEventListener('click', (ev) => {
     const t = ev.target; if (!(t instanceof Element)) return;
     const mb = t.closest('[data-b2mode]');
     if (mb) { ev.preventDefault(); ev.stopPropagation(); setMode(mb.dataset.b2mode); return; }
+    const cc = t.closest('[data-b2class]');
+    if (cc) {
+      ev.preventDefault(); ev.stopPropagation();
+      if (homeClassPickerVisible() && cc.closest('#homeA6 #b2ClsPick')) performHomeClassSwitch(cc.dataset.b2class);
+      return;
+    }
     const sb = t.closest('[data-b2start]');
     if (sb) {
       ev.preventDefault(); ev.stopPropagation();
       const a = sb.dataset.b2start;
       if (a === 'menu') { openMenu(); return; }
       if (a === 'slots') { try { window.__DND && window.__DND.open && window.__DND.open(); } catch (e) {} return; }
-      if (a === 'beta1') { setMode('beta1'); try { window.__V51 && window.__V51.showCampaign && window.__V51.showCampaign(); } catch (e) {} syncChrome(); return; }
-      if (a === 'beta2') { setMode('beta2'); try { window.__V51 && window.__V51.showCampaign && window.__V51.showCampaign(); } catch (e) {} syncChrome(); return; }
+      if (a === 'beta1') { campView = 'beta1'; setMode('beta1'); try { window.__V51 && window.__V51.showCampaign && window.__V51.showCampaign(); } catch (e) {} syncChrome(); return; }
+      if (a === 'beta2') { campView = 'beta2'; setMode('beta2'); try { window.__V51 && window.__V51.showCampaign && window.__V51.showCampaign(); } catch (e) {} syncChrome(); return; }
     }
     const cb = t.closest('[data-b2camp]');
     if (cb) {
@@ -2977,5 +3194,30 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 
-  window.__BETA2 = { getMode, setMode, open: openBeta2, close: closeBeta2, openHw: openHwModal, closeHw: closeHwModal, buyHw, loadProg, saveProg, startTutorial, closeTutorial, recordStageVictory, state: () => S, settleXp, render, place, usePower, setPowerMode, startWave: () => { const ok = S && startWave(); if (ok) render(); return ok; }, step: (n) => { for (let i = 0; i < (n || 1); i++) { const b = S.phase; stepCombat(STEP); if (S.phase !== b) onPhase(); } syncLive(); drawCombat(); } };
+  // Persist migration before the player can change the active class.
+  readProgressStore();
+
+  function serverCampaign() {
+    const p = loadProg();
+    const id = p.progressClass;
+    const test = !!(window.__TD && window.__TD.P && window.__TD.P.settings && window.__TD.P.settings.betaTestMode);
+    return {
+      cls: id, name: CLASSES[id].name, clearedStages: p.clearedStages.slice(),
+      nextStage: p.classProgress[id].nextStage,
+      isCleared: (n) => p.clearedStages.indexOf(n) >= 0,
+      isUnlocked: (n) => n === 1 || p.clearedStages.indexOf(n - 1) >= 0 || test
+    };
+  }
+
+  window.__BETA2 = {
+    serverCampaign: () => (getMode() === 'beta2' && campView !== 'beta1') ? serverCampaign() : null,
+    requestSavedClassSwitch: (wanted, action) => {
+      if (!homeClassPickerVisible()) return false;
+      if (leftRun || (window.__TD && window.__TD.P && window.__TD.P.snapshot)) {
+        performHomeClassSwitch(wanted, action); return true;
+      }
+      return action();
+    },
+    getMode, setMode, open: openBeta2, close: closeBeta2, openHw: openHwModal, closeHw: closeHwModal, buyHw, loadProg, saveProg, startTutorial, closeTutorial, recordStageVictory, state: () => S, settleXp, render, place, usePower, setPowerMode, startWave: () => { const ok = S && startWave(); if (ok) render(); return ok; }, step: (n) => { for (let i = 0; i < (n || 1); i++) { const b = S.phase; stepCombat(STEP); if (S.phase !== b) onPhase(); } syncLive(); drawCombat(); } };
 })();
+

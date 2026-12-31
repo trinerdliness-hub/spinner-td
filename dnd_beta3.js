@@ -138,6 +138,64 @@
     return true;
   }
 
+  // ---------------- beta.8d: one save slot per class, switchable from the home class picker ----------------
+  const PARK_KEY = 'spinner-td-class-park-v1';
+  const CLASS_DEFAULT_STATS = {
+    firewall_brute: { STR: 16, DEX: 12, CON: 15, INT: 10, WIS: 10, CHA: 11 },
+    sysadmin:       { STR: 11, DEX: 12, CON: 13, INT: 12, WIS: 16, CHA: 11 },
+    netmage:        { STR: 9,  DEX: 13, CON: 10, INT: 16, WIS: 12, CHA: 12 },
+  };
+  function readPark() { const a = readJSON(PARK_KEY); return Array.isArray(a) ? a.map(sanitizeSlot).filter((x) => !!x) : []; }
+  function writePark(a) { writeJSON(PARK_KEY, a); }
+  function sharedLevelXp() { const p = P() || {}; return { level: p.level, xp: p.xp, totalXp: p.totalXp }; }
+  function applySharedLevelXp(prof, sh) {
+    if (!prof || typeof prof !== 'object') return prof;
+    if (typeof sh.level === 'number') prof.level = sh.level;
+    if (typeof sh.xp === 'number') prof.xp = sh.xp;
+    if (typeof sh.totalXp === 'number') prof.totalXp = sh.totalXp;
+    return prof;
+  }
+  function makeClassSlot(classId, name, sh) {
+    let prof;
+    syncing = true;
+    try { prof = clone(window.__TD.freshProfile()); } finally { syncing = false; }
+    for (const k of STUDY_KEYS) delete prof[k];
+    applySharedLevelXp(prof, sh);
+    return { name: name || 'Pi', classId, stats: clone(CLASS_DEFAULT_STATS[classId]), rollMethod: '4d6', rerollsLeft: 3, profile: prof, createdAt: Date.now() };
+  }
+  // Switch the active class for both modes. Existing slot data is never wiped: a displaced slot is parked, not deleted.
+  function switchClass(classId) {
+    if (!CLASSES[classId] || !P()) return false;
+    const cur = activeSlot();
+    if (cur && cur.classId === classId) return true;
+    const sh = sharedLevelXp();
+    const name = (cur && cur.name) || 'Pi';
+    if (cur) { storeActive(); captureStudy(); }
+    let idx = SL.slots.findIndex((s) => slotOk(s) && s.classId === classId);
+    const park = readPark();
+    if (idx < 0) {
+      const pi = park.findIndex((s) => s.classId === classId);
+      const rec = pi >= 0 ? park.splice(pi, 1)[0] : makeClassSlot(classId, name, sh);
+      idx = SL.slots.findIndex((s) => !s);
+      if (idx < 0) {
+        idx = [0, 1, 2].find((i) => i !== SL.activeSlot && SL.slots[i]);
+        if (idx == null) return false;
+        park.push(clone(SL.slots[idx]));
+      }
+      if (rec.profile) applySharedLevelXp(rec.profile, sh);
+      SL.slots[idx] = rec;
+      if (Array.isArray(SL.drafts)) SL.drafts[idx] = null;
+      writePark(park);
+    } else if (SL.slots[idx].profile) {
+      applySharedLevelXp(SL.slots[idx].profile, sh);
+    }
+    persistSlots();
+    loadSlotIntoP(idx);
+    try { paintHomeChar(); } catch (e) {}
+    return true;
+  }
+  function openSlots() { confirmDelete = -1; renderSlots(); }
+
   // ---------------- character helpers ----------------
   const char = () => { const s = activeSlot(); return slotOk(s) ? s : null; };
   function boostState() {
@@ -291,6 +349,7 @@
     onMissionStart, onWaveCleared, onBreach, abilityCast, cooldownMult, godOn, beforeSave, afterSave,
     grantStudyBoost, classes: CLASSES, slots: () => SL, globalStudy: () => GS, effStat, mults: M, refreshCon,
     radiusMult: () => { const c = char(); return c && c.classId === 'netmage' ? 1.15 : 1; },
+    switchClass, open: openSlots, parkedSlots: () => readPark(),
   };
 
   // ---------------- dice ----------------
@@ -454,7 +513,15 @@
     const b = ev.target.closest('[data-dnd]'); if (!b) return;
     const a = b.dataset.dnd;
     if (a === 'create') startCreate(+b.dataset.i);
-    else if (a === 'play') { const pi = +b.dataset.i; if (!slotOk(SL.slots[pi])) { renderSlots(); return; } loadSlotIntoP(pi); overlay().hidden = true; try { window.__TD.showScreenB3('home'); } catch (e) {} paintHomeChar(); }
+    else if (a === 'play') {
+      const pi = +b.dataset.i; if (!slotOk(SL.slots[pi])) { renderSlots(); return; }
+      const load = () => { loadSlotIntoP(pi); overlay().hidden = true; try { window.__TD.showScreenB3('home'); } catch (e) {} paintHomeChar(); return true; };
+      const cur = activeSlot();
+      if (cur && cur.classId !== SL.slots[pi].classId && window.__BETA2 && window.__BETA2.requestSavedClassSwitch) {
+        const ok = window.__BETA2.requestSavedClassSwitch(SL.slots[pi].classId, load);
+        if (!ok) toast('Finish or go HOME to change class using YOUR CLASS on Home.');
+      } else load();
+    }
     else if (a === 'del') {
       confirmDelete = +b.dataset.i; confirmDeleteAt = Date.now(); renderSlots();
       const armed = confirmDelete;
