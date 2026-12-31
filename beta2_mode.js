@@ -599,6 +599,14 @@
   }
 
   let S = null;
+
+  // beta.8k audio events; simulations stay silent.
+  const boardSound=name=>{if(S && !S.sim && ov && !ov.hidden && window.SpinnerAudio)window.SpinnerAudio.play(name);};
+  window.SpinnerAudio.configure('board',()=>{
+    if(!S || S.sim || !ov || ov.hidden)return null;
+    return {owner:S,track:S.pre?'tutorial':(S.stage<=2?'battle1':'battle2'),
+      tension:!!(S.throttled || S.sdT>0 || S.rbT>0)};
+  });
   let localAll = false;
   function activeClass() {
     try { const d = window.__DND; const sl = d && d.slots && d.slots(); const s = sl && sl.slots[sl.activeSlot]; if (s && CLASSES[s.classId]) return s.classId; } catch (e) {}
@@ -698,13 +706,13 @@
     const m = { id, k, r, c, x: c + 0.5, y: r + 0.5, tier: 1, spent: u.cost, cd: 0.2, proc: 0, jam: 0, flash: 0, rate: 1, heatMul: 1, dmgMul: 1, jumps: 3, links: [], spawn: null };
     if (id === 'daemon' || id === 'mirror') m.spawn = nearestLane(m.x, m.y);
     S.mods[k] = m; S.placedTotal++; S.everPlaced = true; S.lastPlaced = k;
-    recompute(); return true;
+    recompute(); boardSound('place'); return true;
   }
   function upgradeModule(k) {
     if (!preAllows('upgrade')) return false;
     const m = S.mods[k]; if (!m || m.tier >= MAX_TIER) return false;
     const c = upCost(m); if (S.coins < c) return false;
-    S.coins -= c; m.spent += c; m.tier++; recompute(); return true;
+    S.coins -= c; m.spent += c; m.tier++; recompute(); boardSound('upgrade'); return true;
   }
   function sellModule(k) {
     if (!preAllows('movesell')) return false;
@@ -712,7 +720,7 @@
     S.coins += sellVal(m); delete S.mods[k]; delete S.placed[k];
     if (S.inspect === k) S.inspect = null;
     if (S.lastPlaced === k) S.lastPlaced = null;
-    recompute(); return true;
+    recompute(); boardSound('sell'); return true;
   }
   function moveModule(from, to) {
     if (!preAllows('movesell')) return false;
@@ -736,7 +744,7 @@
     if (S.runPsu >= cap) return false;
     const cost = psuRunCost(S.runPsu, S.hw);
     if (S.coins < cost) return false;
-    S.coins -= cost; S.runPsu++; S.psuCap = psuStartCap(S.hw) + S.runPsu * PSU_UP; recompute(); return true;
+    S.coins -= cost; S.runPsu++; S.psuCap = psuStartCap(S.hw) + S.runPsu * PSU_UP; recompute(); boardSound('upgrade'); return true;
   }
   function upgradeFans() {
     if (!preAllows('heat')) return false;
@@ -744,7 +752,7 @@
     if (S.runFans >= cap) return false;
     const cost = fansRunCost(S.runFans, S.hw);
     if (S.coins < cost) return false;
-    S.coins -= cost; S.runFans++; return true;
+    S.coins -= cost; S.runFans++; boardSound('upgrade'); return true;
   }
   function upgradeSink() {
     if (!preAllows('heat')) return false;
@@ -752,13 +760,13 @@
     if (S.runSink >= cap) return false;
     const cost = sinkRunCost(S.runSink, S.hw);
     if (S.coins < cost) return false;
-    S.coins -= cost; S.runSink++; return true;
+    S.coins -= cost; S.runSink++; boardSound('upgrade'); return true;
   }
   function upgradeRunOc() {
     if (!S.hw || S.hw.ocLv <= 0 || S.runOc >= 1) return false;
     const cost = ocRunCost(S.hw);
     if (S.coins < cost) return false;
-    S.coins -= cost; S.runOc = 1; recompute(); return true;
+    S.coins -= cost; S.runOc = 1; recompute(); boardSound('upgrade'); return true;
   }
   function toggleManualOc() {
     if (!effOcSpec(S)) return false;
@@ -791,7 +799,7 @@
     S.wave++; S.phase = 'wave'; S.wt = 0; S.queue = buildQueue(S.wave);
     S.crew = crew(); S.shield = (S.wave === 4 || S.wave === 8) ? S.crew.surgeShieldHits : 0;
     S.movesUsed = 0; recompute();
-    return true;
+    boardSound('wave'); return true;
   }
   const remaining = () => S.queue.length + S.enemies.length;
   function activePorts() {
@@ -897,7 +905,7 @@
 
   // ---------------- beta.7b thermal state machine ----------------
   function tripBreaker(kind) {
-    S.sdKind = kind; S.sdT = sdDur(S.hw); S.rbT = 0; S.sdCount++;
+    S.sdKind = kind; S.sdT = sdDur(S.hw); S.rbT = 0; S.sdCount++; boardSound('shutdown');
     S.manualOc = false; S.oc = 0; recompute();
     S.sdLog.push({ kind, t: Math.round(S.t * 10) / 10, wave: S.wave, temp: Math.round(S.temp * 10) / 10, psu: S.psu, cap: S.psuCap });
     say(kind === 'power' ? 'POWER TRIP · breaker open, fire rate 10%. Reduce PSU load.' : 'THERMAL SHUTDOWN · fire rate 10%. Cool the board.', kind === 'power' ? 'POWER TRIP' : 'THERMAL SHUTDOWN', 'bad', 2.5);
@@ -1138,7 +1146,7 @@
       say('REMOTE OVERLOAD · ' + tg.length + ' target' + (tg.length > 1 ? 's' : '') + ' hacked · detonates in 2s', 'OVERLOAD', 'info', 2.4);
     }
     S.ocMeter = Math.max(0, S.ocMeter - cost);
-    S.powerUses++; S.powerArm = false;
+    S.powerUses++; S.powerArm = false; boardSound('overcharge');
     S.powerLog.push(Object.assign({ cls, manual: !!manual, cost, t: Math.round(S.t * 10) / 10, wave: S.wave }, info));
     return true;
   }
@@ -1991,6 +1999,7 @@
       '<div class="b2Chassis">' + patch() + '<svg class="b2Manifold" id="b2Manifold" aria-hidden="true"></svg>' +
       '<div class="b2Bay">' + leftRail() + board() + rightRail() + '</div></div>' +
       status() + tray() + moduleSheet() + railSheet() + endCard();
+    if ((S.phase === 'won' || S.phase === 'lost') && !ov.hidden && document.getElementById('b2End') && window.SpinnerAudio) window.SpinnerAudio.end(S, S.phase === 'won');
     if (!cv) { cv = document.createElement('canvas'); cv.id = 'b2Fx'; cv.className = 'b2Fx'; cv.setAttribute('aria-hidden', 'true'); cx2 = cv.getContext('2d'); }
     document.getElementById('b2Board').appendChild(cv);
     live = {};

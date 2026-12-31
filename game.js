@@ -742,6 +742,7 @@ function buildWave(day0, w, N) {
   q.sort((a, b) => a.t - b.t);
   return q;
 }
+
 function startWave() {
   if (!G || G.state === 'wave') return;
   G.waveT = 0; G.state = 'wave';
@@ -840,7 +841,7 @@ function sellTower(t) {
   G.coins += refund; G.towers.splice(G.towers.indexOf(t), 1); G.occ.delete(t.c + ',' + t.r);
   if (t.type === 'tank') for (const e of enemies) if (e.active && e.blockedBy === t) e.blockedBy = null;
   floatText(t.x, t.y, '+' + refund, '#ffd24a'); burst(t.x, t.y, '#8f9dca', 10, 2);
-  G.selTower = null; G.sel = null; G.dirtyUi = true; vib(10);
+  G.selTower = null; G.sel = null; G.dirtyUi = true; vib(10); sfx('sell');
 }
 
 // ---------- fx helpers
@@ -1738,8 +1739,8 @@ document.addEventListener('click', (ev) => {
     case 'set': {
       const val = ds.v === 'true' ? true : ds.v === 'false' ? false : ds.v;
       P.settings[ds.k] = val;
-      if (ds.k === 'sound') { P.settings.mute = !val; if (typeof audioVol === 'function') audioVol(); if (val) sfx('place'); }
-      else if (ds.k === 'mute') { P.settings.sound = !val; if (typeof audioVol === 'function') audioVol(); if (!val) sfx('place'); }
+      if (ds.k === 'sound') { P.settings.mute = !val; if (typeof audioVol === 'function') audioVol(); }
+      else if (ds.k === 'mute') { P.settings.sound = !val; if (typeof audioVol === 'function') audioVol(); }
       if (ds.k === 'theme') menuTheme = null;
       saveNow(); refreshAutoOdBtn(); rerenderSettings();
       break;
@@ -3589,7 +3590,7 @@ function rewardPop(text) {
   el.addEventListener('click', () => el.remove());
   document.body.appendChild(el); setTimeout(() => { if (el.parentNode) el.remove(); }, 2200);
 }
-document.addEventListener('pointerdown', (ev) => { const b = ev.target.closest && ev.target.closest('button'); if (b) { b.classList.add('pressed'); setTimeout(() => b.classList.remove('pressed'), 140); } if (b && b.dataset.a !== 'ans') sfx('click'); }, { passive: true });
+document.addEventListener('pointerdown', (ev) => { const b = ev.target.closest && ev.target.closest('button'); if (b) { b.classList.add('pressed'); setTimeout(() => b.classList.remove('pressed'), 140); } }, { passive: true });
 
 // ============================================================ v4: screens (home quests, settings, focus, quests) and results
 function slider(k, label) {
@@ -3598,7 +3599,7 @@ function slider(k, label) {
 }
 function settingsV4Html() {
   return '<div class="set" id="setGfx"><div class="lbl">Graphics quality</div>' + seg('gfx', [['high', 'High'], ['low', 'Low']]) + '<div class="hint">High adds glow, particles, fog and animated backgrounds. If frames stay slow, High drops to Low automatically for the session.' + (FXQ.autoLow ? ' (Auto-lowered right now.)' : '') + '</div></div>' +
-    '<div class="set" id="setSound"><div class="lbl">Sound</div>' + seg('sound', [['true', 'On'], ['false', 'Off']]) + slider('volMaster', 'Master') + slider('volMusic', 'Music') + slider('volSfx', 'SFX') + '<div class="hint">All sound is synthesized. Audio starts after your first tap.</div></div>' +
+    window.SpinnerAudio.settingsHtml() +
     '<div class="set"><div class="lbl">Show tower stats</div>' + seg('showStats', [['true', 'On'], ['false', 'Off']]) + '<div class="hint">Shows DPS, range, slow %, burn DPS and combo notes in the info panel. Also toggleable in a mission with the Stats button.</div></div>' +
     '<div class="set"><div class="lbl">Study focus</div><div class="btns"><button data-a="nav" data-s="focus">Choose exams and topics</button></div><div class="hint">' + esc(focusSummary()) + '</div></div>';
 }
@@ -3655,7 +3656,7 @@ document.addEventListener('input', (ev) => {
   P.settings[el.dataset.vol] = +el.value; const lab = el.nextElementSibling; if (lab) lab.textContent = el.value;
   unlockAudio(); audioVol();
 });
-document.addEventListener('change', (ev) => { const el = ev.target; if (el.dataset && el.dataset.vol) { saveNow(); sfx('coin'); } });
+document.addEventListener('change', (ev) => { const el = ev.target; if (el.dataset && el.dataset.vol) { saveNow(); } });
 
 // results: mastery stars + next unlock + boss fanfare
 const _showResults = showResults;
@@ -4280,6 +4281,7 @@ function playSeqStep(T, step, t, spb, total) {
   if (dk !== '.') chipDrum(dk, t);
 }
 musicTick = function () {
+  if(window.SpinnerAudio){musicTheme=wantTrack();return;}
   if (!ac || !musicTheme) return;
   const audible = !P.settings.mute && (P.settings.volMusic ?? 45) > 0;
   if (CHIP.jing) {
@@ -4302,7 +4304,7 @@ musicTick = function () {
     CHIP.next += spb; CHIP.step = (CHIP.step + 1) % total;
   }
 };
-function playJingle(k) { if (!ac) return; CHIP.jing = k; CHIP.jingStep = 0; CHIP.jingNext = ac.currentTime + 0.05; }
+function playJingle(k) { if(window.SpinnerAudio)return; if (!ac) return; CHIP.jing = k; CHIP.jingStep = 0; CHIP.jingNext = ac.currentTime + 0.05; }
 const _sfx41 = sfx;
 sfx = function (k) { _sfx41(k); if ((k === 'win' || k === 'lose') && ac && !P.settings.mute) { try { playJingle(k); } catch (e) { /* ignore */ } } };
 startMusic = function () {
@@ -4310,6 +4312,46 @@ startMusic = function () {
   if (!ac) return;
   if (!musicTimer) { CHIP.next = ac.currentTime + 0.1; musicTimer = setInterval(musicTick, 60); }
 };
+
+// ============================================================ beta.8k recorded audio bridge
+const audioGameProvider=()=>{
+ const visible=id=>{const e=document.getElementById(id);return !!e && !e.hidden && e.getClientRects().length>0;};
+ let track='home',owner=null;
+ if(G && (screenEl.hidden || G.state==='done')){
+   owner=G;
+   const day=Number(G.day || (G.m && G.m.day) || 1);
+   track=G.puzzle?'tutorial':(day<=2?'battle1':'battle2');
+ }
+ return {track,owner,muted:!!P.settings.mute,
+   question:!!(BZ && curScreen==='blitz' && !screenEl.hidden && (BZ.phase==='q'||BZ.phase==='exp'))};
+};
+sfx=function(k){
+ const map={place:'place',upgrade:'upgrade',branch:'upgrade',sell:'sell',wave:'wave',od:'overcharge',right:'correct',wrong:'wrong',click:'tap'};
+ if(k==='win'||k==='lose'){
+   if(G && G.state==='done')window.SpinnerAudio.end(G,k==='win');
+   else window.SpinnerAudio.play('correct');
+   return;
+ }
+ if(map[k]){window.SpinnerAudio.play(map[k]);return;}
+ if(!window.SpinnerAudio.settings.sfx || !ac)return;
+ const now=ac.currentTime,gap=(k==='shot'||k==='death'||k==='kill')?.07:.04;
+ if(lastSfx[k] && now-lastSfx[k]<gap)return;
+ lastSfx[k]=now;
+ const f=SFX4[k];if(f){try{f();}catch(e){}}
+};
+audioVol=function(){
+ if(!masterG)return;
+ masterG.gain.setTargetAtTime(1,ac.currentTime,.02);
+ musicG.gain.setTargetAtTime(0,ac.currentTime,.02);
+ sfxG.gain.setTargetAtTime(window.SpinnerAudio.legacySfxGain,ac.currentTime,.02);
+};
+if(ac)audioVol();
+document.addEventListener('input',()=>{if(ac&&masterG)audioVol();});
+document.addEventListener('change',()=>{if(ac&&masterG)audioVol();});
+document.addEventListener('pointerdown',()=>{if(ac&&masterG)audioVol();});
+
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>window.SpinnerAudio.configure('game',audioGameProvider),{once:true});
+else setTimeout(()=>window.SpinnerAudio.configure('game',audioGameProvider),0);
 
 // ---------- vivid heroes: portraits, idle bob, aura, battlefield badge ----------
 const HERO_LOOK = {
