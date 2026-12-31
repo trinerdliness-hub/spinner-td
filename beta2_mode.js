@@ -218,11 +218,12 @@
 
   // ---------------- Persistent Beta 2 progression & Hardware Lab ----------------
   const PROG_KEY = 'spinner-td-b2-prog-v1';
-  // ---------------- beta.8h: tutorial pre-stages (first kit unit only) ----------------
+  // ---------------- beta.8h/8i: tutorial pre-stages (Stage 1 basic unit only) ----------------
   // Progress lives in its own key so the existing Server Board save is never rewritten for it.
   const PRE_KEY = 'spinner-td-b2-pre-v1';
   const PRE_COUNT = 6, PRE_WAVES_N = 3, PRE_HP = 0.45;
-  const PRE_UNIT = { firewall_brute: 'barricade', sysadmin: 'crane', netmage: 'daemon' };
+  // beta.8i: each class's pre-stages use its Stage 1 basic (BASICS are universal; mapped by role: Brute close, SysAdmin mid, NetMage long).
+  const PRE_UNIT = { firewall_brute: 'spike', sysadmin: 'pulse', netmage: 'longbow' };
   const PRE_INFO = [
     null,
     { name: 'PLACE', line: 'Place your first unit. Only this one tower is available.' },
@@ -237,6 +238,9 @@
     [['80', 3, 1.4, 0.3], ['53', 3, 0.6, 2.5]],
     [['80', 4, 1.3, 0.3], ['22', 2, 1.6, 2.5]],
   ];
+  // beta.8i: dedicated tutorial ports (row,col), one per Stage 1 basic. Only these are placeable/movable-to in P1-P6.
+  const PRE_PORTS = { spike: '5,2', pulse: '3,3', longbow: '4,5' };
+  const PRE_PORT_SET = new Set(Object.values(PRE_PORTS));
   const preOf = () => (typeof S !== 'undefined' && S && S.pre) || 0;
   const waveTotal = () => (typeof S !== 'undefined' && S && S.maxWaves) || MAX_WAVES;
   const waveTable = () => (preOf() ? PRE_WAVES : WAVES);
@@ -643,6 +647,7 @@
     if (typeof k !== 'string') return false;
     const p = k.split(','); const r = +p[0], c = +p[1];
     if (!(r >= 0 && r < N && c >= 0 && c < N) || key(r, c) !== k) return false;
+    if (preOf() && !PRE_PORT_SET.has(k)) return false;
     return !pathSet.has(k) && !S.locked.has(k) && !S.placed[k];
   }
   function tierStats(id, tier) {
@@ -1325,7 +1330,7 @@
   function openPre(n, cls) {
     n = Math.max(1, Math.min(PRE_COUNT, Math.floor(Number(n) || 1)));
     if (!ov) { ov = document.createElement('div'); ov.id = 'b2Overlay'; document.body.appendChild(ov); bindOverlay(ov); }
-    closeHwModal(); closePreIntro(); closeTutorial(false);
+    closeHwModal(); closePreIntro();
     if (raf) cancelAnimationFrame(raf); raf = 0;
     const c = cls && CLASSES[cls] ? cls : activeClass();
     S = freshState(c, null, false, 1);
@@ -1385,7 +1390,7 @@
       '</div></div></div>';
   }
 
-  function openBeta2(cls, stage, forceTut) {
+  function openBeta2(cls, stage) {
     closePreIntro();
     if (!ov) { ov = document.createElement('div'); ov.id = 'b2Overlay'; document.body.appendChild(ov); bindOverlay(ov); }
     closeHwModal();
@@ -1395,15 +1400,12 @@
     document.documentElement.classList.add('b2Open');
     render();
     startLoop();
-    const p = loadProg();
-    if (!S.pre && (forceTut || !p.tutSeen)) setTimeout(() => startTutorial(0), 120);
   }
   function closeBeta2(goHome) {
     if (S && !S.sim && !S.pre && S.wave > 0 && !ended() && !S.defeatRecorded) {
       setLeftRun({ cls: S.cls, stage: S.stage, wave: S.wave, chips: defeatChipReward(S.stage, wavesClearedOnLoss()) });
     }
     if (raf) cancelAnimationFrame(raf); raf = 0;
-    closeTutorial(false);
     closeHwModal();
     if (ov) ov.hidden = true;
     document.documentElement.classList.remove('b2Open');
@@ -1515,7 +1517,6 @@
       stat('b2Coins', 'CREDITS', S.coins, 'coin') +
       stat('b2Core', 'CORE', S.core + '/' + S.coreMax, 'core') +
       stat('b2Temp', 'TEMP', Math.round(S.temp) + '°C', 'therm') +
-      '<button type="button" class="b2HelpBtn" data-b2="tut" id="b2TutBtn" aria-label="Replay tutorial"><b>?</b><small>HELP</small></button>' +
       '</div>';
   }
 
@@ -1842,6 +1843,7 @@
       } else if (S.locked.has(k)) {
         kind = 'locked'; inner = baySvg + '<span class="b2BayLbl"><small>BAY</small>' + bc + '</span>';
       } else {
+        if (preOf() && PRE_PORT_SET.has(k)) kind += ' b2PrePort';
         inner = '<span class="b2Slot ' + ((r + c) % 3 === 0 ? 'dimm' : 'pcie') + '"></span>';
       }
       const p = S.placed[k];
@@ -2549,7 +2551,6 @@
           openBeta2(null, target); return;
         }
         if (a === 'hardware') { S.railPop = null; S.inspect = null; openHwModal(); return; }
-        if (a === 'tut') { startTutorial(0); return; }
         if (ended()) return;
         if (a === 'power') { pressPower(); return; }
         if (a === 'powermode') {
@@ -2897,69 +2898,6 @@
 
   if (typeof document === 'undefined') return;
 
-  // ---------------- Spotlight Tutorial (first-run + replayable) ----------------
-  const TUT_STEPS = [
-    { sel: '.b2Tray',   title: '1. Place a Module',       body: 'Tap or drag a module from the rack onto any open PCIe socket on the Server Board.' },
-    { sel: '#b2Board',  title: '2. Upgrade Modules',      body: 'Tap any seated module or its green ▲ to open a menu right on the module. Upgrade it up to T4, sell it, or move it when a Hot-Swap Crane is available.' },
-    { sel: '.b2PsuMod', title: '3. Stage Boosts',   body: 'Tap PSU, FANS, SINK, or CLOCK to open a menu right there and buy Stage boosts with credits. They reset each stage. Hardware Lab upgrades are permanent.' },
-    { sel: '#b2Rme',    title: '4. Heat, PSU & Shutdown', body: 'Over PSU cap cuts fire -15%. At the heat limit, fire drops -25% and overclock pauses until 5°C cooler. At +10°C over limit or >125% PSU, the board trips a 2s shutdown. Tap RME to flush -22°C.' },
-    { sel: '#b2PwrDock', title: '5. Class Power & Overcharge', body: 'The Overcharge meter fills over time and per kill. At 100 (Brute, NetMage) or 80 (SysAdmin), tap the power button to fire your class power. MODE switches AUTO (fires itself) and MANUAL (+15% effect; tap a target). Capacitor Bank in Hardware stores extra charges.' },
-    { sel: '.b2Patch',  title: '6. Ports & Daily 443',    body: 'Threats enter from Ports 22, 53, 80, and gold Port 443 (Daily Quest: +25% credits & Boss Surges on Waves 4 and 8).' },
-  ];
-  let tutEl = null, tutIdx = -1;
-  function closeTutorial(markDone) {
-    tutIdx = -1;
-    if (tutEl) { tutEl.remove(); tutEl = null; }
-    if (markDone !== false) { const p = loadProg(); if (!p.tutSeen) { p.tutSeen = true; saveProg(p); } }
-  }
-  function renderTutorial() {
-    if (tutIdx < 0 || tutIdx >= TUT_STEPS.length || !ov || ov.hidden) { closeTutorial(true); return; }
-    const st = TUT_STEPS[tutIdx];
-    const tgt = ov.querySelector(st.sel);
-    if (!tgt) { closeTutorial(true); return; }
-    if (!tutEl) {
-      tutEl = document.createElement('div');
-      tutEl.id = 'b2Tut';
-      tutEl.className = 'b2Tut';
-      document.body.appendChild(tutEl);
-      tutEl.addEventListener('click', (ev) => {
-        const b = ev.target.closest('[data-tut]');
-        if (!b) return;
-        const act = b.dataset.tut;
-        if (act === 'skip') closeTutorial(true);
-        else if (act === 'next') {
-          if (tutIdx + 1 >= TUT_STEPS.length) closeTutorial(true);
-          else { tutIdx++; renderTutorial(); }
-        }
-      });
-    }
-    const r = tgt.getBoundingClientRect();
-    const pad = 4;
-    const x = Math.max(2, r.left - pad), y = Math.max(2, r.top - pad);
-    const w = Math.min(window.innerWidth - x - 2, r.width + pad * 2);
-    const h = Math.min(window.innerHeight - y - 2, r.height + pad * 2);
-    const placeAbove = (y + h + 190 > window.innerHeight) && (y > 190);
-    tutEl.innerHTML =
-      '<div class="b2TutSpot" style="left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px"></div>' +
-      '<div class="b2TutCard" id="b2TutCard" style="top:12px">' +
-        '<div class="b2TutHead"><span>STEP ' + (tutIdx + 1) + '/' + TUT_STEPS.length + '</span><button type="button" data-tut="skip" id="b2TutSkip">SKIP</button></div>' +
-        '<h3>' + esc(st.title) + '</h3>' +
-        '<p>' + esc(st.body) + '</p>' +
-        '<div class="b2TutFoot"><button type="button" class="b2TutNext" data-tut="next" id="b2TutNext">' + (tutIdx + 1 >= TUT_STEPS.length ? 'GOT IT' : 'NEXT →') + '</button></div>' +
-      '</div>';
-    const card = document.getElementById('b2TutCard');
-    if (card) {
-      const ch = card.offsetHeight || 160;
-      const top = placeAbove ? Math.max(8, y - ch - 12) : Math.min(window.innerHeight - ch - 8, y + h + 12);
-      card.style.top = top + 'px';
-    }
-  }
-  function startTutorial(step) {
-    if (!ov || ov.hidden || !S) return;
-    tutIdx = step || 0;
-    renderTutorial();
-  }
-
   // ---------------- Hardware Lab Overlay (between-stage persistent upgrades) ----------------
   let hwEl = null;
   function closeHwModal() { if (hwEl) hwEl.hidden = true; }
@@ -3057,7 +2995,6 @@
         else if (a === 'puzzles') { try { window.__V51 && window.__V51.showPuzzles && window.__V51.showPuzzles(); } catch (e) {} }
         else if (a === 'settings') { try { window.__TD && window.__TD.screen && window.__TD.screen('settings'); } catch (e) {} }
         else if (a === 'intro') { try { if (window.SpinnerMangaIntro && !document.querySelector('.std-intro')) window.SpinnerMangaIntro.mount(document.body, { imgBase: 'img/', muted: false, onIntroComplete: function () {} }); } catch (e) {} }
-        else if (a === 'tutorial') { setMode('beta2'); openBeta2(null, nextUnlockedStage(), true); }
       });
     }
     const p = loadProg();
@@ -3072,7 +3009,6 @@
         '<button type="button" data-b2menu="puzzles" id="b2MenuPuzzles"><span>🧩</span><b>Study &amp; Puzzles</b></button>' +
         '<button type="button" data-b2menu="settings" id="b2MenuSettings"><span>🔧</span><b>Settings</b></button>' +
         '<button type="button" data-b2menu="intro" id="b2MenuIntro"><span>🎬</span><b>Replay Intro</b></button>' +
-        '<button type="button" data-b2menu="tutorial" id="b2MenuTut"><span>❓</span><b>Replay Server Board Tutorial</b></button>' +
       '</div></div>';
     menuEl.hidden = false;
   }
@@ -3349,7 +3285,7 @@
   window.addEventListener('click', (ev) => {
     if (getMode() !== 'beta2') return;
     const t = ev.target; if (!(t instanceof Element)) return;
-    if (t.closest('#b2Overlay') || t.closest('#b2HwOverlay') || t.closest('#b2MenuSheet') || t.closest('#b2Tut')) return;
+    if (t.closest('#b2Overlay') || t.closest('#b2HwOverlay') || t.closest('#b2MenuSheet')) return;
     const b = t.closest('#v51BattleBtn, [data-v51="stage"], [data-v51="defnext"]');
     if (!b) return;
     if (b.matches('[data-v51="stage"]') && (b.classList.contains('lk') || b.classList.contains('locked') || b.disabled)) return;
@@ -3431,6 +3367,6 @@
       }
       return action();
     },
-    getMode, setMode, open: openBeta2, close: closeBeta2, openHw: openHwModal, openPre, loadPre, closeHw: closeHwModal, buyHw, loadProg, saveProg, startTutorial, closeTutorial, recordStageVictory, state: () => S, settleXp, render, place, usePower, setPowerMode, startWave: () => { const ok = S && startWave(); if (ok) render(); return ok; }, step: (n) => { for (let i = 0; i < (n || 1); i++) { const b = S.phase; stepCombat(STEP); if (S.phase !== b) onPhase(); } syncLive(); drawCombat(); } };
+    getMode, setMode, open: openBeta2, close: closeBeta2, openHw: openHwModal, openPre, loadPre, closeHw: closeHwModal, buyHw, loadProg, saveProg, recordStageVictory, state: () => S, settleXp, render, place, usePower, setPowerMode, startWave: () => { const ok = S && startWave(); if (ok) render(); return ok; }, step: (n) => { for (let i = 0; i < (n || 1); i++) { const b = S.phase; stepCombat(STEP); if (S.phase !== b) onPhase(); } syncLive(); drawCombat(); } };
 })();
 
