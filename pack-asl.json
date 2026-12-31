@@ -1930,6 +1930,1161 @@
         "asl",
         "everyday"
       ]
+    },
+    {
+      "id": "ASL-WS-COLD",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "WS",
+      "domain": "ASL word signs",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "word-sign",
+        "sign-to-word"
+      ],
+      "word": "COLD",
+      "direction": "sign-to-word",
+      "question": "Which ASL word sign does this picture show?",
+      "choices": [
+        "COLD",
+        "TIRED",
+        "WORK",
+        "SORRY"
+      ],
+      "answerIndex": 0,
+      "explanation": "COLD: Both hands in S (fists); In front of the chest/upper body, elbows bent; Short shivering shake, as if freezing. Shivering fists = cold.",
+      "image": "assets/asl/ws-COLD.svg",
+      "hint": "You'd sign this on a freezing morning shift.",
+      "deepExplanation": "COLD: Both hands in S (fists); In front of the chest/upper body, elbows bent; Short shivering shake, as if freezing. Palm orientation: Palms face each other / inward toward the body."
+    },
+    {
+      "id": "ASL-WS-COLD-R",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "WS",
+      "domain": "ASL word signs",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "word-sign",
+        "word-to-sign"
+      ],
+      "word": "COLD",
+      "direction": "word-to-sign",
+      "question": "Which description matches the ASL sign for COLD?",
+      "choices": [
+        "Closed A-hand fist circles on the chest",
+        "Dominant S-fist taps the wrist of the other S-fist",
+        "Both S-hand fists shiver in front of the body",
+        "The index-finger edge of a B-hand brushes down the cheek twice"
+      ],
+      "answerIndex": 2,
+      "explanation": "COLD: Both hands in S (fists); In front of the chest/upper body, elbows bent; Short shivering shake, as if freezing. Shivering fists = cold.",
+      "hint": "Signed in front of the body, both hands.",
+      "deepExplanation": "COLD: Both hands in S (fists); In front of the chest/upper body, elbows bent; Short shivering shake, as if freezing. Palm orientation: Palms face each other / inward toward the body."
+    },
+    {
+      "id": "ASL-WS-BEER",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "WS",
+      "domain": "ASL word signs",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "word-sign",
+        "sign-to-word"
+      ],
+      "word": "BEER",
+      "direction": "sign-to-word",
+      "question": "Which ASL word sign does this picture show?",
+      "choices": [
+        "BROWN",
+        "BEER",
+        "WATER",
+        "THANK-YOU"
+      ],
+      "answerIndex": 1,
+      "explanation": "BEER: B-hand (flat hand, fingers together, thumb tucked); Lower cheek near the chin, index-finger side of the hand touching; Brushes down the cheek, usually twice. The index-finger edge of a B-hand brushes down the cheek twice.",
+      "image": "assets/asl/ws-BEER.svg",
+      "hint": "You'd sign this when ordering at a pub.",
+      "deepExplanation": "BEER: B-hand (flat hand, fingers together, thumb tucked); Lower cheek near the chin, index-finger side of the hand touching; Brushes down the cheek, usually twice. Palm orientation: Palm faces inward toward the cheek."
+    },
+    {
+      "id": "ASL-WS-BEER-R",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "WS",
+      "domain": "ASL word signs",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "word-sign",
+        "word-to-sign"
+      ],
+      "word": "BEER",
+      "direction": "word-to-sign",
+      "question": "Which description matches the ASL sign for BEER?",
+      "choices": [
+        "Both L-hands pull back quickly as the index fingers bend into X-hands",
+        "W-hand taps its index finger on the chin twice",
+        "Flat hand starts at the lips and moves forward toward the person",
+        "The index-finger edge of a B-hand brushes down the cheek twice"
+      ],
+      "answerIndex": 3,
+      "explanation": "BEER: B-hand (flat hand, fingers together, thumb tucked); Lower cheek near the chin, index-finger side of the hand touching; Brushes down the cheek, usually twice. The index-finger edge of a B-hand brushes down the cheek twice.",
+      "hint": "Signed on the lower cheek near the chin, one hand.",
+      "deepExplanation": "BEER: B-hand (flat hand, fingers together, thumb tucked); Lower cheek near the chin, index-finger side of the hand touching; Brushes down the cheek, usually twice. Palm orientation: Palm faces inward toward the cheek."
+    },
+    {
+      "id": "ASL-WS-FAST",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "WS",
+      "domain": "ASL word signs",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "word-sign",
+        "sign-to-word"
+      ],
+      "word": "FAST",
+      "direction": "sign-to-word",
+      "question": "Which ASL word sign does this picture show?",
+      "choices": [
+        "MORE",
+        "FINISH",
+        "FAST",
+        "NO"
+      ],
+      "answerIndex": 2,
+      "explanation": "FAST: Both hands L (index up, thumb out); In neutral space in front of the body; Both L-hands pull back quickly as the index fingers bend into X-hands.",
+      "image": "assets/asl/ws-FAST.svg",
+      "hint": "You'd sign this about a runner far ahead of everyone else.",
+      "deepExplanation": "FAST: Both hands L (index up, thumb out); In neutral space in front of the body; Both L-hands pull back quickly as the index fingers bend into X-hands. Palm orientation: Palms face each other."
+    },
+    {
+      "id": "ASL-WS-FAST-R",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "WS",
+      "domain": "ASL word signs",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "word-sign",
+        "word-to-sign"
+      ],
+      "word": "FAST",
+      "direction": "word-to-sign",
+      "question": "Which description matches the ASL sign for FAST?",
+      "choices": [
+        "Both L-hands pull back quickly as the index fingers bend into X-hands",
+        "Both open hands, palms toward you, flip outward",
+        "Fingertips of both flattened O-hands tap together",
+        "Index and middle fingers close down onto the thumb"
+      ],
+      "answerIndex": 0,
+      "explanation": "FAST: Both hands L (index up, thumb out); In neutral space in front of the body; Both L-hands pull back quickly as the index fingers bend into X-hands.",
+      "hint": "Signed in front of the body, both hands.",
+      "deepExplanation": "FAST: Both hands L (index up, thumb out); In neutral space in front of the body; Both L-hands pull back quickly as the index fingers bend into X-hands. Palm orientation: Palms face each other."
+    },
+    {
+      "id": "ASL-WS-HELLO",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "WS",
+      "domain": "ASL word signs",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "word-sign",
+        "sign-to-word"
+      ],
+      "word": "HELLO",
+      "direction": "sign-to-word",
+      "question": "Which ASL word sign does this picture show?",
+      "choices": [
+        "PLEASE",
+        "THANK-YOU",
+        "GOODBYE",
+        "HELLO"
+      ],
+      "answerIndex": 3,
+      "explanation": "HELLO: Flat B-hand; Side of the forehead / temple; Moves outward in a small arc, like a relaxed salute. Like a friendly salute.",
+      "image": "assets/asl/ws-HELLO.svg",
+      "hint": "You'd sign this when you first see a coworker each morning.",
+      "deepExplanation": "HELLO: Flat B-hand; Side of the forehead / temple; Moves outward in a small arc, like a relaxed salute. Palm orientation: Palm faces outward."
+    },
+    {
+      "id": "ASL-WS-HELLO-R",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "WS",
+      "domain": "ASL word signs",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "word-sign",
+        "word-to-sign"
+      ],
+      "word": "HELLO",
+      "direction": "word-to-sign",
+      "question": "Which description matches the ASL sign for HELLO?",
+      "choices": [
+        "Flat hand starts at the lips and moves forward toward the person",
+        "Flat hand at the forehead moves outward like a salute",
+        "Flat open hand rubs a circle on the chest",
+        "Index and middle fingers close down onto the thumb"
+      ],
+      "answerIndex": 1,
+      "explanation": "HELLO: Flat B-hand; Side of the forehead / temple; Moves outward in a small arc, like a relaxed salute. Like a friendly salute.",
+      "hint": "Signed at the forehead, one hand.",
+      "deepExplanation": "HELLO: Flat B-hand; Side of the forehead / temple; Moves outward in a small arc, like a relaxed salute. Palm orientation: Palm faces outward."
+    },
+    {
+      "id": "ASL-WS-THANK-YOU",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "WS",
+      "domain": "ASL word signs",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "word-sign",
+        "sign-to-word"
+      ],
+      "word": "THANK-YOU",
+      "direction": "sign-to-word",
+      "question": "Which ASL word sign does this picture show?",
+      "choices": [
+        "THANK-YOU",
+        "PLEASE",
+        "GOOD",
+        "SORRY"
+      ],
+      "answerIndex": 0,
+      "explanation": "THANK-YOU: Flat hand; Fingertips start at or near the lips/chin; Moves forward and slightly down toward the person thanked. Like blowing a kiss of thanks.",
+      "image": "assets/asl/ws-THANK-YOU.svg",
+      "hint": "You'd sign this after a coworker holds the door for you.",
+      "deepExplanation": "THANK-YOU: Flat hand; Fingertips start at or near the lips/chin; Moves forward and slightly down toward the person thanked. Palm orientation: Palm faces the signer at the start."
+    },
+    {
+      "id": "ASL-WS-THANK-YOU-R",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "WS",
+      "domain": "ASL word signs",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "word-sign",
+        "word-to-sign"
+      ],
+      "word": "THANK-YOU",
+      "direction": "word-to-sign",
+      "question": "Which description matches the ASL sign for THANK-YOU?",
+      "choices": [
+        "Flat hand moves from the chin down into the other palm, ending palm up",
+        "Flat open hand rubs a circle on the chest",
+        "Flat hand starts at the lips and moves forward toward the person",
+        "Closed A-hand fist circles on the chest"
+      ],
+      "answerIndex": 2,
+      "explanation": "THANK-YOU: Flat hand; Fingertips start at or near the lips/chin; Moves forward and slightly down toward the person thanked. Like blowing a kiss of thanks.",
+      "hint": "Signed near the lips, one hand.",
+      "deepExplanation": "THANK-YOU: Flat hand; Fingertips start at or near the lips/chin; Moves forward and slightly down toward the person thanked. Palm orientation: Palm faces the signer at the start."
+    },
+    {
+      "id": "ASL-WS-PLEASE",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "WS",
+      "domain": "ASL word signs",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "word-sign",
+        "sign-to-word"
+      ],
+      "word": "PLEASE",
+      "direction": "sign-to-word",
+      "question": "Which ASL word sign does this picture show?",
+      "choices": [
+        "SORRY",
+        "PLEASE",
+        "THANK-YOU",
+        "GOOD"
+      ],
+      "answerIndex": 1,
+      "explanation": "PLEASE: Flat open hand; Center of the chest; Rubs in a circle. Open hand, please on the chest.",
+      "image": "assets/asl/ws-PLEASE.svg",
+      "hint": "You'd sign this when asking someone to pass the salt.",
+      "deepExplanation": "PLEASE: Flat open hand; Center of the chest; Rubs in a circle. Palm orientation: Palm faces and touches the chest."
+    },
+    {
+      "id": "ASL-WS-PLEASE-R",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "WS",
+      "domain": "ASL word signs",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "word-sign",
+        "word-to-sign"
+      ],
+      "word": "PLEASE",
+      "direction": "word-to-sign",
+      "question": "Which description matches the ASL sign for PLEASE?",
+      "choices": [
+        "Flat hand moves from the chin down into the other palm, ending palm up",
+        "Closed A-hand fist circles on the chest",
+        "Flat hand starts at the lips and moves forward toward the person",
+        "Flat open hand rubs a circle on the chest"
+      ],
+      "answerIndex": 3,
+      "explanation": "PLEASE: Flat open hand; Center of the chest; Rubs in a circle. Open hand, please on the chest.",
+      "hint": "Signed on the center of the chest, one hand.",
+      "deepExplanation": "PLEASE: Flat open hand; Center of the chest; Rubs in a circle. Palm orientation: Palm faces and touches the chest."
+    },
+    {
+      "id": "ASL-WS-SORRY",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "WS",
+      "domain": "ASL word signs",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "word-sign",
+        "sign-to-word"
+      ],
+      "word": "SORRY",
+      "direction": "sign-to-word",
+      "question": "Which ASL word sign does this picture show?",
+      "choices": [
+        "YES",
+        "PLEASE",
+        "SORRY",
+        "COLD"
+      ],
+      "answerIndex": 2,
+      "explanation": "SORRY: A-hand fist (thumb alongside); S also seen; On the chest; Circles a couple of times. Fist of regret circles the heart.",
+      "image": "assets/asl/ws-SORRY.svg",
+      "hint": "You'd sign this after accidentally bumping into someone.",
+      "deepExplanation": "SORRY: A-hand fist (thumb alongside); S also seen; On the chest; Circles a couple of times. Palm orientation: Palm side faces the chest."
+    },
+    {
+      "id": "ASL-WS-SORRY-R",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "WS",
+      "domain": "ASL word signs",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "word-sign",
+        "word-to-sign"
+      ],
+      "word": "SORRY",
+      "direction": "word-to-sign",
+      "question": "Which description matches the ASL sign for SORRY?",
+      "choices": [
+        "Closed A-hand fist circles on the chest",
+        "Flat open hand rubs a circle on the chest",
+        "S-hand fist nods up and down at the wrist",
+        "Both S-hand fists shiver in front of the body"
+      ],
+      "answerIndex": 0,
+      "explanation": "SORRY: A-hand fist (thumb alongside); S also seen; On the chest; Circles a couple of times. Fist of regret circles the heart.",
+      "hint": "Signed on the chest, one hand.",
+      "deepExplanation": "SORRY: A-hand fist (thumb alongside); S also seen; On the chest; Circles a couple of times. Palm orientation: Palm side faces the chest."
+    },
+    {
+      "id": "ASL-WS-YES",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "WS",
+      "domain": "ASL word signs",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "word-sign",
+        "sign-to-word"
+      ],
+      "word": "YES",
+      "direction": "sign-to-word",
+      "question": "Which ASL word sign does this picture show?",
+      "choices": [
+        "HELP",
+        "NO",
+        "SORRY",
+        "YES"
+      ],
+      "answerIndex": 3,
+      "explanation": "YES: S-hand fist; In neutral space in front of the body; Nods up and down at the wrist, like a nodding head. Fist nods like a head.",
+      "image": "assets/asl/ws-YES.svg",
+      "hint": "You'd sign this when offered cake and you hold out your plate.",
+      "deepExplanation": "YES: S-hand fist; In neutral space in front of the body; Nods up and down at the wrist, like a nodding head. Palm orientation: Knuckles face forward."
+    },
+    {
+      "id": "ASL-WS-YES-R",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "WS",
+      "domain": "ASL word signs",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "word-sign",
+        "word-to-sign"
+      ],
+      "word": "YES",
+      "direction": "word-to-sign",
+      "question": "Which description matches the ASL sign for YES?",
+      "choices": [
+        "Index and middle fingers close down onto the thumb",
+        "S-hand fist nods up and down at the wrist",
+        "Closed A-hand fist circles on the chest",
+        "Thumbs-up fist rests on the other flat palm; both hands rise"
+      ],
+      "answerIndex": 1,
+      "explanation": "YES: S-hand fist; In neutral space in front of the body; Nods up and down at the wrist, like a nodding head. Fist nods like a head.",
+      "hint": "Signed in front of the body, one hand.",
+      "deepExplanation": "YES: S-hand fist; In neutral space in front of the body; Nods up and down at the wrist, like a nodding head. Palm orientation: Knuckles face forward."
+    },
+    {
+      "id": "ASL-WS-NO",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "WS",
+      "domain": "ASL word signs",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "word-sign",
+        "sign-to-word"
+      ],
+      "word": "NO",
+      "direction": "sign-to-word",
+      "question": "Which ASL word sign does this picture show?",
+      "choices": [
+        "NO",
+        "YES",
+        "FAST",
+        "FINISH"
+      ],
+      "answerIndex": 0,
+      "explanation": "NO: Index and middle fingers extended with the thumb out; In neutral space in front of the body; Index and middle fingers close down onto the thumb, usually twice. Fingers snap shut like a mouth saying no.",
+      "image": "assets/asl/ws-NO.svg",
+      "hint": "You'd sign this when offered cake and you don't want any.",
+      "deepExplanation": "NO: Index and middle fingers extended with the thumb out; In neutral space in front of the body; Index and middle fingers close down onto the thumb, usually twice. Palm orientation: Palm faces to the side."
+    },
+    {
+      "id": "ASL-WS-NO-R",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "WS",
+      "domain": "ASL word signs",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "word-sign",
+        "word-to-sign"
+      ],
+      "word": "NO",
+      "direction": "word-to-sign",
+      "question": "Which description matches the ASL sign for NO?",
+      "choices": [
+        "Both L-hands pull back quickly as the index fingers bend into X-hands",
+        "S-hand fist nods up and down at the wrist",
+        "Index and middle fingers close down onto the thumb",
+        "Both open hands, palms toward you, flip outward"
+      ],
+      "answerIndex": 2,
+      "explanation": "NO: Index and middle fingers extended with the thumb out; In neutral space in front of the body; Index and middle fingers close down onto the thumb, usually twice. Fingers snap shut like a mouth saying no.",
+      "hint": "Signed in front of the body, one hand.",
+      "deepExplanation": "NO: Index and middle fingers extended with the thumb out; In neutral space in front of the body; Index and middle fingers close down onto the thumb, usually twice. Palm orientation: Palm faces to the side."
+    },
+    {
+      "id": "ASL-WS-HELP",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "WS",
+      "domain": "ASL word signs",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "word-sign",
+        "sign-to-word"
+      ],
+      "word": "HELP",
+      "direction": "sign-to-word",
+      "question": "Which ASL word sign does this picture show?",
+      "choices": [
+        "STOP",
+        "HELP",
+        "MORE",
+        "WORK"
+      ],
+      "answerIndex": 1,
+      "explanation": "HELP: Dominant hand thumbs-up (loose A); other hand flat, palm up; In neutral space in front of the body; Thumbs-up rests on the flat palm; both hands rise together. One hand lifts the other up.",
+      "image": "assets/asl/ws-HELP.svg",
+      "hint": "You'd sign this when a box is too heavy to lift by yourself.",
+      "deepExplanation": "HELP: Dominant hand thumbs-up (loose A); other hand flat, palm up; In neutral space in front of the body; Thumbs-up rests on the flat palm; both hands rise together. Palm orientation: Base palm faces up; thumb points up."
+    },
+    {
+      "id": "ASL-WS-HELP-R",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "WS",
+      "domain": "ASL word signs",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "word-sign",
+        "word-to-sign"
+      ],
+      "word": "HELP",
+      "direction": "word-to-sign",
+      "question": "Which description matches the ASL sign for HELP?",
+      "choices": [
+        "W-hand taps its index finger on the chin twice",
+        "Fingertips of both flattened O-hands tap together",
+        "Dominant S-fist taps the wrist of the other S-fist",
+        "Thumbs-up fist rests on the other flat palm; both hands rise"
+      ],
+      "answerIndex": 3,
+      "explanation": "HELP: Dominant hand thumbs-up (loose A); other hand flat, palm up; In neutral space in front of the body; Thumbs-up rests on the flat palm; both hands rise together. One hand lifts the other up.",
+      "hint": "Signed in front of the body, both hands.",
+      "deepExplanation": "HELP: Dominant hand thumbs-up (loose A); other hand flat, palm up; In neutral space in front of the body; Thumbs-up rests on the flat palm; both hands rise together. Palm orientation: Base palm faces up; thumb points up."
+    },
+    {
+      "id": "ASL-WS-WATER",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "WS",
+      "domain": "ASL word signs",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "word-sign",
+        "sign-to-word"
+      ],
+      "word": "WATER",
+      "direction": "sign-to-word",
+      "question": "Which ASL word sign does this picture show?",
+      "choices": [
+        "DRINK",
+        "BEER",
+        "WATER",
+        "EAT"
+      ],
+      "answerIndex": 2,
+      "explanation": "WATER: W-hand; Chin / lips; Index finger of the W taps the chin twice. W taps for water.",
+      "image": "assets/asl/ws-WATER.svg",
+      "hint": "You'd sign this while turning on the kitchen sink faucet.",
+      "deepExplanation": "WATER: W-hand; Chin / lips; Index finger of the W taps the chin twice. Palm orientation: Palm faces to the side."
+    },
+    {
+      "id": "ASL-WS-WATER-R",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "WS",
+      "domain": "ASL word signs",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "word-sign",
+        "word-to-sign"
+      ],
+      "word": "WATER",
+      "direction": "word-to-sign",
+      "question": "Which description matches the ASL sign for WATER?",
+      "choices": [
+        "W-hand taps its index finger on the chin twice",
+        "The index-finger edge of a B-hand brushes down the cheek twice",
+        "C-hand tips up toward the mouth like a cup",
+        "Flattened O-hand moves to the mouth as if putting food in"
+      ],
+      "answerIndex": 0,
+      "explanation": "WATER: W-hand; Chin / lips; Index finger of the W taps the chin twice. W taps for water.",
+      "hint": "Signed at the chin, one hand.",
+      "deepExplanation": "WATER: W-hand; Chin / lips; Index finger of the W taps the chin twice. Palm orientation: Palm faces to the side."
+    },
+    {
+      "id": "ASL-WS-EAT",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "WS",
+      "domain": "ASL word signs",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "word-sign",
+        "sign-to-word"
+      ],
+      "word": "EAT",
+      "direction": "sign-to-word",
+      "question": "Which ASL word sign does this picture show?",
+      "choices": [
+        "GOOD",
+        "DRINK",
+        "MORE",
+        "EAT"
+      ],
+      "answerIndex": 3,
+      "explanation": "EAT: Flattened O-hand (fingertips gathered to thumb); At the mouth; Moves to the mouth, as if putting food in. Putting food in your mouth.",
+      "image": "assets/asl/ws-EAT.svg",
+      "hint": "You'd sign this at lunchtime with a sandwich in front of you.",
+      "deepExplanation": "EAT: Flattened O-hand (fingertips gathered to thumb); At the mouth; Moves to the mouth, as if putting food in. Palm orientation: Fingertips point toward the mouth."
+    },
+    {
+      "id": "ASL-WS-EAT-R",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "WS",
+      "domain": "ASL word signs",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "word-sign",
+        "word-to-sign"
+      ],
+      "word": "EAT",
+      "direction": "word-to-sign",
+      "question": "Which description matches the ASL sign for EAT?",
+      "choices": [
+        "C-hand tips up toward the mouth like a cup",
+        "Flattened O-hand moves to the mouth as if putting food in",
+        "Fingertips of both flattened O-hands tap together",
+        "Flat hand moves from the chin down into the other palm, ending palm up"
+      ],
+      "answerIndex": 1,
+      "explanation": "EAT: Flattened O-hand (fingertips gathered to thumb); At the mouth; Moves to the mouth, as if putting food in. Putting food in your mouth.",
+      "hint": "Signed at the mouth, one hand.",
+      "deepExplanation": "EAT: Flattened O-hand (fingertips gathered to thumb); At the mouth; Moves to the mouth, as if putting food in. Palm orientation: Fingertips point toward the mouth."
+    },
+    {
+      "id": "ASL-WS-DRINK",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "WS",
+      "domain": "ASL word signs",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "word-sign",
+        "sign-to-word"
+      ],
+      "word": "DRINK",
+      "direction": "sign-to-word",
+      "question": "Which ASL word sign does this picture show?",
+      "choices": [
+        "DRINK",
+        "EAT",
+        "WATER",
+        "BEER"
+      ],
+      "answerIndex": 0,
+      "explanation": "DRINK: C-hand, as if holding a cup; In front of the mouth; Tips up toward the mouth in a short arc. C-hand is a cup.",
+      "image": "assets/asl/ws-DRINK.svg",
+      "hint": "You'd sign this with a glass of lemonade at your lips.",
+      "deepExplanation": "DRINK: C-hand, as if holding a cup; In front of the mouth; Tips up toward the mouth in a short arc. Palm orientation: Palm faces to the side."
+    },
+    {
+      "id": "ASL-WS-DRINK-R",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "WS",
+      "domain": "ASL word signs",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "word-sign",
+        "word-to-sign"
+      ],
+      "word": "DRINK",
+      "direction": "word-to-sign",
+      "question": "Which description matches the ASL sign for DRINK?",
+      "choices": [
+        "W-hand taps its index finger on the chin twice",
+        "Flattened O-hand moves to the mouth as if putting food in",
+        "C-hand tips up toward the mouth like a cup",
+        "The index-finger edge of a B-hand brushes down the cheek twice"
+      ],
+      "answerIndex": 2,
+      "explanation": "DRINK: C-hand, as if holding a cup; In front of the mouth; Tips up toward the mouth in a short arc. C-hand is a cup.",
+      "hint": "Signed in front of the mouth, one hand.",
+      "deepExplanation": "DRINK: C-hand, as if holding a cup; In front of the mouth; Tips up toward the mouth in a short arc. Palm orientation: Palm faces to the side."
+    },
+    {
+      "id": "ASL-WS-WORK",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "WS",
+      "domain": "ASL word signs",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "word-sign",
+        "sign-to-word"
+      ],
+      "word": "WORK",
+      "direction": "sign-to-word",
+      "question": "Which ASL word sign does this picture show?",
+      "choices": [
+        "COLD",
+        "WORK",
+        "HELP",
+        "NAME"
+      ],
+      "answerIndex": 1,
+      "explanation": "WORK: Both hands S fists; In front of the body; Dominant fist taps the wrist/back of the other fist a few times. Like hammering.",
+      "image": "assets/asl/ws-WORK.svg",
+      "hint": "You'd sign this after clocking in at the warehouse.",
+      "deepExplanation": "WORK: Both hands S fists; In front of the body; Dominant fist taps the wrist/back of the other fist a few times. Palm orientation: Both palms face down."
+    },
+    {
+      "id": "ASL-WS-WORK-R",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "WS",
+      "domain": "ASL word signs",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "word-sign",
+        "word-to-sign"
+      ],
+      "word": "WORK",
+      "direction": "word-to-sign",
+      "question": "Which description matches the ASL sign for WORK?",
+      "choices": [
+        "H-fingers of one hand tap across the H-fingers of the other",
+        "Both S-hand fists shiver in front of the body",
+        "Thumbs-up fist rests on the other flat palm; both hands rise",
+        "Dominant S-fist taps the wrist of the other S-fist"
+      ],
+      "answerIndex": 3,
+      "explanation": "WORK: Both hands S fists; In front of the body; Dominant fist taps the wrist/back of the other fist a few times. Like hammering.",
+      "hint": "Signed in front of the body, both hands.",
+      "deepExplanation": "WORK: Both hands S fists; In front of the body; Dominant fist taps the wrist/back of the other fist a few times. Palm orientation: Both palms face down."
+    },
+    {
+      "id": "ASL-WS-BATHROOM",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "WS",
+      "domain": "ASL word signs",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "word-sign",
+        "sign-to-word"
+      ],
+      "word": "BATHROOM",
+      "direction": "sign-to-word",
+      "question": "Which ASL word sign does this picture show?",
+      "choices": [
+        "FAST",
+        "YES",
+        "BATHROOM",
+        "NO"
+      ],
+      "answerIndex": 2,
+      "explanation": "BATHROOM: T-hand (thumb between index and middle finger); In neutral space in front of the body; Shakes side to side a couple of times. T for toilet.",
+      "image": "assets/asl/ws-BATHROOM.svg",
+      "hint": "You'd sign this when you need a short break to wash up.",
+      "deepExplanation": "BATHROOM: T-hand (thumb between index and middle finger); In neutral space in front of the body; Shakes side to side a couple of times. Palm orientation: Palm faces outward."
+    },
+    {
+      "id": "ASL-WS-BATHROOM-R",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "WS",
+      "domain": "ASL word signs",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "word-sign",
+        "word-to-sign"
+      ],
+      "word": "BATHROOM",
+      "direction": "word-to-sign",
+      "question": "Which description matches the ASL sign for BATHROOM?",
+      "choices": [
+        "T-hand shakes side to side",
+        "S-hand fist nods up and down at the wrist",
+        "Both L-hands pull back quickly as the index fingers bend into X-hands",
+        "Index and middle fingers close down onto the thumb"
+      ],
+      "answerIndex": 0,
+      "explanation": "BATHROOM: T-hand (thumb between index and middle finger); In neutral space in front of the body; Shakes side to side a couple of times. T for toilet.",
+      "hint": "Signed in front of the body, one hand.",
+      "deepExplanation": "BATHROOM: T-hand (thumb between index and middle finger); In neutral space in front of the body; Shakes side to side a couple of times. Palm orientation: Palm faces outward."
+    },
+    {
+      "id": "ASL-WS-NAME",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "WS",
+      "domain": "ASL word signs",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "word-sign",
+        "sign-to-word"
+      ],
+      "word": "NAME",
+      "direction": "sign-to-word",
+      "question": "Which ASL word sign does this picture show?",
+      "choices": [
+        "MORE",
+        "FRIEND",
+        "WORK",
+        "NAME"
+      ],
+      "answerIndex": 3,
+      "explanation": "NAME: Both hands H (index and middle fingers together); In neutral space in front of the body; Dominant H taps across the other H, usually twice. Two H's = name.",
+      "image": "assets/asl/ws-NAME.svg",
+      "hint": "You'd sign this when introducing yourself to a stranger.",
+      "deepExplanation": "NAME: Both hands H (index and middle fingers together); In neutral space in front of the body; Dominant H taps across the other H, usually twice. Palm orientation: Palms face each other."
+    },
+    {
+      "id": "ASL-WS-NAME-R",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "WS",
+      "domain": "ASL word signs",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "word-sign",
+        "word-to-sign"
+      ],
+      "word": "NAME",
+      "direction": "word-to-sign",
+      "question": "Which description matches the ASL sign for NAME?",
+      "choices": [
+        "Hooked index fingers link, then switch and link again",
+        "H-fingers of one hand tap across the H-fingers of the other",
+        "Dominant S-fist taps the wrist of the other S-fist",
+        "Fingertips of both flattened O-hands tap together"
+      ],
+      "answerIndex": 1,
+      "explanation": "NAME: Both hands H (index and middle fingers together); In neutral space in front of the body; Dominant H taps across the other H, usually twice. Two H's = name.",
+      "hint": "Signed in front of the body, both hands.",
+      "deepExplanation": "NAME: Both hands H (index and middle fingers together); In neutral space in front of the body; Dominant H taps across the other H, usually twice. Palm orientation: Palms face each other."
+    },
+    {
+      "id": "ASL-WS-FRIEND",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "WS",
+      "domain": "ASL word signs",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "word-sign",
+        "sign-to-word"
+      ],
+      "word": "FRIEND",
+      "direction": "sign-to-word",
+      "question": "Which ASL word sign does this picture show?",
+      "choices": [
+        "FRIEND",
+        "NAME",
+        "MORE",
+        "HELP"
+      ],
+      "answerIndex": 0,
+      "explanation": "FRIEND: Both hands X (hooked index fingers); In neutral space in front of the body; Index fingers hook together, then switch and hook again. Linked fingers = linked friends.",
+      "image": "assets/asl/ws-FRIEND.svg",
+      "hint": "You'd sign this about someone you enjoy spending weekends with.",
+      "deepExplanation": "FRIEND: Both hands X (hooked index fingers); In neutral space in front of the body; Index fingers hook together, then switch and hook again. Palm orientation: Hands face opposite directions."
+    },
+    {
+      "id": "ASL-WS-FRIEND-R",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "WS",
+      "domain": "ASL word signs",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "word-sign",
+        "word-to-sign"
+      ],
+      "word": "FRIEND",
+      "direction": "word-to-sign",
+      "question": "Which description matches the ASL sign for FRIEND?",
+      "choices": [
+        "Fingertips of both flattened O-hands tap together",
+        "H-fingers of one hand tap across the H-fingers of the other",
+        "Hooked index fingers link, then switch and link again",
+        "Thumbs-up fist rests on the other flat palm; both hands rise"
+      ],
+      "answerIndex": 2,
+      "explanation": "FRIEND: Both hands X (hooked index fingers); In neutral space in front of the body; Index fingers hook together, then switch and hook again. Linked fingers = linked friends.",
+      "hint": "Signed in front of the body, both hands.",
+      "deepExplanation": "FRIEND: Both hands X (hooked index fingers); In neutral space in front of the body; Index fingers hook together, then switch and hook again. Palm orientation: Hands face opposite directions."
+    },
+    {
+      "id": "ASL-WS-GOOD",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "WS",
+      "domain": "ASL word signs",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "word-sign",
+        "sign-to-word"
+      ],
+      "word": "GOOD",
+      "direction": "sign-to-word",
+      "question": "Which ASL word sign does this picture show?",
+      "choices": [
+        "BAD",
+        "GOOD",
+        "THANK-YOU",
+        "PLEASE"
+      ],
+      "answerIndex": 1,
+      "explanation": "GOOD: Flat hand; Starts at the lips/chin, ends in the palm of the other hand; Moves forward and down into the other palm. Good lands palm up.",
+      "image": "assets/asl/ws-GOOD.svg",
+      "hint": "You'd sign this after a meal you really enjoyed.",
+      "deepExplanation": "GOOD: Flat hand; Starts at the lips/chin, ends in the palm of the other hand; Moves forward and down into the other palm. Palm orientation: Ends palm up."
+    },
+    {
+      "id": "ASL-WS-GOOD-R",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "WS",
+      "domain": "ASL word signs",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "word-sign",
+        "word-to-sign"
+      ],
+      "word": "GOOD",
+      "direction": "word-to-sign",
+      "question": "Which description matches the ASL sign for GOOD?",
+      "choices": [
+        "Flat open hand rubs a circle on the chest",
+        "Flat hand moves from the lips down and away, ending palm down",
+        "Flat hand starts at the lips and moves forward toward the person",
+        "Flat hand moves from the chin down into the other palm, ending palm up"
+      ],
+      "answerIndex": 3,
+      "explanation": "GOOD: Flat hand; Starts at the lips/chin, ends in the palm of the other hand; Moves forward and down into the other palm. Good lands palm up.",
+      "hint": "Starts at the chin, both hands..",
+      "deepExplanation": "GOOD: Flat hand; Starts at the lips/chin, ends in the palm of the other hand; Moves forward and down into the other palm. Palm orientation: Ends palm up."
+    },
+    {
+      "id": "ASL-WS-BAD",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "WS",
+      "domain": "ASL word signs",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "word-sign",
+        "sign-to-word"
+      ],
+      "word": "BAD",
+      "direction": "sign-to-word",
+      "question": "Which ASL word sign does this picture show?",
+      "choices": [
+        "THANK-YOU",
+        "GOOD",
+        "BAD",
+        "FINISH"
+      ],
+      "answerIndex": 2,
+      "explanation": "BAD: Flat hand; Starts at the lips/chin; Moves down and away, turning over. Tossing away something bad, palm down.",
+      "image": "assets/asl/ws-BAD.svg",
+      "hint": "You'd sign this after finding mold on your bread.",
+      "deepExplanation": "BAD: Flat hand; Starts at the lips/chin; Moves down and away, turning over. Palm orientation: Ends palm down."
+    },
+    {
+      "id": "ASL-WS-BAD-R",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "WS",
+      "domain": "ASL word signs",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "word-sign",
+        "word-to-sign"
+      ],
+      "word": "BAD",
+      "direction": "word-to-sign",
+      "question": "Which description matches the ASL sign for BAD?",
+      "choices": [
+        "Flat hand moves from the lips down and away, ending palm down",
+        "Flat hand moves from the chin down into the other palm, ending palm up",
+        "Flat hand starts at the lips and moves forward toward the person",
+        "Both open hands, palms toward you, flip outward"
+      ],
+      "answerIndex": 0,
+      "explanation": "BAD: Flat hand; Starts at the lips/chin; Moves down and away, turning over. Tossing away something bad, palm down.",
+      "hint": "Signed near the lips, one hand.",
+      "deepExplanation": "BAD: Flat hand; Starts at the lips/chin; Moves down and away, turning over. Palm orientation: Ends palm down."
+    },
+    {
+      "id": "ASL-WS-MORE",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "WS",
+      "domain": "ASL word signs",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "word-sign",
+        "sign-to-word"
+      ],
+      "word": "MORE",
+      "direction": "sign-to-word",
+      "question": "Which ASL word sign does this picture show?",
+      "choices": [
+        "FINISH",
+        "EAT",
+        "FRIEND",
+        "MORE"
+      ],
+      "answerIndex": 3,
+      "explanation": "MORE: Both hands flattened O; In neutral space in front of the body; Fingertips of both hands tap together. Bringing more together.",
+      "image": "assets/asl/ws-MORE.svg",
+      "hint": "You'd sign this when your empty bowl goes back to the cook.",
+      "deepExplanation": "MORE: Both hands flattened O; In neutral space in front of the body; Fingertips of both hands tap together. Palm orientation: Palms face each other."
+    },
+    {
+      "id": "ASL-WS-MORE-R",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "WS",
+      "domain": "ASL word signs",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "word-sign",
+        "word-to-sign"
+      ],
+      "word": "MORE",
+      "direction": "word-to-sign",
+      "question": "Which description matches the ASL sign for MORE?",
+      "choices": [
+        "Flattened O-hand moves to the mouth as if putting food in",
+        "Fingertips of both flattened O-hands tap together",
+        "Hooked index fingers link, then switch and link again",
+        "Both open hands, palms toward you, flip outward"
+      ],
+      "answerIndex": 1,
+      "explanation": "MORE: Both hands flattened O; In neutral space in front of the body; Fingertips of both hands tap together. Bringing more together.",
+      "hint": "Signed in front of the body, both hands.",
+      "deepExplanation": "MORE: Both hands flattened O; In neutral space in front of the body; Fingertips of both hands tap together. Palm orientation: Palms face each other."
+    },
+    {
+      "id": "ASL-WS-FINISH",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "WS",
+      "domain": "ASL word signs",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "word-sign",
+        "sign-to-word"
+      ],
+      "word": "FINISH",
+      "direction": "sign-to-word",
+      "question": "Which ASL word sign does this picture show?",
+      "choices": [
+        "FINISH",
+        "FAST",
+        "MORE",
+        "STOP"
+      ],
+      "answerIndex": 0,
+      "explanation": "FINISH: Both open hands; In front of the body; Twist outward so palms end facing forward, once or twice. Flipping hands over = done.",
+      "image": "assets/asl/ws-FINISH.svg",
+      "hint": "You'd sign this after putting the last plate in the dishwasher.",
+      "deepExplanation": "FINISH: Both open hands; In front of the body; Twist outward so palms end facing forward, once or twice. Palm orientation: Start palms face the signer."
+    },
+    {
+      "id": "ASL-WS-FINISH-R",
+      "pack": "asl",
+      "exam": "ASL",
+      "examCode": "ASL",
+      "objective": "WS",
+      "domain": "ASL word signs",
+      "difficulty": 1,
+      "tags": [
+        "asl",
+        "word-sign",
+        "word-to-sign"
+      ],
+      "word": "FINISH",
+      "direction": "word-to-sign",
+      "question": "Which description matches the ASL sign for FINISH?",
+      "choices": [
+        "Fingertips of both flattened O-hands tap together",
+        "Both L-hands pull back quickly as the index fingers bend into X-hands",
+        "Both open hands, palms toward you, flip outward",
+        "Both S-hand fists shiver in front of the body"
+      ],
+      "answerIndex": 2,
+      "explanation": "FINISH: Both open hands; In front of the body; Twist outward so palms end facing forward, once or twice. Flipping hands over = done.",
+      "hint": "Signed in front of the body, both hands.",
+      "deepExplanation": "FINISH: Both open hands; In front of the body; Twist outward so palms end facing forward, once or twice. Palm orientation: Start palms face the signer."
     }
   ]
 }

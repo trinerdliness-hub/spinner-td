@@ -1878,7 +1878,8 @@ function askQuestion(opts, cb) {
   const q = (opts && opts.forceQuestion) || pickQuestion(opts.tags, opts);
   if (!q) { cb(null); return; }
   const rematch = lastPickRematch454;
-  const order = q.choices.map((_, i) => i).sort(() => Math.random() - 0.5);
+  const order = q.choices.map((_, i) => i);
+  for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
   let hidden = -1;
   if (pr('hint') && q.choices.length > 2) { const wrong = order.filter((i) => i !== q.answerIndex); hidden = wrong[(Math.random() * wrong.length) | 0]; }
   QA = { q, cb, order, hidden, answered: false, correct: false, picked: -1, opts, rematch, shownAt: performance.now(), guessed: false, hintUsed: false, metricAt: 0 };
@@ -6005,7 +6006,7 @@ askQuestion = function (opts, cb) {
   try {
     if (QA && isAslQ457(QA.q)) {
       const badge = modalCard.querySelector('.badge.acc');
-      if (badge) badge.textContent = 'ASL · ' + ({ FS: 'Fingerspelling', WK: 'Workplace & Deaf culture', PA: 'Amazon PA & warehouse floor', EV: 'Everyday & off-the-clock' }[QA.q.objective] || 'Study Pack') + ' · not counted in CompTIA stats';
+      if (badge) badge.textContent = 'ASL · ' + ({ FS: 'Fingerspelling', WK: 'Workplace & Deaf culture', PA: 'Amazon PA & warehouse floor', EV: 'Everyday & off-the-clock', WS: 'ASL Word Signs' }[QA.q.objective] || 'Study Pack') + ' · not counted in CompTIA stats';
       const qt = modalCard.querySelector('.qtext');
       const vis = aslVisual457(QA.q);
       if (qt && vis) qt.insertAdjacentHTML('beforebegin', vis);
