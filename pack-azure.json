@@ -1,0 +1,1871 @@
+{
+  "id": "azure",
+  "title": "Azure AI",
+  "defaultEnabled": false,
+  "note": "60 Azure AI Fundamentals (AI-901) questions drafted from Pi's AI-901 study guide and checked against Microsoft Learn. Draft only; not wired into the app. Off by default; excluded from CompTIA A+/Network+ stats.",
+  "questions": [
+    {
+      "id": "AZ-RAI-001",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Describe principles of responsible AI",
+      "domain": "Identify AI concepts and capabilities",
+      "difficulty": 1,
+      "tags": [
+        "azure",
+        "responsible-ai",
+        "fairness"
+      ],
+      "question": "A hiring model recommends far fewer qualified applicants from one demographic group than from others. Which responsible AI principle is most at risk?",
+      "choices": [
+        "Inclusiveness",
+        "Fairness",
+        "Transparency",
+        "Accountability"
+      ],
+      "answerIndex": 1,
+      "explanation": "Fairness means an AI system should treat people fairly and avoid affecting similar groups of people differently.",
+      "hint": "Think about whether similar people are getting similar outcomes.",
+      "deepExplanation": "Microsoft's Responsible AI Standard lists six principles. Fairness is about comparable treatment: for example, people with similar qualifications should get similar recommendations regardless of gender, ethnicity, or age.",
+      "wrongReasons": [
+        "Inclusiveness is about designing so people of all abilities and backgrounds can use the system.",
+        "",
+        "Transparency is about people understanding that AI is used and how it decides.",
+        "Accountability is about people being responsible for how the system operates."
+      ]
+    },
+    {
+      "id": "AZ-RAI-002",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Describe principles of responsible AI",
+      "domain": "Identify AI concepts and capabilities",
+      "difficulty": 1,
+      "tags": [
+        "azure",
+        "responsible-ai",
+        "reliability-safety"
+      ],
+      "question": "A team tests a vision model under unusual lighting and sensor failures so it responds safely to unexpected conditions. Which principle does this mainly support?",
+      "choices": [
+        "Fairness",
+        "Privacy and security",
+        "Inclusiveness",
+        "Reliability and safety"
+      ],
+      "answerIndex": 3,
+      "explanation": "Reliability and safety means the system operates as designed, responds safely to unexpected conditions, and resists harmful manipulation.",
+      "hint": "The testing is about how the system behaves when conditions are not normal.",
+      "deepExplanation": "Reliability and safety covers consistent, safe operation, including edge cases the developers may not have anticipated. Testing unusual inputs is a way to find where a model fails.",
+      "wrongReasons": [
+        "Fairness is about equitable treatment of groups.",
+        "Privacy and security is about protecting data and access.",
+        "Inclusiveness is about making the system usable by people with different abilities.",
+        ""
+      ]
+    },
+    {
+      "id": "AZ-RAI-003",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Describe principles of responsible AI",
+      "domain": "Identify AI concepts and capabilities",
+      "difficulty": 1,
+      "tags": [
+        "azure",
+        "responsible-ai",
+        "privacy-security"
+      ],
+      "question": "A chatbot must not expose one customer's personal data to another customer, and only authorized apps may call it. Which principle is this?",
+      "choices": [
+        "Transparency",
+        "Accountability",
+        "Privacy and security",
+        "Inclusiveness"
+      ],
+      "answerIndex": 2,
+      "explanation": "Privacy and security covers protecting personal and business data and controlling who can access the system.",
+      "hint": "The concern here is who can see data and who can reach the service.",
+      "deepExplanation": "Privacy and security requires protecting data, complying with privacy laws, and securing access, for example by restricting access by user or group and encrypting data.",
+      "wrongReasons": [
+        "Transparency is about explaining AI use and decisions.",
+        "Accountability is about ownership and responsibility for outcomes.",
+        "",
+        "Inclusiveness is about accessibility for diverse users."
+      ]
+    },
+    {
+      "id": "AZ-RAI-004",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Describe principles of responsible AI",
+      "domain": "Identify AI concepts and capabilities",
+      "difficulty": 1,
+      "tags": [
+        "azure",
+        "responsible-ai",
+        "inclusiveness"
+      ],
+      "question": "A speech-based assistant adds text captions and touch controls so people who cannot hear or speak can still use it. Which principle guides this work?",
+      "choices": [
+        "Accountability",
+        "Inclusiveness",
+        "Reliability and safety",
+        "Transparency"
+      ],
+      "answerIndex": 1,
+      "explanation": "Inclusiveness means AI systems should empower and engage people, including people with different abilities and backgrounds.",
+      "hint": "The redesign is about who is able to use the system at all.",
+      "deepExplanation": "Inclusiveness focuses on designing AI that works for people with a wide range of needs and abilities, such as accessible input and output options.",
+      "wrongReasons": [
+        "Accountability is about who is responsible for how an AI system operates.",
+        "",
+        "Reliability and safety is about consistent, safe operation.",
+        "Transparency is about understanding how the system works."
+      ]
+    },
+    {
+      "id": "AZ-RAI-005",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Describe principles of responsible AI",
+      "domain": "Identify AI concepts and capabilities",
+      "difficulty": 1,
+      "tags": [
+        "azure",
+        "responsible-ai",
+        "transparency"
+      ],
+      "question": "A bank's loan model must be able to explain which factors led to a specific application being rejected. Which principle does this serve?",
+      "choices": [
+        "Accountability",
+        "Privacy and security",
+        "Inclusiveness",
+        "Transparency"
+      ],
+      "answerIndex": 3,
+      "explanation": "Transparency includes interpretability: giving people useful explanations of how and why an AI system reached a decision.",
+      "hint": "The requirement is about understanding why a decision was made.",
+      "deepExplanation": "When AI informs decisions that affect people's lives, people should understand how those decisions are made. Model interpretability can give local explanations, such as why one loan application was rejected.",
+      "wrongReasons": [
+        "Accountability is about who is responsible for the system, not about explaining a decision.",
+        "Privacy and security is about protecting data.",
+        "Inclusiveness is about accessibility.",
+        ""
+      ]
+    },
+    {
+      "id": "AZ-RAI-006",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Describe principles of responsible AI",
+      "domain": "Identify AI concepts and capabilities",
+      "difficulty": 1,
+      "tags": [
+        "azure",
+        "responsible-ai",
+        "accountability"
+      ],
+      "question": "An organization names owners who must review an AI system's decisions and answer for its outcomes. Which principle is this?",
+      "choices": [
+        "Accountability",
+        "Fairness",
+        "Transparency",
+        "Reliability and safety"
+      ],
+      "answerIndex": 0,
+      "explanation": "Accountability means people and organizations that design and deploy AI systems are responsible for how they operate.",
+      "hint": "The key detail is that named people are answerable for the system.",
+      "deepExplanation": "Accountability keeps humans responsible for AI outcomes. Tools such as the Responsible AI scorecard support it by sharing model health insights with stakeholders and supporting audits.",
+      "wrongReasons": [
+        "",
+        "Fairness is about equitable treatment.",
+        "Transparency is about explaining the system.",
+        "Reliability and safety is about dependable, safe operation."
+      ]
+    },
+    {
+      "id": "AZ-RAI-007",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Describe principles of responsible AI",
+      "domain": "Identify AI concepts and capabilities",
+      "difficulty": 2,
+      "tags": [
+        "azure",
+        "responsible-ai",
+        "generative-ai",
+        "hallucination"
+      ],
+      "question": "A generative model gives a confident answer that cites a policy document that does not exist. What is this behavior called?",
+      "choices": [
+        "Overfitting",
+        "Data drift",
+        "Hallucination",
+        "Tokenization"
+      ],
+      "answerIndex": 2,
+      "explanation": "A hallucination is content a generative model produces that sounds plausible but is false or not supported by any source.",
+      "hint": "Consider whether the problem comes from training data or from generating a response.",
+      "deepExplanation": "Generative models predict likely text, so they can state false information confidently. Grounding the model in trusted data, asking for citations, and human review help reduce this risk.",
+      "wrongReasons": [
+        "Overfitting is when a trained model memorizes training data and fails on new data.",
+        "Data drift is when production data changes compared with training data.",
+        "",
+        "Tokenization is splitting text into units the model processes."
+      ]
+    },
+    {
+      "id": "AZ-RAI-008",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Describe principles of responsible AI",
+      "domain": "Identify AI concepts and capabilities",
+      "difficulty": 2,
+      "tags": [
+        "azure",
+        "responsible-ai",
+        "principles"
+      ],
+      "question": "Which list contains only principles from Microsoft's Responsible AI Standard?",
+      "choices": [
+        "Fairness, scalability, privacy and security, inclusiveness, transparency, and portability",
+        "Fairness, reliability and safety, privacy and security, inclusiveness, transparency, and accountability",
+        "Accuracy, reliability and safety, privacy and security, efficiency, transparency, and accountability",
+        "Fairness, authentication, privacy and security, inclusiveness, encryption, and accountability"
+      ],
+      "answerIndex": 1,
+      "explanation": "Microsoft's Responsible AI Standard is built on six principles: fairness, reliability and safety, privacy and security, inclusiveness, transparency, and accountability.",
+      "hint": "Check each list for items that describe performance goals or technical controls.",
+      "deepExplanation": "These six principles guide how AI systems are designed, assessed, and deployed. Performance or security-control lists describe other goals, not the responsible AI principles.",
+      "wrongReasons": [
+        "Scalability and portability are not among Microsoft's six responsible AI principles.",
+        "",
+        "Accuracy and efficiency are not among Microsoft's six responsible AI principles.",
+        "Authentication and encryption are security controls, not among Microsoft's six responsible AI principles."
+      ]
+    },
+    {
+      "id": "AZ-MOD-001",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Identify AI model components and configurations",
+      "domain": "Identify AI concepts and capabilities",
+      "difficulty": 1,
+      "tags": [
+        "azure",
+        "generative-ai",
+        "tokens"
+      ],
+      "question": "Before a large language model processes text, the text is split into units such as words, sub-words, and punctuation. What are these units called?",
+      "choices": [
+        "Embeddings",
+        "Features",
+        "Labels",
+        "Tokens"
+      ],
+      "answerIndex": 3,
+      "explanation": "Tokens are the units of text, such as words, sub-words, and punctuation, that a language model works with. Each token gets a unique ID.",
+      "hint": "These units are smaller pieces of the input text, and some can be parts of words.",
+      "deepExplanation": "Tokenization is the first step: training text is broken into distinct tokens, and each token is assigned a unique integer identifier. Tokens can be whole words, sub-words, or punctuation.",
+      "wrongReasons": [
+        "Embeddings are numeric vectors that represent the meaning of tokens.",
+        "Features are input variables in machine learning.",
+        "Labels are the known answers in supervised training data.",
+        ""
+      ]
+    },
+    {
+      "id": "AZ-MOD-002",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Identify AI model components and configurations",
+      "domain": "Identify AI concepts and capabilities",
+      "difficulty": 2,
+      "tags": [
+        "azure",
+        "generative-ai",
+        "transformers",
+        "attention"
+      ],
+      "question": "Which technique lets a transformer model weigh how much the surrounding tokens influence each token?",
+      "choices": [
+        "Attention",
+        "Clustering",
+        "Normalization",
+        "Backtracking"
+      ],
+      "answerIndex": 0,
+      "explanation": "Attention lets a transformer consider each token in the context of the tokens around it and weight their influence when building embeddings.",
+      "hint": "The name of the technique suggests the model focuses on the parts of the sequence that matter most.",
+      "deepExplanation": "A transformer uses attention layers to decide how each token is influenced by nearby tokens. Multi-head attention evaluates several aspects in parallel. The resulting context-aware vectors are called embeddings.",
+      "wrongReasons": [
+        "",
+        "Clustering groups unlabeled data in machine learning.",
+        "Normalization rescales values and is not how transformers relate tokens.",
+        "Backtracking is a search technique, not part of transformer encoding."
+      ]
+    },
+    {
+      "id": "AZ-MOD-003",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Identify AI model components and configurations",
+      "domain": "Identify AI concepts and capabilities",
+      "difficulty": 2,
+      "tags": [
+        "azure",
+        "generative-ai",
+        "embeddings"
+      ],
+      "question": "What is an embedding in the context of language models?",
+      "choices": [
+        "A label assigned to a training example",
+        "A vector of numbers that represents the meaning of text",
+        "A system prompt stored on the server",
+        "A compressed copy of the model file"
+      ],
+      "answerIndex": 1,
+      "explanation": "An embedding is a vector of floating-point numbers that represents semantic meaning. Text with similar meaning produces vectors that are close together.",
+      "hint": "Consider what would let a computer compare the meanings of two sentences.",
+      "deepExplanation": "Transformers turn token vectors into embeddings that encode linguistic and semantic characteristics based on context. Because similar text gives nearby vectors, embeddings are used for vector search, recommendations, classification, clustering, and RAG.",
+      "wrongReasons": [
+        "A label is the known answer for a training example.",
+        "",
+        "A system prompt is text instructions, not a numeric vector.",
+        "An embedding is data produced by a model, not a copy of the model."
+      ]
+    },
+    {
+      "id": "AZ-MOD-004",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Identify AI model components and configurations",
+      "domain": "Identify AI concepts and capabilities",
+      "difficulty": 1,
+      "tags": [
+        "azure",
+        "generative-ai",
+        "llm"
+      ],
+      "question": "How does a large language model produce a text response to a prompt?",
+      "choices": [
+        "It looks up the exact prompt in a stored answer table",
+        "It runs a fixed set of if/else rules written by developers",
+        "It sorts the prompt words alphabetically and returns them",
+        "It predicts likely next tokens to continue the prompt"
+      ],
+      "answerIndex": 3,
+      "explanation": "LLMs are trained to generate completions: given a prompt, they predict the most probable next tokens, one after another.",
+      "hint": "Think about how predictive text on a phone continues a sentence.",
+      "deepExplanation": "An LLM learns relationships between tokens from large amounts of text. A prompt starts a sequence, and the model repeatedly predicts a likely continuation until the response is complete.",
+      "wrongReasons": [
+        "LLMs generate text from learned patterns; they do not store an answer for every prompt.",
+        "LLMs learn patterns from data rather than following hand-written rules.",
+        "Sorting is unrelated to language generation.",
+        ""
+      ]
+    },
+    {
+      "id": "AZ-MOD-005",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Identify AI model components and configurations",
+      "domain": "Identify AI concepts and capabilities",
+      "difficulty": 1,
+      "tags": [
+        "azure",
+        "generative-ai",
+        "multimodal"
+      ],
+      "question": "A model accepts both text and images as input and can answer questions about the images. What kind of model is this?",
+      "choices": [
+        "A regression model",
+        "A clustering model",
+        "A text-only language model",
+        "A multimodal model"
+      ],
+      "answerIndex": 3,
+      "explanation": "A multimodal model can work with more than one type of input or output, such as text and images together.",
+      "hint": "Consider how this model's input differs from a model that only reads text.",
+      "deepExplanation": "Vision-enabled chat models are large multimodal models that combine natural language processing with visual understanding, so they can analyze images and reply in text.",
+      "wrongReasons": [
+        "Regression predicts a numeric value.",
+        "Clustering groups unlabeled data.",
+        "A text-only model would not accept images.",
+        ""
+      ]
+    },
+    {
+      "id": "AZ-MOD-006",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Identify AI model components and configurations",
+      "domain": "Identify AI concepts and capabilities",
+      "difficulty": 2,
+      "tags": [
+        "azure",
+        "configuration",
+        "temperature"
+      ],
+      "question": "You want a deployed chat model's answers to be more focused and consistent for factual questions. How should you set temperature?",
+      "choices": [
+        "Set it to a lower value",
+        "Set it to a higher value",
+        "Set it above 2",
+        "Temperature has no effect on output"
+      ],
+      "answerIndex": 0,
+      "explanation": "Temperature ranges from 0 to 2. Lower values, such as 0.2, make output more focused and concrete; higher values, such as 0.7, make it more random.",
+      "hint": "One direction of this setting makes responses more varied, and the other makes them more repeatable.",
+      "deepExplanation": "Temperature controls randomness in sampling. For factual or grounded tasks, a lower temperature is usually preferred; higher temperatures suit more creative output.",
+      "wrongReasons": [
+        "",
+        "Higher temperature makes output more random and divergent.",
+        "Temperature cannot be set above 2.",
+        "Temperature directly changes how random the output is."
+      ]
+    },
+    {
+      "id": "AZ-MOD-007",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Identify AI model components and configurations",
+      "domain": "Identify AI concepts and capabilities",
+      "difficulty": 2,
+      "tags": [
+        "azure",
+        "deployment",
+        "batch"
+      ],
+      "question": "You must process millions of prompts overnight, and results are not needed immediately. Which Foundry deployment type is designed for this at a discount?",
+      "choices": [
+        "Provisioned",
+        "Batch",
+        "Developer",
+        "Standard"
+      ],
+      "answerIndex": 1,
+      "explanation": "Batch deployments process large asynchronous jobs that are not time-sensitive, at about a 50% discount, with results returned within 24 hours.",
+      "hint": "The job is large, asynchronous, and cost-sensitive.",
+      "deepExplanation": "Foundry deployment types fall into standard (pay-per-token), provisioned (reserved capacity), and batch (discounted asynchronous processing). Batch fits large jobs where waiting is acceptable.",
+      "wrongReasons": [
+        "Provisioned reserves capacity for predictable, real-time throughput.",
+        "",
+        "Developer is for evaluating fine-tuned models and has no SLA.",
+        "Standard handles real-time requests with pay-per-token billing, without the batch discount."
+      ]
+    },
+    {
+      "id": "AZ-MOD-008",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Identify AI model components and configurations",
+      "domain": "Identify AI concepts and capabilities",
+      "difficulty": 2,
+      "tags": [
+        "azure",
+        "deployment",
+        "provisioned"
+      ],
+      "question": "A production app has steady high traffic and needs consistent low latency. Which Foundry deployment category fits best?",
+      "choices": [
+        "Batch",
+        "Developer",
+        "Provisioned",
+        "Global Batch"
+      ],
+      "answerIndex": 2,
+      "explanation": "Provisioned deployments reserve capacity in provisioned throughput units (PTUs), giving predictable throughput and lower, more consistent latency.",
+      "hint": "Compare which deployment types are designed for immediate responses.",
+      "deepExplanation": "Provisioned deployment types bill for reserved capacity rather than per token. They suit consistent high volume and workloads that need low latency variance.",
+      "wrongReasons": [
+        "Batch is for asynchronous jobs that are not time-sensitive.",
+        "Developer is a no-SLA tier for evaluating fine-tuned models.",
+        "",
+        "Global Batch is a batch option for large asynchronous jobs."
+      ]
+    },
+    {
+      "id": "AZ-MOD-009",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Identify AI model components and configurations",
+      "domain": "Identify AI concepts and capabilities",
+      "difficulty": 2,
+      "tags": [
+        "azure",
+        "model-selection",
+        "embeddings"
+      ],
+      "question": "You are building vector search for RAG and need a model that turns text into numeric vectors. Which type of model should you deploy?",
+      "choices": [
+        "An image generation model",
+        "A text-to-speech model",
+        "A chat completion model",
+        "An embedding model"
+      ],
+      "answerIndex": 3,
+      "explanation": "An embedding model converts text into vectors that capture semantic meaning, which vector search uses to find similar content.",
+      "hint": "Consider the specialized task this part of the search pipeline needs.",
+      "deepExplanation": "Embedding models such as text-embedding-3-small produce vectors where similar text is close together. RAG indexes use these vectors for similarity search.",
+      "wrongReasons": [
+        "Image generation models create images from prompts.",
+        "Text-to-speech models produce audio.",
+        "Chat models generate text responses; they are not the model used to create search vectors.",
+        ""
+      ]
+    },
+    {
+      "id": "AZ-WRK-001",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Identify AI workloads",
+      "domain": "Identify AI concepts and capabilities",
+      "difficulty": 1,
+      "tags": [
+        "azure",
+        "machine-learning",
+        "regression"
+      ],
+      "question": "You want to predict next month's power usage in kilowatt-hours from past sensor readings. Which machine learning task is this?",
+      "choices": [
+        "Classification",
+        "Regression",
+        "Clustering",
+        "Object detection"
+      ],
+      "answerIndex": 1,
+      "explanation": "Regression predicts a numeric value, such as an amount of power usage.",
+      "hint": "Look at the type of output: is it a number, a category, or a group?",
+      "deepExplanation": "Regression models learn from labeled examples to predict continuous numeric values like prices, temperatures, or usage.",
+      "wrongReasons": [
+        "Classification predicts a category from a known set of labels.",
+        "",
+        "Clustering groups unlabeled data.",
+        "Object detection locates objects in images."
+      ]
+    },
+    {
+      "id": "AZ-WRK-002",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Identify AI workloads",
+      "domain": "Identify AI concepts and capabilities",
+      "difficulty": 1,
+      "tags": [
+        "azure",
+        "machine-learning",
+        "classification"
+      ],
+      "question": "A model labels each support ticket as hardware, network, or access. Which machine learning task is this?",
+      "choices": [
+        "Regression",
+        "Clustering",
+        "Classification",
+        "Summarization"
+      ],
+      "answerIndex": 2,
+      "explanation": "Classification assigns each item a label from a known set of categories.",
+      "hint": "The output is one of a fixed list of categories.",
+      "deepExplanation": "Classification is supervised learning: the model learns from labeled examples and predicts which known category a new item belongs to.",
+      "wrongReasons": [
+        "Regression predicts a number.",
+        "Clustering finds groups without predefined labels.",
+        "",
+        "Summarization produces a shorter version of text."
+      ]
+    },
+    {
+      "id": "AZ-WRK-003",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Identify AI workloads",
+      "domain": "Identify AI concepts and capabilities",
+      "difficulty": 1,
+      "tags": [
+        "azure",
+        "machine-learning",
+        "clustering"
+      ],
+      "question": "You want to group servers with similar behavior, but no one has labeled the servers in advance. Which machine learning task is this?",
+      "choices": [
+        "Clustering",
+        "Classification",
+        "Regression",
+        "Translation"
+      ],
+      "answerIndex": 0,
+      "explanation": "Clustering groups similar items without predefined labels.",
+      "hint": "No labels exist beforehand, and the goal is to find groups.",
+      "deepExplanation": "Clustering is unsupervised learning. It finds natural groupings in data, unlike classification, which needs known labels.",
+      "wrongReasons": [
+        "",
+        "Classification needs predefined labels.",
+        "Regression predicts a number.",
+        "Translation converts text between languages."
+      ]
+    },
+    {
+      "id": "AZ-WRK-004",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Identify AI workloads",
+      "domain": "Identify AI concepts and capabilities",
+      "difficulty": 1,
+      "tags": [
+        "azure",
+        "computer-vision",
+        "object-detection"
+      ],
+      "question": "A warehouse app must draw a box around each pallet in a photo and label it. Which computer vision task is this?",
+      "choices": [
+        "Image classification",
+        "Optical character recognition",
+        "Image generation",
+        "Object detection"
+      ],
+      "answerIndex": 3,
+      "explanation": "Object detection finds objects in an image and returns their locations, usually as bounding boxes, along with labels.",
+      "hint": "The app needs both a label and a location for each item.",
+      "deepExplanation": "Image classification gives one label for the whole image. Object detection goes further by locating each object, which is why it returns bounding boxes.",
+      "wrongReasons": [
+        "Image classification labels the whole image and does not locate each item.",
+        "OCR reads text in an image.",
+        "Image generation creates new images.",
+        ""
+      ]
+    },
+    {
+      "id": "AZ-WRK-005",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Identify AI workloads",
+      "domain": "Identify AI concepts and capabilities",
+      "difficulty": 1,
+      "tags": [
+        "azure",
+        "computer-vision",
+        "ocr"
+      ],
+      "question": "You need to read the printed and handwritten text from photos of delivery labels. Which capability does this?",
+      "choices": [
+        "Optical character recognition (OCR)",
+        "Sentiment analysis",
+        "Speech synthesis",
+        "Image generation"
+      ],
+      "answerIndex": 0,
+      "explanation": "OCR extracts printed and handwritten text from images.",
+      "hint": "The input is an image, and the output you want is the text inside it.",
+      "deepExplanation": "OCR uses deep-learning models to read text from photos and documents, including labels, receipts, and whiteboards.",
+      "wrongReasons": [
+        "",
+        "Sentiment analysis judges the tone of text.",
+        "Speech synthesis turns text into audio.",
+        "Image generation creates new images from prompts."
+      ]
+    },
+    {
+      "id": "AZ-WRK-006",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Identify AI workloads",
+      "domain": "Identify AI concepts and capabilities",
+      "difficulty": 1,
+      "tags": [
+        "azure",
+        "speech",
+        "speech-synthesis"
+      ],
+      "question": "An app reads written directions aloud to drivers. Which speech capability is this?",
+      "choices": [
+        "Speech recognition",
+        "Speech translation",
+        "Text to speech",
+        "Language identification"
+      ],
+      "answerIndex": 2,
+      "explanation": "Text to speech (speech synthesis) converts written text into spoken audio.",
+      "hint": "Check the direction: does the app turn audio into text, or text into audio?",
+      "deepExplanation": "Azure Speech provides text to speech with neural voices, and SSML can adjust pitch, rate, and pronunciation. Speech recognition goes the other way, from audio to text.",
+      "wrongReasons": [
+        "Speech recognition converts audio into text.",
+        "Speech translation converts speech into another language.",
+        "",
+        "Language identification detects which language is spoken."
+      ]
+    },
+    {
+      "id": "AZ-WRK-007",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Identify AI workloads",
+      "domain": "Identify AI concepts and capabilities",
+      "difficulty": 2,
+      "tags": [
+        "azure",
+        "text-analysis",
+        "sentiment"
+      ],
+      "question": "A company wants to know whether customer reviews are positive, negative, or neutral. Which text analysis technique applies?",
+      "choices": [
+        "Sentiment analysis",
+        "Key phrase extraction",
+        "Named entity recognition",
+        "Language detection"
+      ],
+      "answerIndex": 0,
+      "explanation": "Sentiment analysis evaluates text and labels its tone, such as positive, negative, neutral, or mixed.",
+      "hint": "The question is about the opinion or tone expressed in the text.",
+      "deepExplanation": "Sentiment analysis is a text analysis technique that scores the emotional tone of text. Opinion mining can link sentiments to specific aspects.",
+      "wrongReasons": [
+        "",
+        "Key phrase extraction pulls out the main talking points.",
+        "Named entity recognition finds items such as people, places, and organizations.",
+        "Language detection identifies the language of the text."
+      ]
+    },
+    {
+      "id": "AZ-WRK-008",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Identify AI workloads",
+      "domain": "Identify AI concepts and capabilities",
+      "difficulty": 2,
+      "tags": [
+        "azure",
+        "text-analysis",
+        "entities"
+      ],
+      "question": "Which text analysis technique identifies mentions such as people, organizations, locations, and dates in text?",
+      "choices": [
+        "Summarization",
+        "Sentiment analysis",
+        "Keyword extraction",
+        "Named entity recognition"
+      ],
+      "answerIndex": 3,
+      "explanation": "Named entity recognition (NER) identifies entities in text and categorizes them into types such as person, organization, location, or date.",
+      "hint": "The output is a set of categorized mentions found in the text.",
+      "deepExplanation": "Azure Language offers prebuilt NER for common entity types and custom NER for categories you define.",
+      "wrongReasons": [
+        "Summarization shortens text.",
+        "Sentiment analysis labels tone.",
+        "Keyword extraction pulls out the main phrases.",
+        ""
+      ]
+    },
+    {
+      "id": "AZ-WRK-009",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Identify AI workloads",
+      "domain": "Identify AI concepts and capabilities",
+      "difficulty": 2,
+      "tags": [
+        "azure",
+        "agentic-ai"
+      ],
+      "question": "What mainly distinguishes an AI agent from a basic chat model?",
+      "choices": [
+        "An agent can only answer yes-or-no questions",
+        "An agent can plan steps and call tools to take actions",
+        "An agent never uses a language model",
+        "An agent always runs without instructions"
+      ],
+      "answerIndex": 1,
+      "explanation": "An agent uses a model together with instructions and tools, so it can plan steps and call tools such as search or APIs to complete tasks.",
+      "hint": "Think about whether the system can only reply, or can also act.",
+      "deepExplanation": "In Foundry, an agent combines a model, instructions, and tools. The agent runtime manages conversations and tool calls, which lets the agent do more than return a single reply.",
+      "wrongReasons": [
+        "Agents can produce full responses and take actions.",
+        "",
+        "Agents are built on models.",
+        "Agents follow instructions set in their definition."
+      ]
+    },
+    {
+      "id": "AZ-GEN-001",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Implement generative AI apps and agents by using Foundry",
+      "domain": "Implement AI solutions by using Microsoft Foundry",
+      "difficulty": 1,
+      "tags": [
+        "azure",
+        "prompts",
+        "system-prompt"
+      ],
+      "question": "In a chat app, which message sets the model's role and standing rules, such as \"Answer only from the supplied documents\"?",
+      "choices": [
+        "The user message",
+        "The assistant message",
+        "The system message",
+        "The tool message"
+      ],
+      "answerIndex": 2,
+      "explanation": "The system message (system prompt) gives the model its instructions, role, and rules. The user message carries the person's actual request.",
+      "hint": "One message type holds instructions that apply to the whole conversation.",
+      "deepExplanation": "In the chat API, instructions take the form of the system message. User messages contain requests, and assistant messages contain the model's replies or few-shot examples.",
+      "wrongReasons": [
+        "The user message is the request or question.",
+        "Assistant messages hold model replies or examples.",
+        "",
+        "Tool messages return results from tool calls."
+      ]
+    },
+    {
+      "id": "AZ-GEN-002",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Implement generative AI apps and agents by using Foundry",
+      "domain": "Implement AI solutions by using Microsoft Foundry",
+      "difficulty": 1,
+      "tags": [
+        "azure",
+        "prompts",
+        "few-shot"
+      ],
+      "question": "You add three example input-and-output pairs to a prompt so the model follows the same pattern. What is this technique called?",
+      "choices": [
+        "Fine-tuning",
+        "Few-shot prompting",
+        "Clustering",
+        "Batch deployment"
+      ],
+      "answerIndex": 1,
+      "explanation": "Few-shot prompting includes one or more examples of the desired behavior in the prompt. The model is not permanently changed.",
+      "hint": "The examples are part of the prompt itself, not a separate training run.",
+      "deepExplanation": "Few-shot learning in prompts primes the model to respond in a certain way by showing example user and assistant interactions. Fine-tuning, by contrast, trains the model on a dataset.",
+      "wrongReasons": [
+        "Fine-tuning updates the model's weights with training data.",
+        "",
+        "Clustering groups unlabeled data.",
+        "Batch deployment is a billing and processing option."
+      ]
+    },
+    {
+      "id": "AZ-GEN-003",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Implement generative AI apps and agents by using Foundry",
+      "domain": "Implement AI solutions by using Microsoft Foundry",
+      "difficulty": 2,
+      "tags": [
+        "azure",
+        "rag",
+        "grounding"
+      ],
+      "question": "Put the steps of retrieval-augmented generation (RAG) in order.",
+      "choices": [
+        "Generate, retrieve, augment",
+        "Augment, generate, retrieve",
+        "Retrieve, generate, augment",
+        "Retrieve, augment, generate"
+      ],
+      "answerIndex": 3,
+      "explanation": "RAG retrieves relevant content, augments the prompt with that content, and then the model generates a grounded response.",
+      "hint": "Consider which two steps must happen before the model writes its answer.",
+      "deepExplanation": "In RAG, the app queries an index for relevant content, combines it with the user's question as grounding data, and sends the augmented prompt to the model, which can then cite sources.",
+      "wrongReasons": [
+        "Generation comes last, after retrieval.",
+        "Retrieval must happen first.",
+        "Augmenting comes before generating.",
+        ""
+      ]
+    },
+    {
+      "id": "AZ-GEN-004",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Implement generative AI apps and agents by using Foundry",
+      "domain": "Implement AI solutions by using Microsoft Foundry",
+      "difficulty": 1,
+      "tags": [
+        "azure",
+        "rag",
+        "grounding"
+      ],
+      "question": "Why use RAG for a chatbot that answers questions about internal company documents?",
+      "choices": [
+        "It retrains the model on the documents every night",
+        "It makes the model run without an endpoint",
+        "It removes the need for any prompt",
+        "It grounds answers in retrieved internal documents"
+      ],
+      "answerIndex": 3,
+      "explanation": "RAG retrieves relevant content from your data and adds it to the model input, so responses are grounded in your data.",
+      "hint": "Consider what the model might be missing when asked about internal documents.",
+      "deepExplanation": "LLMs are trained on public data available at training time. RAG supplies private or frequently changing information as grounding data, which reduces guessing and supports citations.",
+      "wrongReasons": [
+        "RAG does not retrain the model.",
+        "The model is still called through a deployment or endpoint.",
+        "RAG still uses prompts; it adds retrieved content to them.",
+        ""
+      ]
+    },
+    {
+      "id": "AZ-GEN-005",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Implement generative AI apps and agents by using Foundry",
+      "domain": "Implement AI solutions by using Microsoft Foundry",
+      "difficulty": 1,
+      "tags": [
+        "azure",
+        "foundry-portal",
+        "deployment"
+      ],
+      "question": "In Microsoft Foundry, what must you usually do to a catalog model before your app can send it prompts?",
+      "choices": [
+        "Deploy it so it is available at an endpoint",
+        "Train it from scratch on your own data",
+        "Convert it into a SQL database",
+        "Install it on each user's phone"
+      ],
+      "answerIndex": 0,
+      "explanation": "Deploying a model makes it available at an endpoint that apps can call. It does not mean training the model from scratch.",
+      "hint": "Consider the usual step between choosing a model and calling it from code.",
+      "deepExplanation": "The typical Foundry flow is to choose a model from the catalog, deploy it, and then interact with it in the playground or from code. Some models also offer instant access without a deployment.",
+      "wrongReasons": [
+        "",
+        "Catalog models are already trained.",
+        "Models are not converted into databases.",
+        "Apps call a hosted endpoint; the model is not installed on phones."
+      ]
+    },
+    {
+      "id": "AZ-GEN-006",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Implement generative AI apps and agents by using Foundry",
+      "domain": "Implement AI solutions by using Microsoft Foundry",
+      "difficulty": 2,
+      "tags": [
+        "azure",
+        "sdk",
+        "python"
+      ],
+      "question": "In this Python chat client, what does the model argument of chat.completions.create refer to?\n\nresponse = chat_client.chat.completions.create(\n    model=your_model_deployment_name,\n    messages=[\n        {\"role\": \"system\", \"content\": \"You are a helpful AI assistant.\"},\n        {\"role\": \"user\", \"content\": user_prompt}\n    ]\n)",
+      "choices": [
+        "The Azure region name",
+        "The name of your model deployment",
+        "The user's prompt text",
+        "The API version"
+      ],
+      "answerIndex": 1,
+      "explanation": "In Azure OpenAI and Foundry chat calls, the model value is the name you gave the model deployment, not necessarily the base model name.",
+      "hint": "Consider what identifies the target when the same base model is set up more than once.",
+      "deepExplanation": "When you deploy a model in Foundry, you give the deployment a name. Client code passes that deployment name in the model parameter so the request reaches the right deployment.",
+      "wrongReasons": [
+        "The region is part of the resource location, not the model argument.",
+        "",
+        "The prompt goes in the messages list.",
+        "The API version is set when the client is created."
+      ],
+      "code": "response = chat_client.chat.completions.create(\n    model=your_model_deployment_name,\n    messages=[\n        {\"role\": \"system\", \"content\": \"You are a helpful AI assistant.\"},\n        {\"role\": \"user\", \"content\": user_prompt}\n    ]\n)"
+    },
+    {
+      "id": "AZ-GEN-007",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Implement generative AI apps and agents by using Foundry",
+      "domain": "Implement AI solutions by using Microsoft Foundry",
+      "difficulty": 2,
+      "tags": [
+        "azure",
+        "sdk",
+        "python",
+        "authentication"
+      ],
+      "question": "Which credential does this code use to authenticate to the Foundry project?\n\nfrom azure.identity import DefaultAzureCredential\nfrom azure.ai.projects import AIProjectClient\n\nproject_client = AIProjectClient(\n    credential=DefaultAzureCredential(),\n    endpoint=project_endpoint,\n)",
+      "choices": [
+        "An API key written in the code",
+        "A username and password typed by the user",
+        "DefaultAzureCredential from Microsoft Entra ID",
+        "No credential is needed"
+      ],
+      "answerIndex": 2,
+      "explanation": "DefaultAzureCredential uses Microsoft Entra ID to authenticate, so no API key needs to be stored in the code.",
+      "hint": "Look at which object is passed as the credential when the project client is created.",
+      "deepExplanation": "Microsoft recommends Microsoft Entra ID authentication where possible. DefaultAzureCredential tries several identity sources, such as Azure CLI sign-in or a managed identity, and API keys are an alternative on some endpoints.",
+      "wrongReasons": [
+        "No key appears in the code.",
+        "The code does not prompt for a password.",
+        "",
+        "The client is created with a credential."
+      ],
+      "code": "from azure.identity import DefaultAzureCredential\nfrom azure.ai.projects import AIProjectClient\n\nproject_client = AIProjectClient(\n    credential=DefaultAzureCredential(),\n    endpoint=project_endpoint,\n)"
+    },
+    {
+      "id": "AZ-GEN-008",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Implement generative AI apps and agents by using Foundry",
+      "domain": "Implement AI solutions by using Microsoft Foundry",
+      "difficulty": 1,
+      "tags": [
+        "azure",
+        "security",
+        "secrets"
+      ],
+      "question": "Where should a Python app keep the API key for a Foundry endpoint?",
+      "choices": [
+        "Hard-coded in the source file",
+        "In a public GitHub repository",
+        "In the system prompt",
+        "In an environment variable or a key vault"
+      ],
+      "answerIndex": 3,
+      "explanation": "Secrets such as API keys belong in environment variables or a secure store such as a key vault, not in source code.",
+      "hint": "Think about where configuration can live outside the code you share.",
+      "deepExplanation": "Keeping keys out of source code reduces the chance they leak. In Python, os.environ can read a key from the environment, and managed identity avoids keys entirely.",
+      "wrongReasons": [
+        "Hard-coded keys can leak when code is shared.",
+        "A public repository exposes the key to anyone.",
+        "A system prompt is sent to the model and is not a secret store.",
+        ""
+      ]
+    },
+    {
+      "id": "AZ-GEN-009",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Implement generative AI apps and agents by using Foundry",
+      "domain": "Implement AI solutions by using Microsoft Foundry",
+      "difficulty": 2,
+      "tags": [
+        "azure",
+        "sdk",
+        "rest"
+      ],
+      "question": "What is the difference between using an SDK and calling a REST API directly?",
+      "choices": [
+        "An SDK handles HTTP calls; with REST, your code sends them itself",
+        "REST works only in Python, while SDKs work in any language",
+        "An SDK calls a different service than REST",
+        "REST cannot send JSON"
+      ],
+      "answerIndex": 0,
+      "explanation": "An SDK is a client library for a programming language that handles the HTTP details. With REST, your code builds and sends the HTTP requests directly.",
+      "hint": "Consider how many details your code must handle in each approach.",
+      "deepExplanation": "Foundry supports SDKs, REST APIs, and CLIs. SDKs are available for languages such as Python, C#, Java, and JavaScript, and both SDKs and REST typically exchange JSON.",
+      "wrongReasons": [
+        "",
+        "REST is language-neutral, and SDKs exist for several languages.",
+        "Both call the same underlying service.",
+        "REST APIs commonly use JSON bodies."
+      ]
+    },
+    {
+      "id": "AZ-GEN-010",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Implement generative AI apps and agents by using Foundry",
+      "domain": "Implement AI solutions by using Microsoft Foundry",
+      "difficulty": 1,
+      "tags": [
+        "azure",
+        "agents",
+        "tools"
+      ],
+      "question": "You build a single agent in the Foundry portal that must look up order status in another system. What do you add to the agent?",
+      "choices": [
+        "A higher temperature",
+        "A second system prompt",
+        "A tool",
+        "A batch deployment"
+      ],
+      "answerIndex": 2,
+      "explanation": "Tools let an agent call external capabilities, such as APIs, search, or file search, to get information or take actions.",
+      "hint": "The agent needs a way to reach something outside the model.",
+      "deepExplanation": "A Foundry agent combines a model, instructions, and tools. Tools such as web search, file search, or OpenAPI connections let the agent retrieve data or act.",
+      "wrongReasons": [
+        "Temperature changes randomness, not access to other systems.",
+        "Instructions guide behavior but do not connect to external systems.",
+        "",
+        "Batch deployment is for asynchronous model jobs."
+      ]
+    },
+    {
+      "id": "AZ-GEN-011",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Implement generative AI apps and agents by using Foundry",
+      "domain": "Implement AI solutions by using Microsoft Foundry",
+      "difficulty": 2,
+      "tags": [
+        "azure",
+        "agents",
+        "client-app"
+      ],
+      "question": "A Foundry agent has instructions, a model, and tools. How does a lightweight client app use it?",
+      "choices": [
+        "By downloading the model and running it locally",
+        "By copying the agent's instructions into a spreadsheet",
+        "By calling the agent's endpoint and sending user messages",
+        "By retraining the model on each request"
+      ],
+      "answerIndex": 2,
+      "explanation": "Each Foundry agent has a stable endpoint. A client app calls that endpoint and sends user input, and the agent responds using its instructions and tools.",
+      "hint": "The agent is hosted in Foundry, so the app needs a way to reach it over the network.",
+      "deepExplanation": "Every agent in Microsoft Foundry has a stable endpoint from creation. Behind it, a model processes user input according to the agent's instructions and tools, and client apps or channels send requests to that endpoint.",
+      "wrongReasons": [
+        "Agents run as hosted services; clients do not download the model.",
+        "Instructions are part of the agent definition in Foundry.",
+        "",
+        "Calling an agent does not retrain the model."
+      ]
+    },
+    {
+      "id": "AZ-GEN-012",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Implement generative AI apps and agents by using Foundry",
+      "domain": "Implement AI solutions by using Microsoft Foundry",
+      "difficulty": 1,
+      "tags": [
+        "azure",
+        "prompts"
+      ],
+      "question": "Which user prompt is most likely to get a useful, predictable answer?",
+      "choices": [
+        "Tell me about servers.",
+        "Servers?",
+        "Write something.",
+        "Summarize this incident report in three bullet points for a manager."
+      ],
+      "answerIndex": 3,
+      "explanation": "Specific prompts that state the task, the audience, and the output format leave less to interpretation and give more predictable results.",
+      "hint": "Compare how much each prompt tells the model about the task and the expected output.",
+      "deepExplanation": "Prompt engineering best practices say to be specific and restrict the operational space. Naming the task, format, and audience helps the model respond as intended.",
+      "wrongReasons": [
+        "This prompt does not say what about servers or what format to use.",
+        "This is too vague to know what is being asked.",
+        "This gives no topic or format.",
+        ""
+      ]
+    },
+    {
+      "id": "AZ-GEN-013",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Implement generative AI apps and agents by using Foundry",
+      "domain": "Implement AI solutions by using Microsoft Foundry",
+      "difficulty": 2,
+      "tags": [
+        "azure",
+        "foundry-portal",
+        "playground"
+      ],
+      "question": "Where in the Foundry portal can you try prompts against a deployed model and adjust settings before writing code?",
+      "choices": [
+        "The playground",
+        "Azure Cost Management",
+        "The storage account browser",
+        "The DNS zone editor"
+      ],
+      "answerIndex": 0,
+      "explanation": "The Foundry playground lets you chat with a deployed model, test prompts, and change parameters such as temperature before building an app.",
+      "hint": "Look for the portal feature meant for experimenting with a model interactively.",
+      "deepExplanation": "After deploying a model, you can interact with it in the Foundry portal playground, then move to code by viewing or copying sample code for the SDK or REST API.",
+      "wrongReasons": [
+        "",
+        "Cost Management tracks spending.",
+        "Storage browsers manage files and blobs.",
+        "DNS editors manage domain records."
+      ]
+    },
+    {
+      "id": "AZ-TXT-001",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Implement AI solutions for text and speech by using Foundry",
+      "domain": "Implement AI solutions by using Microsoft Foundry",
+      "difficulty": 1,
+      "tags": [
+        "azure",
+        "text-analysis",
+        "key-phrases"
+      ],
+      "question": "A lightweight app sends support emails to Azure Language and gets back the main talking points of each email. Which feature is it using?",
+      "choices": [
+        "Language detection",
+        "Key phrase extraction",
+        "Text to speech",
+        "Translation"
+      ],
+      "answerIndex": 1,
+      "explanation": "Key phrase extraction returns the main points, as short phrases, from unstructured text.",
+      "hint": "Compare the purpose of each feature, starting with whether it detects anything about the language itself.",
+      "deepExplanation": "Azure Language provides key phrase extraction, listed among its legacy capabilities that remain supported for existing workloads. The AI-901 outline calls this keyword extraction.",
+      "wrongReasons": [
+        "Language detection identifies the language of the text.",
+        "",
+        "Text to speech produces audio.",
+        "Translation converts text to another language."
+      ]
+    },
+    {
+      "id": "AZ-TXT-002",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Implement AI solutions for text and speech by using Foundry",
+      "domain": "Implement AI solutions by using Microsoft Foundry",
+      "difficulty": 2,
+      "tags": [
+        "azure",
+        "text-analysis",
+        "pii"
+      ],
+      "question": "Before storing chat transcripts, an app must find and remove names, phone numbers, and addresses. Which Azure Language feature does this?",
+      "choices": [
+        "Sentiment analysis",
+        "Summarization",
+        "PII detection",
+        "Language detection"
+      ],
+      "answerIndex": 2,
+      "explanation": "Personally identifiable information (PII) detection finds entities linked to individuals, such as names, addresses, and phone numbers, in text and conversations.",
+      "hint": "Consider which feature is meant to protect a customer's confidentiality.",
+      "deepExplanation": "Azure Language PII detection works on text, conversations such as chat or transcripts, and documents, and can redact the detected values.",
+      "wrongReasons": [
+        "Sentiment analysis labels tone.",
+        "Summarization shortens text.",
+        "",
+        "Language detection identifies the language."
+      ]
+    },
+    {
+      "id": "AZ-TXT-003",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Implement AI solutions for text and speech by using Foundry",
+      "domain": "Implement AI solutions by using Microsoft Foundry",
+      "difficulty": 1,
+      "tags": [
+        "azure",
+        "text-analysis",
+        "summarization"
+      ],
+      "question": "An app turns long meeting notes into a short paragraph of the main points. Which text analysis technique is this?",
+      "choices": [
+        "Summarization",
+        "Named entity recognition",
+        "Language detection",
+        "Speech synthesis"
+      ],
+      "answerIndex": 0,
+      "explanation": "Summarization produces a shorter version of a text that keeps its main points.",
+      "hint": "Consider whether the app sorts parts of the text or rewrites the text as a whole.",
+      "deepExplanation": "Azure Language summarization can produce extractive summaries (selected sentences) or abstractive summaries (newly written text).",
+      "wrongReasons": [
+        "",
+        "NER identifies and categorizes entities.",
+        "Language detection identifies the language.",
+        "Speech synthesis turns text into audio."
+      ]
+    },
+    {
+      "id": "AZ-TXT-004",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Implement AI solutions for text and speech by using Foundry",
+      "domain": "Implement AI solutions by using Microsoft Foundry",
+      "difficulty": 1,
+      "tags": [
+        "azure",
+        "speech",
+        "speech-to-text"
+      ],
+      "question": "A lightweight app uses Azure Speech in Foundry Tools to turn recorded voicemail audio files into text. Which capability is this?",
+      "choices": [
+        "Text to speech",
+        "Image analysis",
+        "Speech to text",
+        "Key phrase extraction"
+      ],
+      "answerIndex": 2,
+      "explanation": "Speech to text (speech recognition) converts audio into text. Fast transcription is designed for pre-recorded audio files.",
+      "hint": "Consider whether the app is interpreting a recording or producing new content.",
+      "deepExplanation": "Azure Speech offers real-time transcription for streaming audio, fast transcription for pre-recorded files, and batch transcription for large volumes.",
+      "wrongReasons": [
+        "Text to speech converts text into audio.",
+        "Image analysis works on images.",
+        "",
+        "Key phrase extraction works on text that already exists."
+      ]
+    },
+    {
+      "id": "AZ-TXT-005",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Implement AI solutions for text and speech by using Foundry",
+      "domain": "Implement AI solutions by using Microsoft Foundry",
+      "difficulty": 2,
+      "tags": [
+        "azure",
+        "speech",
+        "ssml"
+      ],
+      "question": "In Azure Speech text to speech, what is Speech Synthesis Markup Language (SSML) used for?",
+      "choices": [
+        "To translate speech into another language",
+        "To detect the language of audio",
+        "To fine-tune pitch, pronunciation, speaking rate, and volume",
+        "To train a custom vision model"
+      ],
+      "answerIndex": 2,
+      "explanation": "SSML is markup that fine-tunes text-to-speech output, including pitch, pronunciation, speaking rate, and volume.",
+      "hint": "It is a markup language applied to the text being spoken.",
+      "deepExplanation": "Azure Speech neural voices produce natural speech, and SSML gives control over how the voice speaks the text.",
+      "wrongReasons": [
+        "Translation is handled by speech translation.",
+        "Language identification detects spoken languages.",
+        "",
+        "SSML is for speech synthesis, not vision."
+      ]
+    },
+    {
+      "id": "AZ-TXT-006",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Implement AI solutions for text and speech by using Foundry",
+      "domain": "Implement AI solutions by using Microsoft Foundry",
+      "difficulty": 2,
+      "tags": [
+        "azure",
+        "speech",
+        "multimodal"
+      ],
+      "question": "An app lets users speak a question, and a deployed model that accepts audio input answers it from the audio. What is the model responding to?",
+      "choices": [
+        "A spoken prompt",
+        "A scanned document",
+        "A SQL query",
+        "A system log file"
+      ],
+      "answerIndex": 0,
+      "explanation": "A multimodal model that accepts audio can respond to spoken prompts directly, without a separate transcription step in your code.",
+      "hint": "The user's input is their voice.",
+      "deepExplanation": "The AI-901 outline includes responding to spoken prompts by using a deployed multimodal model. The model takes the audio input and generates a response.",
+      "wrongReasons": [
+        "",
+        "A scanned document is an image input.",
+        "A SQL query is a database request.",
+        "A log file is text, not speech."
+      ]
+    },
+    {
+      "id": "AZ-TXT-007",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Implement AI solutions for text and speech by using Foundry",
+      "domain": "Implement AI solutions by using Microsoft Foundry",
+      "difficulty": 2,
+      "tags": [
+        "azure",
+        "speech",
+        "translation"
+      ],
+      "question": "A conference app converts a speaker's live audio into spoken audio in another language. Which Azure Speech capability is this?",
+      "choices": [
+        "Pronunciation assessment",
+        "Language identification",
+        "Text to speech avatar",
+        "Speech translation"
+      ],
+      "answerIndex": 3,
+      "explanation": "Speech translation provides real-time translation of speech, including speech-to-speech translation.",
+      "hint": "Consider whether the app scores speech, identifies it, or changes it for a different audience.",
+      "deepExplanation": "Azure Speech speech translation supports speech-to-speech and speech-to-text translation in real time across many languages.",
+      "wrongReasons": [
+        "Pronunciation assessment scores how accurately someone speaks.",
+        "Language identification detects which language is spoken but does not translate.",
+        "Text-to-speech avatar creates a video of a synthetic person speaking.",
+        ""
+      ]
+    },
+    {
+      "id": "AZ-VIS-001",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Implement AI solutions with computer vision and image-generation capabilities by using Foundry",
+      "domain": "Implement AI solutions by using Microsoft Foundry",
+      "difficulty": 1,
+      "tags": [
+        "azure",
+        "multimodal",
+        "vision"
+      ],
+      "question": "You upload a photo to a deployed vision-enabled chat model and ask \"What is unusual in this picture?\" What does the model return?",
+      "choices": [
+        "A new image",
+        "A text response about the image",
+        "An audio file",
+        "A trained model"
+      ],
+      "answerIndex": 1,
+      "explanation": "Vision-enabled chat models analyze images and provide textual responses to questions about them.",
+      "hint": "The model is a chat model, so consider what kind of output chat models produce.",
+      "deepExplanation": "Vision-enabled chat models are large multimodal models that combine language processing and visual understanding. They answer questions about images you include in the prompt.",
+      "wrongReasons": [
+        "Creating a new image is image generation, a different capability.",
+        "",
+        "Chat models return text, not audio, in this scenario.",
+        "Asking a question does not train a model."
+      ]
+    },
+    {
+      "id": "AZ-VIS-002",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Implement AI solutions with computer vision and image-generation capabilities by using Foundry",
+      "domain": "Implement AI solutions by using Microsoft Foundry",
+      "difficulty": 1,
+      "tags": [
+        "azure",
+        "image-generation"
+      ],
+      "question": "A marketing app sends the prompt \"A watercolor painting of a mountain lake\" to a gpt-image model. What does the model produce?",
+      "choices": [
+        "A caption describing the prompt",
+        "A list of detected objects",
+        "A new image",
+        "A transcript"
+      ],
+      "answerIndex": 2,
+      "explanation": "Image generation models create images from text prompts and optional input images.",
+      "hint": "Consider whether the model is analyzing existing content or creating content.",
+      "deepExplanation": "OpenAI image generation models in Foundry accept text and image inputs and output images. The DALL-E 3 model was retired on March 4, 2026, and gpt-image series models replace it.",
+      "wrongReasons": [
+        "A caption would be text describing an existing image.",
+        "Object detection analyzes an existing image.",
+        "",
+        "A transcript is text from audio."
+      ]
+    },
+    {
+      "id": "AZ-VIS-003",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Implement AI solutions with computer vision and image-generation capabilities by using Foundry",
+      "domain": "Implement AI solutions by using Microsoft Foundry",
+      "difficulty": 2,
+      "tags": [
+        "azure",
+        "vision",
+        "python",
+        "multimodal"
+      ],
+      "question": "In this request to a vision-enabled chat model, how is the image supplied?\n\nresponse = client.chat.completions.create(\n    model=deployment_name,\n    messages=[\n        {\"role\": \"user\", \"content\": [\n            {\"type\": \"text\", \"text\": \"What is in this image?\"},\n            {\"type\": \"image_url\", \"image_url\": {\"url\": image_url}}\n        ]}\n    ]\n)",
+      "choices": [
+        "As a separate file upload to blob storage",
+        "As an image_url content part in the user message",
+        "As text in the system message",
+        "As a model deployment name"
+      ],
+      "answerIndex": 1,
+      "explanation": "Images are sent in the chat message content as an image_url part, which can hold a URL or a base64 data URL.",
+      "hint": "Look at the content array inside the user message.",
+      "deepExplanation": "For vision-enabled chat models, the user message content is an array of parts. Text parts and image_url parts can be mixed, so the model sees the question and the image together.",
+      "wrongReasons": [
+        "The image is included in the request content, not uploaded separately.",
+        "",
+        "The system message sets instructions.",
+        "The model field names the deployment."
+      ],
+      "code": "response = client.chat.completions.create(\n    model=deployment_name,\n    messages=[\n        {\"role\": \"user\", \"content\": [\n            {\"type\": \"text\", \"text\": \"What is in this image?\"},\n            {\"type\": \"image_url\", \"image_url\": {\"url\": image_url}}\n        ]}\n    ]\n)"
+    },
+    {
+      "id": "AZ-VIS-004",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Implement AI solutions with computer vision and image-generation capabilities by using Foundry",
+      "domain": "Implement AI solutions by using Microsoft Foundry",
+      "difficulty": 1,
+      "tags": [
+        "azure",
+        "computer-vision",
+        "classification"
+      ],
+      "question": "An app gives each uploaded photo one label, such as \"cat\" or \"dog\", for the whole image. Which vision task is this?",
+      "choices": [
+        "Object detection",
+        "Optical character recognition",
+        "Image generation",
+        "Image classification"
+      ],
+      "answerIndex": 3,
+      "explanation": "Image classification assigns a label to the whole image.",
+      "hint": "The app returns one label per image and no locations.",
+      "deepExplanation": "Image classification answers what an image shows. Object detection also returns where each object is.",
+      "wrongReasons": [
+        "Object detection locates objects with bounding boxes.",
+        "OCR reads text in images.",
+        "Image generation creates new images.",
+        ""
+      ]
+    },
+    {
+      "id": "AZ-VIS-005",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Implement AI solutions with computer vision and image-generation capabilities by using Foundry",
+      "domain": "Implement AI solutions by using Microsoft Foundry",
+      "difficulty": 2,
+      "tags": [
+        "azure",
+        "computer-vision",
+        "captions"
+      ],
+      "question": "A media library wants a short written description generated automatically for each image so the images are easier to search. Which vision capability does this?",
+      "choices": [
+        "Image captioning",
+        "Speech recognition",
+        "Sentiment analysis",
+        "Text to speech"
+      ],
+      "answerIndex": 0,
+      "explanation": "Image captioning generates a text description of what an image shows.",
+      "hint": "Consider which capability works with pictures rather than text or sound.",
+      "deepExplanation": "A vision-enabled multimodal model can generate captions and tags for images, which helps digital asset management and search.",
+      "wrongReasons": [
+        "",
+        "Speech recognition converts audio to text.",
+        "Sentiment analysis judges tone in text.",
+        "Text to speech produces audio."
+      ]
+    },
+    {
+      "id": "AZ-VIS-006",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Implement AI solutions with computer vision and image-generation capabilities by using Foundry",
+      "domain": "Implement AI solutions by using Microsoft Foundry",
+      "difficulty": 2,
+      "tags": [
+        "azure",
+        "image-generation",
+        "prompts"
+      ],
+      "question": "Which change to an image-generation prompt is most likely to control the visual style of the result?",
+      "choices": [
+        "Removing all descriptive words",
+        "Adding style details, such as \"in a flat cartoon style\"",
+        "Setting the prompt to an empty string",
+        "Sending the prompt to a speech model"
+      ],
+      "answerIndex": 1,
+      "explanation": "Image generation models follow the details in the prompt, including the artistic style, so adding style details guides the output.",
+      "hint": "Consider what information the change would give the model.",
+      "deepExplanation": "Image generation applications let users specify the subjects and the artistic style in natural language. More specific prompts give more control.",
+      "wrongReasons": [
+        "Fewer details give the model less guidance.",
+        "",
+        "An empty prompt gives no instructions.",
+        "Speech models do not generate images."
+      ]
+    },
+    {
+      "id": "AZ-VIS-007",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Implement AI solutions with computer vision and image-generation capabilities by using Foundry",
+      "domain": "Implement AI solutions by using Microsoft Foundry",
+      "difficulty": 2,
+      "tags": [
+        "azure",
+        "vision",
+        "app"
+      ],
+      "question": "A lightweight vision app sends an image to a deployed model and receives JSON. What should the app do with the JSON response?",
+      "choices": [
+        "Parse it to read the model's answer and show it to the user",
+        "Store it as the model's training data",
+        "Send it back as a new image",
+        "Use it as the API key"
+      ],
+      "answerIndex": 0,
+      "explanation": "Model responses are returned as JSON, so the app parses the JSON to get the generated text or analysis and then displays or uses it.",
+      "hint": "JSON is a structured data format that code reads.",
+      "deepExplanation": "Foundry APIs exchange JSON. In a chat response, the reply text is in a field such as choices[0].message.content, which the app reads and shows.",
+      "wrongReasons": [
+        "",
+        "Responses are outputs, not training data by default.",
+        "The response is data, not an image to resend.",
+        "The API key is a credential you send, not part of the response."
+      ]
+    },
+    {
+      "id": "AZ-EXT-001",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Implement AI solutions for information extraction by using Foundry",
+      "domain": "Implement AI solutions by using Microsoft Foundry",
+      "difficulty": 1,
+      "tags": [
+        "azure",
+        "content-understanding"
+      ],
+      "question": "Which Foundry Tools service uses generative AI to extract structured data from documents, images, audio, and video?",
+      "choices": [
+        "Azure Speech",
+        "Azure Content Understanding",
+        "Azure Machine Learning",
+        "Azure DNS"
+      ],
+      "answerIndex": 1,
+      "explanation": "Azure Content Understanding processes documents, images, video, and audio into a user-defined output format.",
+      "hint": "Consider which service, if any, is designed to process several different kinds of content.",
+      "deepExplanation": "Content Understanding is part of Azure Document Intelligence and Content Understanding in Microsoft Foundry. It extracts, classifies, and generates fields from unstructured content using a schema.",
+      "wrongReasons": [
+        "Azure Speech handles speech-to-text and text-to-speech.",
+        "",
+        "Azure Machine Learning is a platform for training and managing ML models.",
+        "Azure DNS hosts domain records."
+      ]
+    },
+    {
+      "id": "AZ-EXT-002",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Implement AI solutions for information extraction by using Foundry",
+      "domain": "Implement AI solutions by using Microsoft Foundry",
+      "difficulty": 1,
+      "tags": [
+        "azure",
+        "content-understanding",
+        "documents"
+      ],
+      "question": "An accounts payable team wants vendor name, invoice date, and total pulled from scanned invoices as structured fields. Which approach fits?",
+      "choices": [
+        "Use a Content Understanding analyzer with a schema for those fields",
+        "Use text to speech to read the invoices aloud",
+        "Use a clustering model on the file names",
+        "Use image generation to redraw the invoices"
+      ],
+      "answerIndex": 0,
+      "explanation": "Content Understanding supports intelligent document processing: it extracts fields defined in a schema from documents such as invoices.",
+      "hint": "The goal is structured fields from documents.",
+      "deepExplanation": "Content Understanding field extraction generates structured output from unstructured content. You define a schema to extract, classify, or generate field values.",
+      "wrongReasons": [
+        "",
+        "Text to speech produces audio and does not extract fields.",
+        "Clustering file names does not read invoice contents.",
+        "Image generation creates images and does not extract data."
+      ]
+    },
+    {
+      "id": "AZ-EXT-003",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Implement AI solutions for information extraction by using Foundry",
+      "domain": "Implement AI solutions by using Microsoft Foundry",
+      "difficulty": 2,
+      "tags": [
+        "azure",
+        "content-understanding",
+        "images"
+      ],
+      "question": "You want Content Understanding to return the product name and serial number printed on photos of equipment labels. What do you define?",
+      "choices": [
+        "A speech voice",
+        "A virtual network",
+        "A schema of the fields to extract",
+        "A temperature value"
+      ],
+      "answerIndex": 2,
+      "explanation": "In Content Understanding, you define a schema that specifies which fields to extract, classify, or generate.",
+      "hint": "You need to tell the service which pieces of information you want back.",
+      "deepExplanation": "Content Understanding uses a user-defined schema to turn unstructured content, including images, into structured fields with confidence scores and grounding.",
+      "wrongReasons": [
+        "A voice applies to speech synthesis.",
+        "A virtual network is a networking resource.",
+        "",
+        "Temperature controls randomness in generative output."
+      ]
+    },
+    {
+      "id": "AZ-EXT-004",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Implement AI solutions for information extraction by using Foundry",
+      "domain": "Implement AI solutions by using Microsoft Foundry",
+      "difficulty": 2,
+      "tags": [
+        "azure",
+        "content-understanding",
+        "audio"
+      ],
+      "question": "A call center wants insights and structured fields extracted from recorded customer calls. Which Content Understanding input type is this?",
+      "choices": [
+        "Images",
+        "Video",
+        "Spreadsheets",
+        "Audio"
+      ],
+      "answerIndex": 3,
+      "explanation": "Content Understanding accepts audio as an input, which supports scenarios such as post-call analytics on call recordings.",
+      "hint": "Consider whether the recording contains only what people said or also shows anything.",
+      "deepExplanation": "Content Understanding supports documents, images, video, and audio inputs. Call center analytics on recordings is a listed use case.",
+      "wrongReasons": [
+        "Images are pictures, not recordings.",
+        "Video includes moving images, which call recordings do not need.",
+        "Spreadsheets are structured data already.",
+        ""
+      ]
+    },
+    {
+      "id": "AZ-EXT-005",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Implement AI solutions for information extraction by using Foundry",
+      "domain": "Implement AI solutions by using Microsoft Foundry",
+      "difficulty": 2,
+      "tags": [
+        "azure",
+        "content-understanding",
+        "video"
+      ],
+      "question": "A media company wants to extract scenes, on-screen text, and descriptions from its video files for asset management. Which service fits?",
+      "choices": [
+        "Azure Content Understanding",
+        "Azure Speech text to speech",
+        "Azure Language key phrase extraction",
+        "An image generation model"
+      ],
+      "answerIndex": 0,
+      "explanation": "Content Understanding can extract information from video, and media asset management is one of its use cases.",
+      "hint": "The input is video, and the goal is structured information from it.",
+      "deepExplanation": "Content Understanding processes video along with documents, images, and audio, turning it into structured output or markdown for downstream use.",
+      "wrongReasons": [
+        "",
+        "Text to speech produces audio from text.",
+        "Key phrase extraction works on text.",
+        "Image generation creates new images."
+      ]
+    },
+    {
+      "id": "AZ-EXT-006",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Implement AI solutions for information extraction by using Foundry",
+      "domain": "Implement AI solutions by using Microsoft Foundry",
+      "difficulty": 2,
+      "tags": [
+        "azure",
+        "content-understanding",
+        "confidence"
+      ],
+      "question": "Content Understanding returns a confidence score with an extracted field. How can an app use it?",
+      "choices": [
+        "To choose the model's voice",
+        "To send low-confidence results for human review",
+        "To increase the image resolution",
+        "To set the deployment region"
+      ],
+      "answerIndex": 1,
+      "explanation": "Confidence scores show how sure the service is about an extracted value, so low-confidence results can be routed to people for review.",
+      "hint": "Think about what a low score tells you about a result.",
+      "deepExplanation": "Content Understanding provides confidence scores and grounding to support accuracy and reduce manual review. A common pattern is straight-through processing for high-confidence results and human review for the rest.",
+      "wrongReasons": [
+        "Voices are chosen for speech synthesis.",
+        "",
+        "Confidence scores do not change image resolution.",
+        "The region is set when resources are created."
+      ]
+    },
+    {
+      "id": "AZ-EXT-007",
+      "pack": "azure",
+      "exam": "Azure AI",
+      "examCode": "AI-901",
+      "objective": "Implement AI solutions for information extraction by using Foundry",
+      "domain": "Implement AI solutions by using Microsoft Foundry",
+      "difficulty": 2,
+      "tags": [
+        "azure",
+        "content-understanding",
+        "app"
+      ],
+      "question": "In a lightweight Content Understanding app, what does the analyzer define?",
+      "choices": [
+        "The Azure subscription's billing plan",
+        "The programming language of the app",
+        "How the content is processed and which fields are returned",
+        "The user's password"
+      ],
+      "answerIndex": 2,
+      "explanation": "A Content Understanding analyzer defines how input content is processed and the schema of the output, such as the fields to extract.",
+      "hint": "The analyzer is the configuration the app sends content to.",
+      "deepExplanation": "Apps submit content to an analyzer and read the structured result. Prebuilt analyzers cover scenarios such as invoices, and custom analyzers use your own schema.",
+      "wrongReasons": [
+        "Billing is set at the subscription level.",
+        "The app's language is the developer's choice.",
+        "",
+        "Passwords are credentials, not analyzer settings."
+      ]
+    }
+  ]
+}

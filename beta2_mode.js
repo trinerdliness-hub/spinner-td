@@ -226,24 +226,37 @@
   const PRE_UNIT = { firewall_brute: 'spike', sysadmin: 'pulse', netmage: 'longbow' };
   const PRE_INFO = [
     null,
-    { name: 'PLACE', line: 'Place your first unit. Only this one tower is available.' },
-    { name: 'UPGRADE', line: 'Tap your tower to open its menu and upgrade it up to T4.' },
-    { name: 'MOVE & SELL', line: 'Tap your tower, then MOVE it to a new socket or SELL it back.' },
-    { name: 'HEAT', line: 'Firing builds heat. At the limit the board throttles (-25% fire). Tap RME to cool.' },
-    { name: 'PSU & BOOSTS', line: 'PSU watts power your towers. Tap PSU, FANS or SINK for temporary Stage boosts.' },
-    { name: 'POWER', line: 'Overcharge fills your class power. Watch for a safe demo of thermal shutdown.' },
+    { name: 'PLACE', line: 'Place your first unit on a gold port. Copies are fine: build as many as you can afford.' },
+    { name: 'UPGRADE', line: 'Credits here only cover one upgrade. Tap your tower and upgrade it before the wave.' },
+    { name: 'MOVE & SELL', line: 'A tower sits in the corner, offline and off the lanes. MOVE it to a gold port, or SELL it and rebuild.' },
+    { name: 'HEAT', line: 'Dense waves heat the board. At the limit it throttles (-25% fire). Tap RME to cool.' },
+    { name: 'PSU & BOOSTS', line: 'Your towers draw more watts than the PSU supplies (-15% fire). Tap PSU for a +250W Stage boost.' },
+    { name: 'POWER', line: 'Your class power is pre-filled. Tap it on the big wave. Watch for the safe thermal shutdown demo.' },
   ];
+  // beta.9a: per pre-stage waves [port, count, spacing s, start s]. P1 keeps the original easy waves.
   const PRE_WAVES = [
     [['80', 3, 1.6, 0.4]],
     [['80', 3, 1.4, 0.3], ['53', 3, 0.6, 2.5]],
     [['80', 4, 1.3, 0.3], ['22', 2, 1.6, 2.5]],
   ];
+  const PRE_STAGE_WAVES = {
+    2: [[['80', 5, 1.0, 0.3], ['53', 4, 0.6, 3.0]], [['22', 6, 0.7, 0.3], ['80', 5, 0.9, 2.5]], [['80', 6, 0.8, 0.3], ['53', 6, 0.5, 2.0], ['22', 4, 0.7, 4.0]]],
+    3: [[['80', 4, 1.2, 0.3], ['53', 3, 0.7, 2.5]], [['22', 5, 0.8, 0.3], ['80', 4, 1.0, 2.5]], [['80', 5, 0.9, 0.3], ['53', 5, 0.5, 2.0]]],
+    4: [[['80', 8, 0.45, 0.3], ['53', 8, 0.35, 1.5], ['22', 6, 0.4, 3.0]], [['53', 10, 0.3, 0.3], ['80', 8, 0.45, 1.5], ['22', 8, 0.35, 3.0]], [['80', 10, 0.4, 0.3], ['53', 10, 0.3, 1.5], ['22', 8, 0.35, 3.0], ['443', 3, 1.2, 5.0]]],
+    5: [[['80', 7, 0.6, 0.3], ['53', 6, 0.4, 2.0]], [['22', 8, 0.45, 0.3], ['80', 6, 0.6, 2.0], ['53', 6, 0.4, 3.5]], [['80', 8, 0.5, 0.3], ['53', 8, 0.35, 2.0], ['22', 6, 0.45, 4.0]]],
+    6: [[['80', 8, 0.5, 0.3], ['53', 8, 0.35, 2.0], ['22', 6, 0.45, 3.5]], [['53', 12, 0.3, 0.3], ['80', 10, 0.4, 1.5], ['22', 8, 0.35, 3.0], ['443', 4, 1.0, 5.0]], [['80', 10, 0.4, 0.3], ['53', 10, 0.3, 1.5], ['22', 8, 0.35, 3.0], ['443', 4, 1.0, 5.0]]],
+  };
+  const PRE_STAGE_HP = { 1: 0.45, 2: 1.0, 3: 0.8, 4: 0.9, 5: 1.0, 6: 1.0 };
+  // beta.9a: first-clear account XP per pre-stage (replays pay 0).
+  const PRE_XP = [0, 60, 70, 80, 90, 100, 120];
+  const PRE_BAD_CELL = '7,0'; // P3: corner socket far from every lane (distance 3.0)
+  const PRE_P5_CAP = 300;    // P5: PSU cap below base 240W + tower draw, so the PSU boost matters
   // beta.8i: dedicated tutorial ports (row,col), one per Stage 1 basic. Only these are placeable/movable-to in P1-P6.
   const PRE_PORTS = { spike: '5,2', pulse: '3,3', longbow: '4,5' };
   const PRE_PORT_SET = new Set(Object.values(PRE_PORTS));
   const preOf = () => (typeof S !== 'undefined' && S && S.pre) || 0;
   const waveTotal = () => (typeof S !== 'undefined' && S && S.maxWaves) || MAX_WAVES;
-  const waveTable = () => (preOf() ? PRE_WAVES : WAVES);
+  const waveTable = () => (preOf() ? (PRE_STAGE_WAVES[preOf()] || PRE_WAVES) : WAVES);
   const PRE_CLASSES = ['firewall_brute', 'sysadmin', 'netmage'];
   function loadPre() {
     let o = null;
@@ -254,6 +267,8 @@
       out[id] = {
         cleared: Array.isArray(c.cleared) ? [...new Set(c.cleared.map((n) => Math.floor(Number(n))).filter((n) => n >= 1 && n <= PRE_COUNT))].sort((a, b) => a - b) : [],
         skipped: !!c.skipped,
+        // beta.9a: pre-stages whose first-clear XP was already paid (absent in older saves).
+        xpPaid: Array.isArray(c.xpPaid) ? [...new Set(c.xpPaid.map((n) => Math.floor(Number(n))).filter((n) => n >= 1 && n <= PRE_COUNT))].sort((a, b) => a - b) : [],
       };
     }
     return out;
@@ -277,6 +292,88 @@
     if (feature === 'power') return p >= 6;
     return true;
   };
+  // beta.9a: one new unit per pre-stage: class's first basic, the other two basics, then the class's first 3 specials.
+  function preUnlockList(cls) {
+    const first = PRE_UNIT[cls] || 'spike';
+    return [first].concat(BASICS.map((u) => u.id).filter((id) => id !== first), (KITS[cls] || []).slice(0, 3).map((u) => u.id));
+  }
+  const preUnlockedIds = (cls, n) => preUnlockList(cls).slice(0, Math.max(1, Math.min(PRE_COUNT, n)));
+  const preNewUnit = (cls, n) => unitByIdFor(cls, preUnlockList(cls)[Math.max(1, Math.min(PRE_COUNT, n)) - 1]);
+  function unitByIdFor(cls, id) { return BASICS.concat(KITS[cls] || []).find((u) => u.id === id) || null; }
+  const preCarry = {}; // beta.9a: towers carried from one pre-stage to the next (in memory, per class)
+  function preSeed(id, k, tier, bad) {
+    const u = unitById(id); if (!u) return null;
+    const [r, c] = k.split(',').map(Number);
+    const m = { id, k, r, c, x: c + 0.5, y: r + 0.5, tier: tier || 1, spent: u.cost, cd: 0.2, proc: 0, jam: 0, flash: 0, rate: 1, heatMul: 1, dmgMul: 1, jumps: 3, links: [], spawn: null };
+    if (bad) m.preBad = true;
+    if (id === 'daemon' || id === 'mirror') m.spawn = nearestLane(m.x, m.y);
+    S.mods[k] = m; S.placed[k] = id; S.placedTotal++; S.everPlaced = true;
+    return m;
+  }
+  function preUpgraded() { return modList().some((m) => m.tier >= 2); }
+  function preBadLeft() { return modList().some((m) => m.preBad); }
+  // Why START WAVE is held in a pre-stage (null = free to start).
+  function preGate() {
+    const p = preOf(); if (!p || S.phase !== 'prep') return null;
+    if (p === 1 && !modList().length) return 'Place a unit on a gold port first.';
+    if (p === 2 && S.wave === 0 && !preUpgraded()) return 'Upgrade a tower first: tap it, then UPGRADE.';
+    if (p === 3 && preBadLeft()) return 'Move the offline corner tower to a gold port, or sell it.';
+    return null;
+  }
+  function preGrantXp(cls, n) {
+    const st = loadPre(); const c = st[PRE_CLASSES.indexOf(cls) >= 0 ? cls : 'firewall_brute'];
+    if (c.xpPaid.indexOf(n) >= 0) return 0;
+    c.xpPaid.push(n); c.xpPaid.sort((a, b) => a - b); savePre(st);
+    const xp = PRE_XP[n] || 0;
+    try { if (xp > 0 && window.__TD && window.__TD.a6) { window.__TD.a6.gainXp(xp); window.__TD.save && window.__TD.save(); } } catch (e) {}
+    return xp;
+  }
+  function setupPre(n, chained) {
+    const cls = S.cls, first = PRE_UNIT[cls], port = PRE_PORTS[first];
+    const carry = chained && preCarry[cls] && preCarry[cls].from === n - 1 ? preCarry[cls].mods : null;
+    S.preChained = !!carry;
+    if (carry) {
+      for (const t of carry) {
+        if (S.mods[t.k] || pathSet.has(t.k)) continue;
+        S.locked.delete(t.k);
+        preSeed(t.id, t.k, t.tier, false);
+      }
+    }
+    const anyMod = () => modList().length > 0;
+    if (n === 1) { S.coins = 300; }
+    else if (n === 2) {
+      if (!anyMod()) preSeed(first, port, 1, false);
+      const m = modList().find((x) => x.tier < MAX_TIER) || modList()[0];
+      S.coins = upCost(m); // exactly one upgrade, nothing else
+    } else if (n === 3) {
+      // One tower ends up offline in the far corner; the gold ports stay free for the move.
+      let mover = carry ? modList().find((m) => PRE_PORT_SET.has(m.k)) || modList()[0] : null;
+      if (mover) {
+        const from = mover.k;
+        if (from !== PRE_BAD_CELL) {
+          delete S.mods[from]; delete S.placed[from];
+          const [r, c] = PRE_BAD_CELL.split(',').map(Number);
+          mover.k = PRE_BAD_CELL; mover.r = r; mover.c = c; mover.x = c + 0.5; mover.y = r + 0.5; mover.anchors = null;
+          S.mods[PRE_BAD_CELL] = mover; S.placed[PRE_BAD_CELL] = mover.id;
+        }
+        mover.preBad = true;
+      } else if (!S.mods[PRE_BAD_CELL]) preSeed(first, PRE_BAD_CELL, 1, true);
+      S.locked.delete(PRE_BAD_CELL);
+      S.coins = 0; // selling refunds 70%, enough to rebuild on a port
+    } else {
+      if (!carry) {
+        preSeed(first, port, n >= 5 ? 2 : 1, false);
+        const second = preUnlockList(cls)[1];
+        const others = Object.values(PRE_PORTS).filter((k) => k !== port);
+        if (n >= 4 && others[0]) preSeed(second, others[0], 1, false);
+        if (n >= 5 && others[1]) preSeed(preUnlockList(cls)[2], others[1], 1, false);
+      }
+      S.coins = n === 4 ? 160 : n === 5 ? 150 : 200;
+    }
+    if (n === 5) { S.psuCap = PRE_P5_CAP; }
+    if (n === 6) { S.powerMode = 'manual'; S.ocMeter = Math.min(ocCap(S.hw), powerCost(S.hw, cls) + 20); }
+    recompute();
+  }
   const HW_TRACKS = {
     psu:      { name: 'PSU Capacity',     max: 5, costs: [25, 45, 80, 140, 250], desc: '+150W starting PSU and higher Stage boost cap' },
     heatsink: { name: 'Heatsink Fins',    max: 5, costs: [25, 45, 80, 140, 250], desc: '+6°C base heat limit and more Stage boosts' },
@@ -622,7 +719,7 @@
   const roster = () => BASICS.concat(KITS[S.cls]);
   const unitById = (id) => roster().find((u) => u.id === id) || null;
   const unlockStage = (u) => STATS[u.id].stage;
-  const isLockedUnit = (u) => preOf() ? u.id !== PRE_UNIT[S.cls] : (!unlockAll() && highestUnlockedStage() < unlockStage(u));
+  const isLockedUnit = (u) => preOf() ? preUnlockedIds(S.cls, preOf()).indexOf(u.id) < 0 : (!unlockAll() && highestUnlockedStage() < unlockStage(u));
 
   function freshState(cls, seed, sim, stage, hwOverride) {
     const st = Math.max(1, Math.min(MAX_STAGES, Math.floor(Number(stage) || (sim ? 1 : nextUnlockedStage()))));
@@ -731,6 +828,7 @@
     m.k = to; m.r = r; m.c = c; m.x = c + 0.5; m.y = r + 0.5;
     if (m.spawn) { m.spawn = nearestLane(m.x, m.y); m.anchors = null; }
     S.mods[to] = m; S.placed[to] = m.id; S.movesUsed++; S.lastPlaced = to;
+    if (m.preBad && PRE_PORT_SET.has(to)) { m.preBad = false; say('Back online on a gold port.', 'MOVED', 'ok'); }
     recompute(); return true;
   }
   function unbolt(k) {
@@ -796,6 +894,8 @@
   }
   function startWave() {
     if (S.phase !== 'prep' || S.wave >= S.maxWaves) return false;
+    const gate = preGate();
+    if (gate) { if (!S.sim) { say(gate, 'GUIDE', 'warn', 3); render(); } return false; }
     S.wave++; S.phase = 'wave'; S.wt = 0; S.queue = buildQueue(S.wave);
     S.crew = crew(); S.shield = (S.wave === 4 || S.wave === 8) ? S.crew.surgeShieldHits : 0;
     S.movesUsed = 0; recompute();
@@ -812,7 +912,7 @@
   function spawnEnemy(type) {
     if (S.enemies.length >= ENEMY_CAP) return;
     const T = THREATS[type]; const port = type === 'boss' ? '443' : type; const lane = LANES[port];
-    const sm = stageHpMul(S.stage) * (preOf() ? PRE_HP : 1);
+    const sm = stageHpMul(S.stage) * (preOf() ? (PRE_STAGE_HP[preOf()] || PRE_HP) : 1);
     const hp = (type === 'boss' ? (S.wave >= 8 ? 1900 : 820) : T.hp * waveHp(S.wave)) * sm;
     const e = { id: S.nid++, type, port, lane, d: 0, x: 0, y: 0, hp, max: hp, spd: T.spd * (0.95 + S.rand() * 0.1), slow: 0, slowT: 0, stun: 0, hit: 0, dead: false, jamT: 4 };
     lanePos(lane, 0, e);
@@ -944,6 +1044,7 @@
   }
 
   function fireModule(m, dt, clk) {
+    if (m.preBad) return; // beta.9a P3: offline until moved to a port or sold
     m.flash = Math.max(0, m.flash - dt);
     m.proc -= dt;
     if (m.jam > 0) { m.jam -= dt; return; }
@@ -1335,14 +1436,15 @@
   // ---------------- beta.8h pre-stage UI ----------------
   let preIntroEl = null;
   function closePreIntro() { if (preIntroEl) { preIntroEl.remove(); preIntroEl = null; } }
-  function openPre(n, cls) {
+  function openPre(n, cls, chained) {
     n = Math.max(1, Math.min(PRE_COUNT, Math.floor(Number(n) || 1)));
     if (!ov) { ov = document.createElement('div'); ov.id = 'b2Overlay'; document.body.appendChild(ov); bindOverlay(ov); }
     closeHwModal(); closePreIntro();
     if (raf) cancelAnimationFrame(raf); raf = 0;
     const c = cls && CLASSES[cls] ? cls : activeClass();
     S = freshState(c, null, false, 1);
-    S.pre = n; S.maxWaves = PRE_WAVES_N; S.coins = 300;
+    S.pre = n; S.maxWaves = PRE_WAVES_N; S.coins = 300; S.preXp = 0;
+    setupPre(n, !!chained);
     ov.hidden = false;
     document.documentElement.classList.add('b2Open');
     render();
@@ -1352,7 +1454,7 @@
   function showPreIntro() {
     if (!S || !S.pre) return;
     closePreIntro();
-    const info = PRE_INFO[S.pre], u = unitById(PRE_UNIT[S.cls]);
+    const info = PRE_INFO[S.pre], u = preNewUnit(S.cls, S.pre) || unitById(PRE_UNIT[S.cls]);
     const col = PICK_INFO[S.cls] ? PICK_INFO[S.cls].col : CLASSES[S.cls].col;
     preIntroEl = document.createElement('div');
     preIntroEl.id = 'b2PreIntro';
@@ -1361,9 +1463,11 @@
     preIntroEl.innerHTML = '<div class="b2PreCard" role="dialog" aria-label="Pre-stage P' + S.pre + '">' +
       '<div class="b2PreKicker">TUTORIAL · PRE-STAGE P' + S.pre + ' / ' + PRE_COUNT + ' · ' + esc(CLASSES[S.cls].name.toUpperCase()) + '</div>' +
       '<h3>' + esc(info.name) + '</h3>' +
-      '<p class="b2PreUnit">Unit: <b>' + esc(u.name) + '</b></p>' +
+      '<p class="b2PreUnit">' + (S.pre === 1 ? 'Unit: ' : 'NEW UNIT: ') + '<b>' + esc(u.name) + '</b> · ' + esc(u.role || '') + '</p>' +
       '<p>' + esc(info.line) + '</p>' +
-      '<p class="b2PreNote">No Hardware chips here · ' + PRE_WAVES_N + ' easy waves · leaks can\'t end this pre-stage</p>' +
+      '<p class="b2PreNote">Lineup: ' + esc(preUnlockedIds(S.cls, S.pre).map((id) => (unitById(id) || {}).name).join(', ')) + '</p>' +
+      (S.preChained ? '<p class="b2PreNote">Your towers from P' + (S.pre - 1) + ' carried over.</p>' : '') +
+      '<p class="b2PreNote">No Hardware chips · first clear +' + PRE_XP[S.pre] + ' XP · ' + PRE_WAVES_N + ' waves · leaks can\'t end this pre-stage</p>' +
       '<div class="b2PreBtns"><button type="button" class="b2PreGo" data-b2="prestart" id="b2PreStartBtn">START P' + S.pre + '</button>' +
       '<button type="button" class="b2PreSkip" data-b2="preskip" id="b2PreIntroSkip">Skip tutorial → Stage 1</button></div></div>';
     preIntroEl.addEventListener('click', (ev) => {
@@ -1376,7 +1480,8 @@
   }
   function preStrip() {
     if (!S.pre) return '';
-    return '<div class="b2PreStrip" id="b2PreStrip"><b>P' + S.pre + ' · ' + esc(PRE_INFO[S.pre].name) + '</b><span>' + esc(PRE_INFO[S.pre].line) + '</span></div>';
+    const nu = preNewUnit(S.cls, S.pre);
+    return '<div class="b2PreStrip" id="b2PreStrip"><b>P' + S.pre + ' · ' + esc(PRE_INFO[S.pre].name) + '</b><span>' + (nu ? '<em class="b2PreNew">' + (S.pre === 1 ? 'UNIT' : 'NEW') + ': ' + esc(nu.name.toUpperCase()) + '</em> · ' : '') + esc(PRE_INFO[S.pre].line) + '</span></div>';
   }
   function preEndCard(won, p) {
     const n = S.pre, last = n >= PRE_COUNT;
@@ -1385,6 +1490,7 @@
       '<h2>' + (won ? 'PRE-STAGE P' + n + ' CLEAR' : 'PRE-STAGE P' + n) + '</h2>' +
       '<small>TUTORIAL · ' + esc(PRE_INFO[n].name) + ' · WAVE ' + S.wave + '/' + PRE_WAVES_N + esc(seen) + '</small>' +
       '<div class="b2EndReward"><span>⚙ +0 CHIPS</span><small>Tutorial pre-stages pay no Hardware chips · TOTAL: ' + p.chips + '</small></div>' +
+      '<div class="b2EndReward b2PreXp" id="b2PreXp"><span>★ ' + (S.preXp ? '+' + S.preXp + ' XP' : won ? '+0 XP' : 'XP ON CLEAR') + '</span><small>' + (S.preXp ? 'First clear · ' : won ? 'Replay · first-clear XP already earned · ' : 'First clear pays XP · ') + 'LV ' + profLevel() + ' · ' + profXp().xp + '/' + profXp().need + ' XP</small></div>' +
       '<div class="b2EndStats"><div><small>PRE-STAGE</small><b>P' + n + '/' + PRE_COUNT + '</b></div><div><small>KILLS</small><b>' + S.kills + '</b></div><div><small>CORE</small><b>' + S.core + '/' + S.coreMax + '</b></div><div><small>PEAK</small><b>' + Math.round(S.maxTemp) + '°C</b></div></div>' +
       '<div class="b2EndPrimary">' +
       (won ? '<button type="button" class="b2Go" data-b2="prenext" id="b2PreNextBtn"><b>' + (last ? 'START STAGE 1' : 'NEXT PRE-STAGE (P' + (n + 1) + ')') + '</b></button>'
@@ -1453,6 +1559,8 @@
       if (S.phase === 'won' && !S.sim && !S.victoryRecorded && S.pre) {
         S.victoryRecorded = true; markPreClear(S.cls, S.pre);
         S.chipsEarned = 0; S.firstClear = false; S.unlockedUnit = null;
+        S.preXp = preGrantXp(S.cls, S.pre);
+        preCarry[S.cls] = { from: S.pre, mods: modList().map((m) => ({ id: m.id, k: m.k, tier: m.tier })) };
       } else if (S.phase === 'won' && !S.sim && !S.victoryRecorded) {
         S.victoryRecorded = true;
         const r = recordStageVictory(S.stage);
@@ -1861,7 +1969,7 @@
         inner = '<span class="b2UnitIco" style="color:' + unitCol(u) + '">' + chipSvg(u) + '</span>' + tierFx(m) + '<span class="b2LockPip" title="Locked in position">' + I.bolt + '</span><i class="b2ULed"></i>' +
           '<span class="b2TierPip">T' + m.tier + '</span>' +
           '<span class="b2UpPip' + (canUp ? ' ready' : '') + '" data-upk="' + k + '" title="Tap to see upgrade options">▲</span>';
-        kind += ' filled b2t' + m.tier + ' b2cls-' + S.cls + (S.inspect === k ? ' focus' : '');
+        kind += ' filled b2t' + m.tier + ' b2cls-' + S.cls + (S.inspect === k ? ' focus' : '') + (m.preBad ? ' b2PreBad' : '');
       }
       if (S.cleared.has(k)) kind += ' cleared';
       h += '<div class="b2Tile ' + kind + (S.craneFrom === k ? ' craneSrc' : '') + '" data-r="' + r + '" data-c="' + c + '" data-k="' + k + '">' + inner + '</div>';
@@ -1886,7 +1994,7 @@
     return '<b>' + esc(u.name.toUpperCase()) + '</b> · R ' + esc(u.rl);
   }
   function hint() {
-    if (S.pre) return 'P' + S.pre + ' · ' + PRE_INFO[S.pre].name + ': ' + PRE_INFO[S.pre].line;
+    if (S.pre) { const g = preGate(); if (g) return 'P' + S.pre + ' · ' + g; if (S.pre === 4 && S.throttled) return 'P4 · Throttled! Tap RME to cool the board.'; return 'P' + S.pre + ' · ' + PRE_INFO[S.pre].name + ': ' + PRE_INFO[S.pre].line; }
     if (S.wave === 0 && S.phase === 'prep') {
       if (!Object.keys(S.mods).length) return 'Step 1/3 · Place a module on a socket.';
       return 'Step 2/3 · Tap START WAVE to defend the Core.';
@@ -1932,10 +2040,16 @@
         '</button>';
     };
     if (S.pre) {
-      const fu = unitById(PRE_UNIT[S.cls]);
+      const ids = preUnlockedIds(S.cls, S.pre), newId = preUnlockList(S.cls)[S.pre - 1];
+      const pbtn = (u) => {
+        const tiers = modList().filter((m) => m.id === u.id).map((m) => m.tier);
+        const best = tiers.length ? Math.max.apply(null, tiers) : 0;
+        return btn(u).replace('</button>', (u.id === newId && S.pre > 1 ? '<span class="b2PreNewTag">NEW</span>' : '') + (best ? '<span class="b2PreTier t' + best + '">T' + best + (tiers.length > 1 ? ' ×' + tiers.length : '') + '</span>' : '') + '</button>');
+      };
+      const us = ids.map((id) => unitById(id)).filter(Boolean);
       return '<div class="b2Tray b2PreTray" id="b2Tray">' +
-        '<div class="b2RowLbl"><span style="color:' + cls.col + '">TUTORIAL · FIRST UNIT ONLY</span><span>' + esc(PRE_INFO[S.pre].name) + '</span></div>' +
-        '<div class="b2Row b2PreRowUnits">' + btn(fu) + '<button type="button" class="b2PreSkip" data-b2="preskip" id="b2PreSkipBtn">Skip → Stage 1</button></div></div>';
+        '<div class="b2RowLbl"><span style="color:' + cls.col + '">TUTORIAL · ' + us.length + ' UNIT' + (us.length > 1 ? 'S' : '') + '</span><span id="b2Lv">LV ' + lv + ' · ' + xp.xp + '/' + xp.need + ' XP</span></div>' +
+        '<div class="b2Row b2PreRowUnits">' + us.map(pbtn).join('') + '<button type="button" class="b2PreSkip" data-b2="preskip" id="b2PreSkipBtn">Skip → Stage 1</button></div></div>';
     }
     return '<div class="b2Tray" id="b2Tray">' +
       '<div class="b2RowLbl"><span>UNIVERSAL BASICS</span><span id="b2Lv">LV ' + lv + ' · ' + xp.xp + '/' + xp.need + ' XP</span></div>' +
@@ -1954,6 +2068,8 @@
     if (S.phase === 'won' && !S.sim && !S.victoryRecorded && S.pre) {
       S.victoryRecorded = true; markPreClear(S.cls, S.pre);
       S.chipsEarned = 0; S.firstClear = false; S.unlockedUnit = null;
+      S.preXp = preGrantXp(S.cls, S.pre);
+      preCarry[S.cls] = { from: S.pre, mods: modList().map((m) => ({ id: m.id, k: m.k, tier: m.tier })) };
     } else if (S.phase === 'won' && !S.sim && !S.victoryRecorded) {
       S.victoryRecorded = true;
       const r = recordStageVictory(S.stage);
@@ -2093,7 +2209,7 @@
 
     const go = document.getElementById('b2Go');
     if (S.phase === 'wave') { setT('b2GoT', 'WAVE ' + S.wave + '/' + waveTotal()); setT('b2GoS', remaining() + ' LEFT'); go.disabled = true; go.classList.add('live'); }
-    else if (S.phase === 'prep') { setT('b2GoT', S.wave === 0 ? 'START WAVE' : 'NEXT WAVE'); setT('b2GoS', 'WAVE ' + (S.wave + 1) + '/' + waveTotal()); go.disabled = false; go.classList.remove('live'); go.classList.toggle('urge', S.wave === 0 && Object.keys(S.mods).length > 0); }
+    else if (S.phase === 'prep') { setT('b2GoT', S.wave === 0 ? 'START WAVE' : 'NEXT WAVE'); setT('b2GoS', 'WAVE ' + (S.wave + 1) + '/' + waveTotal()); go.disabled = !!preGate(); go.classList.remove('live'); go.classList.toggle('urge', S.wave === 0 && Object.keys(S.mods).length > 0 && !preGate()); }
     else { setT('b2GoT', S.phase === 'won' ? 'VICTORY' : 'OFFLINE'); setT('b2GoS', ''); go.disabled = true; }
 
     const act = activePorts(), next = S.phase === 'prep' ? wavePorts(S.wave + 1) : new Set();
@@ -2420,6 +2536,7 @@
     if (u.cap && countOf(id)) { say('Only one ' + u.name.toUpperCase() + ' per run', 'LIMIT'); render(); return false; }
     if (!canBuild(k)) { say(pathSet.has(k) ? 'Data bus lane · modules need a free socket' : S.locked.has(k) ? 'Sealed bay · tap it to unbolt first' : 'Socket occupied', 'BLOCKED'); render(); return false; }
     if (S.coins < u.cost) { say('Need ' + u.cost + ' credits for ' + u.name.toUpperCase(), 'LOW CREDIT'); render(); return false; }
+    if (preOf() === 2 && !preUpgraded()) { say('P2 credits are for upgrading. Tap your tower, then UPGRADE.', 'UPGRADE FIRST', 'warn'); render(); return false; }
     addModule(id, k); clearMsg(); S.craneFrom = null; S.port = null; S.inspect = null; S.railPop = null; S.psuOpen = false; S.sel = null;
     if (S.psu > S.psuCap) say('PSU over capacity. Tap the PSU rail to add +250W.', 'PSU LOAD', 'warn flash');
     render(); return true;
@@ -2549,7 +2666,7 @@
         if (a === 'campaign') { campView = 'beta2'; closeBeta2(false); try { window.__V51 && window.__V51.showCampaign && window.__V51.showCampaign(); } catch (e) {} syncChrome(); return; }
         if (a === 'preskip') { closePreIntro(); markPreSkip(S.cls); openBeta2(S.cls, 1); return; }
         if (a === 'prestart') { closePreIntro(); return; }
-        if (a === 'prenext') { if (S.pre < PRE_COUNT) openPre(S.pre + 1, S.cls); else openBeta2(S.cls, 1); return; }
+        if (a === 'prenext') { if (S.pre < PRE_COUNT) openPre(S.pre + 1, S.cls, S.phase === 'won'); else { delete preCarry[S.cls]; openBeta2(S.cls, 1); } return; }
         if (a === 'again') { if (S.pre) { openPre(S.pre, S.cls); return; } openBeta2(S.cls, S.stage); return; }
         if (a === 'next') {
           const cls = activeClass();
@@ -3376,6 +3493,6 @@
       }
       return action();
     },
-    getMode, setMode, open: openBeta2, close: closeBeta2, openHw: openHwModal, openPre, loadPre, closeHw: closeHwModal, buyHw, loadProg, saveProg, recordStageVictory, state: () => S, settleXp, render, place, usePower, setPowerMode, startWave: () => { const ok = S && startWave(); if (ok) render(); return ok; }, step: (n) => { for (let i = 0; i < (n || 1); i++) { const b = S.phase; stepCombat(STEP); if (S.phase !== b) onPhase(); } syncLive(); drawCombat(); } };
+    roster: () => [{ title: 'UNIVERSAL BASICS', units: BASICS }].concat(Object.keys(CLASSES).map((c) => ({ title: CLASSES[c].name.toUpperCase() + ' SPECIALS', units: KITS[c] }))), getMode, setMode, open: openBeta2, close: closeBeta2, openHw: openHwModal, openPre, loadPre, closeHw: closeHwModal, buyHw, loadProg, saveProg, recordStageVictory, state: () => S, settleXp, render, place, usePower, setPowerMode, startWave: () => { const ok = S && startWave(); if (ok) render(); return ok; }, step: (n) => { for (let i = 0; i < (n || 1); i++) { const b = S.phase; stepCombat(STEP); if (S.phase !== b) onPhase(); } syncLive(); drawCombat(); } };
 })();
 

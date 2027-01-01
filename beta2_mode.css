@@ -1391,3 +1391,19 @@ html.b2Open #b2ClassToast { top: calc(56px + env(safe-area-inset-top, 0px)); bot
 #b2Overlay .b2Tile.b2PrePort { outline: 2px dashed #FBBF24; outline-offset: -3px; background-color: rgba(251, 191, 36, .14); }
 #b2Overlay .b2Tile.b2PrePort .b2Slot { box-shadow: 0 0 0 2px #FBBF24; }
 #b2Overlay .b2Tile.b2PrePort.filled { outline-style: solid; background-color: transparent; }
+
+/* beta.9a: pre-stage rework */
+.b2PreNew { font-style: normal; font-weight: 900; color: #FDE68A; }
+.b2PreNewTag { position: absolute; top: -6px; left: 2px; font-size: 8px; font-weight: 900; padding: 1px 3px; border-radius: 3px; background: #FACC15; color: #1f1f23; border: 1px solid #26262B; }
+.b2PreTier { position: absolute; bottom: -5px; right: 2px; font-size: 8px; font-weight: 900; padding: 1px 3px; border-radius: 3px; background: #0b1020; color: #E0F2FE; border: 1px solid #67E8F9; }
+.b2PreTier.t2 { border-color: #34D399; color: #A7F3D0; }
+.b2PreTier.t3 { border-color: #FBBF24; color: #FDE68A; }
+.b2PreTier.t4 { border-color: #E879F9; color: #F5D0FE; }
+.b2PreTray .b2Unit { position: relative; }
+#b2Overlay .b2PreRowUnits { display: flex !important; flex-wrap: wrap; gap: 5px; }
+#b2Overlay .b2PreRowUnits .b2Unit { flex: 1 1 28%; min-width: 0; }
+#b2Overlay .b2PreRowUnits .b2PreSkip { flex: 0 0 auto; }
+#b2Overlay .b2Tile.b2PreBad { outline: 2px dashed #FB7185; outline-offset: -3px; }
+#b2Overlay .b2Tile.b2PreBad .b2UnitIco { opacity: .45; filter: grayscale(.8); }
+#b2Overlay .b2Tile.b2PreBad::after { content: 'OFFLINE'; position: absolute; left: 0; right: 0; bottom: 1px; text-align: center; font-size: 7px; font-weight: 900; color: #FECDD3; pointer-events: none; }
+.b2EndReward.b2PreXp span { color: #A7F3D0; }
