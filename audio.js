@@ -13,7 +13,7 @@
   }
   try { const raw=localStorage.getItem(KEY); if(raw){settings=sanitize(JSON.parse(raw));saved=true;} } catch(e) {}
   let ctx=null,master=null,musicBus=null,duckBus=null,sfxBus=null;
-  let gameProvider=null,boardProvider=null,current=null,wanted=null,desiredToken=0;
+  let gameProvider=null,boardProvider=null,tacticsProvider=null,current=null,wanted=null,desiredToken=0;
   let sting=null,endedOwner=null,endedPending=null,ducted=false;
   let format='mp3',lastEvent=0;
   const buffers=new Map(),loading=new Map(),failed=new Map(),lastPlay={};
@@ -24,6 +24,8 @@
   function visible(el){return !!el && !el.hidden && el.getClientRects().length>0 && getComputedStyle(el).visibility!=='hidden';}
   function snapshot(){
     try {
+      const tc=tacticsProvider && tacticsProvider();
+      if(tc) return tc;
       const b=boardProvider && boardProvider();
       if(b) return b;
       return gameProvider ? gameProvider() : {track:'home',owner:null};
@@ -245,6 +247,7 @@
         if(s.muted){settings.music=false;settings.sfx=false;}
       }
     }else if(kind==='board')boardProvider=provider;
+    else if(kind==='tactics')tacticsProvider=provider;
   }
   ['pointerup','touchend','click','keydown'].forEach(type=>{
     document.addEventListener(type,ev=>{

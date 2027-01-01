@@ -5,7 +5,7 @@
 (function () {
 // ============================================================ constants & data
 const SAVE_VER = 4, COLS = 9, ROWS = 12, STEP = 1 / 60, DAY_MS = 86400000;
-const APP_VERSION = '5.0.0-beta.9a', BACKUP_SLOTS = 5, BACKUP_MIN_GAP = 10 * 60000;
+const APP_VERSION = '5.1.0-alpha.1', BACKUP_SLOTS = 5, BACKUP_MIN_GAP = 10 * 60000;
 const SRS_DAYS = [1, 3, 7, 14], MASTER_DAYS = 30;
 const DPR = Math.min(2, window.devicePixelRatio || 1);
 const CHARGE_CAP = 20, CHARGE_MAX_T = 5, OD_BASE = 5;
@@ -8231,6 +8231,43 @@ function finishTwistA7(won) {
     return r;
   };
 
+  // Server Board tutorial XP is account XP, independent of any Classic mission or Classic test run.
+  window.__TD.tacticsQuestionPool = function () {
+    let out = QUESTIONS.slice();
+    try { if (typeof aslOn457 === 'function' && aslOn457()) out = out.concat(ASL_QS457); } catch (e) {}
+    try { if (typeof activePackQs459 === 'function') out = out.concat(activePackQs459()); } catch (e) {}
+    return out;
+  };
+  window.__TD.recordTacticsAnswer = function (q, correct) {
+    if (!q || !P) return;
+    const now = Date.now();
+    const s = P.srs[q.id] || (P.srs[q.id] = { box: 0, due: 0, right: 0, wrong: 0, mastered: false, seen: 0 });
+    s.seen++;
+    if (correct) {
+      s.right++;
+      if (s.box >= 4) { s.mastered = true; s.due = now + MASTER_DAYS * DAY_MS; }
+      else { s.box++; s.due = now + SRS_DAYS[s.box - 1] * DAY_MS; }
+    } else { s.wrong++; s.box = 1; s.mastered = false; s.due = now + SRS_DAYS[0] * DAY_MS; }
+    if (!isOptionalPackQ459(q)) {
+      P.stats.answered++; if (correct) P.stats.correct++;
+      const be = P.stats.byExam[q.exam] || (P.stats.byExam[q.exam] = { a: 0, c: 0 });
+      be.a++; if (correct) be.c++;
+    }
+    saveNow();
+  };
+  window.__TD.grantPreXp = function (n) {
+    if (!P || !(n > 0)) return false;
+    const m = call('xpMult', 1);
+    const amount = m !== 1 ? Math.round(n * m) : n;
+    P.xp = (Number.isFinite(P.xp) ? P.xp : 0) + amount;
+    P.totalXp = (Number.isFinite(P.totalXp) ? P.totalXp : 0) + amount;
+    let up = false;
+    while (P.xp >= xpNeed(P.level || 1)) { P.xp -= xpNeed(P.level || 1); P.level = (P.level || 1) + 1; P.pendingPicks = (P.pendingPicks || 0) + 1; up = true; }
+    saveNow();
+    try { const d = D(); if (d && d.persistPreXp) d.persistPreXp(); } catch (e) { console.error(e); }
+    try { if (up) { toast('LEVEL ' + P.level + '!', '#5dff9b'); vib(40); sfx('level'); } updateHud(true); } catch (e) { console.error(e); }
+    return true;
+  };
   const _saveB3 = saveNow;
   saveNow = function () { try { const d = D(); if (d && d.beforeSave) d.beforeSave(); } catch (e) {} const w = _saveB3(); try { const d = D(); if (d && d.afterSave) d.afterSave(); } catch (e) {} return w; };
 

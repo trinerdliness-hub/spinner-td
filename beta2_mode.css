@@ -1407,3 +1407,114 @@ html.b2Open #b2ClassToast { top: calc(56px + env(safe-area-inset-top, 0px)); bot
 #b2Overlay .b2Tile.b2PreBad .b2UnitIco { opacity: .45; filter: grayscale(.8); }
 #b2Overlay .b2Tile.b2PreBad::after { content: 'OFFLINE'; position: absolute; left: 0; right: 0; bottom: 1px; text-align: center; font-size: 7px; font-weight: 900; color: #FECDD3; pointer-events: none; }
 .b2EndReward.b2PreXp span { color: #A7F3D0; }
+
+/* beta.9b: no bottom navigation; menu screens scroll within the visible viewport. */
+html #bottomNavA4, #bottomNavA4, .bottomNavA4 { display: none !important; }
+html #screen.homeA6:has(> #homeA6 > #b2StartScreen) {
+  position: fixed; inset: 0; height: auto; padding: 0 !important;
+  overflow-x: hidden !important; overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain;
+}
+html #homeA6:has(> #b2StartScreen) {
+  display: flex !important; flex-direction: column; position: relative; inset: auto; width: 100%; height: auto; min-height: 100vh; min-height: 100dvh;
+  padding: 0 !important; overflow: visible !important;
+}
+html #homeA6 #b2StartScreen {
+  flex: 1 0 auto; height: auto; min-height: 100vh; min-height: 100dvh; overflow: visible;
+  padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  touch-action: pan-y;
+}
+html #homeA6 #b2StartScreen > *, 
+html #homeA6 #b2StartScreen .b2ModeSection,
+html #homeA6 #b2StartScreen .b2ChoiceList { flex: 1 0 auto; min-height: auto; }
+html #homeA6 #b2StartScreen .b2StartTop,
+html #homeA6 #b2StartScreen .b2PickSection { flex: none; }
+html #homeA6 #b2StartScreen .b2Choice,
+html #homeA6 #b2StartScreen .b2Choice.classic,
+html #homeA6 #b2StartScreen .b2Choice.server {
+  flex: 1 0 auto; min-height: 112px; max-height: 160px;
+}
+html #screen:not(.homeA6) {
+  position: fixed; top: 0; bottom: 0; height: auto; max-height: none;
+  overflow-x: hidden; overflow-y: auto; touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)) !important;
+}
+html #homeA6:not(:has(> #b2StartScreen)) {
+  height: 100%; overflow-y: auto; padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+}
+html .v51View, html #classicHomeA6 { padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+html #coreArmoryA4, html #coreExpeditionA4 { padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+html #dndOverlay, html .v51View, html #coreLoadoutOverlayA4, html #coreArmoryA4, html #coreExpeditionA4, html #coreOverlayA4 {
+  height: auto; top: 0; bottom: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+}
+#coreLoadoutOverlayA4 > *, .b2HwSheet > *, .b2MenuList > * { flex-shrink: 0; }
+#b2HwOverlay > .b2HwSheet { min-height: 0; }
+#b2MenuSheet { overflow-y: auto; box-sizing: border-box; }
+#b2MenuSheet .b2MenuCard { max-height: 100%; overflow-y: auto; box-sizing: border-box; }
+#b2MenuSheet .b2MenuList { max-height: none; overflow: visible; }
+#modal { overflow-y: auto; box-sizing: border-box; }
+#modalCard { max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow-y: auto; box-sizing: border-box; }
+
+/* 5.1.0-alpha.1: Alpha / Beta / Gamma swipeable game picker */
+#homeA6 #b2StartScreen .b2AbgWrap { display: flex; flex-direction: column; gap: 10px; flex: 1 0 auto; }
+#homeA6 #b2StartScreen .b2AbgTabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+#homeA6 #b2StartScreen .b2AbgTab {
+  min-height: 40px; padding: 6px 4px; border-radius: 10px;
+  background: #111827 !important; border: 1.5px solid #1e293b !important; color: #94a3b8 !important;
+  font-size: 12.5px; font-weight: 700 !important; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+}
+#homeA6 #b2StartScreen .b2AbgTab span { font-size: 9.5px; opacity: .8; }
+#homeA6 #b2StartScreen .b2AbgTab.alpha.on { border-color: #38bdf8 !important; background: #0f254a !important; color: #e0f2fe !important; }
+#homeA6 #b2StartScreen .b2AbgTab.beta.on { border-color: #22d3ee !important; background: #0b2c3b !important; color: #cffafe !important; }
+#homeA6 #b2StartScreen .b2AbgTab.gamma.on { border-color: #f59e0b !important; background: #2b1846 !important; color: #fef3c7 !important; }
+
+#homeA6 #b2StartScreen .b2AbgTrack {
+  display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+  -webkit-overflow-scrolling: touch; gap: 0; border-radius: 16px;
+}
+#homeA6 #b2StartScreen .b2AbgTrack::-webkit-scrollbar { display: none; }
+#homeA6 #b2StartScreen .b2AbgSlide {
+  flex: 0 0 100%; width: 100%; scroll-snap-align: start; scroll-snap-stop: always;
+  padding: 16px 14px; border-radius: 16px; border: 1.5px solid #243866;
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px;
+}
+#homeA6 #b2StartScreen .b2AbgSlide.alpha { background: linear-gradient(160deg, #132859 0%, #0a142d 100%); border-color: #3b82f6; }
+#homeA6 #b2StartScreen .b2AbgSlide.beta { background: linear-gradient(160deg, #0b2e40 0%, #071624 100%); border-color: #22d3ee; }
+#homeA6 #b2StartScreen .b2AbgSlide.gamma { background: linear-gradient(160deg, #271747 0%, #110c24 100%); border-color: #f59e0b; }
+#homeA6 #b2StartScreen .b2SlideArt { width: 140px; height: 64px; }
+#homeA6 #b2StartScreen .b2SlideArt svg { width: 100%; height: 100%; display: block; }
+#homeA6 #b2StartScreen .b2SlideBadge {
+  font-size: 10px; font-weight: 800 !important; letter-spacing: .09em; padding: 3px 9px; border-radius: 999px;
+  background: rgba(255,255,255,.08); color: #e2e8f0; border: 1px solid rgba(255,255,255,.16);
+}
+#homeA6 #b2StartScreen .b2AbgSlide.gamma .b2SlideBadge { background: rgba(245,158,11,.18); color: #fde68a; border-color: rgba(245,158,11,.55); }
+#homeA6 #b2StartScreen .b2SlideTitle { font-size: 24px; font-weight: 800 !important; color: #f8fafc; line-height: 1.1; }
+#homeA6 #b2StartScreen .b2SlidePitch { font-size: 13px; color: #cbd5e1; max-width: 290px; }
+#homeA6 #b2StartScreen .b2SlideProg { font-size: 11.5px; color: #94a3b8; }
+#homeA6 #b2StartScreen .b2SlidePlay {
+  width: 100%; min-height: 48px; margin-top: 6px; border-radius: 12px;
+  font-size: 14.5px; font-weight: 800 !important; letter-spacing: .04em; border: 1.5px solid #38bdf8;
+  color: #f8fafc !important;
+}
+#homeA6 #b2StartScreen .b2SlidePlay.alpha { background: linear-gradient(180deg, #2563eb, #1d4ed8) !important; border-color: #60a5fa !important; }
+#homeA6 #b2StartScreen .b2SlidePlay.beta { background: linear-gradient(180deg, #0891b2, #0e7490) !important; border-color: #67e8f9 !important; }
+#homeA6 #b2StartScreen .b2SlidePlay.gamma { background: linear-gradient(180deg, #d97706, #92400e) !important; border-color: #fcd34d !important; }
+
+#homeA6 #b2StartScreen .b2AbgDots { display: flex; align-items: center; justify-content: center; gap: 10px; }
+#homeA6 #b2StartScreen .b2AbgDot {
+  width: 10px; height: 10px; min-height: 10px; padding: 0; border-radius: 999px;
+  background: #334155 !important; border: 0 !important;
+}
+#homeA6 #b2StartScreen .b2AbgDot.on { width: 24px; background: #38bdf8 !important; }
+#homeA6 #b2StartScreen .b2AbgArrow {
+  min-width: 34px; min-height: 30px; padding: 0; border-radius: 8px;
+  background: #111827 !important; border: 1px solid #334155 !important; color: #cbd5e1 !important; font-size: 18px;
+}
+
+:root[data-theme="light"] #homeA6 #b2StartScreen .b2AbgSlide { background: #FFFFFF !important; border: 2px solid #26262B !important; }
+:root[data-theme="light"] #homeA6 #b2StartScreen .b2SlideTitle,
+:root[data-theme="light"] #homeA6 #b2StartScreen .b2SlidePitch,
+:root[data-theme="light"] #homeA6 #b2StartScreen .b2SlideProg,
+:root[data-theme="light"] #homeA6 #b2StartScreen .b2SlideBadge { color: #26262B !important; }
+:root[data-theme="light"] #homeA6 #b2StartScreen .b2SlidePlay { color: #26262B !important; background: #EFEFEC !important; border: 2px solid #26262B !important; }

@@ -258,7 +258,19 @@
   const waveTotal = () => (typeof S !== 'undefined' && S && S.maxWaves) || MAX_WAVES;
   const waveTable = () => (preOf() ? (PRE_STAGE_WAVES[preOf()] || PRE_WAVES) : WAVES);
   const PRE_CLASSES = ['firewall_brute', 'sysadmin', 'netmage'];
+  // beta.9b: one-time allowance to earn pre-stage XP again after beta.9a lost it.
+  function migratePreXp() {
+    try {
+      const raw = localStorage.getItem(PRE_KEY);
+      const o = raw ? JSON.parse(raw) : {};
+      if (!o || typeof o !== 'object' || Array.isArray(o) || o.xpReset9b === true) return;
+      for (const id of PRE_CLASSES) if (o[id] && typeof o[id] === 'object' && 'xpPaid' in o[id]) o[id].xpPaid = [];
+      o.xpReset9b = true;
+      localStorage.setItem(PRE_KEY, JSON.stringify(o));
+    } catch (e) {}
+  }
   function loadPre() {
+    migratePreXp();
     let o = null;
     try { o = JSON.parse(localStorage.getItem(PRE_KEY) || 'null'); } catch (e) {}
     const out = {};
@@ -271,6 +283,7 @@
         xpPaid: Array.isArray(c.xpPaid) ? [...new Set(c.xpPaid.map((n) => Math.floor(Number(n))).filter((n) => n >= 1 && n <= PRE_COUNT))].sort((a, b) => a - b) : [],
       };
     }
+    if (o && o.xpReset9b === true) out.xpReset9b = true;
     return out;
   }
   function savePre(store) { try { localStorage.setItem(PRE_KEY, JSON.stringify(store)); } catch (e) {} }
@@ -323,10 +336,19 @@
   function preGrantXp(cls, n) {
     const st = loadPre(); const c = st[PRE_CLASSES.indexOf(cls) >= 0 ? cls : 'firewall_brute'];
     if (c.xpPaid.indexOf(n) >= 0) return 0;
-    c.xpPaid.push(n); c.xpPaid.sort((a, b) => a - b); savePre(st);
     const xp = PRE_XP[n] || 0;
-    try { if (xp > 0 && window.__TD && window.__TD.a6) { window.__TD.a6.gainXp(xp); window.__TD.save && window.__TD.save(); } } catch (e) {}
-    return xp;
+    try {
+      if (!window.__TD) return 0;
+      if (xp > 0) {
+        if (window.__TD.grantPreXp) {
+          if (!window.__TD.grantPreXp(xp)) return 0;
+        } else if (window.__TD.a6) {
+          window.__TD.a6.gainXp(xp); window.__TD.save && window.__TD.save();
+        } else return 0;
+      }
+      c.xpPaid.push(n); c.xpPaid.sort((x, y) => x - y); savePre(st);
+      return xp;
+    } catch (e) { console.error('[pre-stage XP]', e); return 0; }
   }
   function setupPre(n, chained) {
     const cls = S.cls, first = PRE_UNIT[cls], port = PRE_PORTS[first];
@@ -2138,6 +2160,10 @@
   function setT(id, v) { if (live[id] === v) return; live[id] = v; const e = document.getElementById(id); if (e) e.textContent = v; }
   function setB(id, v) { if (live[id] === v) return; live[id] = v; const e = document.getElementById(id); if (e) e.lastElementChild.textContent = v; }
   function syncLive() {
+    if (S && ov) {
+      const px = profXp(), pt = 'LV ' + profLevel() + ' · ' + px.xp + '/' + px.need + ' XP';
+      ov.querySelectorAll('#b2Lv').forEach((e) => { if (e.textContent !== pt) e.textContent = pt; });
+    }
     if (!S || !ov || !document.getElementById('b2Go')) return;
     const tLim = effTempLimit(S);
     const over = S.psu > S.psuCap, hot = S.throttled, tC = Math.round(S.temp), down = S.sdT > 0, rebooting = S.rbT > 0;
@@ -3114,6 +3140,7 @@
         const a = b.dataset.b2menu;
         closeMenu();
         if (a === 'slots') { try { window.__DND && window.__DND.open && window.__DND.open(); } catch (e) {} }
+        else if (a === 'collection') { try { window.__LT && window.__LT.openRoster(); } catch (e) { console.error(e); } }
         else if (a === 'daily') { try { window.__TD && window.__TD.screen && window.__TD.screen('quests'); } catch (e) {} setTimeout(paintCalendar, 60); }
         else if (a === 'hardware') { openHwModal(); }
         else if (a === 'campaign') { campView = getMode(); try { window.__V51 && window.__V51.showCampaign && window.__V51.showCampaign(); } catch (e) {} syncChrome(); }
@@ -3128,6 +3155,7 @@
       '<div class="b2MenuHead"><b>MENU</b><button type="button" data-b2menu="close" aria-label="Close menu">✕</button></div>' +
       '<div class="b2MenuList">' +
         '<button type="button" data-b2menu="slots" id="b2MenuSlots"><span>💾</span><b>Save Files (Slots)</b></button>' +
+        '<button type="button" data-b2menu="collection" id="b2MenuCollection"><span>🗂️</span><b>Collection</b></button>' +
         '<button type="button" data-b2menu="daily" id="b2MenuDaily"><span>📅</span><b>Daily Calendar</b></button>' +
         '<button type="button" data-b2menu="hardware" id="b2MenuHw"><span>⚙</span><b>Hardware Lab</b><small>' + p.chips + ' ⚙</small></button>' +
         '<button type="button" data-b2menu="campaign" id="b2MenuCamp"><span>🗺</span><b>Campaign Map</b></button>' +
@@ -3202,7 +3230,8 @@
     const act = activeClass();
     const m = getMode();
     const ver = (window.__TD && window.__TD.APP_VERSION) || '5.0.0-beta.8';
-    const sig = [m, clCount, nx, p.chips, hero.name, act, hero.lv].join('|');
+    const ts = (window.__TACTICS && window.__TACTICS.summary) ? window.__TACTICS.summary() : { cleared: 0, egg: '' };
+    const sig = [m, clCount, nx, p.chips, hero.name, act, hero.lv, ts.cleared, ts.egg || ''].join('|');
     if (home.dataset.b2StartSig !== sig || !home.querySelector('#b2StartScreen')) {
       home.dataset.b2StartSig = sig;
       home.innerHTML =
@@ -3215,26 +3244,97 @@
           '<div class="b2PickSwitchHint" id="b2PickSwitchHint">Tap a card to switch class</div></div>' +
           '<div class="b2ClsPick" id="b2ClsPick" role="group" aria-label="Choose your class">' + classCardsHtml(act, 'data-b2class') + '</div>' +
           (PICK_INFO[act] ? '<div class="b2PickRole" id="b2PickRole" style="--cc:' + PICK_INFO[act].col + '"><div><i class="b2ClassDot" aria-hidden="true"></i><b>' + esc(CLASSES[act].name) + '</b> · <span>' + esc(PICK_INFO[act].role) + '</span></div><div class="b2PickPower">Ult: ' + esc(PICK_INFO[act].power) + '</div></div>' : '') + '</section>' +
-          '<section class="b2ModeSection"><div class="b2StartPrompt">Choose your game mode</div>' +
-          '<div class="b2ChoiceList">' +
-            '<button type="button" class="b2Choice classic' + (m === 'beta1' ? ' active' : '') + '" id="b2PickClassic" data-b2start="beta1">' +
-              '<div class="b2ChoiceTop"><span class="b2ChoiceTag">CLASSIC</span></div>' +
-              '<div class="b2ChoiceTitle">Classic 2D</div>' +
-              '<div class="b2ChoiceSub">2D path campaign, puzzles &amp; study packs</div>' +
-              '<div class="b2ChoiceProg">' + esc(CLASSES[act].name) + ' · ' + clCount + '/12 cleared</div>' +
-              '<span class="b2ChoicePlay" aria-hidden="true">▶</span>' +
-            '</button>' +
-            '<button type="button" class="b2Choice server' + (m === 'beta2' ? ' active' : '') + '" id="b2PickServer" data-b2start="beta2">' +
-              '<div class="b2ChoiceTop"><span class="b2ChoiceTag">NEW · BETA</span></div>' +
-              '<div class="b2ChoiceTitle">Server Board</div>' +
-              '<div class="b2ChoiceSub">8×8 server board · PSU, cooling &amp; Hardware Lab</div>' +
-              '<div class="b2ChoiceProg">' + esc(CLASSES[act].name) + ' · Stage ' + nx + '/12 · ⚙ ' + p.chips + ' chips (shared)</div>' +
-              '<span class="b2ChoicePlay" aria-hidden="true">▶</span>' +
-            '</button>' +
-          '</div></section>' +
+          '<section class="b2ModeSection b2AbgWrap">' +
+            '<div class="b2AbgTabs" role="tablist" aria-label="Choose game">' +
+              '<button type="button" role="tab" class="b2AbgTab alpha" data-abg="alpha" id="b2TabAlpha">α Alpha<span>2D</span></button>' +
+              '<button type="button" role="tab" class="b2AbgTab beta" data-abg="beta" id="b2TabBeta">β Beta<span>Board</span></button>' +
+              '<button type="button" role="tab" class="b2AbgTab gamma" data-abg="gamma" id="b2TabGamma">γ Gamma<span>Tactics</span></button>' +
+            '</div>' +
+            '<div class="b2AbgTrack" id="b2AbgTrack">' +
+              '<div class="b2AbgSlide alpha" data-slide="alpha">' +
+                '<div class="b2SlideArt" aria-hidden="true"><svg viewBox="0 0 120 56"><rect x="4" y="6" width="112" height="44" rx="10" fill="#0d1e47" stroke="#38bdf8" stroke-width="1.5"/><path d="M16 38 H46 V18 H82 V38 H106" fill="none" stroke="#60a5fa" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="24" r="6" fill="#38bdf8"/><circle cx="64" cy="34" r="6" fill="#93c5fd"/><polygon points="96,24 106,38 86,38" fill="#fbbf24"/></svg></div>' +
+                '<div class="b2SlideBadge">α ALPHA · CLASSIC 2D</div>' +
+                '<div class="b2SlideTitle">Classic 2D</div>' +
+                '<div class="b2SlidePitch">2D path campaign, daily puzzles &amp; study packs</div>' +
+                '<div class="b2SlideProg">' + esc(CLASSES[act].name) + ' · ' + clCount + '/12 cleared</div>' +
+                '<button type="button" class="b2SlidePlay alpha" id="b2PickClassic" data-b2start="beta1">▶ PLAY ALPHA (2D)</button>' +
+              '</div>' +
+              '<div class="b2AbgSlide beta" data-slide="beta">' +
+                '<div class="b2SlideArt" aria-hidden="true"><svg viewBox="0 0 120 56"><rect x="4" y="6" width="112" height="44" rx="10" fill="#072536" stroke="#22d3ee" stroke-width="1.5"/><g stroke="#155e75" stroke-width="1"><line x1="28" y1="12" x2="28" y2="44"/><line x1="52" y1="12" x2="52" y2="44"/><line x1="76" y1="12" x2="76" y2="44"/><line x1="96" y1="12" x2="96" y2="44"/><line x1="14" y1="22" x2="106" y2="22"/><line x1="14" y1="34" x2="106" y2="34"/></g><rect x="36" y="16" width="16" height="12" rx="2" fill="#22d3ee"/><rect x="68" y="28" width="16" height="12" rx="2" fill="#34d399"/><circle cx="96" cy="22" r="5" fill="#f59e0b"/></svg></div>' +
+                '<div class="b2SlideBadge">β BETA · SERVER BOARD</div>' +
+                '<div class="b2SlideTitle">Server Board</div>' +
+                '<div class="b2SlidePitch">8×8 server board · PSU, cooling &amp; Hardware Lab</div>' +
+                '<div class="b2SlideProg">' + esc(CLASSES[act].name) + ' · Stage ' + nx + '/12 · ⚙ ' + p.chips + ' chips (shared)</div>' +
+                '<button type="button" class="b2SlidePlay beta" id="b2PickServer" data-b2start="beta2">▶ PLAY BETA (BOARD)</button>' +
+              '</div>' +
+              '<div class="b2AbgSlide gamma" data-slide="gamma">' +
+                '<div class="b2SlideArt" aria-hidden="true"><svg viewBox="0 0 120 56"><rect x="4" y="6" width="112" height="44" rx="10" fill="#22133d" stroke="#f59e0b" stroke-width="1.5"/><g fill="none" stroke="#6d28d9" stroke-width="1.2"><rect x="20" y="14" width="16" height="12" rx="2"/><rect x="40" y="14" width="16" height="12" rx="2"/><rect x="60" y="14" width="16" height="12" rx="2"/><rect x="80" y="14" width="16" height="12" rx="2"/><rect x="20" y="30" width="16" height="12" rx="2"/><rect x="40" y="30" width="16" height="12" rx="2"/><rect x="60" y="30" width="16" height="12" rx="2"/><rect x="80" y="30" width="16" height="12" rx="2" stroke="#f43f5e" stroke-dasharray="3 2"/></g><circle cx="48" cy="20" r="4" fill="#38bdf8"/><circle cx="28" cy="36" r="4" fill="#34d399"/><polygon points="68,16 72,24 64,24" fill="#f59e0b"/></svg></div>' +
+                '<div class="b2SlideBadge">γ GAMMA · NEW · ALPHA TEST</div>' +
+                '<div class="b2SlideTitle">Tactics</div>' +
+                '<div class="b2SlidePitch">Turn-based 5×4 party tactics · Noll &amp; Pip in Veyra</div>' +
+                '<div class="b2SlideProg" id="b2GammaProg">' + (function () { try { const ts = window.__TACTICS && window.__TACTICS.summary(); return ts ? ('Veyra · ' + ts.cleared + '/' + ts.total + ' battles' + (ts.egg ? ' · ' + ts.egg : '')) : 'Veyra · 0/3 battles'; } catch (e) { return 'Veyra · 0/3 battles'; } })() + '</div>' +
+                '<button type="button" class="b2SlidePlay gamma" id="b2PickGamma" data-b2start="gamma">▶ PLAY GAMMA (TACTICS)</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="b2AbgDots" aria-label="Picker pages">' +
+              '<button type="button" class="b2AbgArrow" data-abg-dir="-1" aria-label="Previous game">‹</button>' +
+              '<button type="button" class="b2AbgDot" data-abg="alpha" aria-label="Alpha"></button>' +
+              '<button type="button" class="b2AbgDot" data-abg="beta" aria-label="Beta"></button>' +
+              '<button type="button" class="b2AbgDot" data-abg="gamma" aria-label="Gamma"></button>' +
+              '<button type="button" class="b2AbgArrow" data-abg-dir="1" aria-label="Next game">›</button>' +
+            '</div>' +
+          '</section>' +
         '</div>';
     }
+    syncAbgPicker(false);
     if (nav) nav.hidden = true;
+  }
+
+  const LAST_GAME_KEY = 'spinner-td-last-game-v1';
+  const ABG_ORDER = ['alpha', 'beta', 'gamma'];
+  function getLastGame() {
+    try {
+      const v = localStorage.getItem(LAST_GAME_KEY);
+      if (ABG_ORDER.indexOf(v) >= 0) return v;
+    } catch (e) {}
+    return getMode() === 'beta2' ? 'beta' : 'alpha';
+  }
+  function setLastGame(g) {
+    if (ABG_ORDER.indexOf(g) < 0) return;
+    try { localStorage.setItem(LAST_GAME_KEY, g); } catch (e) {}
+  }
+  function syncAbgPicker(smooth) {
+    const track = document.getElementById('b2AbgTrack');
+    if (!track) return;
+    if (!track.dataset.abgBound) {
+      track.dataset.abgBound = '1';
+      let st = 0;
+      track.addEventListener('scroll', () => {
+        clearTimeout(st);
+        st = setTimeout(() => {
+          const w = track.clientWidth || 1;
+          const idx = Math.max(0, Math.min(2, Math.round(track.scrollLeft / w)));
+          const g = ABG_ORDER[idx];
+          setLastGame(g);
+          paintAbgActive(g);
+        }, 80);
+      }, { passive: true });
+    }
+    const g = getLastGame();
+    const idx = ABG_ORDER.indexOf(g);
+    const targetLeft = idx * (track.clientWidth || 0);
+    if (track.clientWidth && Math.abs(track.scrollLeft - targetLeft) > 2) {
+      try { track.scrollTo({ left: targetLeft, behavior: smooth ? 'smooth' : 'auto' }); } catch (e) { track.scrollLeft = targetLeft; }
+    }
+    paintAbgActive(g);
+  }
+  function paintAbgActive(g) {
+    document.querySelectorAll('.b2AbgTab').forEach((el) => {
+      const on = el.dataset.abg === g;
+      el.classList.toggle('on', on);
+      el.setAttribute('aria-selected', String(on));
+    });
+    document.querySelectorAll('.b2AbgDot').forEach((el) => el.classList.toggle('on', el.dataset.abg === g));
   }
 
   // beta.8d: which mode card opened the shared campaign map ('beta1' = Classic, 'beta2' = Server Board).
@@ -3370,6 +3470,10 @@
 
   document.addEventListener('click', (ev) => {
     const t = ev.target; if (!(t instanceof Element)) return;
+    const abg = t.closest('[data-abg]');
+    if (abg) { ev.preventDefault(); ev.stopPropagation(); setLastGame(abg.dataset.abg); syncAbgPicker(true); return; }
+    const dir = t.closest('[data-abg-dir]');
+    if (dir) { ev.preventDefault(); ev.stopPropagation(); const i = (ABG_ORDER.indexOf(getLastGame()) + (+dir.dataset.abgDir) + 3) % 3; setLastGame(ABG_ORDER[i]); syncAbgPicker(true); return; }
     const mb = t.closest('[data-b2mode]');
     if (mb) { ev.preventDefault(); ev.stopPropagation(); setMode(mb.dataset.b2mode); return; }
     const cc = t.closest('[data-b2class]');
@@ -3384,8 +3488,9 @@
       const a = sb.dataset.b2start;
       if (a === 'menu') { openMenu(); return; }
       if (a === 'slots') { try { window.__DND && window.__DND.open && window.__DND.open(); } catch (e) {} return; }
-      if (a === 'beta1') { campView = 'beta1'; setMode('beta1'); try { window.__V51 && window.__V51.showCampaign && window.__V51.showCampaign(); } catch (e) {} syncChrome(); return; }
-      if (a === 'beta2') { campView = 'beta2'; setMode('beta2'); try { window.__V51 && window.__V51.showCampaign && window.__V51.showCampaign(); } catch (e) {} syncChrome(); return; }
+      if (a === 'beta1') { setLastGame('alpha'); campView = 'beta1'; setMode('beta1'); try { window.__V51 && window.__V51.showCampaign && window.__V51.showCampaign(); } catch (e) {} syncChrome(); return; }
+      if (a === 'beta2') { setLastGame('beta'); campView = 'beta2'; setMode('beta2'); try { window.__V51 && window.__V51.showCampaign && window.__V51.showCampaign(); } catch (e) {} syncChrome(); return; }
+      if (a === 'gamma') { setLastGame('gamma'); try { window.__TACTICS && window.__TACTICS.open && window.__TACTICS.open(); } catch (e) { console.error(e); } return; }
     }
     const cb = t.closest('[data-b2camp]');
     if (cb) {
@@ -3471,6 +3576,7 @@
 
   // Persist migration before the player can change the active class.
   readProgressStore();
+  migratePreXp();
 
   function serverCampaign() {
     const p = loadProg();

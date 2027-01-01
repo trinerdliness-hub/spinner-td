@@ -118,7 +118,16 @@
     s.savedAt = Date.now();
   }
   function persistSlots() { writeJSON(SLOTS_KEY, SL); }
-  function beforeSave() { if (syncing) return; captureStudy(); storeActive(); persistSlots(); }
+  function persistPreXp() {
+    storeActive(); persistSlots();
+    // XP is shared across classes; keep every existing class save consistent.
+    const sh = sharedLevelXp();
+    for (const s of SL.slots) if (slotOk(s) && s.profile) applySharedLevelXp(s.profile, sh);
+    persistSlots();
+    const park = readPark();
+    if (park.length) { for (const s of park) if (s.profile) applySharedLevelXp(s.profile, sh); writePark(park); }
+  }
+  function beforeSave() { if (syncing) return; storeActive(); persistSlots(); captureStudy(); }
   function afterSave() {}
   function saveAll() { try { window.__TD.save(); } catch (e) { beforeSave(); } }
 
@@ -346,7 +355,7 @@
     rateMult: () => char() ? M.rate() : 1, rangeMult: () => char() ? M.range() : 1,
     upgradeCostMult: () => { const c = char(); return c && c.classId === 'sysadmin' ? 0.9 : 1; },
     towerDmg, towerRate, creditDmg, hurtMult, sellRefund: () => char() ? M.sell() : 0.7, goldMult: () => char() ? M.gold() : 1, xpMult: () => char() ? M.xp() : 1,
-    onMissionStart, onWaveCleared, onBreach, abilityCast, cooldownMult, godOn, beforeSave, afterSave,
+    onMissionStart, onWaveCleared, onBreach, abilityCast, cooldownMult, godOn, beforeSave, afterSave, persistPreXp,
     grantStudyBoost, classes: CLASSES, slots: () => SL, globalStudy: () => GS, effStat, mults: M, refreshCon,
     radiusMult: () => { const c = char(); return c && c.classId === 'netmage' ? 1.15 : 1; },
     switchClass, open: openSlots, parkedSlots: () => readPark(),
@@ -515,7 +524,7 @@
     if (a === 'create') startCreate(+b.dataset.i);
     else if (a === 'play') {
       const pi = +b.dataset.i; if (!slotOk(SL.slots[pi])) { renderSlots(); return; }
-      const load = () => { loadSlotIntoP(pi); overlay().hidden = true; try { window.__TD.showScreenB3('home'); } catch (e) {} paintHomeChar(); return true; };
+      const load = () => { if (pi === SL.activeSlot) storeActive(); loadSlotIntoP(pi); overlay().hidden = true; try { window.__TD.showScreenB3('home'); } catch (e) {} paintHomeChar(); return true; };
       const cur = activeSlot();
       if (cur && cur.classId !== SL.slots[pi].classId && window.__BETA2 && window.__BETA2.requestSavedClassSwitch) {
         const ok = window.__BETA2.requestSavedClassSwitch(SL.slots[pi].classId, load);

@@ -1,4 +1,4 @@
-/* Spinner TD beta.9a: light theme (white graph paper, ink outlines) + bottom nav. Dark = unchanged default styles. */
+/* Spinner TD beta.9b: optional light theme (white graph paper, ink outlines). Dark = unchanged default styles. */
 :root[data-theme="light"] {
   --lt-paper: #FAFAF7; --lt-grid: #E7E7E2; --lt-ink: #26262B; --lt-fill: #EFEFEC; --lt-fill2: #DADAD5;
   --lt-dark: #3A3A40; --lt-muted: #6B6B70; --lt-off: #9A9AA0;
@@ -34,33 +34,15 @@
 .ltThemeRow button { flex: 1; min-height: 40px; font-weight: 800; }
 .ltThemeRow button.on { outline: 3px solid #FACC15; outline-offset: -3px; }
 
-/* ---------- bottom nav (beta.9a) ---------- */
-#bottomNavA4.ltNav {
-  grid-template-columns: 1fr 1fr 1.35fr 1fr 1fr !important; gap: 4px; align-items: end;
-  min-height: 64px; padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
-  background: #3A3A40 !important; border-top: 2px solid #26262B !important; backdrop-filter: none;
-}
-#bottomNavA4.ltNav button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 50px; border-radius: 10px; background: transparent !important; border: 0 !important; box-shadow: none !important; color: #F5F5F2 !important; position: relative; }
-#bottomNavA4.ltNav button span { font-size: 20px; line-height: 1; opacity: .7; filter: grayscale(1) brightness(2.2); }
-#bottomNavA4.ltNav button small { font-size: 10px; font-weight: 800; color: #F5F5F2 !important; opacity: .7; letter-spacing: .02em; }
-#bottomNavA4.ltNav button.on { background: #EFEFEC !important; border: 2px solid #26262B !important; transform: translateY(-8px); box-shadow: 0 3px 0 #26262B !important; }
-#bottomNavA4.ltNav button.on::before { content: ""; position: absolute; top: 3px; left: 10px; right: 10px; height: 3px; border-radius: 2px; background: var(--lt-accent, #9333EA); }
-#bottomNavA4.ltNav button.on span, #bottomNavA4.ltNav button.on small { opacity: 1; color: #26262B !important; filter: grayscale(1) brightness(.2); }
-#bottomNavA4.ltNav button.ltLocked { opacity: .75; }
-#bottomNavA4.ltNav button.ltLocked small::after { content: " 🔒"; }
-:root:not([data-theme="light"]) #bottomNavA4.ltNav { background: #0b1224 !important; border-top: 2px solid #284072 !important; }
-:root:not([data-theme="light"]) #bottomNavA4.ltNav button.on { background: #1b2a52 !important; border-color: #67E8F9 !important; box-shadow: 0 3px 0 #020617 !important; }
-:root:not([data-theme="light"]) #bottomNavA4.ltNav button.on span, :root:not([data-theme="light"]) #bottomNavA4.ltNav button.on small { color: #E0F2FE !important; filter: none; }
-:root:not([data-theme="light"]) #bottomNavA4.ltNav button span { filter: none; }
-#ltToast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); z-index: 200; background: #26262B; color: #FAFAF7; border: 2px solid #26262B; border-radius: 8px; padding: 8px 12px; font-weight: 800; font-size: 13px; }
-
 /* simple roster */
 #ltRoster { position: fixed; inset: 0; z-index: 150; background: rgba(38,38,43,.55); display: flex; align-items: flex-end; justify-content: center; }
-#ltRoster .ltRosterCard { width: 100%; max-width: 520px; max-height: 86vh; overflow: auto; background: #0b1224; color: #E2E8F0; border: 2px solid #284072; border-radius: 14px 14px 0 0; padding: 12px 12px calc(80px + env(safe-area-inset-bottom, 0px)); }
+#ltRoster .ltRosterCard { width: 100%; max-width: 520px; max-height: 86vh; max-height: 86dvh; overflow: auto; box-sizing: border-box; background: #0b1224; color: #E2E8F0; border: 2px solid #284072; border-radius: 14px 14px 0 0; padding: 12px 12px calc(16px + env(safe-area-inset-bottom, 0px)); }
 :root[data-theme="light"] #ltRoster .ltRosterCard { background: #FAFAF7; color: #26262B; border: 2px solid #26262B; box-shadow: 0 -3px 0 #26262B; }
 #ltRoster h2 { margin: 0 0 8px; font-size: 18px; }
 #ltRoster h3 { margin: 10px 0 6px; font-size: 13px; letter-spacing: .04em; }
 #ltRoster .ltRow { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 7px 8px; border: 1.5px solid #284072; border-radius: 8px; margin-bottom: 6px; background: #111a36; }
+#ltRoster .ltLegacy { display: flex; gap: 8px; clear: both; margin: 8px 0; }
+#ltRoster .ltLegacy button { flex: 1; min-height: 40px; padding: 6px 8px; border: 1.5px solid currentColor; border-radius: 8px; background: transparent; color: inherit; font-weight: 700; }
 :root[data-theme="light"] #ltRoster .ltRow { border: 1.5px solid #26262B; background: #FFFFFF; box-shadow: 0 2px 0 #26262B; }
 #ltRoster .ltRow small { grid-column: 1 / -1; opacity: .8; font-size: 11px; }
 #ltRoster .ltClose { float: right; min-height: 36px; padding: 4px 10px !important; font-weight: 800; border: 1.5px solid currentColor !important; border-radius: 8px; background: transparent !important; color: inherit !important; }
@@ -122,7 +104,6 @@
 :root[data-theme="light"] #homeA6 #b2StartScreen .b2Choice .b2ChoiceSub, :root[data-theme="light"] #homeA6 #b2StartScreen .b2Choice .b2ChoiceProg { color: #3A3A40 !important; }
 :root[data-theme="light"] #homeA6 #b2StartScreen .b2MenuBtn { color: #26262B !important; border: 1.5px solid #26262B !important; background: #EFEFEC !important; }
 :root[data-theme="light"] #homeA6 #b2StartScreen .b2ClsCard { background: #FFFFFF !important; border: 2px solid #26262B !important; }
-#bottomNavA4.ltNav { z-index: 160 !important; }
 :root[data-theme="light"] #screen details, :root[data-theme="light"] #screen details > *, :root[data-theme="light"] #screen .set, :root[data-theme="light"] #screen .set > * { background-color: #FFFFFF; color: #26262B !important; }
 :root[data-theme="light"] #screen details { border: 2px solid #26262B !important; border-radius: 10px; }
 :root[data-theme="light"] #screen summary, :root[data-theme="light"] #screen .lbl, :root[data-theme="light"] #screen h2, :root[data-theme="light"] #screen h3 { color: #26262B !important; }
@@ -155,5 +136,3 @@
 :root[data-theme="light"] #dndOverlay .dndHead p { color: #3A3A40 !important; }
 :root[data-theme="light"] #b2ModePick .b2SegBtns button.on { background: #FACC15 !important; color: #26262B !important; border-color: #26262B !important; }
 :root[data-theme="light"] #screen .muted, :root[data-theme="light"] #screen p.muted { color: #3A3A40 !important; opacity: 1 !important; }
-:root[data-theme="light"] #bottomNavA4.ltNav button.ltLocked { opacity: 1 !important; }
-:root[data-theme="light"] #bottomNavA4.ltNav button.ltLocked:not(.on) small, :root[data-theme="light"] #bottomNavA4.ltNav button.ltLocked:not(.on) span { color: #F5F5F2 !important; opacity: .9 !important; }
